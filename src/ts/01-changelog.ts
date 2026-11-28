@@ -8,6 +8,18 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.102.0',
+    d: '2026-11-29',
+    en: [
+      'Physical models: the plant card derives the transfer function in the physical parameters from the equations (Laplace transform with zero initial values) and says what it means — the second-order standard form with K, ωn = √(k/m) and ζ = c/(2√(mk)) for the mass–spring–damper, ωn = 1/√(LC) and ζ = (R/2)√(C/L) for the RLC circuit, the expanded denominator and the DC gain for the DC motor, the DC gain R2 and the time constants A1R1, A2R2 for the tanks; the transfer functions panel shows P(s) in the parameters and then with their values',
+      'User manual (every language), specification and README updated; tests for it',
+    ],
+    ja: [
+      '物理モデル：制御対象のカードに、方程式を初期値 0 でラプラス変換して物理パラメータで表した伝達関数と、その意味を示すようにした（質量・ばね・ダンパ系は K、ωn = √(k/m)、ζ = c/(2√(mk)) による 2 次系の標準形、RLC 回路は ωn = 1/√(LC)、ζ = (R/2)√(C/L)、直流モータは展開した分母と直流ゲイン、水槽は直流ゲイン R2 と時定数 A1R1、A2R2）。伝達関数の区画では、P(s) をパラメータの式とその値の式で表示する',
+      '利用者マニュアル（全言語）・仕様書・README を更新し、テストを追加した',
+    ],
+  },
+  {
     v: '1.101.0',
     d: '2026-11-28',
     en: [

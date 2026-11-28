@@ -160,6 +160,9 @@ export function buildPlant() {
     const fig = PLANTS[S.plant].figure;
     if (fig)
       html += `<figure class="plant-fig">${fig.replace('role="img"', `role="img" aria-label="${T(PLANTS[S.plant].name)}"`)}</figure>`;
+    const tfTeX = PLANTS[S.plant].tfTeX;
+    if (tfTeX)
+      html += `<div class="hint plant-tf">${T('Transfer function from the equations (Laplace transform with zero initial values):')}${tfTeX.map(l => `\\[${l}\\]`).join('')}</div>`;
     html += keys.map(k => slider(k, PARAMS[k])).join('');
   }
   $('plant-params').innerHTML = html;

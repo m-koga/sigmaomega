@@ -235,6 +235,12 @@ const tanksFigure = pfSvg(
  *  follows from the equations of the model */
 export const PHYSICAL_PLANTS: Record<string, PlantType> = {
   msd: {
+    tfTeX: [
+      '(ms^2+cs+k)\\,Y(s)=U(s)',
+      'P(s)=\\dfrac{Y(s)}{U(s)}=\\dfrac{1}{ms^2+cs+k}',
+      '=\\dfrac{K\\omega_n^2}{s^2+2\\zeta\\omega_n s+\\omega_n^2}',
+      'K=\\dfrac{1}{k},\\quad \\omega_n=\\sqrt{\\dfrac{k}{m}},\\quad \\zeta=\\dfrac{c}{2\\sqrt{mk}}',
+    ],
     figure: msdFigure,
     name: 'Mass–spring–damper',
     p: ['mass', 'damp', 'spring'],
@@ -245,6 +251,12 @@ export const PHYSICAL_PLANTS: Record<string, PlantType> = {
       'A mass \\(m\\) on a spring \\(k\\) and a damper \\(c\\), pushed by the force \\(u\\) [N]; the output \\(y\\) is its position [m]: \\(m\\ddot y+c\\dot y+ky=u\\).',
   },
   rlc: {
+    tfTeX: [
+      '(LCs^2+RCs+1)\\,Y(s)=U(s)',
+      'P(s)=\\dfrac{Y(s)}{U(s)}=\\dfrac{1}{LCs^2+RCs+1}',
+      '=\\dfrac{\\omega_n^2}{s^2+2\\zeta\\omega_n s+\\omega_n^2}',
+      '\\omega_n=\\dfrac{1}{\\sqrt{LC}},\\quad \\zeta=\\dfrac{R}{2}\\sqrt{\\dfrac{C}{L}}',
+    ],
     figure: rlcFigure,
     name: 'RLC circuit',
     p: ['resR', 'indL', 'capC'],
@@ -255,6 +267,13 @@ export const PHYSICAL_PLANTS: Record<string, PlantType> = {
       'A resistor \\(R\\), an inductor \\(L\\) and a capacitor \\(C\\) in series, driven by the voltage \\(u\\) [V]; the output \\(y\\) is the voltage of the capacitor [V]: \\(LC\\ddot y+RC\\dot y+y=u\\).',
   },
   motorW: {
+    tfTeX: [
+      '(L_as+R_a)\\,I(s)=U(s)-K_m\\Omega(s)',
+      '(Js+b)\\,\\Omega(s)=K_mI(s)',
+      'P(s)=\\dfrac{\\Omega(s)}{U(s)}=\\dfrac{K_m}{(Js+b)(L_as+R_a)+K_m^2}',
+      '=\\dfrac{K_m}{JL_as^2+(JR_a+bL_a)s+bR_a+K_m^2}',
+      'P(0)=\\dfrac{K_m}{bR_a+K_m^2}',
+    ],
     figure: motorFigure('ω'),
     name: 'DC motor (speed)',
     p: ['motJ', 'motB', 'motK', 'motR', 'motL'],
@@ -265,6 +284,12 @@ export const PHYSICAL_PLANTS: Record<string, PlantType> = {
       'A DC motor driven by the armature voltage \\(u\\) [V]; the output \\(y\\) is its speed \\(\\omega\\) [rad/s]. Armature: \\(L_a\\dot i+R_ai=u-K_m\\omega\\); rotor: \\(J\\dot\\omega+b\\omega=K_mi\\) (the back emf and torque constants are equal in SI units).',
   },
   motorA: {
+    tfTeX: [
+      '(L_as+R_a)\\,I(s)=U(s)-K_m\\Omega(s)',
+      '(Js+b)\\,\\Omega(s)=K_mI(s),\\quad s\\,\\Theta(s)=\\Omega(s)',
+      'P(s)=\\dfrac{\\Theta(s)}{U(s)}=\\dfrac{K_m}{s\\{(Js+b)(L_as+R_a)+K_m^2\\}}',
+      '=\\dfrac{K_m}{s\\{JL_as^2+(JR_a+bL_a)s+bR_a+K_m^2\\}}',
+    ],
     figure: motorFigure('θ'),
     name: 'DC motor (angle)',
     p: ['motJ', 'motB', 'motK', 'motR', 'motL'],
@@ -278,6 +303,12 @@ export const PHYSICAL_PLANTS: Record<string, PlantType> = {
       'The same DC motor, with its angle \\(\\theta\\) [rad] as the output \\(y\\) (\\(\\dot\\theta=\\omega\\)): the speed integrated, a type 1 plant.',
   },
   tanks: {
+    tfTeX: [
+      '(A_1R_1s+1)\\,H_1(s)=R_1U(s)',
+      '(A_2R_2s+1)\\,H_2(s)=\\dfrac{R_2}{R_1}H_1(s)',
+      'P(s)=\\dfrac{H_2(s)}{U(s)}=\\dfrac{R_2}{(A_1R_1s+1)(A_2R_2s+1)}',
+      'P(0)=R_2,\\quad T_1=A_1R_1,\\quad T_2=A_2R_2',
+    ],
     figure: tanksFigure,
     name: 'Two water tanks in series',
     p: ['tankA1', 'tankA2', 'tankR1', 'tankR2'],

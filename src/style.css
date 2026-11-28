@@ -517,3 +517,4 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .plant-svg polygon.pf-u,.plant-svg text.pf-u{fill:#d9822b;stroke:none}
 .plant-svg line.pf-y,.plant-svg path.pf-y{stroke:#1f5fbf;stroke-width:2;fill:none}
 .plant-svg polygon.pf-y,.plant-svg text.pf-y{fill:#1f5fbf;stroke:none}
+.plant-tf{overflow-x:auto}

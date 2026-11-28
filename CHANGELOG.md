@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.102.0 (2026-11-29)
+- Physical models: the plant card derives the transfer function in the physical parameters from the equations (Laplace transform with zero initial values) and says what it means — the second-order standard form with K, ωn = √(k/m) and ζ = c/(2√(mk)) for the mass–spring–damper, ωn = 1/√(LC) and ζ = (R/2)√(C/L) for the RLC circuit, the expanded denominator and the DC gain for the DC motor, the DC gain R2 and the time constants A1R1, A2R2 for the tanks; the transfer functions panel shows P(s) in the parameters and then with their values
+- User manual (every language), specification and README updated; tests for it
+
 ## v1.101.0 (2026-11-28)
 - Physical models: the plant card shows a figure of each model above its parameters — the mass on its spring and damper, the RLC circuit, the DC motor with its armature circuit and the inertia on its shaft, the two water tanks with their valves — labelled with the symbols of the parameters, the input u in the colour of u(t) and the output y in the colour of y(t)
 - User manual (every language), specification and README: the figures; tests for them

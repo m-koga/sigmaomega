@@ -390,4 +390,7 @@ interface PlantType {
   model?: string;
   /** a physical model: its figure (SVG markup), shown in the plant card */
   figure?: string;
+  /** a physical model: how its transfer function follows from its equations, in the physical parameters (lines of TeX:
+   *  the Laplace transform, P(s), and what it means for the gain, ωn, ζ or the time constants) */
+  tfTeX?: string[];
 }

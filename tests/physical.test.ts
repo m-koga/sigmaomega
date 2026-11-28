@@ -61,6 +61,17 @@ test('each physical model has a figure: an SVG with its input u and its output y
   assert.ok(a.PLANTS.motorA.figure!.includes('y = θ') && a.PLANTS.motorW.figure!.includes('y = ω'));
 });
 
+test('each physical model writes its transfer function in its physical parameters, from its equations', () => {
+  for (const plant of ['msd', 'rlc', 'motorW', 'motorA', 'tanks']) {
+    const pl = a.PLANTS[plant],
+      lines = pl.tfTeX ?? [];
+    // the Laplace transform of the equations first, then P(s) as in the symbolic formula of the plant
+    assert.ok(lines.length >= 2 && /\(s\)/.test(lines[0]), plant);
+    const p = lines.find(l => l.startsWith('P(s)='))!;
+    assert.ok(p && p.endsWith(pl.tex!.replace(/^P\(s\)=/, '')), `${plant}: ${p}`);
+  }
+});
+
 test('each physical model with its default values is stabilized by the default PID, on a time scale of seconds', () => {
   for (const plant of ['msd', 'rlc', 'motorW', 'motorA', 'tanks']) {
     a.defaults();

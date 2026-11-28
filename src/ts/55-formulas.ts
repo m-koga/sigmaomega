@@ -83,7 +83,10 @@ export function texLhs(name: string): string {
   return `\\rlap{${name}}\\hphantom{${twoDofShown() ? 'C_r(s)' : 'C(s)'}}`;
 }
 export function plantTeX(): string {
-  return `${texLhs('P(s)')}=${PLANTS[S.plant].texNum(S)}`;
+  const pl = PLANTS[S.plant];
+  // a physical model: the transfer function in its physical parameters, then with their values
+  const sym = pl.model && pl.tex ? `${pl.tex.replace(/^P\(s\)=/, '')}=` : '';
+  return `${texLhs('P(s)')}=${sym}${pl.texNum(S)}`;
 }
 // The formulas of the controller: C(s), and C_r(s) with a 2-DOF PID
 export function ctrlTeXLines(): string[] {

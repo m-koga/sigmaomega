@@ -117,6 +117,9 @@ test('physical models: the model with its equations above its parameters, which 
     await page.evaluate(() => T(PLANTS.msd.name)),
   );
   await expect(page.locator('#in-mass')).toBeVisible();
+  // the transfer function in the physical parameters: in the card (from the equations) and in the formulas panel
+  await expect(page.locator('#plant-params .plant-tf mjx-container').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => $('tex-P').dataset.tex ?? '')).toContain('ms^2+cs+k}=');
   await page.fill('#v-mass', '4');
   await page.press('#v-mass', 'Enter');
   expect(await page.evaluate(() => [S.mass, PLANTS[S.plant].tf(S).den])).toEqual([4, [4, 1, 2]]);

@@ -7863,5 +7863,16 @@
 "es": "El agua entra en el tanque 1 con el caudal \\(u\\) [m³/s], pasa del tanque 1 al tanque 2 y sale del tanque 2, cada caudal de salida proporcional al nivel (linealizado); la salida \\(y\\) es el nivel del tanque 2 [m]: \\(A_1\\dot h_1=u-h_1/R_1\\), \\(A_2\\dot h_2=h_1/R_1-h_2/R_2\\).",
 "pt": "A água entra no tanque 1 com a vazão \\(u\\) [m³/s], passa do tanque 1 para o tanque 2 e sai do tanque 2, cada vazão de saída proporcional ao nível (linearizado); a saída \\(y\\) é o nível do tanque 2 [m]: \\(A_1\\dot h_1=u-h_1/R_1\\), \\(A_2\\dot h_2=h_1/R_1-h_2/R_2\\).",
 "ru": "Вода поступает в бак 1 с расходом \\(u\\) [м³/с], перетекает из бака 1 в бак 2 и вытекает из бака 2, каждый расход пропорционален уровню (линеаризация); выход \\(y\\) — уровень в баке 2 [м]: \\(A_1\\dot h_1=u-h_1/R_1\\), \\(A_2\\dot h_2=h_1/R_1-h_2/R_2\\)."
+},
+"Transfer function from the equations (Laplace transform with zero initial values):": {
+"ja": "方程式から求めた伝達関数（初期値を 0 としてラプラス変換）：",
+"zh": "由方程式得到的传递函数（初始值为零的拉普拉斯变换）：",
+"ko": "방정식으로부터 구한 전달함수(초기값을 0으로 한 라플라스 변환):",
+"th": "ฟังก์ชันถ่ายโอนจากสมการ (การแปลงลาปลาซโดยค่าเริ่มต้นเป็นศูนย์):",
+"fr": "Fonction de transfert tirée des équations (transformée de Laplace, conditions initiales nulles) :",
+"de": "Übertragungsfunktion aus den Gleichungen (Laplace-Transformation mit Anfangswerten null):",
+"es": "Función de transferencia a partir de las ecuaciones (transformada de Laplace con valores iniciales nulos):",
+"pt": "Função de transferência a partir das equações (transformada de Laplace com valores iniciais nulos):",
+"ru": "Передаточная функция из уравнений (преобразование Лапласа при нулевых начальных условиях):"
 }
 }
