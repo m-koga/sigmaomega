@@ -165,7 +165,7 @@ export function minDamping(tf: TF, st: State = S): number {
 // lightly damped loop over its many periods: below ζ = 0.4 the limit is lowered in proportion to ζ (down to ζ = 0.05,
 // a limit of 0.0025). m is at most 100.
 const SIM_POINTS = 4000;
-function simSteps(tf: TF, st: State): { dt: number; m: number; h: number } {
+export function simSteps(tf: TF, st: State): { dt: number; m: number; h: number } {
   const dt = st.Tsim / SIM_POINTS;
   const wh = crossoverHigh(tf, st),
     wr = st.refType === 'sine' || st.refType === 'square' ? (2 * Math.PI) / st.rPer : 0,
@@ -176,11 +176,11 @@ function simSteps(tf: TF, st: State): { dt: number; m: number; h: number } {
 }
 /** The controller during a simulation: out() gives its output before saturation for the reference r and the
  * measured output ym; step() advances its state by one substep, given the output after saturation u */
-interface SimController {
+export interface SimController {
   out(r: number, ym: number): number;
   step(r: number, ym: number, ur: number, u: number): void;
 }
-function simController(st: State, h: number): SimController {
+export function simController(st: State, h: number): SimController {
   // a controller entered as a transfer function: its discretized state space, driven by the error
   const cr = isTFMode(st) ? ctrlRational(st) : null;
   if (cr) {
@@ -228,7 +228,7 @@ function simController(st: State, h: number): SimController {
 // Dead time of d substeps (d ≥ 0, not necessarily whole): the input held over each substep, delayed by d substeps,
 // averaged over the substep — (1 − f)·u[k − n] + f·u[k − n − 1] with n = ⌊d⌋, f = d − n — so a dead time that is
 // not a whole number of substeps is not rounded (zero before the first input)
-function delayLine(d: number): (u: number) => number {
+export function delayLine(d: number): (u: number) => number {
   const n = Math.floor(d + 1e-9),
     f = Math.max(0, d - n);
   if (n <= 0 && f < 1e-9) return u => u;
@@ -245,7 +245,7 @@ function delayLine(d: number): (u: number) => number {
 }
 // Measurement noise: normal with standard deviation st.noise, from a fixed seed (the same settings give the same
 // noise every time); zero without drawing numbers when there is no noise
-function noiseSource(st: State): () => number {
+export function noiseSource(st: State): () => number {
   if (!(st.noise > 0)) return () => 0;
   const rnd = mulberry32(12345);
   return () => {

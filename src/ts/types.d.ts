@@ -128,6 +128,21 @@ interface State {
   tune: { method: string; type: string; lam: number | null };
   /** lead/lag compensator design: kind, target phase margin [deg], gain Kc, allowance θ [deg] */
   comp: { method: string; pm: number; kc: number; theta: number; wc: number | null; zeta: number; wn: number };
+  /** feedforward and cascade control (37-structures.ts): the structure, K_ff (null: 1/P(0)), K_d and T_m of the
+   *  disturbance feedforward, the actuator K1/(T1 s + 1) and the inner PI K_c, T_i of the cascade, and the step
+   *  disturbance d from t_d of the card */
+  ffc: {
+    kind: 'ref' | 'dist' | 'cascade';
+    kff: number | null;
+    kd: number;
+    tm: number;
+    k1: number;
+    t1: number;
+    kc: number;
+    ti: number;
+    d: number;
+    td: number;
+  };
   /** estimation exercise: its number (the hidden plant follows from it) */
   /** estimation exercise: its number, and the response read (the step response or the Bode plot) */
   ex: { n: number; kind: 'step' | 'bode' };

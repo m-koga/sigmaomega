@@ -61,6 +61,8 @@ interface ElementById {
   "ctrl-tune": HTMLDivElement;
   "cvEx": HTMLCanvasElement;
   "cvEx2": HTMLCanvasElement;
+  "cvFF": HTMLCanvasElement;
+  "cvFF2": HTMLCanvasElement;
   "cvFT": HTMLCanvasElement;
   "cvG": HTMLCanvasElement;
   "cvN": HTMLCanvasElement;
@@ -103,6 +105,12 @@ interface ElementById {
   "exTitle": HTMLHeadingElement;
   "exTL": HTMLLabelElement;
   "exUse": HTMLButtonElement;
+  "ffArr": HTMLElementTagNameMap['marker'];
+  "ffDiag": HTMLDivElement;
+  "ffHint": HTMLParagraphElement;
+  "ffKind": HTMLSelectElement;
+  "ffOut": HTMLDivElement;
+  "ffParams": HTMLDivElement;
   "ftTable": HTMLDivElement;
   "ftWrap": HTMLDivElement;
   "ghostInfo": HTMLDivElement;

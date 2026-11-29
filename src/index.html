@@ -132,6 +132,20 @@ window.MathJax = {
       <div id="comp-card"></div>
     </div>
 
+    <!-- Feedforward and cascade control (91-structures-card.ts): the response with the structure beside feedback alone -->
+    <div class="card">
+      <h2 data-i18n>Feedforward and cascade control</h2>
+      <div class="tune-grid">
+        <label for="ffKind" data-i18n>Structure</label><select id="ffKind"><option value="ref" data-i18n>Reference feedforward</option><option value="dist" data-i18n>Disturbance feedforward</option><option value="cascade" data-i18n>Cascade control</option></select>
+      </div>
+      <p class="hint" id="ffHint"></p>
+      <div class="ff-diag" id="ffDiag"></div>
+      <div class="tune-grid" id="ffParams"></div>
+      <canvas id="cvFF" class="cv-ex"></canvas>
+      <canvas id="cvFF2" class="cv-ex"></canvas>
+      <div id="ffOut"></div>
+    </div>
+
     <div class="card">
       <h2 data-i18n>Parameter sweep</h2>
       <label class="chk"><input type="checkbox" id="sw-on"><span data-i18n>Overlay the responses for several values of one parameter</span></label>

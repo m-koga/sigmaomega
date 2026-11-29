@@ -140,7 +140,7 @@ Holding the current response in the "Compare & reset" card overlays it as a gray
 
 ## 5. Design support
 
-Four cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators and sweep parameters. The "Exercises" menu shows three cards, the estimation exercise, the self-check exercises and the design tasks, with the kind of exercise chosen in the menu.
+Five cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators, compare feedforward and cascade structures with feedback alone, and sweep parameters. The "Exercises" menu shows three cards, the estimation exercise, the self-check exercises and the design tasks, with the kind of exercise chosen in the menu.
 
 ### 5.1 Design specifications
 
@@ -218,6 +218,18 @@ Problems made from the exercise number (the same number always gives the same pr
 The exercise number gives a plant and specifications (the same number, the same task): the plant is K e^(−Ls)/(Ts+1), K/((T1 s+1)(T2 s+1)) or K/((T1 s+1)(T2 s+1)(T3 s+1)) (K = 1–3, T = T1 = 1–5 s, L = 10–50 % of T, T2 = T1/(2–5), T3 = T2/(1.5–3.5)) with a simulation time of about 8 times the sum of its time constants and dead time (10, 20, 30, 50, 100 or 200 s). A reference design is made with the IMC rule (PID for "Specifications of the step response", PI for "Stability margins and settling time", gains to 2 significant digits) and simulated; the specifications are set from it with room to spare: maximum overshoot ≤ 1.3 × its overshoot + 2 % (at least 5 %), settling time ≤ 1.3 × its settling time and steady-state error ≤ 0.01; or phase margin ≥ its margin − 5° (multiples of 5°, at least 30°), gain margin ≥ its margin − 2 dB (whole dB, at least 3 dB) and settling time ≤ 1.5 × its settling time (limits rounded so that they are easy to read). A plant is kept only if the reference design passes the grading below; otherwise another is drawn.
 
 "Set up the task" sets the plant (entered transfer function), a unit step reference without two-degree-of-freedom weights, saturation, disturbance or noise, the simulation time, the specifications (only those of the task on, shown on the plots) and the controller of the kind with K_P = 1, K_I = K_D = 0. The student may then change the controller freely. "Grade" refuses when the plant, the reference or the simulation time is not that of the task; otherwise it marks each specification ✓/✗ with the measured value, from the same evaluation as the card "Design specifications" (a closed loop that is not stable fails every specification), and says whether all are met. "Show an example design" sets up the task with the reference controller. The kind and the number are kept with the scenario.
+
+### 5.8 Feedforward and cascade control
+
+The card simulates one of three structures with the plant, the controller C(s), the reference, the noise, the saturation (on the actuator input, with the anti-windup of C) and the simulation time of the settings, and beside it the same without the structure ("Feedback alone"). The other panels stay those of the single loop.
+
+| Structure | With the structure | Feedback alone |
+| --- | --- | --- |
+| Reference feedforward | u = C(s)(r − y) + K_ff r; K_ff empty: 1/P(0); the disturbance of the settings | u = C(s)(r − y) |
+| Disturbance feedforward | u = C(s)(r − y) − K_d d_m, d_m = d/(T_m s + 1) (T_m = 0: d itself); the step disturbance d from t_d of the card added at the plant input after the dead time, as in 4.1 | u = C(s)(r − y) |
+| Cascade control | actuator y1 = K1/(T1 s + 1)(u + d) before the plant (its input to P(s) through the dead time); u = C1(s)(r1 − y1) with C1(s) = K_c(1 + 1/(T_i s)) (P control when T_i = 0; its integral held while the actuator saturates) and r1 = C(s)(r − y) | u = C(s)(r − y) into the same actuator, with the same disturbance |
+
+The card shows the block diagram of the structure (SVG), its parameters, y and r, u of both, and a table: with reference feedforward and a step reference, the overshoot, settling time and rise time (as in 3.1); otherwise the largest deviation of y caused by the disturbance (from the response of the same structure without it) and the recovery time from t_d after which that deviation stays within 2 % of |r| (10 % of the largest deviation when r = 0); and IAE = ∫|r − y| dt. The structure and its parameters are kept with the scenario.
 
 ## 6. Files
 
@@ -360,7 +372,7 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `src/index.html`, `src/style.css`, `src/i18n.json` | Page template, stylesheet, translation dictionary |
 | `01-changelog` to `04-parser`, `09-physical-models` | Basics: change log, translation, complex numbers and polynomials, transfer-function parser; the plants that are physical models (their parameters and transfer functions, added to the tables of `10-definitions`) |
 | `10-definitions`, `11-state` | Model: definitions of plants, controllers, references, parameters and specifications; the settings, what follows from them, and the last results |
-| `15-frequency` to `36-freq-time` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, the problems of the self-check exercises (and the second-order step response) and the steps of their solutions, the design tasks and their reference designs, the steady state of a sine input, the relations of the frequency and transient responses of the standard second-order loop, auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
+| `15-frequency` to `37-structures` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, the problems of the self-check exercises (and the second-order step response) and the steps of their solutions, the design tasks and their reference designs, the steady state of a sine input, the relations of the frequency and transient responses of the standard second-order loop, the simulation of the feedforward and cascade structures, auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
 | `40-dom`, `41-view` | Page basics: elements, files, messages and translation of the page; view state (layout and its defaults `defaultLayout()`, shown plots, zoomed views, colours) |
 | `45-plot` to `65-nyquist-map` | Showing: the plots (one file each) and the pole-zero map, the block diagram, the contents of the panels and formulas, `update()` and `redraw()` (with `AFTER_UPDATE` and `DRAW_HOOKS`, where the files after it add what they draw: the tabs of the second-order approximation, the modes and the contour mapping) |
 | `70-controls` to `74-settings-panel`, `75-zoom`, `76-export` | Settings panel and its events (controller input, estimation exercise, design controls); interaction with the plots (zoom, pole-zero map, plot options); export |
@@ -375,6 +387,7 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `88-design-task-card` | Design tasks card |
 | `89-sine-input` | Tab "Sine input" under the Bode plot |
 | `90-freq-time-tab` | Tab "Frequency and time response" under the Bode plot |
+| `91-structures-card` | Feedforward and cascade control card |
 | `99-init` | Start-up |
 
 ### 11.2 From build to release

@@ -37,7 +37,7 @@ test('settings panel: four drop-down lists choose the one card shown, which is r
   await expect(page.locator('#smenuBtn-sys')).toHaveClass(/on/);
   // the items of each list: the cards of that group, named like their headings
   expect(await items('sys')).toEqual(['plant', 'ctrl', 'input', 'sat']);
-  expect(await items('ana')).toEqual(['spec', 'tune', 'comp', 'sweep']);
+  expect(await items('ana')).toEqual(['spec', 'tune', 'comp', 'ff', 'sweep']);
   expect(await items('file')).toEqual(['scen', 'compare']);
   for (const k of ['ctrl', 'tune', 'compare'])
     await expect(page.locator(`.smenu .vb-opt[data-card=${k}]`)).toHaveText(
@@ -449,7 +449,7 @@ test('the Routh–Hurwitz test and the steady-state error are shown from "Analys
     await list
       .locator('> *')
       .evaluateAll(es => es.map(e => (e as HTMLElement).dataset.card || (e as HTMLElement).dataset.tab || e.className)),
-  ).toEqual(['spec', 'tune', 'comp', 'sweep', 'vb-ddsep', 'routh', 'sse']);
+  ).toEqual(['spec', 'tune', 'comp', 'ff', 'sweep', 'vb-ddsep', 'routh', 'sse']);
   await expect(page.locator('#panelList .tab[data-tab=routh]')).toHaveCount(0);
   // the arrow keys go on from the last card to the panels; Enter shows a panel and the list stays open
   await page.focus('#smenuList-ana .vb-opt[data-card=sweep]');

@@ -541,3 +541,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .ft-table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}
 .ft-table th,.ft-table td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right}
 .ft-table th:first-child,.ft-table td:first-child{text-align:left}
+/* the block diagram of the feedforward and cascade card (91-structures-card.ts) */
+.ff-diag{color:var(--ink);margin:4px 0 8px}
+.ff-diag svg{display:block;max-width:560px}

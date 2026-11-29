@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.115.0 (2026-11-29)
+- Analysis & design, card "Feedforward and cascade control": reference feedforward (K_ff, by default 1/P(0)), disturbance feedforward (K_d through a sensor lag T_m) or cascade control (an actuator K1/(T1 s + 1) with an inner loop K_c(1 + 1/(T_i s))), each with its block diagram, simulated with the current plant and controller beside feedback alone, with a table of the step response or of the disturbance rejection and IAE.
+
 ## v1.114.0 (2026-11-29)
 - Bode plot, tab "Frequency and time response": the loop on the overshoot–phase-margin curve of the standard second-order loop ωn²/(s(s + 2ζωn)), and a table of ζ, the overshoot, the settling time and the rise time predicted from the phase margin, ωgc and ωBW beside the simulated step response (measured from the final value of y), with the products ωgc·ts and ωBW·tr.
 

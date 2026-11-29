@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.115.0',
+    d: '2026-11-29',
+    en: [
+      'Analysis & design, card "Feedforward and cascade control": reference feedforward (K_ff, by default 1/P(0)), disturbance feedforward (K_d through a sensor lag T_m) or cascade control (an actuator K1/(T1 s + 1) with an inner loop K_c(1 + 1/(T_i s))), each with its block diagram, simulated with the current plant and controller beside feedback alone, with a table of the step response or of the disturbance rejection and IAE.',
+    ],
+    ja: [
+      '解析・設計にカード「フィードフォワード制御とカスケード制御」を追加。目標値フィードフォワード（K_ff。既定は 1/P(0)）、外乱フィードフォワード（センサーの時定数 T_m を通した K_d）、カスケード制御（アクチュエータ K1/(T1 s + 1) と内側のループ K_c(1 + 1/(T_i s))）を、それぞれのブロック線図とともに、いまの制御対象と制御器でフィードバックのみと並べてシミュレーションし、ステップ応答または外乱抑制と IAE を表で比べる。',
+    ],
+  },
+  {
     v: '1.114.0',
     d: '2026-11-29',
     en: [

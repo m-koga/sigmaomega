@@ -9,6 +9,7 @@ import { isCompMethod } from './25-compensator.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { QUIZ_KINDS } from './32-quiz.ts';
 import { DESIGN_KINDS } from './34-design-task.ts';
+import { STRUCT_KINDS } from './37-structures.ts';
 import { $ } from './40-dom.ts';
 import {
   PLOT_VIEWS,
@@ -183,6 +184,14 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   if (!(S.mode in MODE_PARAMS)) S.mode = 'PID';
   if (!REF_TYPES[S.refType]) S.refType = 'step';
   if (!isCompMethod(S.comp.method)) S.comp.method = 'lead';
+  // feedforward and cascade: a known structure, positive time constants of the actuator, no negative times
+  const f = S.ffc;
+  if (!(STRUCT_KINDS as readonly string[]).includes(f.kind)) f.kind = 'ref';
+  if (f.kff !== null && !isFinite(f.kff)) f.kff = null;
+  if (!(f.t1 > 0)) f.t1 = 0.3;
+  f.tm = Math.max(0, f.tm);
+  f.ti = Math.max(0, f.ti);
+  f.td = Math.max(0, f.td);
   S.ex.n = Math.max(1, Math.floor(S.ex.n));
   if (S.ex.kind !== 'bode') S.ex.kind = 'step';
   S.quiz.n = Math.max(1, Math.floor(S.quiz.n));
