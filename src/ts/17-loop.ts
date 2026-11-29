@@ -110,6 +110,40 @@ export function loopTFs(st: State = S): Record<LoopTFKey, LoopTF> {
     R: sameDen ? make(pMul(r.num, tf.num), true, cl()) : make(pMul(pMul(r.num, tf.num), c.den), true, cl(r.den)),
   };
 }
+/** The transfer function with the common factors of its numerator and denominator cancelled (with dead time in the
+ *  denominator, the factors common to num, den0 and den1), or null when there are none. The roots are matched within
+ *  a relative tolerance; the coefficients of the reduced polynomials are rounded to 10 significant digits */
+export function reduceLoopTF(g: LoopTF): LoopTF | null {
+  const parts = [g.num, g.den0, ...(g.den1.length ? [g.den1] : [])].map(p => trimPoly(p));
+  // a zero polynomial (no numerator) cannot be reduced
+  if (parts.some(p => p.every(v => Math.abs(v) < 1e-14))) return null;
+  const roots = parts.map(p => (p.length > 1 ? polyRoots(p) : [])),
+    common: Complex[] = [];
+  for (const z of roots[0].slice()) {
+    const tol = 1e-5 * (1 + Math.hypot(z[0], z[1])),
+      idx = roots.map(rs => rs.findIndex(w => Math.hypot(w[0] - z[0], w[1] - z[1]) <= tol));
+    if (idx.every(i => i >= 0)) {
+      common.push(z);
+      roots.forEach((rs, k) => rs.splice(idx[k], 1));
+    }
+  }
+  if (!common.length) return null;
+  // a polynomial from its leading coefficient and its roots (conjugate pairs give real coefficients)
+  const build = (lead: number, rs: Complex[]): Poly => {
+    let p: Complex[] = [[lead, 0]];
+    for (const r of rs)
+      p = [...p, [0, 0] as Complex].map((c, i) => {
+        const prev = i > 0 ? p[i - 1] : ([0, 0] as Complex);
+        return [c[0] - (r[0] * prev[0] - r[1] * prev[1]), c[1] - (r[0] * prev[1] + r[1] * prev[0])] as Complex;
+      });
+    return p.map(c => {
+      const v = +c[0].toPrecision(10);
+      return Math.abs(v) < 1e-12 * Math.abs(lead) ? 0 : v;
+    });
+  };
+  const [num, den0, den1 = []] = parts.map((p, k) => build(p[0], roots[k]));
+  return { ...g, num, den0, den1 };
+}
 // Value of a transfer function of the loop at s = jω
 export function evalLoopTF(g: LoopTF, w: number): Complex {
   const s: Complex = [0, w],

@@ -405,6 +405,7 @@ interface AppApi {
   rangeText: typeof import('../src/ts/57-routh-panel.ts').rangeText;
   ratTeX: typeof import('../src/ts/03-math.ts').ratTeX;
   redraw: typeof import('../src/ts/62-update.ts').redraw;
+  reduceLoopTF: typeof import('../src/ts/17-loop.ts').reduceLoopTF;
   refValue: typeof import('../src/ts/11-state.ts').refValue;
   refinePeak: typeof import('../src/ts/15-frequency.ts').refinePeak;
   refreshGripLabels: typeof import('../src/ts/79-layout.ts').refreshGripLabels;
@@ -979,6 +980,7 @@ declare var rangeSig: AppApi['rangeSig'];
 declare var rangeText: AppApi['rangeText'];
 declare var ratTeX: AppApi['ratTeX'];
 declare var redraw: AppApi['redraw'];
+declare var reduceLoopTF: AppApi['reduceLoopTF'];
 declare var refValue: AppApi['refValue'];
 declare var refinePeak: AppApi['refinePeak'];
 declare var refreshGripLabels: AppApi['refreshGripLabels'];

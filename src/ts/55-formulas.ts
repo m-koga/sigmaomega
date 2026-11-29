@@ -6,7 +6,7 @@ import { cT, nT, polyTeX } from './03-math.ts';
 import { CONTROLLERS, PLANTS, REF_TYPES, hasTerm } from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
-import { loopTFs } from './17-loop.ts';
+import { loopTFs, reduceLoopTF } from './17-loop.ts';
 import type { LoopTF, LoopTFKey } from './17-loop.ts';
 import { $, byId } from './40-dom.ts';
 import { layout } from './41-view.ts';
@@ -141,19 +141,25 @@ export function loopTFTeX(g: LoopTF): string {
 // Check box of each transfer function of the loop
 export const loopBox = (k: LoopTFKey) => byId(`loop${k}`) as HTMLInputElement;
 // Formulas of the chosen transfer functions of the loop: name = definition = rational function; the names have the
-// width of the widest (G_yr(s)), so that the first equals signs line up
+// width of the widest (G_yr(s)), so that the first equals signs line up. When the numerator and the denominator have
+// common factors, a second line gives the reduced form under the first equals sign
 export function loopTeXLines(): string[] {
   const g = loopTFs(),
     two = twoDofShown();
-  return LOOP_TFS.filter(([k]) => loopBox(k).checked).map(([k, name, def]) => {
-    const d = k === 'R' ? `\\dfrac{${two ? 'C_r(s)' : 'C(s)'}P(s)}{1+L(s)}` : def;
-    return `\\rlap{${name}}\\hphantom{G_{yr}(s)}=${d}=${loopTFTeX(g[k])}`;
+  return LOOP_TFS.filter(([k]) => loopBox(k).checked).flatMap(([k, name, def]) => {
+    const d = k === 'R' ? `\\dfrac{${two ? 'C_r(s)' : 'C(s)'}P(s)}{1+L(s)}` : def,
+      red = reduceLoopTF(g[k]),
+      lines = [`\\rlap{${name}}\\hphantom{G_{yr}(s)}=${d}=${loopTFTeX(g[k])}`];
+    if (red) lines.push(`\\hphantom{G_{yr}(s)}=${loopTFTeX(red)}`);
+    return lines;
   });
 }
 // Note under the formulas: what to do when none is chosen, otherwise that they are not reduced
 export function loopNote() {
   byId('loopNote').textContent = LOOP_TFS.some(([k]) => loopBox(k).checked)
-    ? T('The rational functions are not reduced: common factors of the numerator and the denominator are kept.')
+    ? T(
+        'Each rational function is written first as it is built, with common factors of the numerator and the denominator kept; where there are such factors, the line below it gives the reduced form.',
+      )
     : T('Choose the transfer functions to show with the buttons above.');
 }
 // Each formula as display math (one block each)

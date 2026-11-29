@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.112.0 (2026-11-29)
+- Loop transfer functions: when the numerator and the denominator have common factors (for example a PI controller whose zero cancels a plant pole), a second line gives the reduced form under the original one; with dead time, factors common to the numerator and both parts of the denominator are cancelled.
+
 ## v1.111.0 (2026-11-29)
 - The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" have the buttons MATLAB and Python: they copy code to paste into MATLAB (Control System Toolbox: tf with InputDelay for the dead time, the loop built with feedback) or Python (python-control: ct.tf, ct.feedback, the dead time by a third-order Padé approximation).
 

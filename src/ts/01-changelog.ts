@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.112.0',
+    d: '2026-11-29',
+    en: [
+      'Loop transfer functions: when the numerator and the denominator have common factors (for example a PI controller whose zero cancels a plant pole), a second line gives the reduced form under the original one; with dead time, factors common to the numerator and both parts of the denominator are cancelled.',
+    ],
+    ja: [
+      'ループの伝達関数：分子と分母に共通因子があるとき（例えば PI 制御器の零点が制御対象の極を打ち消すとき）、元の式の下の行に約分した式も示すようにした。むだ時間があるときは、分子と分母の 2 つの部分に共通な因子を約分する。',
+    ],
+  },
+  {
     v: '1.111.0',
     d: '2026-11-29',
     en: [

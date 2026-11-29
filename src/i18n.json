@@ -2672,17 +2672,7 @@
 "pt": "Da perturbação para a saída Gyd(s) = P(s)/(1 + L(s))",
 "ru": "От возмущения к выходу Gyd(s) = P(s)/(1 + L(s))"
 },
-"The rational functions are not reduced: common factors of the numerator and the denominator are kept.": {
-"ja": "有理式は約分していません（分子と分母の共通因子はそのまま残しています）。",
-"zh": "有理式未约分：分子与分母的公因式保留不变。",
-"ko": "유리식은 약분하지 않았습니다. 분자와 분모의 공통 인수는 그대로 남아 있습니다.",
-"th": "ไม่ได้ตัดทอนฟังก์ชันตรรกยะ: ตัวประกอบร่วมของเศษและส่วนยังคงอยู่",
-"fr": "Les fractions rationnelles ne sont pas simplifiées : les facteurs communs du numérateur et du dénominateur sont conservés.",
-"de": "Die gebrochen rationalen Funktionen werden nicht gekürzt: gemeinsame Faktoren von Zähler und Nenner bleiben erhalten.",
-"es": "Las funciones racionales no se simplifican: se conservan los factores comunes del numerador y el denominador.",
-"pt": "As funções racionais não são simplificadas: os fatores comuns do numerador e do denominador são mantidos.",
-"ru": "Дробно-рациональные функции не сокращаются: общие множители числителя и знаменателя сохраняются."
-},
+"Each rational function is written first as it is built, with common factors of the numerator and the denominator kept; where there are such factors, the line below it gives the reduced form.": {"ja": "各有理関数は、まず組み立てたままの形（分子と分母の共通因子を残す）で書く。共通因子があるときは、その下の行に約分した形を示す。", "zh": "每个有理函数先按构造时的形式书写（保留分子和分母的公因式）；有公因式时，在其下一行给出约分后的形式。", "ko": "각 유리함수는 먼저 만든 그대로의 형태(분자와 분모의 공통인수를 남김)로 씁니다. 공통인수가 있으면 그 아래 행에 약분한 형태를 보여 줍니다.", "th": "ฟังก์ชันตรรกยะแต่ละตัวเขียนตามที่สร้างก่อน (คงตัวประกอบร่วมของตัวเศษและตัวส่วนไว้) ถ้ามีตัวประกอบร่วม บรรทัดถัดไปจะแสดงรูปที่ตัดทอนแล้ว", "fr": "Chaque fonction rationnelle est d’abord écrite telle qu’elle est construite, avec les facteurs communs du numérateur et du dénominateur ; s’il y en a, la ligne suivante donne la forme simplifiée.", "de": "Jede gebrochen rationale Funktion steht zuerst so, wie sie gebildet wird, mit den gemeinsamen Faktoren von Zähler und Nenner; gibt es solche Faktoren, zeigt die Zeile darunter die gekürzte Form.", "es": "Cada función racional se escribe primero tal como se construye, conservando los factores comunes del numerador y el denominador; si los hay, la línea siguiente da la forma simplificada.", "pt": "Cada função racional é escrita primeiro tal como é construída, mantendo os fatores comuns do numerador e do denominador; se existirem, a linha seguinte dá a forma simplificada.", "ru": "Каждая рациональная функция сначала записывается в том виде, в каком она построена, с общими множителями числителя и знаменателя; если они есть, строка ниже даёт сокращённую форму."},
 "Choose the transfer functions to show with the buttons above.": {
 "ja": "上のボタンで、表示する伝達関数を選んでください。",
 "zh": "请用上方的按钮选择要显示的传递函数。",

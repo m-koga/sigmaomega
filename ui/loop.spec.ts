@@ -49,6 +49,36 @@ test('loop transfer functions follow the settings; the dead time stays as e^{-Ls
   await expect(formulas(page)).toHaveCount(2);
 });
 
+test('loop transfer functions that can be reduced: the reduced form on a second line', async ({ page }) => {
+  await togglePanel(page, 'loop');
+  await expect(formulas(page)).toHaveCount(2);
+  // a PI controller whose zero cancels the plant pole: L = 2(s + 1)/(s(s + 1)) = 2/s, Gyr = 2/(s + 2)
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'first', K: 1, T: 1, L: 0, mode: 'PI', Kp: 2, Ki: 2 });
+    buildPlant();
+    update();
+    scheduleFormulas();
+  });
+  await expect(formulas(page)).toHaveCount(4);
+  const lines = await page.evaluate(() => $('tex-loop').dataset.tex!.split('\n'));
+  expect(lines[1]).toBe('\\hphantom{G_{yr}(s)}=\\dfrac{2}{s}');
+  expect(lines[3]).toBe('\\hphantom{G_{yr}(s)}=\\dfrac{2}{s + 2}');
+  await expect(page.locator('#loopNote')).toContainText(
+    await page.evaluate(() =>
+      T(
+        'Each rational function is written first as it is built, with common factors of the numerator and the denominator kept; where there are such factors, the line below it gives the reduced form.',
+      ),
+    ),
+  );
+  // without the cancellation, one line each again
+  await page.evaluate(() => {
+    S.Ki = 3;
+    update();
+    scheduleFormulas();
+  });
+  await expect(formulas(page)).toHaveCount(2);
+});
+
 test('loop transfer functions: the bottom edge scales the formulas, kept apart from the transfer functions panel', async ({
   page,
 }) => {
