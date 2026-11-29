@@ -8,6 +8,7 @@ import { S, defaults, ghosts } from './11-state.ts';
 import { isCompMethod } from './25-compensator.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { QUIZ_KINDS } from './32-quiz.ts';
+import { DESIGN_KINDS } from './34-design-task.ts';
 import { $ } from './40-dom.ts';
 import {
   PLOT_VIEWS,
@@ -186,6 +187,8 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   if (S.ex.kind !== 'bode') S.ex.kind = 'step';
   S.quiz.n = Math.max(1, Math.floor(S.quiz.n));
   if (!(QUIZ_KINDS as readonly string[]).includes(S.quiz.kind)) S.quiz.kind = 'margins';
+  S.task.n = Math.max(1, Math.floor(S.task.n));
+  if (!(DESIGN_KINDS as readonly string[]).includes(S.task.kind)) S.task.kind = 'time';
   try {
     S.cNum = parsePoly(S.cNumStr);
     S.cDen = parsePoly(S.cDenStr);

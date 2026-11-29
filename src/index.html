@@ -186,6 +186,21 @@ window.MathJax = {
       <div class="poles" id="qzOut"></div>
     </div>
 
+    <!-- Design tasks (88-design-task-card.ts): a plant and specifications; the student's controller graded -->
+    <div class="card">
+      <h2 id="dtTitle"><span data-i18n>Design tasks</span><span class="card-sub" data-k="time" data-i18n>Specifications of the step response</span><span class="card-sub" data-k="margins" data-i18n>Stability margins and settling time</span></h2>
+      <!-- the kind of task, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <select id="dtKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="time" data-i18n>Specifications of the step response</option><option value="margins" data-i18n>Stability margins and settling time</option></select>
+      <div class="tune-grid">
+        <label for="dtN" data-i18n>Exercise number</label><input type="number" id="dtN" step="1" min="1">
+      </div>
+      <p class="hint" id="dtHint"></p>
+      <div class="ex"><button class="chip" id="dtNew" data-i18n>New exercise</button></div>
+      <div class="qz-task" id="dtTask"></div>
+      <div class="ex"><button class="chip" id="dtStart" data-i18n>Set up the task</button><button class="chip" id="dtGrade" data-i18n>Grade</button><button class="chip" id="dtExample" data-i18n>Show an example design</button></div>
+      <div class="poles" id="dtOut"></div>
+    </div>
+
     <div class="card">
       <h2 data-i18n>Save and load</h2>
       <div class="tune-grid">

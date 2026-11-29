@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.108.0 (2026-11-29)
+- Design tasks (menu Exercises): a plant and specifications made from the exercise number, either specifications of the step response (overshoot, settling time, steady-state error) or stability margins and settling time. "Set up the task" sets the plant, the reference, the simulation time and the specifications; any controller may be designed, and "Grade" checks each specification. Every task is made so that a reference design (PID or PI from the IMC rule) meets it; "Show an example design" sets it.
+
 ## v1.107.0 (2026-11-29)
 - Self-check exercises: "Show the steps" shows the solution of the problem one step at a time with its numbers (then "Next step"), for every kind: reading the margins, building the Routh table, the root-locus rules, the error constants, the second-order formulas, counting the encirclements, and reading ζ and ωn from the poles. After the last step the plant can be used.
 

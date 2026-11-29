@@ -254,3 +254,53 @@ test('self-check exercises: the steps of the solution are shown one at a time', 
   await expect(steps).toHaveCount(0);
   await expect(btn).toBeEnabled();
 });
+
+test('design tasks: set up, graded, an example design passes, and a changed plant is refused', async ({ page }) => {
+  await openExercise(page, 'margins', 'task');
+  await expect(page.locator('.side > .card[data-card=task]')).toBeVisible();
+  await expect(page.locator('#dtTask mjx-container').first()).toBeVisible();
+  await expect(page.locator('#dtTask li')).toHaveCount(3);
+  const msg = (k: string) => page.evaluate(k => T(k), k);
+  const refused = await msg(
+    'The plant, the reference or the simulation time is not that of the task: press "Set up the task" first (the controller may then be changed freely).',
+  );
+  // grading before the task is set up is refused
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut')).toContainText(refused);
+  // set up: the plant, the step reference, the simulation time and the specifications of the task
+  await page.click('#dtStart');
+  const t = await page.evaluate(() => designTask(S.task.kind, S.task.n)!);
+  expect(
+    await page.evaluate(() => [
+      S.plant,
+      [...S.cDen],
+      S.L,
+      S.Tsim,
+      S.refType,
+      S.mode,
+      S.spec.pm.on,
+      S.spec.pm.v,
+      S.spec.os.on,
+    ]),
+  ).toEqual(['custom', t.den, t.L, t.Tsim, 'step', 'PI', true, t.specs.pm, false]);
+  // the example design passes
+  await page.click('#dtExample');
+  expect(await page.evaluate(() => [S.Kp, S.Ki])).toEqual([t.ref.Kp, t.ref.Ki]);
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut')).toContainText(await msg('Passed: every specification is met.'));
+  // a weak controller does not
+  await page.evaluate(() => {
+    S.Kp = 0.05;
+    S.Ki = 0.001;
+    update();
+  });
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut')).not.toContainText(await msg('Passed: every specification is met.'));
+  // another plant is refused
+  await openCard(page, 'plant');
+  await page.selectOption('#plant', 'first');
+  await openExercise(page, 'margins', 'task');
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut')).toContainText(refused);
+  expect(await page.evaluate(() => S.task)).toEqual({ n: 1, kind: 'margins' });
+});

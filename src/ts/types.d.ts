@@ -133,6 +133,8 @@ interface State {
   ex: { n: number; kind: 'step' | 'bode' };
   /** the self-check exercise: its kind and number */
   quiz: { n: number; kind: 'margins' | 'routh' | 'locus' | 'sse' | 'second' | 'nyquist' | 'poles' };
+  /** design task: its number and kind (specifications of the step response, or stability margins) */
+  task: { n: number; kind: 'time' | 'margins' };
   sweep: { on: boolean; p: NumKey; vals: number[] };
   /** frequency range of the Bode plot set by hand [rad/s]; sig: what the automatic range depended on then */
   wr: { on: boolean; lo: number; hi: number; sig: string };

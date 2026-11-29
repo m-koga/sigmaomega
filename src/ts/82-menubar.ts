@@ -5,8 +5,8 @@
    - File, System setup, Analysis & design: the card shown in the settings panel (one at a time, setSideCard); below
      the cards, Analysis & design also shows or hides the panels of the Routh–Hurwitz test and the steady-state error
      (.tab buttons like those of "Plots to show", placed in its list in src/index.html)
-   - Exercises: the kinds of the two exercise cards under their names; choosing one sets the kind (the hidden selects
-     #exKind and #qzKind) and shows its card
+   - Exercises: the kinds of the three exercise cards under their names; choosing one sets the kind (the hidden selects
+     #exKind, #qzKind and #dtKind) and shows its card
    - Plots to show: several panels at a time; the list stays open while they are chosen (its items, the .tab buttons,
      are handled with the panels in 79-layout.ts)
    - View settings: under the headings Plot arrangement and Metrics display, one choice each, kept in the hidden
@@ -113,6 +113,7 @@ CARD_GROUPS.forEach(g => {
 const EXER_CARDS: [card: string, sel: string][] = [
   ['ex', 'exKind'],
   ['quiz', 'qzKind'],
+  ['task', 'dtKind'],
 ];
 function exerciseMenu() {
   const btn = $('smenuBtn-exer'),

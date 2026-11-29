@@ -34,7 +34,7 @@ All menus sit in the menu bar in the order below. The menu bar is a dark band; e
 | Plots to show | Block diagram, Time response, Transfer functions, Loop transfer functions, Poles and zeros, Bode plot, Nyquist plot, Nichols chart, Pole-zero map, All | Shows or hides plot panels (several at once; the list stays open; the last panel cannot be hidden); All shows these nine |
 | System setup | Plant P(s), Controller C(s), Reference/disturbance/noise, Actuator saturation | Shows that card in the settings panel |
 | Analysis & design | Design specifications, Auto-tuning (tuning rules), Lead and lag compensator design, Parameter sweep; below a separator, Routh–Hurwitz test, Steady-state error | A card: shows it in the settings panel. The last two show or hide their panels like the items of Plots to show (checked when shown; the list stays open) |
-| Exercises | Under "Estimation exercise": Step response, Bode plot; under "Self-check exercises": Stability margins from the Bode plot, Routh table, Construction rules of the root locus, Steady-state error, Transient response of a second-order system, Nyquist stability criterion, Poles and step responses | Shows that exercise card with that kind of exercise (the kind is named after the card's heading; the chosen kind is checked) |
+| Exercises | Under "Estimation exercise": Step response, Bode plot; under "Self-check exercises": Stability margins from the Bode plot, Routh table, Construction rules of the root locus, Steady-state error, Transient response of a second-order system, Nyquist stability criterion, Poles and step responses; under "Design tasks": Specifications of the step response, Stability margins and settling time | Shows that exercise card with that kind of exercise (the kind is named after the card's heading; the chosen kind is checked) |
 | View settings | Under "Plot arrangement": 1 column, 2 columns, 1 row, Free (drag ⠿), Rows (drag ⠿); under "Metrics display": Cards, Table | Changes how the plot panels are arranged, or how the response metrics are shown (the chosen item of each is checked) |
 | Help (button at the right end) | — | Opens the user manual in a dialog: a list of its eleven sections (one of them walks through the four exercises step by step, with screenshots of the plots and tables it describes, of the screen in the language of the page); figures and tables are numbered by section (Fig. 8.1, Table 2.1) with captions, and a reference in the text scrolls to its figure or table beside the text (above it on phones), written in every language of the page (src/help/<lang>.html); × , Esc or a click beside it closes it. On phones the button shows only its icon |
 
@@ -140,7 +140,7 @@ Holding the current response in the "Compare & reset" card overlays it as a gray
 
 ## 5. Design support
 
-Four cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators and sweep parameters. The "Exercises" menu shows two cards, the estimation exercise and the self-check exercises, with the kind of exercise chosen in the menu.
+Four cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators and sweep parameters. The "Exercises" menu shows three cards, the estimation exercise, the self-check exercises and the design tasks, with the kind of exercise chosen in the menu.
 
 ### 5.1 Design specifications
 
@@ -212,6 +212,12 @@ Problems made from the exercise number (the same number always gives the same pr
 | Poles and step responses | The poles of one of four different systems ωn²/(s² + 2ζωn s + ωn²) from ζ ∈ {0.15, 0.4, 0.7, 1.5}, ωn ∈ {1, 3}, drawn in the same range for every exercise, and the four unit step responses numbered 1–4 | The number of its response (exact) |
 
 "Check" marks each entry ✓/✗ with the count; "Show the steps" shows the solution one step at a time with the numbers of the problem (the button then reads "Next step"; the steps follow the language of the page and are cleared with another exercise); "Show the answer" gives every value, after which (or after the last step) "Use this plant" sets the loop as the plant (custom transfer function, P control with K_P = 1, or the K of the Routh problem). The kind and the number are kept with the scenario.
+
+### 5.7 Design tasks
+
+The exercise number gives a plant and specifications (the same number, the same task): the plant is K e^(−Ls)/(Ts+1), K/((T1 s+1)(T2 s+1)) or K/((T1 s+1)(T2 s+1)(T3 s+1)) (K = 1–3, T = T1 = 1–5 s, L = 10–50 % of T, T2 = T1/(2–5), T3 = T2/(1.5–3.5)) with a simulation time of about 8 times the sum of its time constants and dead time (10, 20, 30, 50, 100 or 200 s). A reference design is made with the IMC rule (PID for "Specifications of the step response", PI for "Stability margins and settling time", gains to 2 significant digits) and simulated; the specifications are set from it with room to spare: maximum overshoot ≤ 1.3 × its overshoot + 2 % (at least 5 %), settling time ≤ 1.3 × its settling time and steady-state error ≤ 0.01; or phase margin ≥ its margin − 5° (multiples of 5°, at least 30°), gain margin ≥ its margin − 2 dB (whole dB, at least 3 dB) and settling time ≤ 1.5 × its settling time (limits rounded so that they are easy to read). A plant is kept only if the reference design passes the grading below; otherwise another is drawn.
+
+"Set up the task" sets the plant (entered transfer function), a unit step reference without two-degree-of-freedom weights, saturation, disturbance or noise, the simulation time, the specifications (only those of the task on, shown on the plots) and the controller of the kind with K_P = 1, K_I = K_D = 0. The student may then change the controller freely. "Grade" refuses when the plant, the reference or the simulation time is not that of the task; otherwise it marks each specification ✓/✗ with the measured value, from the same evaluation as the card "Design specifications" (a closed loop that is not stable fails every specification), and says whether all are met. "Show an example design" sets up the task with the reference controller. The kind and the number are kept with the scenario.
 
 ## 6. Files
 
@@ -350,7 +356,7 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `src/index.html`, `src/style.css`, `src/i18n.json` | Page template, stylesheet, translation dictionary |
 | `01-changelog` to `04-parser`, `09-physical-models` | Basics: change log, translation, complex numbers and polynomials, transfer-function parser; the plants that are physical models (their parameters and transfer functions, added to the tables of `10-definitions`) |
 | `10-definitions`, `11-state` | Model: definitions of plants, controllers, references, parameters and specifications; the settings, what follows from them, and the last results |
-| `15-frequency` to `33-quiz-steps` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, the problems of the self-check exercises (and the second-order step response) and the steps of their solutions, auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
+| `15-frequency` to `34-design-task` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, the problems of the self-check exercises (and the second-order step response) and the steps of their solutions, the design tasks and their reference designs, auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
 | `40-dom`, `41-view` | Page basics: elements, files, messages and translation of the page; view state (layout and its defaults `defaultLayout()`, shown plots, zoomed views, colours) |
 | `45-plot` to `65-nyquist-map` | Showing: the plots (one file each) and the pole-zero map, the block diagram, the contents of the panels and formulas, `update()` and `redraw()` (with `AFTER_UPDATE` and `DRAW_HOOKS`, where the files after it add what they draw: the tabs of the second-order approximation, the modes and the contour mapping) |
 | `70-controls` to `74-settings-panel`, `75-zoom`, `76-export` | Settings panel and its events (controller input, estimation exercise, design controls); interaction with the plots (zoom, pole-zero map, plot options); export |
@@ -362,6 +368,7 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `85-language` | Switching the language |
 | `86-nyquist-map-controls` | Following the Nyquist contour: the slider and the play button |
 | `87-quiz-card` | Self-check exercises card |
+| `88-design-task-card` | Design tasks card |
 | `99-init` | Start-up |
 
 ### 11.2 From build to release

@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.108.0',
+    d: '2026-11-29',
+    en: [
+      'Design tasks (menu Exercises): a plant and specifications made from the exercise number, either specifications of the step response (overshoot, settling time, steady-state error) or stability margins and settling time. "Set up the task" sets the plant, the reference, the simulation time and the specifications; any controller may be designed, and "Grade" checks each specification. Every task is made so that a reference design (PID or PI from the IMC rule) meets it; "Show an example design" sets it.',
+    ],
+    ja: [
+      '設計課題（メニュー「演習」）：演習の番号から制御対象と仕様を作る。種類はステップ応答の仕様（行き過ぎ量・整定時間・定常偏差）、または安定余裕と整定時間。「課題を設定」で制御対象・目標値・シミュレーション時間・仕様を設定し、どの制御器で設計してもよい。「採点」で各仕様を判定する。どの課題も参考設計（IMC 則による PID または PI）が満たすように作ってあり、「設計例を表示」でその制御器を設定する。',
+    ],
+  },
+  {
     v: '1.107.0',
     d: '2026-11-29',
     en: [

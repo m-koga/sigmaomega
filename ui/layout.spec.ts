@@ -106,6 +106,10 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
       'second',
       'nyquist',
       'poles',
+      'vb-ddsep',
+      'vb-ddhead',
+      'time',
+      'margins',
     ],
   );
   await expect(list.locator('.vb-ddhead').first()).toHaveText(await page.evaluate(() => T('Estimation exercise')));

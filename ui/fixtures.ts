@@ -104,10 +104,11 @@ async function openCard(page: Page, k: string) {
   await page.click(`#smenuList-${g} .vb-opt[data-card=${k}]`);
 }
 
-// Shows an exercise card with the kind `v` of exercise, chosen in the menu "Exercises"
-async function openExercise(page: Page, v: string) {
+// Shows an exercise card with the kind `v` of exercise, chosen in the menu "Exercises" (card: the card, when two
+// cards have a kind of that name)
+async function openExercise(page: Page, v: string, card?: string) {
   await page.click('#smenuBtn-exer');
-  await page.click(`#smenuList-exer .vb-opt[data-v=${v}]`);
+  await page.click(`#smenuList-exer .vb-opt${card ? `[data-card=${card}]` : ''}[data-v=${v}]`);
 }
 
 const expect = base.expect;

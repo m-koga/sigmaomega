@@ -44,6 +44,7 @@ export function defaults() {
   S.comp = { method: 'lead', pm: 50, kc: 2, theta: 5, wc: null, zeta: 0.5, wn: 2 };
   S.ex = { n: 1, kind: 'step' };
   S.quiz = { n: 1, kind: 'margins' };
+  S.task = { n: 1, kind: 'time' };
   S.sweep = { on: false, p: 'Kp', vals: [1, 2, 4, 8] };
   S.wr = { on: false, lo: 0.01, hi: 100, sig: '' };
 }

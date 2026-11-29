@@ -75,6 +75,16 @@ interface ElementById {
   "divBanner": HTMLDivElement;
   "dOn": HTMLInputElement;
   "dOnMeas": HTMLInputElement;
+  "dtExample": HTMLButtonElement;
+  "dtGrade": HTMLButtonElement;
+  "dtHint": HTMLParagraphElement;
+  "dtKind": HTMLSelectElement;
+  "dtN": HTMLInputElement;
+  "dtNew": HTMLButtonElement;
+  "dtOut": HTMLDivElement;
+  "dtStart": HTMLButtonElement;
+  "dtTask": HTMLDivElement;
+  "dtTitle": HTMLHeadingElement;
   "exCheck": HTMLButtonElement;
   "exHint": HTMLParagraphElement;
   "exK": HTMLInputElement;
