@@ -8,43 +8,92 @@ SigmaOmega is a browser-based simulator for feedback control systems. Its name c
 
 ## Features
 
-- A dark menu bar under the header holds every menu (File, Plots to show, System setup, Analysis & design, Exercises, View settings), each with a line icon; the open menu and the one whose card is shown are underlined in red; the settings panel below it shows one card at a time, chosen from the menus File, System setup, Analysis & design and Exercises (which lists the kinds of the three exercise cards), can be widened by dragging its right edge or to half the window (⇔), and can be folded into a narrow strip (≪); the plot arrangement and the display of the metrics (cards or a table) are chosen in View settings; on smartphones a bottom bar switches between the settings and the plots
-- A user manual in the app: Help at the right end of the menu bar opens it (eleven sections with a contents list, among them a step-by-step walkthrough of the four exercises with screenshots, in every language of the page)
+### System setup
 
-- Plant: six presets, five physical models (mass–spring–damper, RLC circuit, DC motor speed and angle, two water tanks in series; parameters in physical units, the model shown in the card with a figure, its equations and its transfer function in the physical parameters), or enter any transfer function (including dead time)
-- Controller: P / PI / PD / PID, lead, lag, and lead-lag compensators, or enter any transfer function
-- Response of the plant alone to the reference (open loop) overlaid on the time response, or shown by itself (no reference and no feedback loop) with its own metrics
-- Reference: step, ramp, parabola, trapezoid, pulse, square wave, sine wave, impulse (with its peak, the area ∫y dt and its theory A·T(0))
-- Disturbance, measurement noise, and actuator saturation (with anti-windup)
-- Time response with response metrics, Bode plot (gain and phase margins; frequency range automatic or set by hand, back to automatic when the poles, zeros, dead time or simulation time change), Nyquist plot (with the Nyquist criterion: P, N counted from the crossings of the real axis to the left of −1, and Z = N + P), and pole-zero map (closed-loop pole list)
-- Learning aids under the time response: the second-order approximation by the dominant poles (the textbook formulas of the overshoot, peak time, settling time and rise time beside the simulation, whether the approximation holds, and its response drawn), and the modes: y(t) written as the sum of the terms of the poles of Y(s) = Gyr(s)R(s) (partial fractions), each with its time constant, as formulas and as curves
-- Nichols chart of L(jω) with the M contours of the closed loop and the critical point
-- Bode asymptotes of L (straight-line approximations of the gain and the phase, with the break frequencies, and optionally the line of each factor whose sum they are) on the plot, and a table of the break frequencies, slopes, the gap to the true gain and the change of phase
-- Root locus (loop gain multiplied by k): values on hover, click to apply the gain, stable range of k, optional ζ/ωn grid, and optional construction rules (real-axis segments, asymptotes, breakaway and break-in points, imaginary-axis crossings, departure and arrival angles) drawn on the map and listed with their values
-- Drag a pole or zero of the plant on the pole-zero map to move it (a complex pair together): the plant becomes a transfer function with the new factors, its gain at s = 0 kept, and every plot follows
-- Following the Nyquist contour: a point moves along the contour in the s-plane (slider or play) while its image L(s) and the arrow from −1 move on the Nyquist plot; the clockwise turns of the arrow add up to N
-- Disturbance response: Bode plots of Gyd = P/(1+L) and Gyr = Cr P/(1+L), peak disturbance gain, maximum deviation and recovery time; 2-DOF PID with set-point weights b and c (the block diagram switches to the form u = Cr(s) r − C(s) y; it shows the saturation, the disturbance d and the noise n only while they are used, and gets shorter without them)
-- Export: save the data of each plot as CSV (time response with the sweep, frequency responses of L, P, C, S, T, Gyd, Gyr, Nyquist, Nichols, poles and zeros, the coefficients of the transfer functions P, C and of the loop, which can also be copied as MATLAB or python-control code) and each plot as a PNG image
-- Scenarios: save all settings with a name and a task note in the browser or to a .json file, copy them as text or a link for students, load them back, optionally together with the layout; example exercises included
-- Sensitivity S(jω) and complementary sensitivity T(jω) on the Bode plot, peak sensitivity Ms, peak Mt, closed-loop bandwidth, the 1/Ms circle on the Nyquist plot, and Ms as a design specification
-- Parameter sweep: overlay responses for up to 8 values of a plant or controller parameter on all plots, with a table of overshoot, settling time, margins, stability and specification checks
-- Lead, lag and lead-lag compensator design from a target phase margin by the classical frequency-response steps (each step with its values, the margin reached, applied with one click)
-- Lead compensator design on the root locus: from the damping ratio ζ and the natural frequency ωn of the dominant poles to place, the angle condition, the bisector method and the magnitude condition step by step, with the closed-loop poles reached (a warning when they are not dominant)
-- Exercises (menu "Exercises", which chooses the kind of exercise and shows its card) — estimation exercise: estimate K, T and L of a hidden first-order lag + dead time plant from its step response, or the parameters of one of three hidden plants (two first-order lags, first-order lag + dead time, second-order system) from its Bode plot (the same exercise number gives the same plant), checked within 10 %, with the answer and "Use this plant"
-- Exercises — self-check exercises, made from an exercise number: read the stability margins from the Bode plot of a hidden loop, fill in the first column of a Routh table with its sign changes and the limit of K, apply the construction rules of a root locus (asymptotes, breakaway points, imaginary-axis crossing), find the system type and steady-state errors, the overshoot, peak time and settling time of a second-order system, apply the Nyquist criterion (P, N, Z) to a drawn Nyquist plot, and match poles to one of four step responses; the steps of each solution shown one at a time with its numbers; design tasks (a plant and specifications that a reference IMC design is known to meet: the student's controller graded against each specification, with an example design); each answer checked, the answers shown, the loop used as the plant
-- PID auto-tuning by tuning rules (Ziegler–Nichols step response and ultimate sensitivity, CHR, IMC): shows the identified model and the gains, applied with one click
-- Design specifications (overshoot, settling time, rise time, steady-state error, phase margin, gain margin, damping ratio ζ) with ✓/✗ checks, limits drawn on the plots, the design region on the pole-zero map, and the range of k on the root locus that meets the pole specifications
-- The block diagram is a panel like the plots: on top across the whole width in the preset layouts, anywhere in the free arrangement (plots to its left or right, its width set by the column boundary); its bottom edge changes its height, and the diagram is never wider than its area
-- Every panel (the plots, the block diagram and the transfer functions) has a × at the right end of its title that hides it, like its item in "Plots to show"; the last panel shown cannot be hidden
-- The transfer functions C(s) and P(s) are a panel like the plots (shown at first beside the time response); drag its bottom edge to change its height, and the formulas are scaled to fit (no wider than the panel; shown smaller by themselves while the panel is too narrow for the chosen size)
-- The loop transfer functions L(s), S(s), T(s), G_yr(s) and G_yd(s) are a panel of their own ("Loop transfer functions" in "Plots to show"): its buttons choose which are shown, each as its definition and as a rational function with the numbers substituted (the dead time kept as e^(−Ls), common factors kept, and the reduced form on a second line when there are any); the bottom edge scales the formulas like those of the transfer functions panel, with a size of its own
-- The poles and zeros of P(s), C(s), L(s), S(s), T(s), G_yr(s) and G_yd(s) in a panel of their own ("Poles and zeros" in "Plots to show"): its buttons choose the transfer functions, and a table lists their poles and zeros side by side (poles in the right half-plane in red; with a dead time the closed-loop poles from the third-order Padé approximation)
-- The Routh–Hurwitz stability test in a panel of its own ("Routh–Hurwitz test" in "Analysis & design"): the characteristic equation and its Routh table (ε for a zero first entry, the auxiliary polynomial for a row of zeros), the number of sign changes and the verdict, and the stable range of the gain factor k (and of K_P with P control) derived from the first column as functions of k, compared with the root locus
-- The system type and steady-state error in a panel of its own ("Steady-state error" in "Analysis & design"): the type of L(s) and the error constants K_p, K_v, K_a, and the steady-state errors to a step, ramp and parabola of the reference and to a step disturbance, beside the simulation (with set-point weights, from 1 − G_yr(s))
-- Arrange the panels in rows, each row with its own number of panels side by side (layout "Rows": for example the block diagram alone, then two plots, then three; the panels of a row as tall as the tallest): drag ⠿ into another row or a new row, and drag the boundary between two panels of a row to change their widths
-- Choose the plots to show in a drop-down list (a check for each, several at a time) and show them side by side in 1 column, 2 columns or 1 row, or arrange them freely: drag the ⠿ handle of a plot (or use the arrow keys) to move it within a column, to another column or into a new column, and drag the boundary between columns to change their widths (remembered in the browser); drag the bottom edge of a plot area to change its height, with all its plots scaled by the same ratio; zoom and pan every plot (wheel, drag, double-click to reset)
-- Resize and show/hide display areas (saved in the browser)
-- Multilingual: Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian (switch at the top right; follows the browser language on first visit, English if not supported; the choice is saved in the browser)
+- **Plant**: six presets, five physical models (mass–spring–damper, RLC circuit, DC motor speed and angle, two water tanks in series; parameters in physical units, the model shown in the card with a figure, its equations and its transfer function in the physical parameters), or any transfer function entered by hand (including dead time)
+- **Controller**: P / PI / PD / PID, lead, lag and lead-lag compensators, or any transfer function entered by hand; 2-DOF PID with set-point weights b and c (the block diagram switches to the form u = Cr(s) r − C(s) y)
+- **Reference**: step, ramp, parabola, trapezoid, pulse, square wave, sine wave, impulse (with its peak, the area ∫y dt and its theory A·T(0))
+- **Disturbance, measurement noise and actuator saturation** (with anti-windup); the block diagram shows the saturation, the disturbance d and the noise n only while they are used, and gets shorter without them
+- **Moving poles and zeros**: drag a pole or zero of the plant on the pole-zero map (a complex pair together); the plant becomes a transfer function with the new factors, its gain at s = 0 kept, and every plot follows
+
+### Time response
+
+- Output, reference and control input with the response metrics
+- The response of the plant alone to the reference (open loop), overlaid on the time response or shown by itself (no reference and no feedback loop) with its own metrics
+- Disturbance response: peak disturbance gain, maximum deviation and recovery time
+- Learning aids under the time response:
+  - the second-order approximation by the dominant poles: the textbook formulas of the overshoot, peak time, settling time and rise time beside the simulation, whether the approximation holds, and its response drawn
+  - the modes: y(t) written as the sum of the terms of the poles of Y(s) = Gyr(s)R(s) (partial fractions), each with its time constant, as formulas and as curves
+
+### Frequency response
+
+- **Bode plot**: gain and phase margins; the frequency range automatic or set by hand (back to automatic when the poles, zeros, dead time or simulation time change)
+  - sensitivity S(jω) and complementary sensitivity T(jω), peak sensitivity Ms, peak Mt and closed-loop bandwidth
+  - Gyd = P/(1+L) and Gyr = Cr P/(1+L)
+  - asymptotes of L: straight-line approximations of the gain and the phase with the break frequencies, optionally the line of each factor whose sum they are, and a table of the break frequencies, slopes, the gap to the true gain and the change of phase
+- **Nyquist plot**: the Nyquist criterion (P, N counted from the crossings of the real axis to the left of −1, and Z = N + P) and the 1/Ms circle
+  - following the Nyquist contour: a point moves along the contour in the s-plane (slider or play) while its image L(s) and the arrow from −1 move on the Nyquist plot; the clockwise turns of the arrow add up to N
+- **Nichols chart** of L(jω) with the M contours of the closed loop and the critical point
+
+### Poles, root locus and stability
+
+- **Pole-zero map** with the list of closed-loop poles
+- **Root locus** (loop gain multiplied by k): values on hover, click to apply the gain, the stable range of k, an optional ζ/ωn grid, and optional construction rules (real-axis segments, asymptotes, breakaway and break-in points, imaginary-axis crossings, departure and arrival angles) drawn on the map and listed with their values
+- **Routh–Hurwitz stability test** ("Routh–Hurwitz test" in "Analysis & design"): the characteristic equation and its Routh table (ε for a zero first entry, the auxiliary polynomial for a row of zeros), the number of sign changes and the verdict, and the stable range of the gain factor k (and of K_P with P control) derived from the first column as functions of k, compared with the root locus
+- **System type and steady-state error** ("Steady-state error" in "Analysis & design"): the type of L(s), the error constants K_p, K_v, K_a, and the steady-state errors to a step, ramp and parabola of the reference and to a step disturbance, beside the simulation (with set-point weights, from 1 − G_yr(s))
+
+### Transfer functions
+
+- **Transfer functions P(s) and C(s)** in a panel (shown at first beside the time response); dragging its bottom edge changes its height, and the formulas are scaled to fit (no wider than the panel; shown smaller by themselves while the panel is too narrow for the chosen size)
+- **Loop transfer functions** L(s), S(s), T(s), G_yr(s) and G_yd(s) in a panel of their own ("Loop transfer functions" in "Plots to show"): its buttons choose which are shown, each as its definition and as a rational function with the numbers substituted (the dead time kept as e^(−Ls), common factors kept, and the reduced form on a second line when there are any); its bottom edge scales the formulas, with a size of its own
+- **Poles and zeros** of P(s), C(s), L(s), S(s), T(s), G_yr(s) and G_yd(s) in a panel of their own ("Poles and zeros" in "Plots to show"): its buttons choose the transfer functions, and a table lists their poles and zeros side by side (poles in the right half-plane in red; with a dead time, the closed-loop poles from the third-order Padé approximation)
+
+### Analysis and design
+
+- **Design specifications** (overshoot, settling time, rise time, steady-state error, phase margin, gain margin, damping ratio ζ, Ms) with ✓/✗ checks, the limits drawn on the plots, the design region on the pole-zero map, and the range of k on the root locus that meets the pole specifications
+- **PID auto-tuning** by tuning rules (Ziegler–Nichols step response and ultimate sensitivity, CHR, IMC): shows the identified model and the gains, applied with one click
+- **Lead, lag and lead-lag compensator design** from a target phase margin by the classical frequency-response steps (each step with its values, the margin reached, applied with one click)
+- **Lead compensator design on the root locus**: from the damping ratio ζ and the natural frequency ωn of the dominant poles to place, the angle condition, the bisector method and the magnitude condition step by step, with the closed-loop poles reached (a warning when they are not dominant)
+- **Parameter sweep**: responses for up to 8 values of a plant or controller parameter overlaid on all plots, with a table of overshoot, settling time, margins, stability and specification checks
+
+### Exercises
+
+The menu "Exercises" chooses the kind of exercise and shows its card. Every exercise is made from an exercise number (the same number gives the same problem).
+
+- **Estimation exercise**: estimate K, T and L of a hidden first-order lag + dead time plant from its step response, or the parameters of one of three hidden plants (two first-order lags, first-order lag + dead time, second-order system) from its Bode plot; checked within 10 %, with the answer and "Use this plant"
+- **Self-check exercises**:
+  - read the stability margins from the Bode plot of a hidden loop
+  - fill in the first column of a Routh table with its sign changes and the limit of K
+  - apply the construction rules of a root locus (asymptotes, breakaway points, imaginary-axis crossing)
+  - find the system type and the steady-state errors
+  - find the overshoot, peak time and settling time of a second-order system
+  - apply the Nyquist criterion (P, N, Z) to a drawn Nyquist plot
+  - match poles to one of four step responses
+  - each answer checked, the answers shown, the steps of the solution shown one at a time with its numbers, and the loop used as the plant
+- **Design tasks**: a plant and specifications that a reference IMC design is known to meet; the student's controller is graded against each specification, with an example design
+
+### Files and export
+
+- **Export**: the data of each plot as CSV (time response with the sweep; frequency responses of L, P, C, S, T, Gyd, Gyr; Nyquist; Nichols; poles and zeros; the coefficients of the transfer functions P, C and of the loop, which can also be copied as MATLAB or python-control code) and each plot as a PNG image
+- **Scenarios**: all settings saved with a name and a task note in the browser or to a .json file, copied as text or a link for students, and loaded back, optionally together with the layout; example exercises included
+
+### Screen and layout
+
+- **Menu bar**: a dark bar under the header holds every menu (File, Plots to show, System setup, Analysis & design, Exercises, View settings), each with a line icon; the open menu and the one whose card is shown are underlined in red
+- **Settings panel**: one card at a time, chosen from the menus File, System setup, Analysis & design and Exercises; it can be widened by dragging its right edge or to half the window (⇔), and folded into a narrow strip (≪)
+- **Panels**: the plots, the block diagram and the formula panels are chosen in a drop-down list (a check for each, several at a time); each has a × at the right end of its title that hides it, like its item in "Plots to show" (the last panel shown cannot be hidden)
+- **Arrangement** (View settings):
+  - 1 column, 2 columns or 1 row
+  - free: drag the ⠿ handle of a panel (or use the arrow keys) to move it within a column, to another column or into a new column, and drag the boundary between columns to change their widths
+  - rows: each row with its own number of panels side by side (for example the block diagram alone, then two plots, then three; the panels of a row as tall as the tallest); drag ⠿ into another row or a new row, and drag the boundary between two panels of a row to change their widths
+- **Block diagram**: a panel like the plots, on top across the whole width in the preset layouts and anywhere in the free arrangement (plots to its left or right, its width set by the column boundary); its bottom edge changes its height, and the diagram is never wider than its area
+- **Sizes**: drag the bottom edge of a plot area to change its height (all its plots scaled by the same ratio); resize and show/hide display areas; the metrics shown as cards or a table; zoom and pan every plot (wheel, drag, double-click to reset); all kept in the browser
+- **Smartphones**: a bottom bar switches between the settings and the plots
+
+### Help and languages
+
+- **User manual** in the app: Help at the right end of the menu bar opens it (eleven sections with a contents list, among them a step-by-step walkthrough of the four exercises with screenshots, in every language of the page)
+- **Multilingual**: Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian (switched at the top right; follows the browser language on first visit, English if not supported; the choice is saved in the browser)
 
 ## Usage
 
