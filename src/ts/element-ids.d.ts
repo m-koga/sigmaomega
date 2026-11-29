@@ -61,6 +61,7 @@ interface ElementById {
   "ctrl-tune": HTMLDivElement;
   "cvEx": HTMLCanvasElement;
   "cvEx2": HTMLCanvasElement;
+  "cvFT": HTMLCanvasElement;
   "cvG": HTMLCanvasElement;
   "cvN": HTMLCanvasElement;
   "cvNi": HTMLCanvasElement;
@@ -102,6 +103,8 @@ interface ElementById {
   "exTitle": HTMLHeadingElement;
   "exTL": HTMLLabelElement;
   "exUse": HTMLButtonElement;
+  "ftTable": HTMLDivElement;
+  "ftWrap": HTMLDivElement;
   "ghostInfo": HTMLDivElement;
   "helpBack": HTMLDivElement;
   "helpBody": HTMLDivElement;

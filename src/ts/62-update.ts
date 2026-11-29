@@ -77,6 +77,7 @@ const PANEL_DRAW: Record<PanelKey, (() => void) | null> = {
     if (!lastFr) return;
     drawBode(lastFr, lastFrB || lastFr);
     renderBodeAsym();
+    DRAW_HOOKS.bode?.after.forEach(f => f());
   },
   nyq: () => {
     if (!lastFr) return;

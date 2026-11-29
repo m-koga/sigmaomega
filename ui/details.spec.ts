@@ -580,7 +580,7 @@ test('every area under a plot has its tabs; each tab shows its section, remember
       await page.click(`#${a} [data-itab=${k}]`);
       await expect(page.locator(`#${a} .tsec[data-sec=${k}]`)).toBeVisible();
       for (const o of keys.filter(o => o !== k)) await expect(page.locator(`#${a} .tsec[data-sec=${o}]`)).toBeHidden();
-      if (['pzrules', 'nyqcrit', 'bodeasym', 'bodenote', 'so2', 'modes', 'nyqmap'].includes(k))
+      if (['pzrules', 'nyqcrit', 'bodeasym', 'bodenote', 'so2', 'modes', 'nyqmap', 'freqtime'].includes(k))
         expect((await boxOf(page, `#${a}`)).height).toBeGreaterThan(h);
       else expect((await boxOf(page, `#${a}`)).height).toBe(h);
     }

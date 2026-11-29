@@ -323,3 +323,35 @@ test('sine input: the reference becomes a sine at the chosen ω, its steady stat
   await page.press('#sineW', 'Enter');
   await expect.poll(() => page.evaluate(() => +((2 * Math.PI) / S.rPer).toFixed(3))).toBe(0.5);
 });
+
+test('frequency and time response: the curve of the second-order loop, this loop on it, and the table', async ({
+  page,
+}) => {
+  await togglePanel(page, 'bode');
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'second', K: 1, zeta: 0.5, wn: 1, mode: 'P', Kp: 3 });
+    buildPlant();
+    update();
+  });
+  await page.click('[data-itab=freqtime]');
+  await expect(page.locator('#cvFT')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => $('cvFT').width)).toBeGreaterThan(100);
+  const rows = page.locator('#ftTable tbody tr');
+  await expect(rows).toHaveCount(7);
+  // the overshoot from the phase margin and from the simulation (relative to the final value of y)
+  const os = await rows.nth(2).locator('td').allTextContents();
+  expect(+os[1]).toBeCloseTo(31.6, 0);
+  expect(+os[2]).toBeGreaterThan(30);
+  // a phase margin outside (0°, 90°): no comparison, a note says why
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'first', K: 1, T: 1, L: 0, mode: 'PI', Kp: 2, Ki: 1 });
+    buildPlant();
+    update();
+  });
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('#ftTable')).toContainText(
+    await page.evaluate(() =>
+      T('The phase margin is not between 0° and 90°, so there is no second-order loop to compare with.'),
+    ),
+  );
+});

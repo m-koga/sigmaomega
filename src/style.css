@@ -536,3 +536,8 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 /* the tab "Sine input" under the Bode plot (89-sine-input.ts) */
 .sine-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;margin:2px 0 6px}
 .sine-row input{width:90px}
+/* the tab "Frequency and time response" under the Bode plot (90-freq-time-tab.ts) */
+.cv-ft{width:100%;height:220px;display:block}
+.ft-table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}
+.ft-table th,.ft-table td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right}
+.ft-table th:first-child,.ft-table td:first-child{text-align:left}

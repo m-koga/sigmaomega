@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.114.0 (2026-11-29)
+- Bode plot, tab "Frequency and time response": the loop on the overshoot–phase-margin curve of the standard second-order loop ωn²/(s(s + 2ζωn)), and a table of ζ, the overshoot, the settling time and the rise time predicted from the phase margin, ωgc and ωBW beside the simulated step response (measured from the final value of y), with the products ωgc·ts and ωBW·tr.
+
 ## v1.113.0 (2026-11-29)
 - Bode plot, tab "Sine input": sets the reference to a sine at a chosen ω (with a simulation time long enough to settle) and compares the amplitude ratio and phase shift of the simulated steady state with Gyr(jω); with a sine reference the Bode plot marks its ω, Gyr(jω) (o) and the simulated steady state (×), so that the meaning of the frequency response can be seen.
 

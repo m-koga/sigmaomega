@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.114.0',
+    d: '2026-11-29',
+    en: [
+      'Bode plot, tab "Frequency and time response": the loop on the overshoot–phase-margin curve of the standard second-order loop ωn²/(s(s + 2ζωn)), and a table of ζ, the overshoot, the settling time and the rise time predicted from the phase margin, ωgc and ωBW beside the simulated step response (measured from the final value of y), with the products ωgc·ts and ωBW·tr.',
+    ],
+    ja: [
+      'ボード線図にタブ「周波数応答と時間応答」を追加。標準的な 2 次系のループ ωn²/(s(s + 2ζωn)) の行き過ぎ量–位相余裕の曲線の上にこのループを示し、位相余裕・ωgc・ωBW から予測した ζ・行き過ぎ量・整定時間・立ち上がり時間を、シミュレーションのステップ応答（y の最終値を基準に測る）と表で比べる。積 ωgc·ts と ωBW·tr も示す。',
+    ],
+  },
+  {
     v: '1.113.0',
     d: '2026-11-29',
     en: [
