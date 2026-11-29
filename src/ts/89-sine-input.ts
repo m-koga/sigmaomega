@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Sine input tab under the Bode plot: the steady-state sine of the output against Gyr(jω) ================= */
+import { T } from './02-i18n.ts';
+import { numStr } from './03-math.ts';
+import { S, lastPZ, lastSim } from './11-state.ts';
+import { sineResponse } from './35-sine-response.ts';
+import { $ } from './40-dom.ts';
+import { fmtNum, metricsHTML } from './45-plot.ts';
+import { AFTER_UPDATE, update } from './62-update.ts';
+import { buildRef } from './70-controls.ts';
+import { buildStatic } from './74-settings-panel.ts';
+
+// a gain as a ratio with its decibels
+const ratioText = (db: number) => `${numStr(10 ** (db / 20))} (${fmtNum(db, 2, ' dB')})`;
+/** The contents of the tab: the reference, the amplitude ratio and phase shift of the simulated steady state and
+ *  of Gyr(jω), and whether they can be compared (settled, long enough, nothing else acting) */
+export function renderSine() {
+  const s = sineResponse(lastSim),
+    inp = $('sineW');
+  if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
+  if (!s) {
+    $('bodeSine').innerHTML = `<p class="note">${T(
+      'With a sine reference r(t) = A sin ωt, the output of a stable closed loop settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of Gyr(jω) on the Bode plot. Choose ω and press the button to try it.',
+    )}</p>`;
+    return;
+  }
+  const m = s.measured,
+    rows: Metric[] = [
+      [T('Reference r(t)'), `${numStr(s.A)} sin ${numStr(s.w)}(t − ${numStr(S.rT0)})  (Tp = ${numStr(S.rPer)} s)`],
+      [T('Amplitude ratio |y|/A (simulation)'), m ? ratioText(m.db) : '—'],
+      [T('Phase shift of y (simulation)'), m ? fmtNum(m.ph, 1, '°') : '—'],
+      [T('|Gyr(jω)| (Bode plot)'), ratioText(s.theory.db)],
+      [T('∠Gyr(jω) (Bode plot)'), fmtNum(s.theory.ph, 1, '°')],
+    ],
+    stable = !lastPZ || lastPZ.cl.every(z => z[0] < 0),
+    notes: string[] = [];
+  if (!stable) notes.push(T('The closed loop is unstable: the output does not settle to a sine.'));
+  else if (s.short) notes.push(T('Fewer than two periods of the sine within the simulation time: lengthen it.'));
+  else if (!s.settled)
+    notes.push(
+      T(
+        'The output has not settled yet: the last period still differs from the one before. Lengthen the simulation time.',
+      ),
+    );
+  else
+    notes.push(
+      T(
+        'The output has settled to a sine of the same ω: its amplitude ratio and phase shift agree with Gyr(jω) (× and o at ω on the Bode plot).',
+      ),
+    );
+  if (s.others)
+    notes.push(T('The disturbance, the noise or the saturation also acts on the output, so it is not Gyr(jω) alone.'));
+  if (!$('bodeR').checked) notes.push(T('Turn on Gyr(jω) in the tab Curves to see the curve that the points lie on.'));
+  $('bodeSine').innerHTML = metricsHTML(rows) + notes.map(n => `<p class="note">${n}</p>`).join('');
+}
+// "Use a sine reference at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0), the simulation time
+// long enough for the slowest closed-loop pole to settle and three more periods (at least 20 points a period), and
+// the curve Gyr(jω) shown on the Bode plot
+function useSine() {
+  const w = parseFloat($('sineW').value);
+  if (!(w > 0) || !isFinite(w)) return;
+  const Tp = (2 * Math.PI) / w,
+    sigma = lastPZ && lastPZ.cl.length ? Math.min(...lastPZ.cl.map(z => Math.abs(z[0])).filter(x => x > 1e-9)) : 1,
+    need = (isFinite(sigma) && sigma > 0 ? 5 / sigma : 10) + 3 * Tp,
+    cap = (4000 / 20) * Tp,
+    nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
+  S.refType = 'sine';
+  if (!S.R) S.R = 1;
+  S.rPer = +Tp.toPrecision(6);
+  S.rT0 = 0;
+  S.Tsim = Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need));
+  $('bodeR').checked = true; // the curve Gyr(jω) that the points lie on
+  buildRef();
+  buildStatic();
+  update();
+}
+$('sineUse').onclick = useSine;
+$('sineW').onchange = () => {
+  if (S.refType === 'sine') useSine();
+};
+AFTER_UPDATE.push(renderSine);

@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.113.0',
+    d: '2026-11-29',
+    en: [
+      'Bode plot, tab "Sine input": sets the reference to a sine at a chosen ω (with a simulation time long enough to settle) and compares the amplitude ratio and phase shift of the simulated steady state with Gyr(jω); with a sine reference the Bode plot marks its ω, Gyr(jω) (o) and the simulated steady state (×), so that the meaning of the frequency response can be seen.',
+    ],
+    ja: [
+      'ボード線図にタブ「正弦波入力」を追加。目標値を選んだ ω の正弦波にし（落ち着くのに十分なシミュレーション時間にする）、シミュレーションの定常状態の振幅比と位相のずれを Gyr(jω) と比べる。目標値が正弦波のときはボード線図にその ω、Gyr(jω)（○）、シミュレーションの定常状態（×）を示し、周波数応答の意味が見えるようにした。',
+    ],
+  },
+  {
     v: '1.112.0',
     d: '2026-11-29',
     en: [

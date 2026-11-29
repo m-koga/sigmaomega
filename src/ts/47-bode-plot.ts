@@ -3,11 +3,12 @@
 /* ================= Bode plot, its margins and the straight-line approximation ================= */
 import { T, TXT_BODE_RANGE, TXT_BODE_UNSTABLE } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastPZ, lastSweep } from './11-state.ts';
+import { S, lastPZ, lastSim, lastSweep } from './11-state.ts';
 import { bodeAsymptote } from './19-bode-asymptote.ts';
 import type { BodeAsymptote } from './19-bode-asymptote.ts';
 import { evalSpecs, specIcon, specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';
+import { sineResponse } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { fmtNum, metricsHTML, niceTicks, plot, stretch } from './45-plot.ts';
@@ -126,6 +127,9 @@ export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
     if (fr.wgc) vl.push({ v: fr.wgc, color: COLORS.output, label: 'ωgc' });
     if (fr.wpc) vl.push({ v: fr.wpc, color: COLORS.alert, label: 'ωpc' });
   }
+  // with a sine reference: its frequency, the point of Gyr(jω) (o) and the steady state of the simulation (×)
+  const sine = sineMarks(frB);
+  if (sine) vl.push(sine.line);
   const sw = showL ? sweepSeries(r => ({ x: (r.frB || r.fr).W, y: (r.frB || r.fr).mag })) : [],
     swp = showL ? sweepSeries(r => ({ x: (r.frB || r.fr).W, y: (r.frB || r.fr).ph })) : [],
     runs = showL ? (lastSweep || []).map(r => r.frB || r.fr) : [];
@@ -151,7 +155,7 @@ export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
   plot($('cvG'), {
     ...common,
     series: [...sw, ...A.parts('gain'), ...curves('mag'), ...A.gain],
-    points: A.gainPts,
+    points: [...A.gainPts, ...(sine?.gain ?? [])],
     ymin: gmin,
     ymax: gmax,
     ylabel: T('Gain [dB]'),
@@ -166,7 +170,7 @@ export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
   plot($('cvPh'), {
     ...common,
     series: [...swp, ...A.parts('ph'), ...curves('ph'), ...A.phase],
-    points: A.phasePts,
+    points: [...A.phasePts, ...(sine?.phase ?? [])],
     ymin: pmin,
     ymax: pmax,
     ylabel: T('Phase [deg]'),
@@ -181,6 +185,28 @@ export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
   $('bodeNote').innerHTML = bodeNoteHTML(fr);
 }
 
+// The marks of a sine reference on the Bode plot: a vertical line at its ω, Gyr(jω) as a circle and the measured
+// steady state as a cross; the phases shifted by whole turns to the continuous phase curve of Gyr
+function sineMarks(fr: FreqResult): { line: PlotLine; gain: PlotPoint[]; phase: PlotPoint[] } | null {
+  const s = sineResponse(lastSim);
+  if (!s || s.w < fr.W[0] || s.w > fr.W[fr.W.length - 1]) return null;
+  // the continuous phase of Gyr at ω (interpolated in log ω)
+  const W = fr.W,
+    i = Math.max(
+      1,
+      W.findIndex(x => x >= s.w),
+    ),
+    f = (Math.log(s.w) - Math.log(W[i - 1])) / (Math.log(W[i]) - Math.log(W[i - 1])),
+    cont = fr.Gyr.ph[i - 1] + f * (fr.Gyr.ph[i] - fr.Gyr.ph[i - 1]),
+    near = (ph: number) => ph - 360 * Math.round((ph - cont) / 360),
+    gain: PlotPoint[] = [{ x: s.w, y: s.theory.db, color: COLORS.referenceTF, shape: 'o' }],
+    phase: PlotPoint[] = [{ x: s.w, y: near(s.theory.ph), color: COLORS.referenceTF, shape: 'o' }];
+  if (s.measured) {
+    gain.push({ x: s.w, y: s.measured.db, color: COLORS.output, shape: 'x' });
+    phase.push({ x: s.w, y: near(s.measured.ph), color: COLORS.output, shape: 'x' });
+  }
+  return { line: { v: s.w, color: COLORS.reference, label: T('ω of r(t)') }, gain, phase };
+}
 // The frequency range of the Bode plot in its inputs, and whether it was set by hand
 export function showBodeRange(f: FreqResult, manual: boolean) {
   $('wrLo').value = String(+f.W[0].toPrecision(4));

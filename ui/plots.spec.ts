@@ -288,3 +288,38 @@ test('the block diagram zooms, pans, shows all and saves a PNG like the plots', 
   expect(data.subarray(1, 4).toString()).toBe('PNG');
   expect(data.readUInt32BE(16)).toBe(Math.round((await boxOf(page, '#diagBox svg')).width * 2));
 });
+
+test('sine input: the reference becomes a sine at the chosen ω, its steady state against Gyr(jω) and the Bode marks', async ({
+  page,
+}) => {
+  await togglePanel(page, 'bode');
+  await page.click('[data-itab=sinein]');
+  await expect(page.locator('#bodeSine')).toContainText(
+    await page.evaluate(() =>
+      T(
+        'With a sine reference r(t) = A sin ωt, the output of a stable closed loop settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of Gyr(jω) on the Bode plot. Choose ω and press the button to try it.',
+      ),
+    ),
+  );
+  await page.fill('#sineW', '2');
+  await page.click('#sineUse');
+  expect(await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeR').checked])).toEqual([
+    'sine',
+    +Math.PI.toFixed(4),
+    0,
+    true,
+  ]);
+  await expect(page.locator('#bodeSine')).toContainText(
+    await page.evaluate(() =>
+      T(
+        'The output has settled to a sine of the same ω: its amplitude ratio and phase shift agree with Gyr(jω) (× and o at ω on the Bode plot).',
+      ),
+    ),
+  );
+  const s = await page.evaluate(() => sineResponse(lastSim)!);
+  expect(Math.abs(s.measured!.db - s.theory.db)).toBeLessThan(0.05);
+  // another ω typed in while the reference is a sine: applied at once
+  await page.fill('#sineW', '0.5');
+  await page.press('#sineW', 'Enter');
+  await expect.poll(() => page.evaluate(() => +((2 * Math.PI) / S.rPer).toFixed(3))).toBe(0.5);
+});

@@ -281,6 +281,7 @@ export const INFO_AREAS: Record<string, { label: string; tabs: [string, string][
     tabs: [
       ['bodeopts', 'Curves'],
       ['margins', 'Stability margins'],
+      ['sinein', 'Sine input'],
       ['bodeasym', 'Break frequencies'],
       ['bodenote', 'Note'],
     ],

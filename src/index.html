@@ -384,6 +384,13 @@ window.MathJax = {
       <div class="tsec" data-sec="margins">
       <div class="metrics" id="margins"></div>
       </div>
+      <div class="tsec" data-sec="sinein">
+      <!-- a sine reference against Gyr(jω) (89-sine-input.ts) -->
+      <div class="zoomable" id="sineWrap">
+      <div class="sine-row"><label for="sineW" data-i18n>Angular frequency ω [rad/s]</label><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="chip" id="sineUse" data-i18n>Use a sine reference at this ω</button></div>
+      <div id="bodeSine"></div>
+      </div>
+      </div>
       <div class="tsec tall" data-sec="bodeasym">
       <div class="zoomable" id="bodeAsym"></div>
       </div>

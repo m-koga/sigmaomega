@@ -42,6 +42,7 @@ export const ZOOM_AREAS: Record<string, string> = {
   bodeopts: 'bodeOpts',
   bodenote: 'bodeNote',
   bodeasym: 'bodeAsym',
+  sinein: 'sineWrap',
   nyqopts: 'nyqOpts',
   nyqcrit: 'nyqCrit',
   nyqmap: 'nyqMapWrap',

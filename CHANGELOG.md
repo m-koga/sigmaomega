@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.113.0 (2026-11-29)
+- Bode plot, tab "Sine input": sets the reference to a sine at a chosen ω (with a simulation time long enough to settle) and compares the amplitude ratio and phase shift of the simulated steady state with Gyr(jω); with a sine reference the Bode plot marks its ω, Gyr(jω) (o) and the simulated steady state (×), so that the meaning of the frequency response can be seen.
+
 ## v1.112.0 (2026-11-29)
 - Loop transfer functions: when the numerator and the denominator have common factors (for example a PI controller whose zero cancels a plant pole), a second line gives the reduced form under the original one; with dead time, factors common to the numerator and both parts of the denominator are cancelled.
 

@@ -21,6 +21,7 @@ interface ElementById {
   "bodeP": HTMLInputElement;
   "bodeR": HTMLInputElement;
   "bodeS": HTMLInputElement;
+  "bodeSine": HTMLDivElement;
   "bodeT": HTMLInputElement;
   "ccDen": HTMLInputElement;
   "ccErr": HTMLDivElement;
@@ -231,6 +232,9 @@ interface ElementById {
   "sideHide": HTMLButtonElement;
   "sideOpen": HTMLButtonElement;
   "sideWide": HTMLButtonElement;
+  "sineUse": HTMLButtonElement;
+  "sineW": HTMLInputElement;
+  "sineWrap": HTMLDivElement;
   "smenu-ana": HTMLDivElement;
   "smenu-exer": HTMLDivElement;
   "smenu-file": HTMLDivElement;
