@@ -60,3 +60,21 @@ test('the plant is told stable, marginal (a pole on the imaginary axis) or unsta
   Object.assign(a.S, { cDen: [1, 1, -2] });
   assert.equal(a.plantStability(), 'unstable');
 });
+
+test('the − and + steps of ω: 1, 2, …, 9 of each decade (0.1 steps below 1, 0.01 below 0.1)', () => {
+  const a = fresh(),
+    walk = (w: number, dir: 1 | -1, n: number) => {
+      const r: number[] = [];
+      for (let i = 0; i < n; i++) r.push((w = a.sineStep(w, dir)));
+      return r;
+    };
+  assert.deepEqual(walk(3, -1, 5), [2, 1, 0.9, 0.8, 0.7]);
+  assert.deepEqual(walk(0.2, -1, 3), [0.1, 0.09, 0.08]);
+  assert.deepEqual(walk(0.08, 1, 4), [0.09, 0.1, 0.2, 0.3]);
+  assert.deepEqual(walk(8, 1, 4), [9, 10, 20, 30]);
+  // a value between two steps goes to the nearer one in that direction
+  assert.equal(a.sineStep(2.5, 1), 3);
+  assert.equal(a.sineStep(2.5, -1), 2);
+  assert.equal(a.sineStep(0.35, -1), 0.3);
+  assert.equal(a.sineStep(Number.NaN, 1), 1);
+});

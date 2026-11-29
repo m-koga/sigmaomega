@@ -261,7 +261,7 @@ window.MathJax = {
     <div class="card tabpanel diagram" id="panel-diag">
       <div class="h2row"><h2 data-i18n>Block diagram</h2>
       <!-- the system simulated and shown in the time response: the feedback system or the plant alone -->
-      <div class="dg-sys" role="radiogroup" aria-labelledby="dgSysLbl"><span id="dgSysLbl" data-i18n>Simulated system</span><label title="The feedback system: the controller and the plant in the loop" data-i18n-title><input type="radio" name="dgSys" id="diagLoop" checked><span data-i18n>Feedback system</span></label><label title="Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)" data-i18n-title><input type="radio" name="dgSys" id="diagPlant"><span data-i18n>Plant alone</span></label></div></div>
+      <div class="dg-sys" role="radiogroup"><label title="The feedback system: the controller and the plant in the loop" data-i18n-title><input type="radio" name="dgSys" id="diagLoop" checked><span data-i18n>Feedback system</span></label><label title="Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)" data-i18n-title><input type="radio" name="dgSys" id="diagPlant"><span data-i18n>Plant alone</span></label></div></div>
       <div class="dg-left">
       <div id="diagBox"></div>
       <div class="hgrip" data-target="diagBox" data-min="50" data-max="900"></div>
@@ -403,7 +403,9 @@ window.MathJax = {
       <div class="tsec" data-sec="sinein">
       <!-- a sine input to the plant alone against P(jω) (89-sine-input.ts) -->
       <div class="zoomable" id="sineWrap">
-      <div class="sine-row"><label for="sineW" data-i18n>Angular frequency ω [rad/s]</label><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="chip" id="sineUse" data-i18n>Use a sine reference at this ω</button></div>
+      <div class="sine-row"><label for="sineW" id="sineWLbl" data-i18n>Angular frequency ω [rad/s]</label><button class="tool sine-step" id="sineDown" title="Smaller ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>−</button><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="tool sine-step" id="sineUp" title="Larger ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>+</button><button class="chip" id="sineUse" data-i18n>Input a sine at this ω</button></div>
+      <!-- ω on a logarithmic scale over the frequency range of the Bode plot -->
+      <div class="sine-row"><span class="sine-lim" id="sineLo"></span><input type="range" id="sineSl" min="0" max="1000" step="1" aria-labelledby="sineWLbl"><span class="sine-lim" id="sineHi"></span></div>
       <div id="bodeSine"></div>
       </div>
       </div>

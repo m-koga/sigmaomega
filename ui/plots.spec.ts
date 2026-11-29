@@ -334,6 +334,37 @@ test('sine input: the plant alone driven by a sine at the chosen ω, its steady 
   await page.fill('#sineW', '0.5');
   await page.press('#sineW', 'Enter');
   await expect.poll(() => page.evaluate(() => +((2 * Math.PI) / S.rPer).toFixed(3))).toBe(0.5);
+  // − and + below 1 by 0.1, below 0.1 by 0.01; also the arrow keys; applied at once
+  await page.click('#sineDown');
+  await expect(page.locator('#sineW')).toHaveValue('0.4');
+  await expect.poll(() => page.evaluate(() => +((2 * Math.PI) / S.rPer).toFixed(3))).toBe(0.4);
+  await page.fill('#sineW', '0.1');
+  await page.press('#sineW', 'ArrowDown');
+  await expect(page.locator('#sineW')).toHaveValue('0.09');
+  await page.click('#sineUp');
+  await page.click('#sineUp');
+  await expect(page.locator('#sineW')).toHaveValue('0.2');
+  // the slider spans the frequency range of the Bode plot: its ends are the ends of the range (read again before
+  // each step, since a new ω changes the simulation time and so the automatic range)
+  const range = () =>
+    page.evaluate(() => {
+      const f = lastFrB || lastFr!;
+      return [f.W[0], f.W[f.W.length - 1]];
+    });
+  for (const [v, end] of [
+    ['0', 0],
+    ['1000', 1],
+  ] as const) {
+    const r = await range();
+    await page.locator('#sineSl').fill(v);
+    await page.locator('#sineSl').dispatchEvent('change');
+    expect(+(await page.locator('#sineW').inputValue())).toBeCloseTo(+r[end].toPrecision(2), 6);
+  }
+  const hi = (await range())[1];
+  // a typed ω outside the range is brought into it
+  await page.fill('#sineW', String(hi * 100));
+  await page.press('#sineW', 'Enter');
+  expect(+(await page.locator('#sineW').inputValue())).toBeLessThanOrEqual(hi * 1.0001);
 });
 
 test('frequency and time response: the curve of the second-order loop, this loop on it, and the table', async ({

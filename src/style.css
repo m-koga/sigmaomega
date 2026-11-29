@@ -541,7 +541,11 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .qz-steps .qz-tex { overflow-x: auto; font-size: 12px; }
 /* the tab "Sine input" under the Bode plot (89-sine-input.ts) */
 .sine-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;margin:2px 0 6px}
-.sine-row input{width:90px}
+.sine-row input[type=number]{width:90px;appearance:textfield;-moz-appearance:textfield}
+.sine-row input[type=number]::-webkit-inner-spin-button,.sine-row input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.sine-row .sine-step{font-size:15px;line-height:1;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);padding:0}
+.sine-row input[type=range]{flex:1;min-width:160px}
+.sine-row .sine-lim{color:var(--muted);font-size:11px}
 /* the tab "Frequency and time response" under the Bode plot (90-freq-time-tab.ts) */
 .cv-ft{width:100%;height:220px;display:block}
 .ft-table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}

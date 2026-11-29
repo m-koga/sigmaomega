@@ -4,13 +4,13 @@
 import { T } from './02-i18n.ts';
 import { numStr, polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
-import { S } from './11-state.ts';
-import { plantStability, sineResponse } from './35-sine-response.ts';
+import { S, lastFr, lastFrB } from './11-state.ts';
+import { plantStability, sineResponse, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { fmtNum, metricsHTML } from './45-plot.ts';
 import { plantSim } from './46-time-plot.ts';
 import { syncBlockDiagram } from './53-block-diagram.ts';
-import { AFTER_UPDATE, update } from './62-update.ts';
+import { AFTER_UPDATE, DRAW_HOOKS, update } from './62-update.ts';
 import { buildRef } from './70-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
 
@@ -22,6 +22,7 @@ export function renderSine() {
   const s = sineResponse(plantSim()),
     inp = $('sineW');
   if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
+  syncSineSlider();
   if (!s) {
     $('bodeSine').innerHTML = `<p class="note">${T(
       'With a sine input u(t) = A sin ωt, the output of a stable plant settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of P(jω) on the Bode plot. Choose ω and press the button to try it with the plant alone.',
@@ -63,12 +64,13 @@ export function renderSine() {
   if (!$('bodeP').checked) notes.push(T('Turn on P(jω) in the tab Curves to see the curve that the points lie on.'));
   $('bodeSine').innerHTML = metricsHTML(rows) + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
-// "Use a sine reference at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the plant
+// "Input a sine at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the plant
 // alone ("Plant alone" in the block diagram panel); the simulation time long enough for the slowest pole of the
 // plant to settle and three more periods (at least 20 points a period); the curve P(jω) shown on the Bode plot
 function useSine() {
-  const w = parseFloat($('sineW').value);
+  const w = clampW(parseFloat($('sineW').value));
   if (!(w > 0) || !isFinite(w)) return;
+  $('sineW').value = String(w);
   const Tp = (2 * Math.PI) / w,
     re = polyRoots(PLANTS[S.plant].tf(S).den)
       .map(z => Math.abs(z[0]))
@@ -90,10 +92,54 @@ function useSine() {
   buildStatic();
   update();
 }
+/* ---- ω within the frequency range of the Bode plot: a slider on a logarithmic scale, and − + steps ---- */
+const SL_MAX = 1000;
+// the frequency range of the Bode plot (its automatic or hand-set range)
+function sineRange(): [number, number] {
+  const f = lastFrB || lastFr;
+  return f && f.W.length > 1 ? [f.W[0], f.W[f.W.length - 1]] : [1e-2, 1e2];
+}
+// ω kept within the range, to four significant digits
+const clampW = (w: number) => {
+  const [lo, hi] = sineRange();
+  return +Math.min(hi, Math.max(lo, w)).toPrecision(4);
+};
+/** The slider at the ω of the input box, with the ends of the range beside it */
+export function syncSineSlider() {
+  const [lo, hi] = sineRange(),
+    w = parseFloat($('sineW').value),
+    sl = $('sineSl');
+  $('sineW').min = String(+lo.toPrecision(4));
+  $('sineW').max = String(+hi.toPrecision(4));
+  $('sineLo').textContent = numStr(+lo.toPrecision(3));
+  $('sineHi').textContent = numStr(+hi.toPrecision(3));
+  if (document.activeElement !== sl && w > 0)
+    sl.value = String(Math.round((SL_MAX * Math.log(clampW(w) / lo)) / Math.log(hi / lo)));
+}
+// a new ω from the controls: shown, and applied at once while the reference is a sine
+function setSineW(w: number, apply: boolean) {
+  if (!(w > 0) || !isFinite(w)) return;
+  $('sineW').value = String(clampW(w));
+  syncSineSlider();
+  if (apply && S.refType === 'sine') useSine();
+}
+$('sineSl').oninput = () => {
+  const [lo, hi] = sineRange();
+  // two significant digits while dragging the slider (1.2, 0.35, 47, …)
+  $('sineW').value = String(+(lo * (hi / lo) ** (+$('sineSl').value / SL_MAX)).toPrecision(2));
+};
+$('sineSl').onchange = () => setSineW(parseFloat($('sineW').value), true);
+$('sineUp').onclick = () => setSineW(sineStep(parseFloat($('sineW').value), 1), true);
+$('sineDown').onclick = () => setSineW(sineStep(parseFloat($('sineW').value), -1), true);
+// the arrow keys in the box step like the buttons
+$('sineW').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  setSineW(sineStep(parseFloat($('sineW').value), e.key === 'ArrowUp' ? 1 : -1), true);
+});
+(DRAW_HOOKS.bode ||= { before: [], after: [] }).after.push(syncSineSlider);
 $('sineUse').onclick = useSine;
 // its note on the system chosen in the block diagram panel
 (['diagLoop', 'diagPlant'] as const).forEach(id => $(id).addEventListener('change', renderSine));
-$('sineW').onchange = () => {
-  if (S.refType === 'sine') useSine();
-};
+$('sineW').onchange = () => setSineW(parseFloat($('sineW').value), true);
 AFTER_UPDATE.push(renderSine);

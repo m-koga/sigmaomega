@@ -74,7 +74,6 @@ interface ElementById {
   "cvQz2": HTMLCanvasElement;
   "cvU": HTMLCanvasElement;
   "cvY": HTMLCanvasElement;
-  "dgSysLbl": HTMLSpanElement;
   "diagBox": HTMLDivElement;
   "diagLoop": HTMLInputElement;
   "diagPlant": HTMLInputElement;
@@ -246,8 +245,14 @@ interface ElementById {
   "sideHide": HTMLButtonElement;
   "sideOpen": HTMLButtonElement;
   "sideWide": HTMLButtonElement;
+  "sineDown": HTMLButtonElement;
+  "sineHi": HTMLSpanElement;
+  "sineLo": HTMLSpanElement;
+  "sineSl": HTMLInputElement;
+  "sineUp": HTMLButtonElement;
   "sineUse": HTMLButtonElement;
   "sineW": HTMLInputElement;
+  "sineWLbl": HTMLLabelElement;
   "sineWrap": HTMLDivElement;
   "smenu-ana": HTMLDivElement;
   "smenu-exer": HTMLDivElement;

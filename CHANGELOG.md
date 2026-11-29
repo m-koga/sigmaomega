@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.119.0 (2026-11-30)
+- Bode plot, tab "Sine input": ω is chosen within the frequency range of the Bode plot with a slider on a logarithmic scale, or with the buttons − and + (and the arrow keys) on the steps 1, 2, …, 9 of each decade — by 0.1 below 1, by 0.01 below 0.1; a typed ω outside the range is brought into it. The button is renamed "Input a sine at this ω".
+- Block diagram: the label "Simulated system" before the buttons "Feedback system" and "Plant alone" is removed.
+
 ## v1.118.0 (2026-11-30)
 - Block diagram: "Simulated system" in its header chooses "Feedback system" or "Plant alone"; the time response simulates the system chosen. This replaces the option "Only the plant alone" of the tab "Display" of the time response (scenarios saved with it still choose the plant alone). The button "Use a sine reference at this ω" of the tab "Sine input" chooses "Plant alone" here.
 

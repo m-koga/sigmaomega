@@ -8,6 +8,18 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.119.0',
+    d: '2026-11-30',
+    en: [
+      'Bode plot, tab "Sine input": ω is chosen within the frequency range of the Bode plot with a slider on a logarithmic scale, or with the buttons − and + (and the arrow keys) on the steps 1, 2, …, 9 of each decade — by 0.1 below 1, by 0.01 below 0.1; a typed ω outside the range is brought into it. The button is renamed "Input a sine at this ω".',
+      'Block diagram: the label "Simulated system" before the buttons "Feedback system" and "Plant alone" is removed.',
+    ],
+    ja: [
+      'ボード線図のタブ「正弦波入力」で、ω をボード線図の周波数範囲から対数目盛りのスライダーで選べるようにし、ボタン − ＋（と矢印キー）で各桁の 1、2、…、9 の刻み——1 未満は 0.1 刻み、0.1 未満は 0.01 刻み——で増減できるようにした。範囲の外の値を入力すると範囲内に収める。ボタンの名前を「この ω の正弦波を入力する」に変えた。',
+      'ブロック線図：ボタン「フィードバック系」「制御対象単体」の前の説明「シミュレーションする系」を削除した。',
+    ],
+  },
+  {
     v: '1.118.0',
     d: '2026-11-30',
     en: [
