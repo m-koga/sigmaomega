@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.103.0 (2026-11-29)
+- Self-check exercises (a new card in Analysis & design): problems made from the exercise number, checked against the answers of the simulator. "Stability margins from the Bode plot": read the gain and phase margins and their crossover frequencies from the Bode plot of a hidden loop (within 1 dB, 3°, 10 %). "Routh table": the first column of the Routh table of 1 + K/D(s) = 0 for a given K, its sign changes and the limit of K for stability. "Construction rules of the root locus": the centroid and angles of the asymptotes, the breakaway and break-in points and the imaginary-axis crossing (ω and K) of a root locus whose poles and zeros are drawn. Each answer is marked ✓ or ✗, the answers can be shown, and "Use this plant" sets the loop as the plant to see the answer in the Bode plot, the Routh table or the pole-zero map
+- User manual (every language), specification and README: the exercises. Development: src/ts/32-quiz.ts (problems, answers, checking) and 87-quiz-card.ts; a card can be drawn when shown through CARD_SHOWN (79-layout.ts); new tests (tests/quiz.test.ts, ui/learning.spec.ts)
+
 ## v1.102.0 (2026-11-29)
 - Physical models: the plant card derives the transfer function in the physical parameters from the equations (Laplace transform with zero initial values) and says what it means — the second-order standard form with K, ωn = √(k/m) and ζ = c/(2√(mk)) for the mass–spring–damper, ωn = 1/√(LC) and ζ = (R/2)√(C/L) for the RLC circuit, the expanded denominator and the DC gain for the DC motor, the DC gain R2 and the time constants A1R1, A2R2 for the tanks; the transfer functions panel shows P(s) in the parameters and then with their values
 - User manual (every language), specification and README updated; tests for it

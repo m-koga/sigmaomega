@@ -433,6 +433,7 @@ export const CARD_KEYS: string[] = [
   'comp',
   'sweep',
   'ex',
+  'quiz',
   'scen',
   'compare',
 ];
@@ -447,6 +448,7 @@ export const CARD_GROUP: Record<string, string> = {
   comp: 'ana',
   ex: 'ana',
   sweep: 'ana',
+  quiz: 'ana',
   scen: 'file',
   compare: 'file',
 };

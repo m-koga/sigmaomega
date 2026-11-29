@@ -183,6 +183,8 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   if (!isCompMethod(S.comp.method)) S.comp.method = 'lead';
   S.ex.n = Math.max(1, Math.floor(S.ex.n));
   if (S.ex.kind !== 'bode') S.ex.kind = 'step';
+  S.quiz.n = Math.max(1, Math.floor(S.quiz.n));
+  if (!['margins', 'routh', 'locus'].includes(S.quiz.kind)) S.quiz.kind = 'margins';
   try {
     S.cNum = parsePoly(S.cNumStr);
     S.cDen = parsePoly(S.cDenStr);

@@ -8,6 +8,18 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.103.0',
+    d: '2026-11-29',
+    en: [
+      'Self-check exercises (a new card in Analysis & design): problems made from the exercise number, checked against the answers of the simulator. "Stability margins from the Bode plot": read the gain and phase margins and their crossover frequencies from the Bode plot of a hidden loop (within 1 dB, 3°, 10 %). "Routh table": the first column of the Routh table of 1 + K/D(s) = 0 for a given K, its sign changes and the limit of K for stability. "Construction rules of the root locus": the centroid and angles of the asymptotes, the breakaway and break-in points and the imaginary-axis crossing (ω and K) of a root locus whose poles and zeros are drawn. Each answer is marked ✓ or ✗, the answers can be shown, and "Use this plant" sets the loop as the plant to see the answer in the Bode plot, the Routh table or the pole-zero map',
+      'User manual (every language), specification and README: the exercises. Development: src/ts/32-quiz.ts (problems, answers, checking) and 87-quiz-card.ts; a card can be drawn when shown through CARD_SHOWN (79-layout.ts); new tests (tests/quiz.test.ts, ui/learning.spec.ts)',
+    ],
+    ja: [
+      '自己採点の演習（「解析・設計」の新しいカード）：演習番号から問題を作り、シミュレーターが計算した答えで判定する。「ボード線図から安定余裕を読む」：隠したループのボード線図からゲイン余裕・位相余裕とそれぞれの交差周波数を読む（1 dB、3°、10 % 以内）。「ラウス表」：1 + K/D(s) = 0 の与えた K でのラウス表の第 1 列、その符号変化の数、安定な K の上限。「根軌跡の作図規則」：極と零点を描いた根軌跡の漸近線の中心と角度、分岐点・合流点、虚軸との交点（ω と K）。各答えに ✓ か ✗ を付け、正解を表示でき、「この制御対象を使う」でそのループを制御対象にして、ボード線図・ラウス表・極・零点配置で答えを確かめられる',
+      '利用者マニュアル（全言語）・仕様書・README：演習を説明した。開発：src/ts/32-quiz.ts（問題・答え・判定）と 87-quiz-card.ts を追加。カードを表示したときの描画は CARD_SHOWN（79-layout.ts）で加える。テストを追加した（tests/quiz.test.ts、ui/learning.spec.ts）',
+    ],
+  },
+  {
     v: '1.102.0',
     d: '2026-11-29',
     en: [

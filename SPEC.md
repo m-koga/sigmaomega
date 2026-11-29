@@ -140,7 +140,7 @@ Holding the current response in the "Compare & reset" card overlays it as a gray
 
 ## 5. Design support
 
-Five cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators, sweep parameters, and give an estimation exercise.
+Six cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators, sweep parameters, give an estimation exercise and give self-check exercises.
 
 ### 5.1 Design specifications
 
@@ -196,6 +196,18 @@ One parameter of the plant or the controller is given up to 8 values, and the re
 The exercise number n (from 1) determines a hidden plant K e^(−Ls)/(Ts + 1) through a seeded random generator: K in 0.5 … 3 (2 decimals), T in 0.5 … 5 s (1 decimal), L in 0.1 … min(2, T) s (steps of 0.05). The card draws its unit step response over 0 … L + 5T (rounded up to an even number of seconds) with the unit step, and shows t and y under the mouse. "Check" draws the response of the estimates over it and marks each estimate ✓ when its relative error is at most 10 %; "Show the answer" gives the true values; "Use this plant" sets the plant to the first-order lag + dead time with those values. "New exercise" chooses n at random; n is kept with the scenario. The exercise does not change the simulation until "Use this plant".
 
 "Read from" (kept with the scenario) switches to the Bode plot. The exercise number n then determines, through another seeded generator, one of three hidden plants, each about as often: K/((T1 s + 1)(T2 s + 1)) with K in 0.5 … 5 (2 decimals), T1 in 1 … 10 s (1 decimal), T2 = T1/(5 … 20) (2 significant digits); K e^(−Ls)/(Ts + 1) with the ranges above; K ωn²/(s² + 2ζωn s + ωn²) with K in 0.5 … 3 (2 decimals), ωn in 0.5 … 10 rad/s (log-uniform, 2 significant digits), ζ in 0.1 … 0.7 (steps of 0.05). The card draws the gain [dB] and the continuous phase [deg] over whole decades from a decade below the lowest corner (1/T1, 1/T or ωn/100) to beyond the highest (10/T2, 10/T or 100 ωn), in the vertical range of the true curves, and shows ω, the gain and the phase under the mouse. The labels of the three inputs follow the plant. The check is the same (T1 and T2 may be entered in either order); "Use this plant" sets the transfer function K/((T1 s + 1)(T2 s + 1)) (entered transfer function, L = 0), the first-order lag + dead time, or the second-order system.
+
+### 5.6 Self-check exercises
+
+Problems made from the exercise number (the same number always gives the same problem; "New exercise" picks one at random), checked against the answers computed by the simulator:
+
+| Kind | Problem | Answers (within) |
+| --- | --- | --- |
+| Stability margins from the Bode plot | The Bode plot (gain with 0 dB, phase with −180°) of a hidden loop: K/(s(T1 s+1)(T2 s+1)), K/(Ts+1)³ or K/((T1 s+1)(T2 s+1)(T3 s+1)), K chosen from the ultimate gain for a gain margin of 4–16 dB; the mouse reads ω, the gain and the phase | Gain margin (1 dB), phase crossover frequency (10 %), phase margin (3°), gain crossover frequency (10 %) |
+| Routh table | 1 + K/D(s) = 0 with D(s) = s(s+a)(s+b), (s+a)(s+b)(s+c) or s(s+a)(s+b)(s+c) (a, b, c distinct whole numbers 1–6), and a K between 0.4 and 2 times the limit (not near it) with its polynomial | The first column for that K (1 % or 0.01), the number of sign changes (exact), the limit of K for stability (2 %) |
+| Construction rules of the root locus | L(s) = K/(s(s+a)(s+b)), K/(s(s+a)(s+b)(s+c)) or K(s+z)/(s(s+a)(s+b)) with the zero beyond the poles, its poles (×) and zeros (○) drawn | The centroid (0.02 or 2 %), the angles of the asymptotes (1°, as a set, modulo 360°), the breakaway and break-in points (as a set, 2 %), the imaginary-axis crossing ω and K (3 %; empty when there is none) |
+
+"Check" marks each entry ✓/✗ with the count; "Show the answer" gives every value, after which "Use this plant" sets the loop as the plant (custom transfer function, P control with K_P = 1, or the K of the Routh problem). The kind and the number are kept with the scenario.
 
 ## 6. Files
 
@@ -325,7 +337,7 @@ The work for one change has upper limits: at most 4000 recorded points × 100 ti
 
 ## 11. Development and quality assurance
 
-The source is TypeScript in `src/` (65 script files in layers, one topic each, about 14,400 lines), built into `index.html`. The number of a file says its layer; a file uses only files with a lower number, and the files below 40 do not touch the page (`tests/modules.test.ts`). In version 1.61.4 all 109 unit tests and 99 browser tests pass.
+The source is TypeScript in `src/` (67 script files in layers, one topic each, about 14,400 lines), built into `index.html`. The number of a file says its layer; a file uses only files with a lower number, and the files below 40 do not touch the page (`tests/modules.test.ts`). In version 1.61.4 all 109 unit tests and 99 browser tests pass.
 
 ### 11.1 Source layout
 
@@ -334,7 +346,7 @@ The source is TypeScript in `src/` (65 script files in layers, one topic each, a
 | `src/index.html`, `src/style.css`, `src/i18n.json` | Page template, stylesheet, translation dictionary |
 | `01-changelog` to `04-parser`, `09-physical-models` | Basics: change log, translation, complex numbers and polynomials, transfer-function parser; the plants that are physical models (their parameters and transfer functions, added to the tables of `10-definitions`) |
 | `10-definitions`, `11-state` | Model: definitions of plants, controllers, references, parameters and specifications; the settings, what follows from them, and the last results |
-| `15-frequency` to `31-modes` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
+| `15-frequency` to `32-quiz` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, the problems of the self-check exercises, auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
 | `40-dom`, `41-view` | Page basics: elements, files, messages and translation of the page; view state (layout and its defaults `defaultLayout()`, shown plots, zoomed views, colours) |
 | `45-plot` to `65-nyquist-map` | Showing: the plots (one file each) and the pole-zero map, the block diagram, the contents of the panels and formulas, `update()` and `redraw()` (with `AFTER_UPDATE` and `DRAW_HOOKS`, where the files after it add what they draw: the tabs of the second-order approximation, the modes and the contour mapping) |
 | `70-controls` to `74-settings-panel`, `75-zoom`, `76-export` | Settings panel and its events (controller input, estimation exercise, design controls); interaction with the plots (zoom, pole-zero map, plot options); export |
@@ -345,6 +357,7 @@ The source is TypeScript in `src/` (65 script files in layers, one topic each, a
 | `84-help` | User manual (its dialog; the text of each language is in `src/help/<lang>.html` and the screenshots in `src/help-img/`) |
 | `85-language` | Switching the language |
 | `86-nyquist-map-controls` | Following the Nyquist contour: the slider and the play button |
+| `87-quiz-card` | Self-check exercises card |
 | `99-init` | Start-up |
 
 ### 11.2 From build to release
@@ -360,10 +373,10 @@ The source is TypeScript in `src/` (65 script files in layers, one topic each, a
 
 | Kind | Files | Main checks |
 | --- | --- | --- |
-| Unit tests (`tests/`, 34 files) | simulation, frequency, pole-zero, design, kinds, smoke, parser | Agreement with analytic solutions and published tuning tables, every combination of plant and controller, parsing |
+| Unit tests (`tests/`, 35 files) | simulation, frequency, pole-zero, design, kinds, smoke, parser | Agreement with analytic solutions and published tuning tables, every combination of plant and controller, parsing |
 | | files, tiles, rows | Scenarios, checking and converting saved layouts, moving panels |
 | | i18n, leftovers | Missing translations, hard-coded UI strings, unused translations, CSS and stored items |
-| | learning, physical | Moving a pole or zero of the plant, the second-order approximation, the modes (partial fractions), the sampled Nyquist contour and its turns; the transfer functions of the physical models |
+| | learning, physical, quiz | Moving a pole or zero of the plant, the second-order approximation, the modes (partial fractions), the sampled Nyquist contour and its turns; the transfer functions of the physical models |
 | | build, version, publish-edits, tutorial, help, pages | `index.html` up to date, version number and change log consistent, the compact page script, publishing as text replacements, the numbers quoted in the manual's walkthrough of the exercises, the manual's figures, tables and references, the files of the GitHub Pages site |
 | Browser tests (`ui/`, Playwright, 19 files) | layout, plots, interaction, tiles, rows | Menus, panel arrangement and sizes, formula scaling, zoom and pan, smartphones |
 | | learning | Dragging a pole on the pole-zero map, the tabs of the second-order approximation and the modes, the lead design on the root locus, following the Nyquist contour |

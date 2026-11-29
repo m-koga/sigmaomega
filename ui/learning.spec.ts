@@ -130,3 +130,45 @@ test('physical models: the model with its equations above its parameters, which 
   await page.selectOption('#plant', 'motorA');
   expect(await page.evaluate(() => PLANTS[S.plant].tf(S).den.at(-1))).toBe(0); // the integrator of the angle
 });
+
+test('self-check exercises: the right answers pass, a wrong one fails, and the plant can be used', async ({ page }) => {
+  await openCard(page, 'quiz');
+  await expect(page.locator('#qzHint')).not.toBeEmpty();
+  // stability margins: the Bode plot of the hidden loop, the four answers entered right
+  await expect(page.locator('#cvQz')).toBeVisible();
+  await expect(page.locator('#cvQz2')).toBeVisible();
+  const fill = async () => {
+    const ans = await page.evaluate(() => quizAnswers(S.quiz.kind, quizLoop(S.quiz.kind, S.quiz.n)).map(a => a.v));
+    for (const [i, v] of ans.entries())
+      await page.fill(`#qzIn${i}`, v === null ? '' : Array.isArray(v) ? v.join(', ') : String(v));
+    return ans.length;
+  };
+  await fill();
+  await page.click('#qzCheck');
+  await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('All right: well done!')));
+  // the Routh table: its inputs follow the degree; one wrong entry is counted
+  await page.selectOption('#qzKind', 'routh');
+  await expect(page.locator('#cvQz')).toBeHidden();
+  await expect(page.locator('#qzTask mjx-container').first()).toBeVisible();
+  const m = await fill();
+  await page.fill('#qzIn0', '123');
+  await page.click('#qzCheck');
+  await expect(page.locator('#qzOut')).toContainText(
+    await page.evaluate(m => T('{n} of {m} right.', { n: m - 1, m }), m),
+  );
+  // the root locus: the poles drawn; the answer shown and the plant used (the same loop, with P control)
+  await page.selectOption('#qzKind', 'locus');
+  await page.fill('#qzN', '3');
+  await page.press('#qzN', 'Enter');
+  await page.click('#qzShow');
+  await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('Answer')));
+  await page.click('#qzUse');
+  expect(await page.evaluate(() => [S.plant, S.mode, S.Kp, S.cDen.join(' ')])).toEqual([
+    'custom',
+    'P',
+    1,
+    await page.evaluate(() => quizLoop('locus', 3).den.join(' ')),
+  ]);
+  // kept with the scenario
+  expect(await page.evaluate(() => S.quiz)).toEqual({ n: 3, kind: 'locus' });
+});

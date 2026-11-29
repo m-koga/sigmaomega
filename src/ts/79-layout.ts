@@ -195,6 +195,8 @@ $('sideOpen').onclick = () => {
   setSideCollapsed(false);
   saveLayout();
 };
+/** What the files after this one draw when their card is shown (by its key) */
+export const CARD_SHOWN: Record<string, () => void> = {};
 // Shows card `key` alone in the settings panel; the button of its drop-down list is marked
 export function setSideCard(key: string) {
   key = sideCardOf(key);
@@ -209,6 +211,7 @@ export function setSideCard(key: string) {
   if (key === 'tune') renderTune();
   if (key === 'comp') renderComp();
   if (key === 'ex') drawExercise();
+  CARD_SHOWN[key]?.();
 }
 // Shows section key of area a (the first one when key is not one of its sections)
 export function setInfoTab(a: string, key: string | undefined) {

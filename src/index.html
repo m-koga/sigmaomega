@@ -166,6 +166,24 @@ window.MathJax = {
       <div class="poles" id="exOut"></div>
     </div>
 
+    <!-- Self-check exercises (87-quiz-card.ts): stability margins, Routh table, root-locus rules -->
+    <div class="card">
+      <h2 data-i18n>Self-check exercises</h2>
+      <div class="tune-grid">
+        <label for="qzKind" data-i18n>Exercise</label><select id="qzKind"><option value="margins" data-i18n>Stability margins from the Bode plot</option><option value="routh" data-i18n>Routh table</option><option value="locus" data-i18n>Construction rules of the root locus</option></select>
+        <label for="qzN" data-i18n>Exercise number</label><input type="number" id="qzN" step="1" min="1">
+      </div>
+      <p class="hint" id="qzHint"></p>
+      <div class="ex"><button class="chip" id="qzNew" data-i18n>New exercise</button></div>
+      <div class="qz-task" id="qzTask"></div>
+      <canvas id="cvQz" class="cv-ex"></canvas>
+      <canvas id="cvQz2" class="cv-ex"></canvas>
+      <div class="ex-read" id="qzRead"></div>
+      <div class="tune-grid" id="qzInputs"></div>
+      <div class="ex"><button class="chip" id="qzCheck" data-i18n>Check</button><button class="chip" id="qzShow" data-i18n>Show the answer</button><button class="chip" id="qzUse" data-i18n>Use this plant</button></div>
+      <div class="poles" id="qzOut"></div>
+    </div>
+
     <div class="card">
       <h2 data-i18n>Save and load</h2>
       <div class="tune-grid">

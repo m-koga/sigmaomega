@@ -66,6 +66,8 @@ interface ElementById {
   "cvNS": HTMLCanvasElement;
   "cvPh": HTMLCanvasElement;
   "cvPZ": HTMLCanvasElement;
+  "cvQz": HTMLCanvasElement;
+  "cvQz2": HTMLCanvasElement;
   "cvU": HTMLCanvasElement;
   "cvY": HTMLCanvasElement;
   "diagBox": HTMLDivElement;
@@ -187,6 +189,17 @@ interface ElementById {
   "pzTable": HTMLDivElement;
   "pzTip": HTMLDivElement;
   "pzTools": HTMLDivElement;
+  "qzCheck": HTMLButtonElement;
+  "qzHint": HTMLParagraphElement;
+  "qzInputs": HTMLDivElement;
+  "qzKind": HTMLSelectElement;
+  "qzN": HTMLInputElement;
+  "qzNew": HTMLButtonElement;
+  "qzOut": HTMLDivElement;
+  "qzRead": HTMLDivElement;
+  "qzShow": HTMLButtonElement;
+  "qzTask": HTMLDivElement;
+  "qzUse": HTMLButtonElement;
   "ref-params": HTMLDivElement;
   "refType": HTMLSelectElement;
   "reset": HTMLButtonElement;
@@ -271,6 +284,7 @@ interface ElementById {
   // ids built in the script
   [id: `help-${string}`]: HTMLElement;
   [id: `in-${string}`]: HTMLInputElement;
+  [id: `qzIn${string}`]: HTMLInputElement;
   [id: `res-${string}`]: HTMLSpanElement;
   [id: `row-${string}`]: HTMLDivElement;
   [id: `spec-${string}`]: HTMLInputElement;

@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// Self-check exercises: the same number gives the same problem; the answers against closed forms (the ultimate gain
+// of the margins, the Routh table of s(s + a)(s + b) + K, the rules of 1/(s(s + a)(s + b))) and the checking of entries
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fresh, plain } from './harness.ts';
+
+const a = fresh();
+const near = (x: number, y: number, tol: number) => Math.abs(x - y) <= tol * (1 + Math.abs(y));
+const val = (ans: { key: string; v: unknown }[], k: string) => ans.find(x => x.key === k)!.v;
+
+test('the same exercise number gives the same problem; others differ', () => {
+  for (const kind of a.QUIZ_KINDS) {
+    assert.deepEqual(plain(a.quizLoop(kind, 7)), plain(a.quizLoop(kind, 7)));
+    const dens = new Set(Array.from({ length: 20 }, (_, i) => JSON.stringify(plain(a.quizLoop(kind, i + 1).den))));
+    assert.ok(dens.size > 5, `${kind}: ${dens.size} different problems`);
+  }
+});
+
+test('stability margins: a stable loop with both margins, the gain margin as chosen (4 … 16 dB, K to 2 digits)', () => {
+  for (let n = 1; n <= 30; n++) {
+    const q = a.quizLoop('margins', n),
+      ans = a.quizAnswers('margins', q);
+    const gm = val(ans, 'gm') as number,
+      pm = val(ans, 'pm') as number;
+    assert.ok(gm > 3 && gm < 17 && pm > 0 && pm < 180, `${n}: GM ${gm}, PM ${pm}`);
+    // the closed loop is stable, and |L| = 1/GM at the phase crossover
+    assert.ok(
+      a.computePZ(a.quizState(q)).cl.every(z => z[0] < 0),
+      String(n),
+    );
+    const w = val(ans, 'wpc') as number,
+      l = a.quizBode(q, [w / 100, w]);
+    assert.ok(near(-l.db[1], gm, 1e-3) && near(l.ph[1], -180, 1e-3), `${n}: ${l.db[1]} dB, ${l.ph[1]}°`);
+  }
+});
+
+test('Routh table: the first column of s(s + a)(s + b) + K and the stable range K < ab(a + b) in closed form', () => {
+  let seen = 0;
+  for (let n = 1; n <= 60; n++) {
+    const q = a.quizLoop('routh', n);
+    if (q.den.length !== 4 || q.den[3] !== 0) continue;
+    seen++;
+    const [, s1, s0] = q.den, // s³ + (a + b)s² + ab s
+      k = q.k0!,
+      r = a.routhAnswers(q);
+    assert.deepEqual(
+      plain(r.col.map(x => +x.toFixed(9))),
+      [1, s1, (s1 * s0 - k) / s1, k].map(x => +x.toFixed(9)),
+    );
+    assert.ok(near(r.kmax, s1 * s0, 1e-9), `${r.kmax}`);
+    assert.equal(r.changes, k > s1 * s0 ? 2 : 0);
+  }
+  assert.ok(seen > 5);
+});
+
+test('root-locus rules: 1/(s(s + a)(s + b)): centroid −(a + b)/3, ±60° and 180°, crossing at √(ab) with K = ab(a + b)', () => {
+  let seen = 0;
+  for (let n = 1; n <= 60; n++) {
+    const q = a.quizLoop('locus', n);
+    if (q.den.length !== 4 || q.num.length !== 1) continue;
+    seen++;
+    const [, s1, s0] = q.den,
+      ans = a.quizAnswers('locus', q);
+    assert.ok(near(val(ans, 'centroid') as number, -s1 / 3, 1e-9));
+    assert.deepEqual(
+      plain((val(ans, 'angles') as number[]).map(x => Math.round(x)).sort((x, y) => x - y)),
+      [-60, 60, 180],
+    );
+    assert.ok(near(val(ans, 'cw') as number, Math.sqrt(s0), 1e-6) && near(val(ans, 'ck') as number, s1 * s0, 1e-6));
+    // the breakaway point: the root of 3s² + 2(a + b)s + ab between 0 and the first pole
+    const bp = val(ans, 'breakaway') as number[];
+    assert.equal(bp.length, 1);
+    assert.ok(near(bp[0], (-s1 + Math.sqrt(s1 * s1 - 3 * s0)) / 3, 1e-6));
+  }
+  assert.ok(seen > 5);
+});
+
+test('checking entries: within the tolerance, lists as sets (angles modulo 360°), none as an empty entry', () => {
+  assert.ok(a.quizOk({ key: 'gm', v: 7.5, abs: 1 }, [8.2]));
+  assert.ok(!a.quizOk({ key: 'gm', v: 7.5, abs: 1 }, [8.6]));
+  assert.ok(a.quizOk({ key: 'wgc', v: 2, rel: 0.1 }, [2.15]) && !a.quizOk({ key: 'wgc', v: 2, rel: 0.1 }, [2.3]));
+  assert.ok(a.quizOk({ key: 'angles', v: [60, 180, -60], abs: 1 }, [300, 60, -180]));
+  assert.ok(!a.quizOk({ key: 'angles', v: [60, 180, -60], abs: 1 }, [60, 180]));
+  assert.ok(a.quizOk({ key: 'breakaway', v: [-3.33, -0.39], abs: 0.02, rel: 0.02 }, [-0.39, -3.32]));
+  assert.ok(a.quizOk({ key: 'cw', v: null, rel: 0.03 }, []) && !a.quizOk({ key: 'cw', v: null, rel: 0.03 }, [1]));
+  assert.ok(!a.quizOk({ key: 'cw', v: 1.07, rel: 0.03 }, []));
+  assert.ok(a.quizOk({ key: 'changes', v: 2, abs: 0 }, [2]) && !a.quizOk({ key: 'changes', v: 2, abs: 0 }, [1]));
+});
