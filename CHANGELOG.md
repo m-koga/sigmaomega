@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.110.0 (2026-11-29)
+- The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" have "Save data (CSV)": one row for each numerator and denominator (also C_r(s) with a 2-DOF PID, and all five loop transfer functions), with whether it is multiplied by the dead time e^(−Ls) and the coefficients in columns of the powers of s.
+
 ## v1.109.0 (2026-11-29)
 - Settings panel: the ⇔ button at its top right widens it to half the window (pressed again, back to the default width), and dragging its right edge is no longer held at 40 % of the window (room is left for the plots). Fix: the plots in a card (exercises) are drawn again when the panel or the window changes width, instead of being stretched.
 

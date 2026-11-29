@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.110.0',
+    d: '2026-11-29',
+    en: [
+      'The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" have "Save data (CSV)": one row for each numerator and denominator (also C_r(s) with a 2-DOF PID, and all five loop transfer functions), with whether it is multiplied by the dead time e^(−Ls) and the coefficients in columns of the powers of s.',
+    ],
+    ja: [
+      '区画「伝達関数 P(s)・C(s)」と「ループの伝達関数」に「データを保存（CSV）」を追加。分子と分母ごとに 1 行（2 自由度 PID の C_r(s)、ループの 5 つの伝達関数すべてを含む）で、むだ時間 e^(−Ls) を掛けるかどうかと、s のべきごとの列に係数を書く。',
+    ],
+  },
+  {
     v: '1.109.0',
     d: '2026-11-29',
     en: [

@@ -57,6 +57,8 @@ test('CSV and PNG files are saved', async ({ page }) => {
     ['[data-csv=bode]', 'frequency_response.csv'],
     ['[data-csv=nyq]', 'nyquist.csv'],
     ['[data-csv=pz]', 'poles_zeros.csv'],
+    ['[data-csv=tf]', 'transfer_functions.csv'],
+    ['[data-csv=loop]', 'loop_transfer_functions.csv'],
   ]) {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click(sel)]);
     expect(dl.suggestedFilename()).toBe(name);
@@ -64,6 +66,12 @@ test('CSV and PNG files are saved', async ({ page }) => {
   }
   expect(files['time_response.csv'].split('\r\n')[0]).toBe('t,r,y,u');
   expect(files['time_response.csv'].trim().split('\r\n').length).toBe(4002);
+  // the transfer functions: one row for each polynomial (P, C; five loop transfer functions), and a note
+  expect(files['transfer_functions.csv'].split('\r\n')[0]).toMatch(
+    /^transfer function,part,times exp\(-L s\),L \[s\],s\^/,
+  );
+  expect(files['transfer_functions.csv'].trim().split('\r\n').length).toBe(6);
+  expect(files['loop_transfer_functions.csv'].trim().split('\r\n').length).toBe(12);
   await page.hover('#cvY');
   const [png] = await Promise.all([
     page.waitForEvent('download'),

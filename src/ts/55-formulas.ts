@@ -75,7 +75,7 @@ export function scheduleTeX() {
   texTimer = setTimeout(renderTeX, 250);
 }
 // The controller acts on the reference and the output differently: a second formula C_r(s)
-function twoDofShown(): boolean {
+export function twoDofShown(): boolean {
   return !CONTROLLERS[S.mode].texNum && (S.tdof || (S.dOnMeas && hasTerm(S, 'D')));
 }
 // Left-hand side `name` as wide as the widest one

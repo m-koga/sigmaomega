@@ -3,10 +3,14 @@
 /* ================= Export of results (CSV, PNG) ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { paramSym } from './10-definitions.ts';
+import { PLANTS, paramSym } from './10-definitions.ts';
 import { S, lastFr, lastFrB, lastPZ, lastSim, lastSweep, refValue } from './11-state.ts';
+import { spWeights } from './15-frequency.ts';
+import { ctrlTF, loopTFs } from './17-loop.ts';
+import type { LoopTFKey } from './17-loop.ts';
 import { $, copyText, saveFile, toast } from './40-dom.ts';
 import { plantAlone } from './46-time-plot.ts';
+import { twoDofShown } from './55-formulas.ts';
 
 /** A cell of a CSV file */
 type CsvCell = string | number | null | undefined;
@@ -100,6 +104,61 @@ export function pzCSV(pz: PZResult): string {
   if (pz.pade) rows.push(['note: dead time is approximated by a 3rd-order Pade approximation', '', '', '', '']);
   return csvText(rows);
 }
+/* ---- Transfer functions as coefficients: one row for each polynomial, the coefficients in columns of the powers of s
+   (highest first, aligned across the rows), with whether the polynomial is multiplied by the dead time e^{-Ls} ---- */
+/** A polynomial of a transfer function: its name, its part, whether it has the factor e^{-Ls}, and its coefficients */
+type PolyRow = [name: string, part: string, delay: boolean, p: Poly];
+export function polyCSV(rows: PolyRow[], L: number, note: string): string {
+  const deg = Math.max(0, ...rows.map(r => r[3].length - 1)),
+    head: CsvCell[] = ['transfer function', 'part', 'times exp(-L s)', 'L [s]'];
+  for (let k = deg; k >= 0; k--) head.push(k === 0 ? 's^0' : `s^${k}`);
+  const out: CsvCell[][] = [head];
+  rows.forEach(([name, part, d, p]) =>
+    out.push([name, part, d ? 'yes' : 'no', d ? L : '', ...Array(deg + 1 - p.length).fill(''), ...p]),
+  );
+  out.push([`note: ${note}`]);
+  return csvText(out);
+}
+// The panel "Transfer functions P(s), C(s)": P(s) = N(s) e^{-Ls}/D(s), C(s), and C_r(s) with a 2-DOF PID
+export function tfCSV(st: State = S): string {
+  const p = PLANTS[st.plant].tf(st),
+    c = ctrlTF(st),
+    rows: PolyRow[] = [
+      ['P(s)', 'numerator', p.L > 0, p.num],
+      ['P(s)', 'denominator', false, p.den],
+      ['C(s)', 'numerator', false, c.num],
+      ['C(s)', 'denominator', false, c.den],
+    ];
+  if (twoDofShown()) {
+    const r = ctrlTF(st, spWeights(st));
+    rows.push(['Cr(s)', 'numerator', false, r.num], ['Cr(s)', 'denominator', false, r.den]);
+  }
+  return polyCSV(rows, p.L, 'G(s) = numerator / denominator; coefficients in descending powers of s');
+}
+// The panel "Loop transfer functions": all five, each as N(s) e^{-Ls}/(D0(s) + D1(s) e^{-Ls}), not reduced
+export function loopCSV(st: State = S): string {
+  const g = loopTFs(st),
+    names: [LoopTFKey, string][] = [
+      ['L', 'L(s)'],
+      ['S', 'S(s)'],
+      ['T', 'T(s)'],
+      ['R', 'Gyr(s)'],
+      ['D', 'Gyd(s)'],
+    ],
+    rows: PolyRow[] = [];
+  let L = 0;
+  names.forEach(([k, name]) => {
+    const f = g[k];
+    L = f.L;
+    rows.push([name, 'numerator', f.delay, f.num], [name, 'denominator', false, f.den0]);
+    if (f.den1.length) rows.push([name, 'denominator', true, f.den1]);
+  });
+  return polyCSV(
+    rows,
+    L,
+    'G(s) = numerator / (sum of the denominator rows); coefficients in descending powers of s; common factors are not cancelled',
+  );
+}
 /** The CSV file of a panel: its text and file name, or null when there is nothing to save yet */
 type CsvFile = { text: string; name: string } | null;
 // The CSV file behind each button data-csv="KEY" in the title of a panel (a new plot with data to save gets an entry
@@ -117,6 +176,8 @@ export const CSV_EXPORTS: Record<string, () => CsvFile> = {
   nyq: () => lastFr && { text: nyqCSV(lastFr), name: 'nyquist.csv' },
   nich: () => lastFr && { text: nichCSV(lastFr), name: 'nichols.csv' },
   pz: () => lastPZ && { text: pzCSV(lastPZ), name: 'poles_zeros.csv' },
+  tf: () => ({ text: tfCSV(), name: 'transfer_functions.csv' }),
+  loop: () => ({ text: loopCSV(), name: 'loop_transfer_functions.csv' }),
 };
 export async function exportCSV(kind: string) {
   const f = CSV_EXPORTS[kind]?.();

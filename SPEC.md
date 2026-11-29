@@ -239,13 +239,15 @@ Three exercise scenarios are included (for example: PID control of a third-order
 
 ### 6.2 Export
 
-| Plot | CSV columns | PNG |
+| Plot or panel | CSV columns | PNG |
 | --- | --- | --- |
 | Time response | t, r, y, u, y and u for each swept value, and y of the plant alone when it is shown (with only the plant alone: t, u, y of the plant, file plant_response.csv) | Yes |
 | Bode plot | ω and the gain [dB] and phase [deg] of L, P, C, S, T, G_yd and G_yr | Yes |
 | Nyquist plot | ω, Re L, Im L | Yes |
 | Nichols chart | ω, phase of L [deg], gain of L [dB] | Yes |
 | Pole-zero map | Kind, Re, Im, ζ, ωn | Yes |
+| Transfer functions P(s), C(s) | One row for each numerator and denominator of P(s), C(s) (and C_r(s) with a 2-DOF PID): name, part, whether it is multiplied by e^(−Ls), L [s], and the coefficients in columns s^n … s^0 aligned across the rows (file transfer_functions.csv) | — |
+| Loop transfer functions | The same for all five of L(s), S(s), T(s), G_yr(s) and G_yd(s), each as N(s) e^(−Ls)/(D0(s) + D1(s) e^(−Ls)) with the second denominator row only when it has the dead time, not reduced (file loop_transfer_functions.csv) | — |
 
 Where files cannot be saved (for example in the artifact viewer), the content is copied to the clipboard instead; if that also fails, the text is shown selected so it can be copied by hand.
 
