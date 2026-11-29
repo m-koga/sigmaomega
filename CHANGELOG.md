@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.116.0 (2026-11-29)
+- Self-check exercises, kind "Block diagram reduction": a block diagram with series, parallel and feedback connections, a minor loop or a feedforward path is drawn with its blocks; the numerator and the denominator of Y(s)/R(s) are entered as polynomials in s and graded by cross-multiplication, so that any equivalent form is right. The steps reduce the diagram with the rules for series, parallel and feedback connections and with moving a summing point.
+- Development: the small SVG block diagrams (blocks, summing points, arrows) are in one file used by the feedforward card and the exercise, each diagram with its own arrowhead.
+
 ## v1.115.0 (2026-11-29)
 - Analysis & design, card "Feedforward and cascade control": reference feedforward (K_ff, by default 1/P(0)), disturbance feedforward (K_d through a sensor lag T_m) or cascade control (an actuator K1/(T1 s + 1) with an inner loop K_c(1 + 1/(T_i s))), each with its block diagram, simulated with the current plant and controller beside feedback alone, with a table of the step response or of the disturbance rejection and IAE.
 

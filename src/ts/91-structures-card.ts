@@ -11,6 +11,7 @@ import { $ } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
 import { fmtNum, plot } from './45-plot.ts';
 import { AFTER_UPDATE } from './62-update.ts';
+import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './66-block-svg.ts';
 import { CARD_SHOWN } from './79-layout.ts';
 
 const FF_HINT: Record<StructKind, string> = {
@@ -38,14 +39,6 @@ const FF_PARAMS: Record<StructKind, [keyof State['ffc'], string][]> = {
   ],
 };
 /* ---- The block diagram of the structure (SVG) ---- */
-const svgBox = (x: number, y: number, w: number, label: string) =>
-  `<rect x="${x}" y="${y - 14}" width="${w}" height="28" rx="3" fill="#fff" stroke="currentColor"/><text x="${x + w / 2}" y="${y + 4}" text-anchor="middle" font-style="italic">${label}</text>`;
-const svgSum = (x: number, y: number, signs = '') =>
-  `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="currentColor"/>${signs}`;
-const svgArrow = (pts: string) =>
-  `<polyline points="${pts}" fill="none" stroke="currentColor" marker-end="url(#ffArr)"/>`;
-const svgText = (x: number, y: number, t: string, a = 'middle') =>
-  `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11">${t}</text>`;
 // the parts of each diagram (in a viewBox 520 wide)
 const FF_DIAGRAMS: Record<StructKind, () => string[]> = {
   ref: () => [
@@ -116,13 +109,7 @@ const FF_DIAGRAMS: Record<StructKind, () => string[]> = {
   ],
 };
 function ffDiagram(kind: StructKind): string {
-  return (
-    `<svg viewBox="0 0 520 ${kind === 'cascade' ? 150 : 140}" width="100%" role="img" aria-label="${T('Block diagram')}">` +
-    '<defs><marker id="ffArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">' +
-    '<path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><g font-size="13" fill="currentColor">' +
-    FF_DIAGRAMS[kind]().join('') +
-    '</g></svg>'
-  );
+  return svgDiagram('ff', kind === 'cascade' ? 150 : 140, FF_DIAGRAMS[kind]());
 }
 /* ---- Contents ---- */
 let ffOn = '';

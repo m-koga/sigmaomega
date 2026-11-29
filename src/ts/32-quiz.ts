@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the problems of each kind, their answers and the checking ================= */
-import { pMul, polyval } from './03-math.ts';
+import { numStr, pAddDesc, pMul, polyval, trimPoly } from './03-math.ts';
 import { S } from './11-state.ts';
 import { freqResp } from './15-frequency.ts';
 import { mulberry32 } from './16-simulation.ts';
@@ -11,7 +11,7 @@ import { locusRules } from './21-root-locus-rules.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 
 /** The kinds of self-check exercise */
-export const QUIZ_KINDS = ['margins', 'routh', 'locus', 'sse', 'second', 'nyquist', 'poles'] as const;
+export const QUIZ_KINDS = ['margins', 'routh', 'locus', 'sse', 'second', 'nyquist', 'poles', 'blocks'] as const;
 export type QuizKind = (typeof QUIZ_KINDS)[number];
 /** A loop L(s) = num/den (no dead time) as the problem of an exercise; k0: the gain of the Routh exercise */
 export interface QuizLoop {
@@ -26,6 +26,15 @@ export interface QuizLoop {
   /** poles and step responses: the candidate second-order systems and the one whose poles are drawn */
   cands?: { zeta: number; wn: number }[];
   target?: number;
+  /** block diagram reduction: the arrangement (BLOCK_TEMPLATES) and its blocks; num/den is then Y(s)/R(s) */
+  tpl?: number;
+  blocks?: QuizBlock[];
+}
+/** A block of a block-diagram exercise: G1, G2, G3, H1 or H2 and its transfer function */
+export interface QuizBlock {
+  name: string;
+  num: Poly;
+  den: Poly;
 }
 /** One answer: its key, the true value (a list for the angles and the breakaway points; null: there is none) and how
  *  close an entry must be (abs: in its own unit, rel: relative) */
@@ -82,6 +91,7 @@ const QUIZ_SEEDS: Record<QuizKind, number> = {
   second: 2246822519,
   nyquist: 3266489909,
   poles: 1597334677,
+  blocks: 2654435789,
 };
 // Stability margins: K/(s(T1 s + 1)(T2 s + 1)), K/(Ts + 1)³ or K/((T1 s + 1)(T2 s + 1)(T3 s + 1)), with K chosen for a
 // gain margin of 4 … 16 dB (from the ultimate gain: the Routh condition bc > a(1 + K) of as³ + bs² + cs + 1 + K)
@@ -214,6 +224,103 @@ export function secondStep(zeta: number, wn: number, t: number): number {
   const [[p1], [p2]] = secondPoles(zeta, wn);
   return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
 }
+/* ---- Block diagram reduction: transfer functions as [numerator, denominator] ---- */
+export type Rat = [Poly, Poly];
+export const rMul = (a: Rat, b: Rat): Rat => [pMul(a[0], b[0]), pMul(a[1], b[1])];
+export const rAdd = (a: Rat, b: Rat): Rat => [pAddDesc(pMul(a[0], b[1]), pMul(b[0], a[1])), pMul(a[1], b[1])];
+export const rDiv = (a: Rat, b: Rat): Rat => [pMul(a[0], b[1]), pMul(a[1], b[0])];
+export const ONE: Rat = [[1], [1]];
+/** Negative feedback of G with H in the feedback path: G/(1 + GH) */
+export const rFb = (g: Rat, h: Rat): Rat => [pMul(g[0], h[1]), pAddDesc(pMul(g[1], h[1]), pMul(g[0], h[0]))];
+/** The arrangements of the blocks and Y/R of each (the blocks they use, in order):
+ *  0 series in a loop G1G2/(1 + G1G2H1); 1 parallel in a loop (G1 + G2)/(1 + (G1 + G2)H1);
+ *  2 a minor loop inside a unity loop: G1·[G2/(1 + G2H1)] with unity feedback; 3 two loops in series
+ *  G1/(1 + G1H1)·G2/(1 + G2H2); 4 a loop with a feedforward G3 from r to the input of G2: (G1 + G3)G2/(1 + G1G2H1) */
+export const BLOCK_TEMPLATES: { blocks: string[]; tf: (b: Record<string, Rat>) => Rat }[] = [
+  { blocks: ['G1', 'G2', 'H1'], tf: b => rFb(rMul(b.G1, b.G2), b.H1) },
+  { blocks: ['G1', 'G2', 'H1'], tf: b => rFb(rAdd(b.G1, b.G2), b.H1) },
+  { blocks: ['G1', 'G2', 'H1'], tf: b => rFb(rMul(b.G1, rFb(b.G2, b.H1)), ONE) },
+  { blocks: ['G1', 'H1', 'G2', 'H2'], tf: b => rMul(rFb(b.G1, b.H1), rFb(b.G2, b.H2)) },
+  {
+    blocks: ['G1', 'G2', 'G3', 'H1'],
+    tf: b => rDiv(rMul(rAdd(b.G1, b.G3), b.G2), rAdd(ONE, rMul(rMul(b.G1, b.G2), b.H1))),
+  },
+];
+// a forward block: K/(s + a), K/s or K; a feedback block: 1, K or 1/(s + a) (whole numbers 1 to 5)
+function blockOf(r: () => number, fwd: boolean): Rat {
+  const K = 1 + Math.floor(5 * r()),
+    a = 1 + Math.floor(5 * r()),
+    u = r();
+  if (fwd) return u < 0.6 ? [[K], [1, a]] : u < 0.8 ? [[K], [1, 0]] : [[K], [1]];
+  return u < 0.4 ? [[1], [1]] : u < 0.7 ? [[K], [1]] : [[1], [1, a]];
+}
+// p divided by (s + a), or null when it does not divide exactly (whole coefficients: synthetic division)
+function divLinear(p: Poly, a: number): Poly | null {
+  const q: number[] = [];
+  let r = 0;
+  for (const c of p) {
+    r = c - a * r;
+    q.push(r);
+  }
+  return Math.abs(q.pop() ?? 1) < 1e-9 ? q : null;
+}
+/** N/D with the common factors (s + a) cancelled: the poles of the blocks are whole a from 0 to 5, so are these */
+export function cancelWhole([n, d]: Rat): Rat {
+  for (let a = 0; a <= 12; a++)
+    for (;;) {
+      const qn = n.length > 1 ? divLinear(n, a) : null,
+        qd = qn && d.length > 1 ? divLinear(d, a) : null;
+      if (!qn || !qd) break;
+      [n, d] = [qn, qd];
+    }
+  return [n, d];
+}
+// Block diagram reduction: an arrangement and its blocks at random; num/den is Y/R in whole coefficients
+function blocksLoop(r: () => number): QuizLoop {
+  const tpl = Math.min(BLOCK_TEMPLATES.length - 1, Math.floor(BLOCK_TEMPLATES.length * r())),
+    t = BLOCK_TEMPLATES[tpl],
+    b: Record<string, Rat> = {};
+  t.blocks.forEach(n => (b[n] = blockOf(r, n[0] === 'G')));
+  // the feedforward of arrangement 4 is a constant, so that the diagram stays readable
+  if (tpl === 4) b.G3 = [[1 + Math.floor(3 * r())], [1]];
+  const [num, den] = cancelWhole(t.tf(b).map(p => trimPoly(p)) as Rat),
+    // whole coefficients without a common factor, the leading one of the denominator positive
+    gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : Math.abs(x)),
+    g = [...num, ...den].reduce(gcd, 0) * Math.sign(den[0]);
+  return {
+    num: num.map(v => v / g),
+    den: den.map(v => v / g),
+    tpl,
+    blocks: t.blocks.map(name => ({ name, num: b[name][0], den: b[name][1] })),
+  };
+}
+/** Whether n1/d1 and n2/d2 are the same rational function (n1 d2 = n2 d1 within a relative tolerance) */
+export function sameRational(n1: Poly, d1: Poly, n2: Poly, d2: Poly, tol = 1e-6): boolean {
+  if (d1.every(v => Math.abs(v) < 1e-14) || d2.every(v => Math.abs(v) < 1e-14)) return false;
+  const a = pMul(n1, d2),
+    c = pMul(n2, d1),
+    diff = pAddDesc(
+      a,
+      c.map(v => -v),
+    ),
+    scale = Math.max(1e-14, ...a.map(Math.abs), ...c.map(Math.abs));
+  return diff.every(v => Math.abs(v) <= tol * scale);
+}
+/** A polynomial as plain text: 2s^2 + 3s + 1 */
+export function polyText(p: Poly): string {
+  const t = trimPoly(p),
+    n = t.length - 1,
+    parts: string[] = [];
+  t.forEach((c, i) => {
+    const k = n - i;
+    if (Math.abs(c) < 1e-12) return;
+    const mag = Math.abs(c),
+      coef = k > 0 && Math.abs(mag - 1) < 1e-12 ? '' : numStr(mag),
+      term = coef + (k === 0 ? '' : k === 1 ? 's' : `s^${k}`);
+    parts.push((c < 0 ? (parts.length ? ' − ' : '−') : parts.length ? ' + ' : '') + term);
+  });
+  return parts.join('') || '0';
+}
 const QUIZ_MAKERS: Record<QuizKind, (r: () => number) => QuizLoop> = {
   margins: marginsLoop,
   routh: routhLoop,
@@ -222,6 +329,7 @@ const QUIZ_MAKERS: Record<QuizKind, (r: () => number) => QuizLoop> = {
   second: secondLoop,
   nyquist: nyquistLoop,
   poles: polesLoop,
+  blocks: blocksLoop,
 };
 // The largest K > 0 for which D(s) + K is stable (from the Hurwitz determinants), or Infinity
 function routhStableK(den: Poly): number {
@@ -276,6 +384,11 @@ export function quizAnswers(kind: QuizKind, q: QuizLoop, st: State = S): QuizAns
       { key: 'ts', v: 4 / (zeta * wn), rel: 0.02 },
     ];
   }
+  if (kind === 'blocks')
+    return [
+      { key: 'num', v: q.num },
+      { key: 'den', v: q.den },
+    ];
   if (kind === 'nyquist') {
     const c = nyquistCount(quizState(q, st));
     return [

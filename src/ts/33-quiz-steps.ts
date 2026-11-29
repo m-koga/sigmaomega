@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the steps of the solution of each problem, with its numbers ================= */
-import { nT, numStr, polyRoots, polyTeX } from './03-math.ts';
+import { nT, numStr, polyRoots, polyTeX, trimPoly } from './03-math.ts';
 import { S } from './11-state.ts';
 import { freqResp } from './15-frequency.ts';
 import { routhArray } from './18-routh.ts';
 import { nyquistCount } from './20-nyquist-criterion.ts';
 import { locusRules } from './21-root-locus-rules.ts';
 import { errorConstants } from './22-steady-state-error.ts';
-import { quizAnswers, quizState, routhAnswers, secondPoles } from './32-quiz.ts';
+import { BLOCK_TEMPLATES, quizAnswers, quizState, routhAnswers, secondPoles } from './32-quiz.ts';
+import type { Rat } from './32-quiz.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 
 /** One step: a sentence (an English key of the dictionary, with its values) and, if any, a formula as TeX */
@@ -199,6 +200,50 @@ const STEPS: Record<QuizKind, (q: QuizLoop, st: State) => QuizStep[]> = {
       { t: 'Response {k} has this overshoot and speed.', v: { k: String((q.target ?? 0) + 1) } },
     ];
   },
+  blocks: (q): QuizStep[] => {
+    const b: Record<string, Rat> = {};
+    (q.blocks ?? []).forEach(x => (b[x.name] = [x.num, x.den]));
+    const raw = BLOCK_TEMPLATES[q.tpl ?? 0].tf(b).map(p => trimPoly(p)) as Rat;
+    return [
+      ...(BLOCK_STEPS[q.tpl ?? 0] ?? []).map(([t, tex]) => ({ t, tex })),
+      { t: 'Substitute the blocks and clear the fractions inside:', tex: `\\dfrac{Y(s)}{R(s)}=${stRat(raw)}` },
+      {
+        t: 'Cancel the common factors, if any (also a common factor of all the coefficients):',
+        tex: `\\dfrac{Y(s)}{R(s)}=${stRat([q.num, q.den])}`,
+      },
+    ];
+  },
 };
+// N/D in TeX (N alone when D = 1)
+const stRat = ([n, d]: Rat) => (d.length === 1 && d[0] === 1 ? polyTeX(n) : `\\dfrac{${polyTeX(n)}}{${polyTeX(d)}}`);
+// the reduction of each arrangement of the block diagram exercise (BLOCK_TEMPLATES), as [sentence, formula]
+const BLOCK_STEPS: [string, string][][] = [
+  [
+    ['Combine the blocks in series by multiplying them:', 'G_1G_2'],
+    ['Close the loop with the feedback rule G/(1 + GH):', '\\dfrac{Y(s)}{R(s)}=\\dfrac{G_1G_2}{1+G_1G_2H_1}'],
+  ],
+  [
+    ['Combine the blocks in parallel by adding them:', 'G_1+G_2'],
+    ['Close the loop with the feedback rule G/(1 + GH):', '\\dfrac{Y(s)}{R(s)}=\\dfrac{G_1+G_2}{1+(G_1+G_2)H_1}'],
+  ],
+  [
+    ['Reduce the inner loop with the feedback rule G/(1 + GH):', '\\dfrac{G_2}{1+G_2H_1}'],
+    [
+      'Multiply by G1 in series and close the outer loop with unity feedback (H = 1):',
+      '\\dfrac{Y(s)}{R(s)}=\\dfrac{G_1G_2}{1+G_2H_1+G_1G_2}',
+    ],
+  ],
+  [
+    ['Reduce each loop with the feedback rule G/(1 + GH):', '\\dfrac{G_1}{1+G_1H_1},\\quad \\dfrac{G_2}{1+G_2H_2}'],
+    ['Multiply the two reduced blocks in series:', '\\dfrac{Y(s)}{R(s)}=\\dfrac{G_1G_2}{(1+G_1H_1)(1+G_2H_2)}'],
+  ],
+  [
+    [
+      'Move the summing point of G3 back to the input of G1 (G3 becomes G3/G1). Two summing points can be swapped, so r passes through 1 + G3/G1 before the loop:',
+      '\\dfrac{Y(s)}{R(s)}=\\left(1+\\dfrac{G_3}{G_1}\\right)\\dfrac{G_1G_2}{1+G_1G_2H_1}',
+    ],
+    ['Multiply out:', '\\dfrac{Y(s)}{R(s)}=\\dfrac{(G_1+G_3)G_2}{1+G_1G_2H_1}'],
+  ],
+];
 // a number in a formula (∞ as \infty)
 const stTx = (x: number) => (isFinite(x) ? nT(x) : '\\infty');

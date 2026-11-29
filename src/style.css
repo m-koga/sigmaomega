@@ -527,6 +527,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .plant-svg polygon.pf-y,.plant-svg text.pf-y{fill:#1f5fbf;stroke:none}
 .plant-tf{overflow-x:auto}
 .qz-task{overflow-x:auto}
+.qz-blocks{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0}
 #qzInputs input{text-align:right}
 /* the steps of the solution of a self-check exercise (87-quiz-card.ts) */
 .qz-steps { margin: 8px 0 0; padding-left: 1.4em; font-size: 13px; line-height: 1.5; }

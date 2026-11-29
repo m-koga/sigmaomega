@@ -8,6 +8,18 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.116.0',
+    d: '2026-11-29',
+    en: [
+      'Self-check exercises, kind "Block diagram reduction": a block diagram with series, parallel and feedback connections, a minor loop or a feedforward path is drawn with its blocks; the numerator and the denominator of Y(s)/R(s) are entered as polynomials in s and graded by cross-multiplication, so that any equivalent form is right. The steps reduce the diagram with the rules for series, parallel and feedback connections and with moving a summing point.',
+      'Development: the small SVG block diagrams (blocks, summing points, arrows) are in one file used by the feedforward card and the exercise, each diagram with its own arrowhead.',
+    ],
+    ja: [
+      '自己採点の演習に種類「ブロック線図の等価変換」を追加。直列・並列・フィードバック結合、マイナーループやフィードフォワードの経路を含むブロック線図をそのブロックとともに示し、Y(s)/R(s) の分子と分母を s の多項式で入力すると交差乗算で判定する（等価な形ならどれでも正解）。解き方の手順は、直列・並列・フィードバック結合の規則と加え合わせ点の移動で線図をまとめる。',
+      '開発：SVG の小さなブロック線図（ブロック・加え合わせ点・矢印）を 1 つのファイルにまとめ、フィードフォワードのカードと演習で使う。矢印の印は図ごとに別にした。',
+    ],
+  },
+  {
     v: '1.115.0',
     d: '2026-11-29',
     en: [

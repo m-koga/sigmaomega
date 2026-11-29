@@ -106,6 +106,7 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
       'second',
       'nyquist',
       'poles',
+      'blocks',
       'vb-ddsep',
       'vb-ddhead',
       'time',

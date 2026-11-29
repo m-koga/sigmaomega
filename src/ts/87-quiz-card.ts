@@ -4,7 +4,18 @@
 import { LANG, T } from './02-i18n.ts';
 import { numStr, polyTeX, polyval } from './03-math.ts';
 import { S } from './11-state.ts';
-import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk, secondPoles, secondStep } from './32-quiz.ts';
+import { parsePoly } from './04-parser.ts';
+import {
+  QUIZ_KINDS,
+  polyText,
+  quizAnswers,
+  quizBode,
+  quizLoop,
+  quizOk,
+  sameRational,
+  secondPoles,
+  secondStep,
+} from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { quizSteps } from './33-quiz-steps.ts';
 import { $, byId } from './40-dom.ts';
@@ -12,6 +23,7 @@ import { COLORS, layout } from './41-view.ts';
 import { plot } from './45-plot.ts';
 import { renderTeX } from './55-formulas.ts';
 import { AFTER_UPDATE, update } from './62-update.ts';
+import { blockQuizSVG } from './66-block-svg.ts';
 import { buildPlant } from './70-controls.ts';
 import { buildCtrlCustom } from './71-controller-input.ts';
 import { CARD_SHOWN } from './79-layout.ts';
@@ -106,10 +118,26 @@ const QZ_TEXT: Record<QuizKind, { hint: () => string; labels: (q: QuizLoop) => s
       ),
     labels: () => [T('Number of the matching step response')],
   },
+  blocks: {
+    hint: () =>
+      T(
+        'Reduce the block diagram below to a single block: find the transfer function Y(s)/R(s) from r to y with the rules for series, parallel and feedback connections. Enter its numerator and denominator as polynomials in s, such as (s+1)(s+2)+3 or [1 3 5]. Any equivalent form is right.',
+      ),
+    labels: () => [T('Numerator of Y(s)/R(s)'), T('Denominator of Y(s)/R(s)')],
+  },
 };
+// A transfer function in TeX: N(s)/D(s), or N(s) when D is a constant 1
+function qzRatTeX(num: Poly, den: Poly): string {
+  return den.length === 1 && den[0] === 1 ? polyTeX(num) : `\\dfrac{${polyTeX(num)}}{${polyTeX(den)}}`;
+}
 // The task: nothing for the margins (the loop is hidden), the characteristic equation, or L(s)
 function taskTeX(q: QuizLoop): string {
   if (S.quiz.kind === 'margins' || S.quiz.kind === 'poles') return '';
+  // the blocks side by side, wrapped in a narrow card
+  if (S.quiz.kind === 'blocks')
+    return `<div class="qz-blocks">${(q.blocks ?? [])
+      .map(b => `<span>\\(\\displaystyle ${b.name[0]}_${b.name.slice(1)}(s)=${qzRatTeX(b.num, b.den)}\\)</span>`)
+      .join('')}</div>`;
   if (S.quiz.kind === 'second') {
     const w2 = (q.wn ?? 1) ** 2;
     return `\\[T(s)=\\dfrac{${numStr(w2, true)}}{${polyTeX([1, q.den[1], w2])}}\\]`;
@@ -127,7 +155,7 @@ function buildInputs(q: QuizLoop) {
     .labels(q)
     .map(
       (l, i) =>
-        `<label for="qzIn${i}">${l}</label><input type="text" id="qzIn${i}" inputmode="decimal" spellcheck="false">`,
+        `<label for="qzIn${i}">${l}</label><input type="text" id="qzIn${i}" inputmode="${S.quiz.kind === 'blocks' ? 'text' : 'decimal'}" spellcheck="false">`,
     )
     .join('');
 }
@@ -142,10 +170,13 @@ export function resetQuiz() {
   $('qzHint').textContent = QZ_TEXT[S.quiz.kind].hint();
   qzLang = LANG;
   $('qzTask').innerHTML = taskTeX(q);
+  $('qzDiag').innerHTML = S.quiz.kind === 'blocks' ? blockQuizSVG(q.tpl ?? 0) : '';
   buildInputs(q);
   $('qzOut').innerHTML = '';
   $('qzRead').textContent = '';
   $('qzUse').disabled = true;
+  // the reduced Y(s)/R(s) is not a plant to put in a loop
+  $('qzUse').hidden = S.quiz.kind === 'blocks';
   qzStepN = 0;
   renderSteps();
   drawQuiz();
@@ -156,6 +187,7 @@ function relabelQuiz() {
   const q = qzLoop();
   qzLang = LANG;
   $('qzHint').textContent = QZ_TEXT[S.quiz.kind].hint();
+  if (S.quiz.kind === 'blocks') $('qzDiag').innerHTML = blockQuizSVG(q.tpl ?? 0);
   QZ_TEXT[S.quiz.kind].labels(q).forEach((l, i) => {
     const el = document.querySelector(`label[for="qzIn${i}"]`);
     if (el) el.textContent = l;
@@ -416,13 +448,34 @@ function parseEntry(s: string): number[] | null {
 }
 // The true value of an answer as text
 const answerText = (a: QuizAnswer) =>
-  a.v === null || (Array.isArray(a.v) && !a.v.length)
-    ? T('none')
-    : Array.isArray(a.v)
-      ? a.v.map(x => numStr(x)).join(', ')
-      : numStr(a.v);
+  a.key === 'num' || a.key === 'den'
+    ? polyText(a.v as Poly)
+    : a.v === null || (Array.isArray(a.v) && !a.v.length)
+      ? T('none')
+      : Array.isArray(a.v)
+        ? a.v.map(x => numStr(x)).join(', ')
+        : numStr(a.v);
+// "Check" of the block diagram reduction: the entered N(s)/D(s) against Y(s)/R(s) (any equivalent form)
+function checkBlocks() {
+  const q = qzLoop(),
+    poly = (i: number) => {
+      try {
+        return parsePoly(byId<HTMLInputElement>(`qzIn${i}`).value);
+      } catch {
+        return null;
+      }
+    },
+    n = poly(0),
+    d = poly(1),
+    ok = n !== null && d !== null && sameRational(n, d, q.num, q.den);
+  $('qzOut').innerHTML =
+    (n === null || d === null ? `${T('Enter the numerator and the denominator as polynomials in s.')}<br>` : '') +
+    (qzShown ? `Y(s)/R(s) = (${polyText(q.num)}) / (${polyText(q.den)})<br>` : '') +
+    `<b>${ok ? T('All right: well done!') : T('Not equal to Y(s)/R(s).')}</b>`;
+}
 // "Check": each entry against the answer
 function checkQuiz() {
+  if (S.quiz.kind === 'blocks') return checkBlocks();
   const q = qzLoop(),
     ans = quizAnswers(S.quiz.kind, q),
     labels = QZ_TEXT[S.quiz.kind].labels(q);

@@ -224,6 +224,41 @@ test('self-check exercises: steady-state error, second order, Nyquist criterion,
   expect(await page.evaluate(() => S.quiz.kind)).toBe('poles');
 });
 
+test('block diagram reduction: the diagram and the blocks; an equivalent form is right, a wrong one is not', async ({
+  page,
+}) => {
+  await openExercise(page, 'blocks');
+  await expect(page.locator('#qzDiag svg')).toBeVisible();
+  await expect(page.locator('#qzInputs input')).toHaveCount(2);
+  await expect(page.locator('#cvQz')).toBeHidden();
+  await expect(page.locator('#qzUse')).toBeHidden();
+  const [n, d] = await page.evaluate(() => {
+    const q = quizLoop('blocks', S.quiz.n);
+    return [q.num, q.den];
+  });
+  const right = await page.evaluate(() => T('All right: well done!'));
+  // the answer times (s + 3) above and below, as a product: still right
+  await page.fill('#qzIn0', `(s+3)*(${n.map((c, i) => `${c}*s^${n.length - 1 - i}`).join('+')})`);
+  await page.fill('#qzIn1', `(s+3)*(${d.map((c, i) => `${c}*s^${d.length - 1 - i}`).join('+')})`);
+  await page.click('#qzCheck');
+  await expect(page.locator('#qzOut')).toContainText(right);
+  await page.fill('#qzIn1', `[${d.map((c, i) => (i === d.length - 1 ? c + 1 : c)).join(' ')}]`);
+  await page.click('#qzCheck');
+  await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('Not equal to Y(s)/R(s).')));
+  await page.fill('#qzIn1', 's+(');
+  await page.click('#qzCheck');
+  await expect(page.locator('#qzOut')).toContainText(
+    await page.evaluate(() => T('Enter the numerator and the denominator as polynomials in s.')),
+  );
+  // the steps end with the answer; the answer shows the polynomials
+  for (let i = 0; i < 4; i++) await page.click('#qzStepsBtn');
+  await expect(page.locator('#qzSteps li')).toHaveCount(4);
+  await page.click('#qzShow');
+  await expect(page.locator('#qzOut')).toContainText(
+    await page.evaluate(() => polyText(quizLoop('blocks', S.quiz.n).den)),
+  );
+});
+
 test('self-check exercises: the steps of the solution are shown one at a time', async ({ page }) => {
   await openExercise(page, 'routh');
   const btn = page.locator('#qzStepsBtn'),

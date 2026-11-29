@@ -105,7 +105,6 @@ interface ElementById {
   "exTitle": HTMLHeadingElement;
   "exTL": HTMLLabelElement;
   "exUse": HTMLButtonElement;
-  "ffArr": HTMLElementTagNameMap['marker'];
   "ffDiag": HTMLDivElement;
   "ffHint": HTMLParagraphElement;
   "ffKind": HTMLSelectElement;
@@ -207,6 +206,7 @@ interface ElementById {
   "pzTip": HTMLDivElement;
   "pzTools": HTMLDivElement;
   "qzCheck": HTMLButtonElement;
+  "qzDiag": HTMLDivElement;
   "qzHint": HTMLParagraphElement;
   "qzInputs": HTMLDivElement;
   "qzKind": HTMLSelectElement;
@@ -312,6 +312,7 @@ interface ElementById {
   "wrRow": HTMLDivElement;
   "wrState": HTMLSpanElement;
   // ids built in the script
+  [id: `arr-${string}`]: HTMLElementTagNameMap['marker'];
   [id: `help-${string}`]: HTMLElement;
   [id: `in-${string}`]: HTMLInputElement;
   [id: `qzIn${string}`]: HTMLInputElement;
