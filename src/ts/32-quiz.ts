@@ -1,23 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Self-check exercises: the problems (stability margins, Routh table, root-locus rules), their answers and the checking ================= */
+/* ================= Self-check exercises: the problems of each kind, their answers and the checking ================= */
 import { pMul, polyval } from './03-math.ts';
 import { S } from './11-state.ts';
 import { freqResp } from './15-frequency.ts';
 import { mulberry32 } from './16-simulation.ts';
 import { hurwitzK, positiveKRanges, routhArray } from './18-routh.ts';
+import { nyquistCount } from './20-nyquist-criterion.ts';
 import { locusRules } from './21-root-locus-rules.ts';
+import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 
 /** The kinds of self-check exercise */
-export const QUIZ_KINDS = ['margins', 'routh', 'locus'] as const;
+export const QUIZ_KINDS = ['margins', 'routh', 'locus', 'sse', 'second', 'nyquist', 'poles'] as const;
 export type QuizKind = (typeof QUIZ_KINDS)[number];
 /** A loop L(s) = num/den (no dead time) as the problem of an exercise; k0: the gain of the Routh exercise */
 export interface QuizLoop {
   num: Poly;
   den: Poly;
   k0?: number;
-  /** the problem as TeX: D(s) factored (Routh), or L(s) factored (root locus) */
+  /** the problem as TeX: D(s) factored (Routh), L(s) (root locus, steady-state error, Nyquist) or T(s) (second order) */
   tex?: string;
+  /** second order: the closed loop ωn²/(s² + 2ζωn s + ωn²) of the loop ωn²/(s(s + 2ζωn)) */
+  zeta?: number;
+  wn?: number;
+  /** poles and step responses: the candidate second-order systems and the one whose poles are drawn */
+  cands?: { zeta: number; wn: number }[];
+  target?: number;
 }
 /** One answer: its key, the true value (a list for the angles and the breakaway points; null: there is none) and how
  *  close an entry must be (abs: in its own unit, rel: relative) */
@@ -62,13 +70,19 @@ export function quizState(q: QuizLoop, st: State = S): State {
 }
 /** The loop of exercise n of a kind (the same number always gives the same problem) */
 export function quizLoop(kind: QuizKind, n: number): QuizLoop {
-  const r = mulberry32(
-    Math.floor(Math.abs(n)) * (kind === 'margins' ? 3266489917 : kind === 'routh' ? 668265263 : 374761393) + 7,
-  );
-  if (kind === 'margins') return marginsLoop(r);
-  if (kind === 'routh') return routhLoop(r);
-  return locusLoop(r);
+  const r = mulberry32(Math.floor(Math.abs(n)) * QUIZ_SEEDS[kind] + 7);
+  return QUIZ_MAKERS[kind](r);
 }
+// a multiplier of the exercise number for each kind, so that the kinds differ for the same number
+const QUIZ_SEEDS: Record<QuizKind, number> = {
+  margins: 3266489917,
+  routh: 668265263,
+  locus: 374761393,
+  sse: 2654435761,
+  second: 2246822519,
+  nyquist: 3266489909,
+  poles: 1597334677,
+};
 // Stability margins: K/(s(T1 s + 1)(T2 s + 1)), K/(Ts + 1)³ or K/((T1 s + 1)(T2 s + 1)(T3 s + 1)), with K chosen for a
 // gain margin of 4 … 16 dB (from the ultimate gain: the Routh condition bc > a(1 + K) of as³ + bs² + cs + 1 + K)
 function marginsLoop(r: () => number): QuizLoop {
@@ -120,6 +134,95 @@ function locusLoop(r: () => number): QuizLoop {
     tex: `L(s)=\\dfrac{K${z ? `(s+${z})` : ''}}{${facTeX(fs)}}`,
   };
 }
+// Steady-state error: type 0, K/((s + a)(s + b)) with K_p = 1 … 9; type 1, K/(s(s + a)(s + b)) with K at 10 … 60 % of
+// the limit of stability ab(a + b); type 2, K(s + z)/(s²(s + a)) with a > z (stable for every K > 0)
+function sseLoop(r: () => number): QuizLoop {
+  const type = Math.floor(3 * r());
+  if (type === 0) {
+    const [a, b] = distinct(r, 2),
+      K = (1 + Math.floor(9 * r())) * a * b;
+    return { num: [K], den: fromFactors([a, b]), tex: `L(s)=\\dfrac{${K}}{${facTeX([a, b])}}` };
+  }
+  if (type === 1) {
+    const [a, b] = distinct(r, 2),
+      K = Math.max(1, Math.round((0.1 + 0.5 * r()) * a * b * (a + b)));
+    return { num: [K], den: fromFactors([0, a, b]), tex: `L(s)=\\dfrac{${K}}{${facTeX([0, a, b])}}` };
+  }
+  const z = 1 + Math.floor(3 * r()),
+    a = z + 1 + Math.floor(4 * r()),
+    K = 1 + Math.floor(20 * r());
+  return { num: [K, K * z], den: [1, a, 0, 0], tex: `L(s)=\\dfrac{${K}(s+${z})}{s^2(s+${a})}` };
+}
+// Second-order transient response: ζ = 0.1 … 0.8 (steps of 0.05), ωn = 1 … 10 rad/s (whole numbers)
+function secondLoop(r: () => number): QuizLoop {
+  const zeta = Math.round((0.1 + 0.7 * r()) * 20) / 20,
+    wn = 1 + Math.floor(10 * r());
+  return { num: [wn * wn], den: [1, 2 * zeta * wn, 0], zeta, wn };
+}
+// Nyquist criterion: K/((s + a)(s + b)(s + c)) (P = 0) or K/((s − a)(s + b)) with a < b (P = 1); K at 30 … 70 % or at
+// 1.4 … 2.5 times the limit of stability (never near it)
+function nyquistLoop(r: () => number): QuizLoop {
+  const type = Math.floor(2 * r()),
+    f = r() < 0.5 ? 0.3 + 0.4 * r() : 1.4 + 1.1 * r();
+  if (type === 0) {
+    const fs = distinct(r, 3),
+      den = fromFactors(fs),
+      K = qzSig2(f * routhStableK(den));
+    return { num: [K], den, tex: `L(s)=\\dfrac{${numTeX(K)}}{${facTeX(fs)}}` };
+  }
+  const [a, b] = distinct(r, 2),
+    K = qzSig2(f * a * b);
+  return { num: [K], den: [1, b - a, -a * b], tex: `L(s)=\\dfrac{${numTeX(K)}}{(s-${a})(s+${b})}` };
+}
+const numTeX = (x: number) => String(x);
+/** The pool of second-order systems of the exercise "poles and step responses" */
+const POLE_ZETAS = [0.15, 0.4, 0.7, 1.5],
+  POLE_WNS = [1, 3];
+// Poles and step responses: four different systems of the pool; the poles of one of them are drawn
+function polesLoop(r: () => number): QuizLoop {
+  const pool = POLE_ZETAS.flatMap(zeta => POLE_WNS.map(wn => ({ zeta, wn }))),
+    cands: { zeta: number; wn: number }[] = [];
+  while (cands.length < 4) {
+    const c = pool[Math.floor(pool.length * r())];
+    if (!cands.includes(c)) cands.push(c);
+  }
+  const target = Math.min(3, Math.floor(4 * r())),
+    { zeta, wn } = cands[target];
+  return { num: [wn * wn], den: [1, 2 * zeta * wn, 0], cands, target };
+}
+/** The poles of ωn²/(s² + 2ζωn s + ωn²) */
+export function secondPoles(zeta: number, wn: number): Complex[] {
+  if (zeta < 1) {
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    return [
+      [-zeta * wn, wd],
+      [-zeta * wn, -wd],
+    ];
+  }
+  const d = wn * Math.sqrt(zeta * zeta - 1);
+  return [
+    [-zeta * wn + d, 0],
+    [-zeta * wn - d, 0],
+  ];
+}
+/** The unit step response of ωn²/(s² + 2ζωn s + ωn²) at time t ≥ 0 */
+export function secondStep(zeta: number, wn: number, t: number): number {
+  if (zeta < 1) {
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * wn * t) * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t));
+  }
+  const [[p1], [p2]] = secondPoles(zeta, wn);
+  return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
+}
+const QUIZ_MAKERS: Record<QuizKind, (r: () => number) => QuizLoop> = {
+  margins: marginsLoop,
+  routh: routhLoop,
+  locus: locusLoop,
+  sse: sseLoop,
+  second: secondLoop,
+  nyquist: nyquistLoop,
+  poles: polesLoop,
+};
 // The largest K > 0 for which D(s) + K is stable (from the Hurwitz determinants), or Infinity
 function routhStableK(den: Poly): number {
   const N = den.map((_, i) => (i === den.length - 1 ? 1 : 0)),
@@ -152,6 +255,35 @@ export function quizAnswers(kind: QuizKind, q: QuizLoop, st: State = S): QuizAns
       { key: 'kmax', v: a.kmax, rel: 0.02 },
     ];
   }
+  if (kind === 'sse') {
+    const qs = quizState(q, st),
+      e = steadyErrors(qs);
+    return [
+      { key: 'type', v: errorConstants(qs).type, abs: 0 },
+      ...(e?.ref ?? [NaN, NaN, NaN]).map((v, i) => ({ key: `e${i}`, v, rel: 0.02, abs: 0.002 })),
+    ];
+  }
+  if (kind === 'second' || kind === 'poles') {
+    const zeta = kind === 'second' ? q.zeta! : q.cands![q.target!].zeta,
+      wn = kind === 'second' ? q.wn! : q.cands![q.target!].wn,
+      b = Math.sqrt(1 - zeta * zeta);
+    if (kind === 'poles') return [{ key: 'match', v: q.target! + 1, abs: 0 }];
+    return [
+      { key: 'zeta', v: zeta, rel: 0.02, abs: 0.01 },
+      { key: 'wn', v: wn, rel: 0.02 },
+      { key: 'mp', v: 100 * Math.exp((-Math.PI * zeta) / b), abs: 0.5 },
+      { key: 'tp', v: Math.PI / (wn * b), rel: 0.02 },
+      { key: 'ts', v: 4 / (zeta * wn), rel: 0.02 },
+    ];
+  }
+  if (kind === 'nyquist') {
+    const c = nyquistCount(quizState(q, st));
+    return [
+      { key: 'P', v: c?.P ?? null, abs: 0 },
+      { key: 'N', v: c?.N ?? null, abs: 0 },
+      { key: 'Z', v: c?.Z ?? null, abs: 0 },
+    ];
+  }
   const rl = locusRules(quizState(q, st));
   const real = (rl?.breakaway ?? []).filter(b => Math.abs(b.s[1]) < 1e-9).map(b => b.s[0]),
     cross = (rl?.crossings ?? []).filter(c => c.w > 1e-9)[0];
@@ -170,7 +302,7 @@ const close = (e: number, v: number, a: QuizAnswer) =>
  *  for an answer that does not exist (null or an empty list), the entry must be empty */
 export function quizOk(a: QuizAnswer, entry: number[]): boolean {
   if (a.v === null || (Array.isArray(a.v) && !a.v.length)) return entry.length === 0;
-  if (!Array.isArray(a.v)) return entry.length === 1 && close(entry[0], a.v, a);
+  if (!Array.isArray(a.v)) return entry.length === 1 && (isFinite(a.v) ? close(entry[0], a.v, a) : entry[0] === a.v);
   const wrap = (x: number) => (a.key === 'angles' ? ((((x + 180) % 360) + 360) % 360) - 180 : x);
   const want = a.v.map(wrap).sort((x, y) => x - y),
     got = entry.map(wrap).sort((x, y) => x - y);

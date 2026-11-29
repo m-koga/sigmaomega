@@ -132,7 +132,7 @@ interface State {
   /** estimation exercise: its number, and the response read (the step response or the Bode plot) */
   ex: { n: number; kind: 'step' | 'bode' };
   /** the self-check exercise: its kind and number */
-  quiz: { n: number; kind: 'margins' | 'routh' | 'locus' };
+  quiz: { n: number; kind: 'margins' | 'routh' | 'locus' | 'sse' | 'second' | 'nyquist' | 'poles' };
   sweep: { on: boolean; p: NumKey; vals: number[] };
   /** frequency range of the Bode plot set by hand [rad/s]; sig: what the automatic range depended on then */
   wr: { on: boolean; lo: number; hi: number; sig: string };

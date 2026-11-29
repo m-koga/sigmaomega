@@ -460,6 +460,8 @@ interface AppApi {
   scheduleSO2: typeof import('../src/ts/63-second-order-panel.ts').scheduleSO2;
   scheduleSSE: typeof import('../src/ts/59-steady-state-panel.ts').scheduleSSE;
   scheduleTeX: typeof import('../src/ts/55-formulas.ts').scheduleTeX;
+  secondPoles: typeof import('../src/ts/32-quiz.ts').secondPoles;
+  secondStep: typeof import('../src/ts/32-quiz.ts').secondStep;
   sensMetrics: typeof import('../src/ts/15-frequency.ts').sensMetrics;
   setHidden: typeof import('../src/ts/79-layout.ts').setHidden;
   setInfoTab: typeof import('../src/ts/79-layout.ts').setInfoTab;
@@ -1015,6 +1017,8 @@ declare var scheduleRouth: AppApi['scheduleRouth'];
 declare var scheduleSO2: AppApi['scheduleSO2'];
 declare var scheduleSSE: AppApi['scheduleSSE'];
 declare var scheduleTeX: AppApi['scheduleTeX'];
+declare var secondPoles: AppApi['secondPoles'];
+declare var secondStep: AppApi['secondStep'];
 declare var sensMetrics: AppApi['sensMetrics'];
 declare var setHidden: AppApi['setHidden'];
 declare var setInfoTab: AppApi['setInfoTab'];

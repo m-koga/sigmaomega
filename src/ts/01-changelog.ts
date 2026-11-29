@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.106.0',
+    d: '2026-11-29',
+    en: [
+      'Self-check exercises: four new kinds. Steady-state error (the system type of a loop and its errors to a unit step, ramp and parabola; ∞ for an unbounded one), Transient response of a second-order system (ζ, ωn, the maximum overshoot, the peak time and the settling time 4/(ζωn) of a given closed loop), Nyquist stability criterion (P, N and Z for a drawn Nyquist plot) and Poles and step responses (which of four step responses belongs to the poles drawn).',
+    ],
+    ja: [
+      '自己採点の演習：4 つの種類を追加。定常偏差（ループの系の型と、単位ステップ・ランプ・放物線入力に対する定常偏差。限りなく大きくなるものは ∞）、2次系の過渡応答（与えた閉ループの ζ、ωn、最大行き過ぎ量、行き過ぎ時間、整定時間 4/(ζωn)）、ナイキストの安定判別（描いたナイキスト線図の P、N、Z）、極とステップ応答（描いた極に対応するステップ応答を 4 つから選ぶ）。',
+    ],
+  },
+  {
     v: '1.105.0',
     d: '2026-11-29',
     en: [

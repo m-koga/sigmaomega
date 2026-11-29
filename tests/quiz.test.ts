@@ -88,3 +88,92 @@ test('checking entries: within the tolerance, lists as sets (angles modulo 360°
   assert.ok(!a.quizOk({ key: 'cw', v: 1.07, rel: 0.03 }, []));
   assert.ok(a.quizOk({ key: 'changes', v: 2, abs: 0 }, [2]) && !a.quizOk({ key: 'changes', v: 2, abs: 0 }, [1]));
 });
+
+// the closed-loop characteristic polynomial den + num of a loop
+const chr = (q: { num: number[]; den: number[] }) =>
+  q.den.map((v, i) => v + (q.num[i - (q.den.length - q.num.length)] ?? 0));
+
+test('steady-state error: a stable closed loop; the type and the errors 1/(1 + Kp), 1/Kv, 1/Ka', () => {
+  const types = new Set<number>();
+  for (let n = 1; n <= 300; n++) {
+    const q = a.quizLoop('sse', n),
+      ans = a.quizAnswers('sse', q),
+      type = val(ans, 'type') as number,
+      K = q.num.at(-1)! / q.den[q.den.length - 1 - type];
+    types.add(type);
+    assert.equal(a.routhArray(chr(q)).changes, 0, `${n}: stable`);
+    const want = [0, 1, 2].map(i => (i < type ? 0 : i === type ? (type === 0 ? 1 / (1 + K) : 1 / K) : Infinity));
+    want.forEach((w, i) => {
+      const v = val(ans, `e${i}`) as number;
+      assert.ok(isFinite(w) ? near(v, w, 1e-9) : v === Infinity, `${n}: e${i} = ${v}, not ${w}`);
+    });
+  }
+  assert.deepEqual([...types].sort(), [0, 1, 2]);
+  // ∞ is entered as ∞
+  assert.ok(a.quizOk({ key: 'e1', v: Infinity, rel: 0.02 }, [Infinity]));
+  assert.ok(!a.quizOk({ key: 'e1', v: Infinity, rel: 0.02 }, [1e9]));
+  assert.ok(!a.quizOk({ key: 'e1', v: 0.5, rel: 0.02 }, [Infinity]));
+});
+
+test('second order: ζ and ωn in their ranges; overshoot, peak time and settling time against the step response', () => {
+  for (let n = 1; n <= 100; n++) {
+    const q = a.quizLoop('second', n),
+      ans = a.quizAnswers('second', q),
+      z = q.zeta!,
+      w = q.wn!;
+    assert.ok(z >= 0.1 && z <= 0.8 && Number.isInteger(w) && w >= 1 && w <= 10);
+    // the closed loop of the loop ωn²/(s(s + 2ζωn)) is ωn²/(s² + 2ζωn s + ωn²)
+    assert.deepEqual(
+      plain(chr(q)).map(x => +x.toFixed(9)),
+      [1, +(2 * z * w).toFixed(9), w * w],
+    );
+    // the peak of the step response at the peak time, with the overshoot
+    const tp = val(ans, 'tp') as number,
+      ypk = a.secondStep(z, w, tp);
+    assert.ok(near(100 * (ypk - 1), val(ans, 'mp') as number, 1e-9));
+    assert.ok(a.secondStep(z, w, tp * 0.98) < ypk && a.secondStep(z, w, tp * 1.02) < ypk);
+    assert.ok(near(val(ans, 'ts') as number, 4 / (z * w), 1e-12));
+  }
+});
+
+test('Nyquist criterion: P from the loop, Z from the Routh table of the closed loop, N = Z − P; both outcomes occur', () => {
+  const seen = new Set<string>();
+  for (let n = 1; n <= 200; n++) {
+    const q = a.quizLoop('nyquist', n),
+      ans = a.quizAnswers('nyquist', q),
+      [P, N, Z] = ['P', 'N', 'Z'].map(k => val(ans, k) as number);
+    assert.equal(P, q.den.length === 3 ? 1 : 0, `${n}: P`);
+    assert.equal(Z, a.routhArray(chr(q)).changes, `${n}: Z`);
+    assert.equal(N, Z - P, `${n}: N`);
+    seen.add(`${P}${Z > 0}`);
+  }
+  assert.equal(seen.size, 4, [...seen].join(' '));
+});
+
+test('poles and step responses: four different systems, the answer is the one drawn, each place as often', () => {
+  const at = [0, 0, 0, 0];
+  for (let n = 1; n <= 400; n++) {
+    const q = a.quizLoop('poles', n),
+      c = q.cands!;
+    assert.equal(new Set(c.map(x => `${x.zeta},${x.wn}`)).size, 4);
+    assert.deepEqual(plain(a.quizAnswers('poles', q).map(x => x.v)), [q.target! + 1]);
+    assert.deepEqual(plain(q.den), [1, 2 * c[q.target!].zeta * c[q.target!].wn, 0]);
+    at[q.target!]++;
+  }
+  at.forEach(k => assert.ok(k > 70, `${at}`));
+  // the poles: complex below ζ = 1, real above; the step response settles at 1
+  assert.ok(
+    plain(a.secondPoles(0.5, 2)).every(
+      (p: number[]) => near(p[0], -1, 1e-12) && near(Math.abs(p[1]), Math.sqrt(3), 1e-12),
+    ),
+  );
+  const [[p1, i1], [p2, i2]] = plain(a.secondPoles(1.25, 4));
+  assert.ok(i1 === 0 && i2 === 0 && near(p1 * p2, 16, 1e-12) && near(p1 + p2, -10, 1e-12));
+  for (const [z, w] of [
+    [0.15, 1],
+    [1.5, 3],
+  ]) {
+    assert.ok(Math.abs(a.secondStep(z, w, 0)) < 1e-12);
+    assert.ok(Math.abs(a.secondStep(z, w, 200) - 1) < 1e-9);
+  }
+});

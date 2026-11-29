@@ -93,7 +93,20 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
   await page.click('#smenuBtn-exer');
   // the names of the two cards, each followed by its kinds
   expect(await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v || e.className))).toEqual(
-    ['vb-ddhead', 'step', 'bode', 'vb-ddsep', 'vb-ddhead', 'margins', 'routh', 'locus'],
+    [
+      'vb-ddhead',
+      'step',
+      'bode',
+      'vb-ddsep',
+      'vb-ddhead',
+      'margins',
+      'routh',
+      'locus',
+      'sse',
+      'second',
+      'nyquist',
+      'poles',
+    ],
   );
   await expect(list.locator('.vb-ddhead').first()).toHaveText(await page.evaluate(() => T('Estimation exercise')));
   await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveCount(0);

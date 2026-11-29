@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.106.0 (2026-11-29)
+- Self-check exercises: four new kinds. Steady-state error (the system type of a loop and its errors to a unit step, ramp and parabola; ∞ for an unbounded one), Transient response of a second-order system (ζ, ωn, the maximum overshoot, the peak time and the settling time 4/(ζωn) of a given closed loop), Nyquist stability criterion (P, N and Z for a drawn Nyquist plot) and Poles and step responses (which of four step responses belongs to the poles drawn).
+
 ## v1.105.0 (2026-11-29)
 - A menu "View settings" in the menu bar takes the place of "Plot arrangement" and "Metrics display": its list holds the plot arrangements (1 column, 2 columns, 1 row, Free, Rows) under the heading "Plot arrangement" and the displays of the metrics (Cards, Table) under "Metrics display", each with its chosen item checked
 - Menu bar: with six menus again, the menus keep their full names down to 640 px (the short names, now with "View" for View settings, only on phones)

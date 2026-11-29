@@ -165,11 +165,12 @@ window.MathJax = {
       <div class="poles" id="exOut"></div>
     </div>
 
-    <!-- Self-check exercises (87-quiz-card.ts): stability margins, Routh table, root-locus rules -->
+    <!-- Self-check exercises (87-quiz-card.ts): stability margins, Routh table, root-locus rules, steady-state error,
+         second-order transient response, Nyquist criterion, poles and step responses -->
     <div class="card">
-      <h2 id="qzTitle"><span data-i18n>Self-check exercises</span><span class="card-sub" data-k="margins" data-i18n>Stability margins from the Bode plot</span><span class="card-sub" data-k="routh" data-i18n>Routh table</span><span class="card-sub" data-k="locus" data-i18n>Construction rules of the root locus</span></h2>
+      <h2 id="qzTitle"><span data-i18n>Self-check exercises</span><span class="card-sub" data-k="margins" data-i18n>Stability margins from the Bode plot</span><span class="card-sub" data-k="routh" data-i18n>Routh table</span><span class="card-sub" data-k="locus" data-i18n>Construction rules of the root locus</span><span class="card-sub" data-k="sse" data-i18n>Steady-state error</span><span class="card-sub" data-k="second" data-i18n>Transient response of a second-order system</span><span class="card-sub" data-k="nyquist" data-i18n>Nyquist stability criterion</span><span class="card-sub" data-k="poles" data-i18n>Poles and step responses</span></h2>
       <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
-      <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="margins" data-i18n>Stability margins from the Bode plot</option><option value="routh" data-i18n>Routh table</option><option value="locus" data-i18n>Construction rules of the root locus</option></select>
+      <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="margins" data-i18n>Stability margins from the Bode plot</option><option value="routh" data-i18n>Routh table</option><option value="locus" data-i18n>Construction rules of the root locus</option><option value="sse" data-i18n>Steady-state error</option><option value="second" data-i18n>Transient response of a second-order system</option><option value="nyquist" data-i18n>Nyquist stability criterion</option><option value="poles" data-i18n>Poles and step responses</option></select>
       <div class="tune-grid">
         <label for="qzN" data-i18n>Exercise number</label><input type="number" id="qzN" step="1" min="1">
       </div>

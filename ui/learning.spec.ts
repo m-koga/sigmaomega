@@ -172,3 +172,54 @@ test('self-check exercises: the right answers pass, a wrong one fails, and the p
   // kept with the scenario
   expect(await page.evaluate(() => S.quiz)).toEqual({ n: 3, kind: 'locus' });
 });
+
+test('self-check exercises: steady-state error, second order, Nyquist criterion, poles and step responses', async ({
+  page,
+}) => {
+  const fill = async () => {
+    const ans = await page.evaluate(() =>
+      quizAnswers(S.quiz.kind, quizLoop(S.quiz.kind, S.quiz.n)).map(a => (a.v === Infinity ? '∞' : a.v)),
+    );
+    for (const [i, v] of ans.entries()) await page.fill(`#qzIn${i}`, String(v));
+    return ans;
+  };
+  const allRight = async () => {
+    await page.click('#qzCheck');
+    await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('All right: well done!')));
+  };
+  // steady-state error: a type-0 loop, so the ramp and parabola errors are entered as ∞; L(s) is the task
+  await openExercise(page, 'sse');
+  let n = 1;
+  while ((await page.evaluate(n => quizAnswers('sse', quizLoop('sse', n))[0].v, n)) !== 0) n++;
+  await page.fill('#qzN', String(n));
+  await page.press('#qzN', 'Enter');
+  await expect(page.locator('#qzTask mjx-container').first()).toBeVisible();
+  await expect(page.locator('#cvQz')).toBeHidden();
+  expect((await fill()).slice(2)).toEqual(['∞', '∞']);
+  await allRight();
+  // second order: T(s) is the task; a wrong ζ is counted
+  await openExercise(page, 'second');
+  await expect(page.locator('#qzTask mjx-container').first()).toBeVisible();
+  await fill();
+  await allRight();
+  await page.fill('#qzIn0', '0.99');
+  await page.click('#qzCheck');
+  await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('{n} of {m} right.', { n: 4, m: 5 })));
+  // Nyquist: the plot of the loop; then the loop used as the plant, whose Nyquist count agrees
+  await openExercise(page, 'nyquist');
+  await expect(page.locator('#cvQz')).toBeVisible();
+  await expect(page.locator('#cvQz2')).toBeHidden();
+  const ans = await fill();
+  await allRight();
+  await page.click('#qzShow');
+  await page.click('#qzUse');
+  expect(await page.evaluate(() => [nyquistCount()!.P, nyquistCount()!.N, nyquistCount()!.Z])).toEqual(ans);
+  // poles and step responses: the poles and the four responses drawn, one number to enter
+  await openExercise(page, 'poles');
+  await expect(page.locator('#cvQz')).toBeVisible();
+  await expect(page.locator('#cvQz2')).toBeVisible();
+  await expect(page.locator('#qzInputs input')).toHaveCount(1);
+  await fill();
+  await allRight();
+  expect(await page.evaluate(() => S.quiz.kind)).toBe('poles');
+});

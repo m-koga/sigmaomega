@@ -7,6 +7,7 @@ import { CARD_GROUP, MODE_PARAMS, PLANTS, REF_TYPES, hardRange, sideCardOf } fro
 import { S, defaults, ghosts } from './11-state.ts';
 import { isCompMethod } from './25-compensator.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
+import { QUIZ_KINDS } from './32-quiz.ts';
 import { $ } from './40-dom.ts';
 import {
   PLOT_VIEWS,
@@ -184,7 +185,7 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   S.ex.n = Math.max(1, Math.floor(S.ex.n));
   if (S.ex.kind !== 'bode') S.ex.kind = 'step';
   S.quiz.n = Math.max(1, Math.floor(S.quiz.n));
-  if (!['margins', 'routh', 'locus'].includes(S.quiz.kind)) S.quiz.kind = 'margins';
+  if (!(QUIZ_KINDS as readonly string[]).includes(S.quiz.kind)) S.quiz.kind = 'margins';
   try {
     S.cNum = parsePoly(S.cNumStr);
     S.cDen = parsePoly(S.cDenStr);

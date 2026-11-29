@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Self-check exercises card: stability margins from a Bode plot, a Routh table, the rules of a root locus ================= */
+/* ================= Self-check exercises card: the task, its plots, the inputs, checking and the answer ================= */
 import { LANG, T } from './02-i18n.ts';
-import { numStr, polyTeX } from './03-math.ts';
+import { numStr, polyTeX, polyval } from './03-math.ts';
 import { S } from './11-state.ts';
-import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
+import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk, secondPoles, secondStep } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { $, byId } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
@@ -61,10 +61,57 @@ const QZ_TEXT: Record<QuizKind, { hint: () => string; labels: (q: QuizLoop) => s
       T('Gain K at the crossing'),
     ],
   },
+  sse: {
+    hint: () =>
+      T(
+        'For the loop L(s) below with unity feedback (the closed loop is stable), find the type of the system and the steady-state errors e = r − y to a unit step, a unit ramp and a unit parabola of the reference. Enter ∞ for an error that grows without bound. Right within 2 %.',
+      ),
+    labels: () => [
+      T('System type'),
+      T('Steady-state error to a unit step'),
+      T('Steady-state error to a unit ramp'),
+      T('Steady-state error to a unit parabola'),
+    ],
+  },
+  second: {
+    hint: () =>
+      T(
+        'The closed loop T(s) below is a second-order system ωn²/(s² + 2ζωn s + ωn²). Find ζ and ωn, then the maximum overshoot, the peak time and the settling time estimated as 4/(ζωn) of its unit step response. Right within 2 % (0.5 points for the overshoot).',
+      ),
+    labels: () => [
+      T('Damping ratio ζ'),
+      T('Natural frequency ωn [rad/s]'),
+      T('Maximum overshoot [%]'),
+      T('Peak time [s]'),
+      T('Settling time 4/(ζωn) [s]'),
+    ],
+  },
+  nyquist: {
+    hint: () =>
+      T(
+        'Apply the Nyquist stability criterion to the loop L(s) below with unity feedback: the number P of its poles in the right half-plane, the number N of clockwise encirclements of −1 by the Nyquist plot (counterclockwise ones count as negative), and the number Z = N + P of closed-loop poles in the right half-plane. The plot shows ω > 0 (solid, with arrows) and ω < 0 (dashed).',
+      ),
+    labels: () => [
+      T('Open-loop poles in the right half-plane P'),
+      T('Clockwise encirclements of −1 N'),
+      T('Closed-loop poles in the right half-plane Z'),
+    ],
+  },
+  poles: {
+    hint: () =>
+      T(
+        'The upper plot shows the poles of a second-order system ωn²/(s² + 2ζωn s + ωn²). Which of the four unit step responses below is its response? Enter its number.',
+      ),
+    labels: () => [T('Number of the matching step response')],
+  },
 };
 // The task: nothing for the margins (the loop is hidden), the characteristic equation, or L(s)
 function taskTeX(q: QuizLoop): string {
-  if (S.quiz.kind === 'margins') return '';
+  if (S.quiz.kind === 'margins' || S.quiz.kind === 'poles') return '';
+  if (S.quiz.kind === 'second') {
+    const w2 = (q.wn ?? 1) ** 2;
+    return `\\[T(s)=\\dfrac{${numStr(w2, true)}}{${polyTeX([1, q.den[1], w2])}}\\]`;
+  }
   if (S.quiz.kind === 'routh') {
     const chr = q.den.map((v, i) => (i === q.den.length - 1 ? v + (q.k0 ?? 0) : v));
     return `\\[1+\\dfrac{K}{D(s)}=0\\]\\[D(s)=${q.tex}\\]\\[K=${numStr(q.k0 ?? 0, true)}:\\quad ${polyTeX(chr)}=0\\]`;
@@ -127,10 +174,140 @@ export function drawQuiz() {
   if (layout.scard !== 'quiz') return;
   const q = qzLoop(),
     kind = S.quiz.kind;
-  $('cvQz').style.display = kind === 'routh' ? 'none' : '';
-  $('cvQz2').style.display = kind === 'margins' ? '' : 'none';
+  $('cvQz').style.display = ['margins', 'locus', 'nyquist', 'poles'].includes(kind) ? '' : 'none';
+  $('cvQz2').style.display = kind === 'margins' || kind === 'poles' ? '' : 'none';
   if (kind === 'margins') drawQuizBode(q);
   if (kind === 'locus') drawQuizPZ(q);
+  if (kind === 'nyquist') drawQuizNyquist(q);
+  if (kind === 'poles') drawQuizPoles(q);
+}
+// The Nyquist plot of the loop: ω > 0 solid with arrows, ω < 0 dashed, −1 marked
+function drawQuizNyquist(q: QuizLoop) {
+  const W = Array.from({ length: 600 }, (_, i) => 1e-3 * 1e6 ** (i / 599)),
+    pts = W.map(w => {
+      const z = polyval(q.num, [0, w]),
+        p = polyval(q.den, [0, w]),
+        d = p[0] ** 2 + p[1] ** 2;
+      return [(z[0] * p[0] + z[1] * p[1]) / d, (z[1] * p[0] - z[0] * p[1]) / d];
+    }),
+    xs = pts.map(p => p[0]),
+    ys = pts.map(p => p[1]),
+    r = Math.max(1.2, ...xs.map(Math.abs), ...ys.map(Math.abs)) * 1.1;
+  const cv = $('cvQz');
+  plot(cv, {
+    series: [
+      { x: xs, y: ys.map(y => -y), color: COLORS.negativeFreq, width: 1.6, dash: [5, 4] },
+      { x: xs, y: ys, color: COLORS.output, width: 2.2 },
+    ],
+    xmin: -r,
+    xmax: r,
+    ymin: -r * 0.75,
+    ymax: r * 0.75,
+    xlabel: T('Real axis Re'),
+    ylabel: T('Imaginary axis Im'),
+    hlines: [{ v: 0, color: COLORS.zeroLine }],
+    vlines: [{ v: 0, color: COLORS.zeroLine, dash: [] }],
+  });
+  const tf = cv._tf,
+    g = cv.getContext('2d');
+  if (!tf || !g) return;
+  const X = (x: number) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
+    Y = (y: number) => tf.m.t + ((tf.ymax - y) / (tf.ymax - tf.ymin)) * tf.ph;
+  g.save();
+  // −1
+  g.fillStyle = COLORS.sensitivity;
+  g.beginPath();
+  g.arc(X(-1), Y(0), 4, 0, 2 * Math.PI);
+  g.fill();
+  g.font = '12px sans-serif';
+  g.fillText('−1', X(-1) - 8, Y(0) - 8);
+  // arrows along ω > 0 (and the reverse direction along ω < 0) where the curve is long enough on the screen
+  const arrow = (i: number, sign: number) => {
+    const [x0, y0] = [X(xs[i]), Y(sign * ys[i])],
+      [x1, y1] = [X(xs[i + sign]), Y(sign * ys[i + sign])],
+      a = Math.atan2(y1 - y0, x1 - x0);
+    if (!isFinite(a) || Math.hypot(x1 - x0, y1 - y0) < 0.5) return;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x0 - 9 * Math.cos(a - 0.45), y0 - 9 * Math.sin(a - 0.45));
+    g.lineTo(x0 - 9 * Math.cos(a + 0.45), y0 - 9 * Math.sin(a + 0.45));
+    g.closePath();
+    g.fill();
+  };
+  // screen length along the curve, arrows at a quarter, a half and three quarters
+  let len = 0;
+  const cum = [0];
+  for (let i = 1; i < xs.length; i++) {
+    len += Math.hypot(X(xs[i]) - X(xs[i - 1]), Y(ys[i]) - Y(ys[i - 1]));
+    cum.push(len);
+  }
+  [0.25, 0.5, 0.75].forEach(f => {
+    const i = Math.min(
+      xs.length - 2,
+      Math.max(
+        1,
+        cum.findIndex(c => c >= f * len),
+      ),
+    );
+    g.fillStyle = COLORS.output;
+    arrow(i, 1);
+  });
+  g.restore();
+}
+// The poles of the target system (upper plot) and the four candidate step responses (lower plot)
+function drawQuizPoles(q: QuizLoop) {
+  const cands = q.cands ?? [],
+    { zeta, wn } = cands[q.target ?? 0],
+    p = secondPoles(zeta, wn),
+    cv = $('cvQz');
+  // the same range for every exercise (it holds the poles of the whole pool), so that distances can be compared
+  plot(cv, {
+    series: [],
+    xmin: -9,
+    xmax: 2,
+    ymin: -4,
+    ymax: 4,
+    xlabel: T('Real axis Re'),
+    ylabel: T('Imaginary axis Im'),
+    hlines: [{ v: 0, color: COLORS.axisPZ }],
+    vlines: [{ v: 0, color: COLORS.axisPZ, dash: [] }],
+  });
+  const tf = cv._tf,
+    g = cv.getContext('2d');
+  if (tf && g) {
+    const X = (x: number) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
+      Y = (y: number) => tf.m.t + ((tf.ymax - y) / (tf.ymax - tf.ymin)) * tf.ph;
+    g.save();
+    g.strokeStyle = COLORS.output;
+    g.lineWidth = 2;
+    p.forEach(([x, y]) => {
+      g.beginPath();
+      g.moveTo(X(x) - 6, Y(y) - 6);
+      g.lineTo(X(x) + 6, Y(y) + 6);
+      g.moveTo(X(x) - 6, Y(y) + 6);
+      g.lineTo(X(x) + 6, Y(y) - 6);
+      g.stroke();
+    });
+    g.restore();
+  }
+  const ts = Array.from({ length: 401 }, (_, i) => (15 * i) / 400),
+    colors = [COLORS.output, COLORS.input, COLORS.plant, COLORS.sensitivity];
+  plot($('cvQz2'), {
+    series: cands.map((c, i) => ({
+      x: ts,
+      y: ts.map(t => secondStep(c.zeta, c.wn, t)),
+      color: colors[i],
+      width: 2,
+      dash: [[], [7, 3], [2, 3], [9, 3, 2, 3]][i],
+      name: String(i + 1),
+    })),
+    xmin: 0,
+    xmax: 15,
+    ymin: 0,
+    ymax: 1.8,
+    xlabel: T('Time t [s]'),
+    ylabel: 'y',
+  });
 }
 // The gain (0 dB line) and phase (−180° line) of the hidden loop
 function drawQuizBode(q: QuizLoop) {
@@ -282,7 +459,7 @@ function readQuiz(cv: HTMLCanvasElement, e: MouseEvent) {
 export function buildQuiz() {
   $('qzKind').onchange = () => {
     const k = $('qzKind').value as QuizKind;
-    S.quiz.kind = QUIZ_KINDS.includes(k) ? k : 'margins';
+    S.quiz.kind = (QUIZ_KINDS as readonly string[]).includes(k) ? k : 'margins';
     resetQuiz();
   };
   $('qzN').onchange = () => {
