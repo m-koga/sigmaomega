@@ -43,10 +43,11 @@ window.MathJax = {
   <div class="vb-dd smenu" id="smenu-sys"><button class="vb-ddbtn smenu-btn" id="smenuBtn-sys" type="button" data-group="sys" aria-haspopup="true" aria-expanded="false" aria-controls="smenuList-sys"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5.5" cy="4" r="1.6" class="mb-dot"/><circle cx="10.5" cy="8" r="1.6" class="mb-dot"/><circle cx="6.5" cy="12" r="1.6" class="mb-dot"/></svg><span class="mb-full" data-i18n>System setup</span><span class="mb-short" data-i18n>System</span><span class="vb-caret" aria-hidden="true">▾</span></button><div class="vb-ddlist" id="smenuList-sys" role="menu"></div></div>
   <div class="vb-dd smenu" id="smenu-ana"><button class="vb-ddbtn smenu-btn" id="smenuBtn-ana" type="button" data-group="ana" aria-haspopup="true" aria-expanded="false" aria-controls="smenuList-ana"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2.25"/><path d="M8 .75v2.5M8 12.75v2.5M.75 8h2.5M12.75 8h2.5"/></svg><span class="mb-full" data-i18n>Analysis & design</span><span class="mb-short" data-i18n>Design</span><span class="vb-caret" aria-hidden="true">▾</span></button><div class="vb-ddlist" id="smenuList-ana" role="menu"><div class="vb-ddsep"></div></div></div>
   <div class="vb-dd smenu" id="smenu-exer"><button class="vb-ddbtn smenu-btn" id="smenuBtn-exer" type="button" data-group="exer" aria-haspopup="true" aria-expanded="false" aria-controls="smenuList-exer"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.75 2.25l3 3-8 8H2.75v-3z"/><path d="M9.25 3.75l3 3"/></svg><span class="mb-full" data-i18n>Exercises</span><span class="mb-short" data-i18n>Practice</span><span class="vb-caret" aria-hidden="true">▾</span></button><div class="vb-ddlist" id="smenuList-exer" role="menu"></div></div>
-  <div class="vb-dd" id="pcolsMenu">
-    <button class="vb-ddbtn" id="pcolsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pcolsList" title="Choose how the plots are arranged" data-i18n-title><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>Plot arrangement</span><span class="mb-short" data-i18n>Layout</span><span class="vb-caret" aria-hidden="true">▾</span></button>
-    <div class="vb-ddlist" id="pcolsList" role="menu"></div>
+  <div class="vb-dd" id="viewMenu">
+    <button class="vb-ddbtn" id="viewBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="viewList" title="Choose how the plots are arranged and how the metrics are shown" data-i18n-title><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>View settings</span><span class="mb-short" data-i18n>View</span><span class="vb-caret" aria-hidden="true">▾</span></button>
+    <div class="vb-ddlist" id="viewList" role="menu"></div>
   </div>
+  <!-- the choices of "View settings" (82-menubar.ts): the arrangement of the plots and the display of the metrics -->
   <select id="pcols" class="vb-model" hidden aria-hidden="true" tabindex="-1">
     <option value="1" data-i18n>1 column</option>
     <option value="2" selected data-i18n>2 columns</option>
@@ -54,10 +55,6 @@ window.MathJax = {
     <option value="free" data-i18n>Free (drag ⠿)</option>
     <option value="rows" data-i18n>Rows (drag ⠿)</option>
   </select>
-  <div class="vb-dd" id="mviewMenu">
-    <button class="vb-ddbtn" id="mviewBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mviewList" title="Choose how the metrics are shown" data-i18n-title><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><path d="M1.75 6.5h12.5M6 6.5v6.75"/></svg><span class="mb-full" data-i18n>Metrics display</span><span class="mb-short" data-i18n>Metrics</span><span class="vb-caret" aria-hidden="true">▾</span></button>
-    <div class="vb-ddlist" id="mviewList" role="menu"></div>
-  </div>
   <select id="mview" class="vb-model" hidden aria-hidden="true" tabindex="-1">
     <option value="cards" data-i18n>Cards</option>
     <option value="table" data-i18n>Table</option>

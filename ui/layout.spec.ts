@@ -517,26 +517,10 @@ test('the plots to show are chosen in a drop-down list that stays open while cho
 test('the menu bar holds every menu in order, in one row on wide screens and wrapped on narrow ones', async ({
   page,
 }) => {
-  const ids = [
-    '#smenuBtn-file',
-    '#panelBtn',
-    '#smenuBtn-sys',
-    '#smenuBtn-ana',
-    '#smenuBtn-exer',
-    '#pcolsBtn',
-    '#mviewBtn',
-  ];
-  // File, Plots to show, System setup, Analysis & design, Exercises, Plot arrangement, Metrics display
+  const ids = ['#smenuBtn-file', '#panelBtn', '#smenuBtn-sys', '#smenuBtn-ana', '#smenuBtn-exer', '#viewBtn'];
+  // File, Plots to show, System setup, Analysis & design, Exercises, View settings
   const names = await page.evaluate(() =>
-    [
-      'File',
-      'Plots to show',
-      'System setup',
-      'Analysis & design',
-      'Exercises',
-      'Plot arrangement',
-      'Metrics display',
-    ].map(k => T(k)),
+    ['File', 'Plots to show', 'System setup', 'Analysis & design', 'Exercises', 'View settings'].map(k => T(k)),
   );
   for (let i = 0; i < ids.length; i++) await expect(page.locator(`${ids[i]} .mb-full`)).toHaveText(names[i]);
   expect(await page.evaluate(() => [...document.querySelectorAll('#menubar .vb-ddbtn')].map(b => '#' + b.id))).toEqual(
@@ -556,30 +540,38 @@ test('the menu bar holds every menu in order, in one row on wide screens and wra
       expect(b.x + b.width).toBeLessThanOrEqual(width);
     }
     // a list opened at the right end stays on the screen
-    await page.click('#mviewBtn');
-    const l = await boxOf(page, '#mviewList');
+    await page.click('#viewBtn');
+    const l = await boxOf(page, '#viewList');
     expect(l.x).toBeGreaterThanOrEqual(0);
     expect(l.x + l.width).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
   }
 });
 
-test('the layout of the plots is chosen in a drop-down list that names only itself while closed', async ({ page }) => {
+test('"View settings": the plot arrangement and the metrics display in one drop-down list', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 900 });
-  const btn = page.locator('#pcolsBtn'),
-    list = page.locator('#pcolsList'),
-    label = await page.evaluate(() => T('Plot arrangement'));
-  // closed: only "Plot arrangement", not the chosen layout
+  const btn = page.locator('#viewBtn'),
+    list = page.locator('#viewList'),
+    label = await page.evaluate(() => T('View settings')),
+    opt = (sel: string, v: string) => list.locator(`.vb-opt[data-sel=${sel}][data-v="${v}"]`);
+  // closed: only "View settings", not the chosen items
   await expect(list).toBeHidden();
   await expect(btn.locator('.mb-full')).toHaveText(label);
   await expect(btn).not.toContainText(await page.evaluate(() => T('2 columns')));
-  // open: every layout, the chosen one checked and focused
+  // open: a heading and the choices of each, the chosen ones checked, the first of them focused
   await btn.click();
   await expect(list).toBeVisible();
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#pcolsList .vb-opt')).toHaveCount(5);
-  await expect(page.locator('#pcolsList .vb-opt[aria-checked=true]')).toHaveAttribute('data-v', '2');
-  await expect(page.locator('#pcolsList .vb-opt[data-v="2"]')).toBeFocused();
+  expect(await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v || e.className))).toEqual(
+    ['vb-ddhead', '1', '2', 'row', 'free', 'rows', 'vb-ddsep', 'vb-ddhead', 'cards', 'table'],
+  );
+  await expect(list.locator('.vb-ddhead')).toHaveText(
+    await page.evaluate(() => [T('Plot arrangement'), T('Metrics display')]),
+  );
+  await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveCount(2);
+  await expect(opt('pcols', '2')).toHaveAttribute('aria-checked', 'true');
+  await expect(opt('mview', 'cards')).toHaveAttribute('aria-checked', 'true');
+  await expect(opt('pcols', '2')).toBeFocused();
   // the arrow keys and Enter choose; the list closes, the button keeps its text and gets the focus back
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -589,8 +581,8 @@ test('the layout of the plots is chosen in a drop-down list that names only itse
   await expect(btn.locator('.mb-full')).toHaveText(label);
   // a click on an item; a click outside or Escape closes without a change
   await btn.click();
-  await expect(page.locator('#pcolsList .vb-opt[aria-checked=true]')).toHaveAttribute('data-v', 'row');
-  await page.click('#pcolsList .vb-opt[data-v="rows"]');
+  await expect(opt('pcols', 'row')).toHaveAttribute('aria-checked', 'true');
+  await opt('pcols', 'rows').click();
   await expect(page.locator('#panels')).toHaveClass(/rows/);
   await btn.click();
   await page.mouse.click(5, 5);
@@ -599,40 +591,34 @@ test('the layout of the plots is chosen in a drop-down list that names only itse
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
   expect(await page.evaluate(() => layout.pcols)).toBe('rows');
-  // the items follow the language; a change elsewhere (Reset layout) is checked when the list opens again
-  await page.selectOption('#langSel', 'ja');
-  await expect(btn.locator('.mb-full')).toHaveText('図の並び方');
-  await page.evaluate(() => resetLayout());
+  // the metrics display: a table, the arrangement kept
   await btn.click();
-  await expect(page.locator('#pcolsList .vb-opt[aria-checked=true]')).toHaveText('2列');
-});
-
-test('the metrics view is chosen in a drop-down list too; all menus of the bar are packed from the left', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1700, height: 900 });
-  const btn = page.locator('#mviewBtn'),
-    label = await page.evaluate(() => T('Metrics display'));
-  // closed: only "Metrics display"; open: cards checked
-  await expect(btn.locator('.mb-full')).toHaveText(label);
-  await expect(btn).not.toContainText(await page.evaluate(() => T('Cards')));
-  await btn.click();
-  await expect(page.locator('#mviewList .vb-opt[aria-checked=true]')).toHaveAttribute('data-v', 'cards');
-  await page.click('#mviewList .vb-opt[data-v="table"]');
-  await expect(page.locator('#mviewList')).toBeHidden();
+  await opt('mview', 'table').click();
+  await expect(list).toBeHidden();
   await expect(page.locator('#metrics .mtab')).toHaveCount(1);
-  expect(await page.evaluate(() => layout.mview)).toBe('table');
-  await expect(btn.locator('.mb-full')).toHaveText(label);
+  expect(await page.evaluate(() => [layout.mview, layout.pcols])).toEqual(['table', 'rows']);
   // only one list open at a time
   await btn.click();
-  await page.click('#pcolsBtn');
-  await expect(page.locator('#mviewList')).toBeHidden();
-  await expect(page.locator('#pcolsList')).toBeVisible();
+  await page.click('#panelBtn');
+  await expect(list).toBeHidden();
+  await expect(page.locator('#panelList')).toBeVisible();
   await page.keyboard.press('Escape');
+  // the items follow the language; a change elsewhere (Reset layout) is checked when the list opens again
+  await page.selectOption('#langSel', 'ja');
+  await expect(btn.locator('.mb-full')).toHaveText('表示の設定');
+  await page.evaluate(() => resetLayout());
+  await btn.click();
+  await expect(list.locator('.vb-ddhead').first()).toHaveText('図の並び方');
+  await expect(list.locator('.vb-opt[data-sel=pcols][aria-checked=true]')).toHaveText('2列');
+  await page.keyboard.press('Escape');
+});
+
+test('all menus of the bar are packed from the left', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 900 });
   // packed from the left: each menu right after the one before, the space left over at the right end
   const xs = await Promise.all(
-    ['#smenuBtn-file', '#panelBtn', '#smenuBtn-sys', '#smenuBtn-ana', '#smenuBtn-exer', '#pcolsBtn', '#mviewBtn'].map(
-      s => boxOf(page, s),
+    ['#smenuBtn-file', '#panelBtn', '#smenuBtn-sys', '#smenuBtn-ana', '#smenuBtn-exer', '#viewBtn'].map(s =>
+      boxOf(page, s),
     ),
   );
   for (let i = 1; i < xs.length; i++) expect(xs[i].x - (xs[i - 1].x + xs[i - 1].width)).toBeLessThan(40);
@@ -751,8 +737,8 @@ test('menu bar design: a dark bar, an icon on each menu on wide screens, the cur
   const lum = (c: string) => (c.match(/\d+/g) ?? []).slice(0, 3).reduce((a, v) => a + Number(v), 0) / 3;
   expect(lum(bg)).toBeLessThan(60);
   expect(lum(fg)).toBeGreaterThan(180);
-  // an icon on each of the seven menus, shown on a wide screen and left out on a narrower one
-  await expect(page.locator('#menubar .vb-ddbtn > .mb-ic')).toHaveCount(7);
+  // an icon on each of the six menus, shown on a wide screen and left out on a narrower one
+  await expect(page.locator('#menubar .vb-ddbtn > .mb-ic')).toHaveCount(6);
   await page.setViewportSize({ width: 1300, height: 800 });
   await expect(page.locator('#panelBtn .mb-ic')).toBeVisible();
   // the menu of the card in the settings panel is underlined; an open menu too, and only while open
@@ -765,7 +751,7 @@ test('menu bar design: a dark bar, an icon on each menu on wide screens, the cur
   await page.keyboard.press('Escape');
   await page.waitForTimeout(250);
   expect(await underlined('panelBtn')).toBe(false);
-  // one row from 770 px in every language (without the icons below 960 px, with the short names below 820 px)
+  // one row from 770 px in every language (without the icons below 960 px)
   for (const lang of ['en', 'ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru']) {
     await page.selectOption('#langSel', lang);
     for (const width of [770, 1300]) {
@@ -782,22 +768,14 @@ test('menu bar design: a dark bar, an icon on each menu on wide screens, the cur
 });
 
 test('phones: the menus show short names, so that they fit in at most two rows in every language', async ({ page }) => {
-  const ids = [
-    '#smenuBtn-file',
-    '#panelBtn',
-    '#smenuBtn-sys',
-    '#smenuBtn-ana',
-    '#smenuBtn-exer',
-    '#pcolsBtn',
-    '#mviewBtn',
-  ];
-  const short = ['File', 'Plots', 'System', 'Design', 'Practice', 'Layout', 'Metrics'];
+  const ids = ['#smenuBtn-file', '#panelBtn', '#smenuBtn-sys', '#smenuBtn-ana', '#smenuBtn-exer', '#viewBtn'];
+  const short = ['File', 'Plots', 'System', 'Design', 'Practice', 'View'];
   for (const lang of ['en', 'ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru']) {
     await page.setViewportSize({ width: 1300, height: 800 });
     await page.selectOption('#langSel', lang);
     // wide: the full names
-    await expect(page.locator('#pcolsBtn .mb-full')).toBeVisible();
-    await expect(page.locator('#pcolsBtn .mb-short')).toBeHidden();
+    await expect(page.locator('#viewBtn .mb-full')).toBeVisible();
+    await expect(page.locator('#viewBtn .mb-short')).toBeHidden();
     for (const width of [360, 390]) {
       await page.setViewportSize({ width, height: 800 });
       const names = await page.evaluate(k => k.map(x => T(x)), short);

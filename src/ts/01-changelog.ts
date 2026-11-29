@@ -8,6 +8,20 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.105.0',
+    d: '2026-11-29',
+    en: [
+      'A menu "View settings" in the menu bar takes the place of "Plot arrangement" and "Metrics display": its list holds the plot arrangements (1 column, 2 columns, 1 row, Free, Rows) under the heading "Plot arrangement" and the displays of the metrics (Cards, Table) under "Metrics display", each with its chosen item checked',
+      'Menu bar: with six menus again, the menus keep their full names down to 640 px (the short names, now with "View" for View settings, only on phones)',
+      'User manual (every language), specification and README: the menu "View settings". Development: the view menu in 82-menubar.ts (the hidden selects #pcols and #mview are kept); the tests of the menu bar (ui/layout.spec.ts) and pickView in ui/fixtures.ts for the new menu',
+    ],
+    ja: [
+      'メニューバーの「図の並び方」と「指標の表示」を「表示の設定」メニューにまとめた。一覧の見出し「図の並び方」の下に 1列・2列・横に1行・自由・行、「指標の表示」の下に カード・表 を並べ、それぞれ選んでいる項目にチェックを付ける',
+      'メニューバー：メニューが 6 つに戻ったので、640 px までメニューを正式な名前で表示する（短い名前はスマートフォンだけ。「表示の設定」の短い名前は「表示」）',
+      '利用者マニュアル（全言語）・仕様書・README：「表示の設定」メニューを説明した。開発：表示のメニューを 82-menubar.ts に追加（隠した選択 #pcols と #mview はそのまま）。メニューバーのテスト（ui/layout.spec.ts）と ui/fixtures.ts の pickView を新しいメニューに合わせた',
+    ],
+  },
+  {
     v: '1.104.0',
     d: '2026-11-29',
     en: [

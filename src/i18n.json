@@ -1528,17 +1528,6 @@
 "pt": "Indicadores",
 "ru": "Показатели"
 },
-"Choose how the metrics are shown": {
-"ja": "指標の表示方法を選択",
-"zh": "选择指标的显示方式",
-"ko": "지표 표시 방법 선택",
-"th": "เลือกวิธีแสดงตัวชี้วัด",
-"fr": "Choisir comment les indicateurs sont affichés",
-"de": "Darstellung der Kennwerte wählen",
-"es": "Elegir cómo se muestran los indicadores",
-"pt": "Escolha como os indicadores são mostrados",
-"ru": "Выберите вид показателей"
-},
 "Plot arrangement": {
 "ja": "図の並び方",
 "zh": "图的排列",
@@ -1549,17 +1538,6 @@
 "es": "Disposición",
 "pt": "Disposição",
 "ru": "Компоновка"
-},
-"Choose how the plots are arranged": {
-"ja": "図の並び方を選択",
-"zh": "选择图的排列方式",
-"ko": "그림 배치 방법 선택",
-"th": "เลือกวิธีจัดเรียงกราฟ",
-"fr": "Choisir la disposition des graphiques",
-"de": "Anordnung der Diagramme wählen",
-"es": "Elegir cómo se disponen las gráficas",
-"pt": "Escolha como os gráficos são dispostos",
-"ru": "Выберите расположение графиков"
 },
 "Plots to show": {
 "ja": "表示する図",
@@ -4861,28 +4839,6 @@
 "pt": "Projeto",
 "ru": "Синтез"
 },
-"Layout": {
-"ja": "並び方",
-"zh": "布局",
-"ko": "배치",
-"th": "จัดวาง",
-"fr": "Disposition",
-"de": "Anordnung",
-"es": "Disposición",
-"pt": "Disposição",
-"ru": "Компоновка"
-},
-"Metrics": {
-"ja": "指標",
-"zh": "指标",
-"ko": "지표",
-"th": "ตัวชี้วัด",
-"fr": "Indicateurs",
-"de": "Kennwerte",
-"es": "Indicadores",
-"pt": "Indicadores",
-"ru": "Показатели"
-},
 "System type and steady-state error": {
 "ja": "系の型と定常偏差",
 "zh": "系统型别与稳态误差",
@@ -8116,5 +8072,38 @@
 "es": "Práctica",
 "pt": "Prática",
 "ru": "Практика"
+},
+"View settings": {
+"ja": "表示の設定",
+"zh": "显示设置",
+"ko": "표시 설정",
+"th": "การตั้งค่าการแสดงผล",
+"fr": "Affichage",
+"de": "Ansicht",
+"es": "Visualización",
+"pt": "Exibição",
+"ru": "Вид"
+},
+"View": {
+"ja": "表示",
+"zh": "显示",
+"ko": "표시",
+"th": "แสดงผล",
+"fr": "Affichage",
+"de": "Ansicht",
+"es": "Vista",
+"pt": "Exibição",
+"ru": "Вид"
+},
+"Choose how the plots are arranged and how the metrics are shown": {
+"ja": "図の並び方と指標の表示を選択",
+"zh": "选择图的排列方式和指标的显示方式",
+"ko": "그림 배치와 지표 표시 방법 선택",
+"th": "เลือกวิธีจัดเรียงกราฟและวิธีแสดงตัวชี้วัด",
+"fr": "Choisir la disposition des graphiques et l’affichage des indicateurs",
+"de": "Anordnung der Diagramme und Darstellung der Kennwerte wählen",
+"es": "Elegir cómo se disponen las gráficas y cómo se muestran los indicadores",
+"pt": "Escolha como os gráficos são dispostos e como os indicadores são mostrados",
+"ru": "Выберите расположение графиков и вид показателей"
 }
 }

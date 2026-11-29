@@ -239,11 +239,9 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 }
 /* Narrower screens: the menus without their icons, so that they fit in one row (two on a phone) */
 @media (max-width:960px){.menubar .mb-ic{display:none} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 8px}}
-/* Below 820 px: short names of the menus, so that the seven menus fit in one row in every language */
+/* Phones: short names of the menus and Help as its icon only, so that the menus fit in every language */
 .mb-short{display:none}
-@media (max-width:820px){.menubar .mb-full{display:none} .menubar .mb-short{display:inline}}
-/* Phones: Help as its icon only and narrower menus, so that the menus fit in two rows in every language */
-@media (max-width:640px){.menubar .mb-help .mb-ic{display:block;width:18px;height:18px} .menubar .mb-help > span{display:none} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 5px}}
+@media (max-width:640px){.menubar .mb-help .mb-ic{display:block;width:18px;height:18px} .menubar .mb-help > span{display:none} .menubar .mb-full{display:none} .menubar .mb-short{display:inline} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 6px}}
 /* Touch screens: plot buttons always visible, larger handles */
 @media (hover:none){
   .plot-tools,.pz-tools{opacity:1}

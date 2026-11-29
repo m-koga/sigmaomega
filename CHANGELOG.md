@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.105.0 (2026-11-29)
+- A menu "View settings" in the menu bar takes the place of "Plot arrangement" and "Metrics display": its list holds the plot arrangements (1 column, 2 columns, 1 row, Free, Rows) under the heading "Plot arrangement" and the displays of the metrics (Cards, Table) under "Metrics display", each with its chosen item checked
+- Menu bar: with six menus again, the menus keep their full names down to 640 px (the short names, now with "View" for View settings, only on phones)
+- User manual (every language), specification and README: the menu "View settings". Development: the view menu in 82-menubar.ts (the hidden selects #pcols and #mview are kept); the tests of the menu bar (ui/layout.spec.ts) and pickView in ui/fixtures.ts for the new menu
+
 ## v1.104.0 (2026-11-29)
 - A menu "Exercises" in the menu bar, after "Analysis & design": it lists the kinds of exercise, Step response and Bode plot under "Estimation exercise", Stability margins from the Bode plot, Routh table and Construction rules of the root locus under "Self-check exercises". Choosing one shows that card with that exercise; the kind is named after the heading of the card, and the chosen kind is checked in the menu. The two cards are no longer in "Analysis & design", and the drop-down lists of the kind are no longer in the cards
 - Menu bar: below 820 px the menus show their short names (the short name of "Exercises": "Practice"), so that the seven menus stay in one row; on phones the menus are a little narrower

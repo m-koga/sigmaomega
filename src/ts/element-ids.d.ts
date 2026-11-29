@@ -120,9 +120,6 @@ interface ElementById {
   "modesBox": HTMLDivElement;
   "modesWrap": HTMLDivElement;
   "mview": HTMLSelectElement;
-  "mviewBtn": HTMLButtonElement;
-  "mviewList": HTMLDivElement;
-  "mviewMenu": HTMLDivElement;
   "nichNote": HTMLDivElement;
   "ninfo": HTMLDivElement;
   "nyqCount": HTMLInputElement;
@@ -154,9 +151,6 @@ interface ElementById {
   "panelsAll": HTMLButtonElement;
   "panelSum": HTMLSpanElement;
   "pcols": HTMLSelectElement;
-  "pcolsBtn": HTMLButtonElement;
-  "pcolsList": HTMLDivElement;
-  "pcolsMenu": HTMLDivElement;
   "pinfo": HTMLDivElement;
   "plant": HTMLSelectElement;
   "plant-params": HTMLDivElement;
@@ -280,6 +274,9 @@ interface ElementById {
   "uTitleCL": HTMLHeadingElement;
   "uTitleP": HTMLHeadingElement;
   "verBtn": HTMLButtonElement;
+  "viewBtn": HTMLButtonElement;
+  "viewList": HTMLDivElement;
+  "viewMenu": HTMLDivElement;
   "vsplit": HTMLDivElement;
   "wrAuto": HTMLButtonElement;
   "wrHi": HTMLInputElement;

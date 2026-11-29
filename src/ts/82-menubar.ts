@@ -9,7 +9,8 @@
      #exKind and #qzKind) and shows its card
    - Plots to show: several panels at a time; the list stays open while they are chosen (its items, the .tab buttons,
      are handled with the panels in 79-layout.ts)
-   - Plot arrangement, Metrics display: one choice each, kept in the hidden selects #pcols and #mview
+   - View settings: under the headings Plot arrangement and Metrics display, one choice each, kept in the hidden
+     selects #pcols and #mview
    Every list opens and closes the same way (dropdown below); the buttons only name their lists, the chosen items are
    checked in the open lists. */
 import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './10-definitions.ts';
@@ -154,30 +155,42 @@ exerciseMenu();
 // ---- Plots to show: the list stays open while panels are chosen (all its buttons are items)
 dropdown($('panelMenu'), $('panelBtn'), () => [...$('panelList').querySelectorAll<HTMLElement>('button')]);
 
-// ---- Plot arrangement, Metrics display: made from the options of the hidden select `id` (the rest of the page reads
-// and sets its value); choosing sets the select and runs its change handler
-function selectMenu(id: string) {
-  const sel = byId<HTMLSelectElement>(id),
-    btn = byId(id + 'Btn'),
-    list = byId(id + 'List'),
+// ---- View settings: under a heading for each, the options of the hidden selects #pcols (Plot arrangement) and
+// #mview (Metrics display) (the rest of the page reads and sets their values); choosing sets the select and runs its
+// change handler
+const VIEW_SELECTS: [sel: string, heading: string][] = [
+  ['pcols', 'Plot arrangement'],
+  ['mview', 'Metrics display'],
+];
+function viewMenu() {
+  const btn = $('viewBtn'),
+    list = $('viewList'),
     items: HTMLButtonElement[] = [];
-  const setOpen = dropdown(byId(id + 'Menu'), btn, () => items, {
-    onOpen: () => check(items, b => b.dataset.v === sel.value),
-    focus: () => items.find(b => b.dataset.v === sel.value),
+  const chosen = (b: HTMLElement) => byId<HTMLSelectElement>(b.dataset.sel ?? '').value === b.dataset.v;
+  const setOpen = dropdown($('viewMenu'), btn, () => items, {
+    onOpen: () => check(items, chosen),
+    focus: () => items.find(chosen),
   });
-  // (no options in the unit-test environment)
-  Array.from(sel.options || []).forEach(o => {
-    const b = menuItem(o, { v: o.value }, () => {
-      setOpen(false);
-      btn.focus();
-      showPlotsOnPhone();
-      if (sel.value === o.value) return;
-      sel.value = o.value;
-      sel.dispatchEvent(new Event('change'));
+  VIEW_SELECTS.forEach(([id, heading], i) => {
+    if (i) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
+    const head = document.createElement('div');
+    head.className = 'vb-ddhead';
+    i18nText(head, heading);
+    list.append(head);
+    const sel = byId<HTMLSelectElement>(id);
+    // (no options in the unit-test environment)
+    Array.from(sel.options || []).forEach(o => {
+      const b = menuItem(o, { sel: id, v: o.value }, () => {
+        setOpen(false);
+        btn.focus();
+        showPlotsOnPhone();
+        if (sel.value === o.value) return;
+        sel.value = o.value;
+        sel.dispatchEvent(new Event('change'));
+      });
+      items.push(b);
+      list.append(b);
     });
-    items.push(b);
-    list.append(b);
   });
 }
-selectMenu('pcols');
-selectMenu('mview');
+viewMenu();

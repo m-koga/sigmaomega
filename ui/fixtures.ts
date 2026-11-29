@@ -71,11 +71,11 @@ async function dragY(page: Page, selector: string, dy: number) {
   await page.mouse.up();
 }
 
-// Choose in the layout or metrics menu of the menu bar (#pcols, #mview)
-// (both are drop-down lists: the button opens one, the item is clicked)
+// Choose the plot arrangement or the metrics display (#pcols, #mview) in the menu "View settings"
+// (the button opens the list, the item is clicked)
 async function pickView(page: Page, selector: string, value: string) {
-  await page.click(selector + 'Btn');
-  await page.click(`${selector}List .vb-opt[data-v="${value}"]`);
+  await page.click('#viewBtn');
+  await page.click(`#viewList .vb-opt[data-sel="${selector.slice(1)}"][data-v="${value}"]`);
 }
 
 // Show or hide panel k from the drop-down list of the plot selection bar (opened first, closed after with Escape)

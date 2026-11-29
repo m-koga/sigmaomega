@@ -35,8 +35,7 @@ All menus sit in the menu bar in the order below. The menu bar is a dark band; e
 | System setup | Plant P(s), Controller C(s), Reference/disturbance/noise, Actuator saturation | Shows that card in the settings panel |
 | Analysis & design | Design specifications, Auto-tuning (tuning rules), Lead and lag compensator design, Parameter sweep; below a separator, Routh–Hurwitz test, Steady-state error | A card: shows it in the settings panel. The last two show or hide their panels like the items of Plots to show (checked when shown; the list stays open) |
 | Exercises | Under "Estimation exercise": Step response, Bode plot; under "Self-check exercises": Stability margins from the Bode plot, Routh table, Construction rules of the root locus | Shows that exercise card with that kind of exercise (the kind is named after the card's heading; the chosen kind is checked) |
-| Plot arrangement | 1 column, 2 columns, 1 row, Free (drag ⠿), Rows (drag ⠿) | Changes how the plot panels are arranged |
-| Metrics display | Cards, Table | Changes how the response metrics are shown |
+| View settings | Under "Plot arrangement": 1 column, 2 columns, 1 row, Free (drag ⠿), Rows (drag ⠿); under "Metrics display": Cards, Table | Changes how the plot panels are arranged, or how the response metrics are shown (the chosen item of each is checked) |
 | Help (button at the right end) | — | Opens the user manual in a dialog: a list of its eleven sections (one of them walks through the four exercises step by step, with screenshots of the plots and tables it describes, of the screen in the language of the page); figures and tables are numbered by section (Fig. 8.1, Table 2.1) with captions, and a reference in the text scrolls to its figure or table beside the text (above it on phones), written in every language of the page (src/help/<lang>.html); × , Esc or a click beside it closes it. On phones the button shows only its icon |
 
 A drop-down opens and closes with its button, and closes on a click outside the list or on Esc. While it is open, ↑ and ↓ move between items and Enter chooses one. Only one drop-down is open at a time.
@@ -56,9 +55,8 @@ There are eleven panels: block diagram, time response, transfer functions, loop 
 | --- | --- |
 | About 770 px or more | Menu bar on one line; settings panel and plots side by side |
 | 920 px or less | Plot panels in one column (the ⠿ handles are hidden) |
-| 820 px or less | The menus show short names (File, Plots, System, Design, Practice, Layout, Metrics), so that the menu bar takes one line in every language |
 | Under about 770 px | Menu bar wraps onto two lines |
-| 640 px or less | Help shows only its icon, so that the menu bar takes at most two lines in every language |
+| 640 px or less | The menus show short names (File, Plots, System, Design, Practice, View) and Help only its icon, so that the menu bar takes at most two lines in every language |
 | Smartphone | A bar at the bottom switches between "Settings" and "Plots". The menu bar stays at the top and lists open across the full screen width. Choosing a card switches to "Settings"; choosing plots, an arrangement or a metrics display switches to "Plots" |
 
 ## 3. System settings
@@ -134,7 +132,7 @@ Every change of a setting recomputes all shown plots and metrics. In every plot 
 
 ### 4.2 Metrics display
 
-Metrics are shown in the area under each plot, as cards or as a table, chosen in the "Metrics display" menu. The area has tabs (for the time response: response metrics, second-order approximation, modes, simulation time and display), a handle to resize it, and can be hidden. When the response diverges, no metrics are shown and the divergence is reported.
+Metrics are shown in the area under each plot, as cards or as a table, chosen under "Metrics display" in the "View settings" menu. The area has tabs (for the time response: response metrics, second-order approximation, modes, simulation time and display), a handle to resize it, and can be hidden. When the response diverges, no metrics are shown and the divergence is reported.
 
 ### 4.3 Comparison
 

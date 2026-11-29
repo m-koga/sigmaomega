@@ -9,7 +9,7 @@ test('Help opens the user manual: sections, contents list, closing, languages', 
     back = page.locator('#helpBack');
   // the button at the right end of the menu bar
   const h = await page.locator('#helpBtn').boundingBox(),
-    m = await page.locator('#mviewBtn').boundingBox();
+    m = await page.locator('#viewBtn').boundingBox();
   expect(h!.x).toBeGreaterThan(m!.x + m!.width);
   await page.selectOption('#langSel', 'ja');
   await expect(page.locator('#helpBtn')).toHaveText('使い方');
