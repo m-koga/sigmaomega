@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.117.0 (2026-11-30)
+- Bode plot, tab "Sine input": compares the plant P(jω) instead of Gyr(jω). The button "Use a sine reference at this ω" now also chooses "Only the plant alone" in the time response and shows P on the Bode plot; the table compares the steady-state sine of the plant output with |P(jω)| and ∠P(jω) (with the dead time), and the notes tell an unstable plant and a pole on the imaginary axis (such as an integrator) apart.
+
 ## v1.116.0 (2026-11-29)
 - Self-check exercises, kind "Block diagram reduction": a block diagram with series, parallel and feedback connections, a minor loop or a feedforward path is drawn with its blocks; the numerator and the denominator of Y(s)/R(s) are entered as polynomials in s and graded by cross-multiplication, so that any equivalent form is right. The steps reduce the diagram with the rules for series, parallel and feedback connections and with moving a summing point.
 - Development: the small SVG block diagrams (blocks, summing points, arrows) are in one file used by the feedforward card and the exercise, each diagram with its own arrowhead.

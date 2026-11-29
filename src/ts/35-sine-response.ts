@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Sine input: the steady-state sine of the output against the frequency response Gyr(jω) ================= */
+/* ================= Sine input: the steady-state sine of the plant output against the frequency response P(jω) ================= */
+import { polyRoots } from './03-math.ts';
+import { PLANTS } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { evalT } from './15-frequency.ts';
+import { evalPr } from './15-frequency.ts';
 
 /** A sine fitted to y over [t1, t2]: y ≈ M sin(ω(t − t0) + φ) + c (least squares); null with too few points */
 export function fitSine(T: number[], Y: number[], w: number, t0: number, t1: number, t2: number) {
@@ -41,17 +43,28 @@ export function fitSine(T: number[], Y: number[], w: number, t0: number, t1: num
   for (let k = 2; k >= 0; k--) s[k] = (b[k] - G[k].slice(k + 1).reduce((a, g, j) => a + g * s[k + 1 + j], 0)) / G[k][k];
   return { M: Math.hypot(s[0], s[1]), phi: Math.atan2(s[1], s[0]), c: s[2] };
 }
-/** The output with a sine reference r = A sin(ω(t − t0)): the sine fitted to its last whole period, the amplitude
- *  ratio and phase shift against the reference, the same from Gyr(jω), and whether the response has settled (the
- *  amplitude and mean level of the last period agree with the one before within 1 % of the amplitude, its phase
- *  within 1°); null without a sine reference or a result. short:
+/** Whether the plant alone settles to a sine: 'stable' (all its poles in the left half-plane), 'marginal' (a pole on
+ *  the imaginary axis, such as an integrator) or 'unstable' */
+export function plantStability(st: State = S): 'stable' | 'marginal' | 'unstable' {
+  const re = polyRoots(PLANTS[st.plant].tf(st).den).map(z => z[0]),
+    tol = 1e-9 * (1 + Math.max(0, ...re.map(Math.abs)));
+  return re.some(x => x > tol) ? 'unstable' : re.some(x => x >= -tol) ? 'marginal' : 'stable';
+}
+/** The plant alone (simulatePlant) driven by a sine r = A sin(ω(t − t0)): the sine fitted to the last whole period of
+ *  its output, the amplitude ratio and phase shift against the input, the same from P(jω) (with its dead time), and
+ *  whether the response has settled (the amplitude and mean level of the last period agree with the one before
+ *  within 1 % of the amplitude, its phase within 1°); null without a sine reference or a result. short:
  *  fewer than two periods after t0 within the simulation time */
-export function sineResponse(sim: SimResult | null, st: State = S) {
+export function sineResponse(sim: { T: number[]; Y: number[]; diverged?: boolean } | null, st: State = S) {
   if (st.refType !== 'sine' || !sim || !st.R) return null;
   const w = (2 * Math.PI) / st.rPer,
-    g = evalT(w, st),
-    theory = { db: 20 * Math.log10(Math.hypot(g[0], g[1])), ph: (Math.atan2(g[1], g[0]) * 180) / Math.PI },
-    base = { w, A: st.R, theory, others: st.dOn || st.noise > 0 || st.sat };
+    tf = PLANTS[st.plant].tf(st),
+    g = evalPr(w, tf),
+    theory = {
+      db: 20 * Math.log10(Math.hypot(g[0], g[1])),
+      ph: ((Math.atan2(g[1], g[0]) - w * tf.L) * 180) / Math.PI,
+    },
+    base = { w, A: st.R, theory };
   const tEnd = sim.T[sim.T.length - 1],
     P = st.rPer;
   if (sim.diverged || tEnd - st.rT0 < 2 * P) return { ...base, short: true as const, measured: null, settled: false };

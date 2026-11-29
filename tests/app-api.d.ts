@@ -371,6 +371,8 @@ interface AppApi {
   plantMetrics: typeof import('../src/ts/46-time-plot.ts').plantMetrics;
   plantPoleInfo: typeof import('../src/ts/24-tuning.ts').plantPoleInfo;
   plantRoots: typeof import('../src/ts/29-plant-roots.ts').plantRoots;
+  plantSim: typeof import('../src/ts/46-time-plot.ts').plantSim;
+  plantStability: typeof import('../src/ts/35-sine-response.ts').plantStability;
   plantStepModel: typeof import('../src/ts/24-tuning.ts').plantStepModel;
   plantTeX: typeof import('../src/ts/55-formulas.ts').plantTeX;
   plantUltimate: typeof import('../src/ts/24-tuning.ts').plantUltimate;
@@ -982,6 +984,8 @@ declare var plantCSV: AppApi['plantCSV'];
 declare var plantMetrics: AppApi['plantMetrics'];
 declare var plantPoleInfo: AppApi['plantPoleInfo'];
 declare var plantRoots: AppApi['plantRoots'];
+declare var plantSim: AppApi['plantSim'];
+declare var plantStability: AppApi['plantStability'];
 declare var plantStepModel: AppApi['plantStepModel'];
 declare var plantTeX: AppApi['plantTeX'];
 declare var plantUltimate: AppApi['plantUltimate'];

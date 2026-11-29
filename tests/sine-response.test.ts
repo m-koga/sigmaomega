@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Sine input: the fitted sine, and the simulated steady state against Gyr(jω) (amplitude ratio and phase shift);
+// Sine input: the fitted sine, and the simulated steady state of the plant alone against P(jω) (amplitude ratio and phase shift);
 // too short a simulation and an unsettled response are told apart
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,28 +16,47 @@ test('fitSine recovers the amplitude, phase and offset of a sine', () => {
   assert.equal(a.fitSine(T, Y, w, 0, 0, 0.05), null);
 });
 
-test('the simulated steady state agrees with Gyr(jω); short and unsettled responses are flagged', () => {
+test('the steady state of the plant alone agrees with P(jω); short and unsettled responses are flagged', () => {
   const a = fresh();
-  Object.assign(a.S, { plant: 'first', K: 1, T: 1, L: 0, mode: 'PI', Kp: 2, Ki: 1, refType: 'sine', R: 1, rT0: 0 });
+  Object.assign(a.S, { plant: 'first', K: 2, T: 1, L: 0, mode: 'PI', Kp: 2, Ki: 1, refType: 'sine', R: 1, rT0: 0 });
   for (const w of [0.3, 1.5, 6]) {
     a.S.rPer = (2 * Math.PI) / w;
-    a.S.Tsim = 20 + 4 * a.S.rPer;
-    const s = a.sineResponse(a.simulate(a.S))!;
+    a.S.Tsim = 10 + 4 * a.S.rPer;
+    const s = a.sineResponse(a.simulatePlant(a.S))!;
+    // P = 2/(s + 1): |P| = 2/sqrt(1 + w^2), ∠P = −atan w
+    assert.ok(Math.abs(s.theory.db - 20 * Math.log10(2 / Math.hypot(1, w))) < 1e-9);
+    assert.ok(Math.abs(s.theory.ph + (Math.atan(w) * 180) / Math.PI) < 1e-9);
     assert.ok(s.settled && s.measured, `settled at ${w}`);
     assert.ok(Math.abs(s.measured.db - s.theory.db) < 0.05, `gain at ${w}: ${s.measured.db} vs ${s.theory.db}`);
     assert.ok(Math.abs(s.measured.ph - s.theory.ph) < 0.5, `phase at ${w}: ${s.measured.ph} vs ${s.theory.ph}`);
   }
-  // a negative amplitude turns the reference, not the measured phase shift
+  // the dead time is in the phase of P(jω) and of the simulated plant
+  Object.assign(a.S, { plant: 'dead', L: 0.5, rPer: (2 * Math.PI) / 1.5, Tsim: 20 });
+  const d = a.sineResponse(a.simulatePlant(a.S))!;
+  assert.ok(Math.abs(d.theory.ph + ((Math.atan(1.5) + 0.75) * 180) / Math.PI) < 1e-9);
+  assert.ok(Math.abs(d.measured!.ph - d.theory.ph) < 0.5, `${d.measured!.ph} vs ${d.theory.ph}`);
+  Object.assign(a.S, { plant: 'first', L: 0 });
+  // a negative amplitude turns the input, not the measured phase shift
   a.S.R = -2;
-  const n = a.sineResponse(a.simulate(a.S))!;
+  const n = a.sineResponse(a.simulatePlant(a.S))!;
   assert.ok(Math.abs(n.measured!.ph - n.theory.ph) < 0.5);
   // fewer than two periods
   Object.assign(a.S, { R: 1, rPer: 15, Tsim: 20 });
-  assert.equal(a.sineResponse(a.simulate(a.S))!.short, true);
-  // a lightly damped closed loop still ringing at its own frequency within the simulation time
-  Object.assign(a.S, { plant: 'second', K: 1, zeta: 0.05, wn: 1, mode: 'P', Kp: 1, rPer: 2, Tsim: 10 });
-  assert.equal(a.sineResponse(a.simulate(a.S))!.settled, false);
+  assert.equal(a.sineResponse(a.simulatePlant(a.S))!.short, true);
+  // a lightly damped plant still ringing at its own frequency within the simulation time
+  Object.assign(a.S, { plant: 'second', K: 1, zeta: 0.05, wn: 1, rPer: 2, Tsim: 10 });
+  assert.equal(a.sineResponse(a.simulatePlant(a.S))!.settled, false);
   // no sine reference: nothing
   a.S.refType = 'step';
-  assert.equal(a.sineResponse(a.simulate(a.S)), null);
+  assert.equal(a.sineResponse(a.simulatePlant(a.S)), null);
+});
+
+test('the plant is told stable, marginal (a pole on the imaginary axis) or unstable', () => {
+  const a = fresh();
+  Object.assign(a.S, { plant: 'first', K: 1, T: 1, L: 0 });
+  assert.equal(a.plantStability(), 'stable');
+  Object.assign(a.S, { plant: 'custom', cNum: [1], cDen: [1, 1, 0], L: 0 });
+  assert.equal(a.plantStability(), 'marginal');
+  Object.assign(a.S, { cDen: [1, 1, -2] });
+  assert.equal(a.plantStability(), 'unstable');
 });

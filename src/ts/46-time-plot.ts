@@ -16,11 +16,15 @@ import { COLORS } from './41-view.ts';
 import { GHOST_COLORS, fmtNum, metricCols, metricsHTML, plot, stretch } from './45-plot.ts';
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun: { key: string; run: ReturnType<typeof simulatePlant> } | null = null;
-export function plantAlone(): PlotSeries[] {
-  if (!$('timePlant').checked && !$('timePlantOnly').checked) return [];
+/** The response of the plant alone to r(t) with the current settings (also for the sine input tab) */
+export function plantSim(): ReturnType<typeof simulatePlant> {
   const key = JSON.stringify(S);
   if (plantRun?.key !== key) plantRun = { key, run: simulatePlant() };
-  const r = plantRun.run;
+  return plantRun.run;
+}
+export function plantAlone(): PlotSeries[] {
+  if (!$('timePlant').checked && !$('timePlantOnly').checked) return [];
+  const r = plantSim();
   return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T('Plant alone (open loop)') }];
 }
 // The step response of the second-order approximation by the dominant poles, when chosen (dashed)

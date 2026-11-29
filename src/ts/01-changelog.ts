@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.117.0',
+    d: '2026-11-30',
+    en: [
+      'Bode plot, tab "Sine input": compares the plant P(jω) instead of Gyr(jω). The button "Use a sine reference at this ω" now also chooses "Only the plant alone" in the time response and shows P on the Bode plot; the table compares the steady-state sine of the plant output with |P(jω)| and ∠P(jω) (with the dead time), and the notes tell an unstable plant and a pole on the imaginary axis (such as an integrator) apart.',
+    ],
+    ja: [
+      'ボード線図のタブ「正弦波入力」で、Gyr(jω) ではなく制御対象 P(jω) と比べるようにした。ボタン「この ω の正弦波を目標値にする」で、時間応答の「制御対象単体のみ」も選び、ボード線図に P を表示する。表では制御対象の出力の定常状態の正弦波を |P(jω)| と ∠P(jω)（むだ時間を含む）と比べ、注記で不安定な制御対象と虚軸上の極（積分器など）を区別する。',
+    ],
+  },
+  {
     v: '1.116.0',
     d: '2026-11-29',
     en: [

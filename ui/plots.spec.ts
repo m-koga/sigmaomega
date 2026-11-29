@@ -289,7 +289,7 @@ test('the block diagram zooms, pans, shows all and saves a PNG like the plots', 
   expect(data.readUInt32BE(16)).toBe(Math.round((await boxOf(page, '#diagBox svg')).width * 2));
 });
 
-test('sine input: the reference becomes a sine at the chosen ω, its steady state against Gyr(jω) and the Bode marks', async ({
+test('sine input: the plant alone driven by a sine at the chosen ω, its steady state against P(jω) and the Bode marks', async ({
   page,
 }) => {
   await togglePanel(page, 'bode');
@@ -297,27 +297,42 @@ test('sine input: the reference becomes a sine at the chosen ω, its steady stat
   await expect(page.locator('#bodeSine')).toContainText(
     await page.evaluate(() =>
       T(
-        'With a sine reference r(t) = A sin ωt, the output of a stable closed loop settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of Gyr(jω) on the Bode plot. Choose ω and press the button to try it.',
+        'With a sine input u(t) = A sin ωt, the output of a stable plant settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of P(jω) on the Bode plot. Choose ω and press the button to try it with the plant alone.',
       ),
     ),
   );
+  expect(await page.evaluate(() => $('timePlantOnly').checked)).toBe(false);
   await page.fill('#sineW', '2');
   await page.click('#sineUse');
-  expect(await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeR').checked])).toEqual([
-    'sine',
-    +Math.PI.toFixed(4),
-    0,
-    true,
-  ]);
+  // the reference is the sine, the time response shows the plant alone, and P(jω) is on the Bode plot
+  expect(
+    await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeP').checked, $('timePlantOnly').checked]),
+  ).toEqual(['sine', +Math.PI.toFixed(4), 0, true, true]);
+  await expect(page.locator('#tTitleP')).toBeVisible();
   await expect(page.locator('#bodeSine')).toContainText(
     await page.evaluate(() =>
       T(
-        'The output has settled to a sine of the same ω: its amplitude ratio and phase shift agree with Gyr(jω) (× and o at ω on the Bode plot).',
+        'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
       ),
     ),
   );
-  const s = await page.evaluate(() => sineResponse(lastSim)!);
+  const s = await page.evaluate(() => sineResponse(plantSim())!),
+    p = await page.evaluate(w => {
+      const g = evalPr(w, PLANTS[S.plant].tf(S));
+      return 20 * Math.log10(Math.hypot(g[0], g[1]));
+    }, s.w);
+  expect(Math.abs(s.theory.db - p)).toBeLessThan(1e-9);
   expect(Math.abs(s.measured!.db - s.theory.db)).toBeLessThan(0.05);
+  // the note asks for "Only the plant alone" when it is turned off
+  const ask = await page.evaluate(() =>
+    T('Choose "Only the plant alone" in the tab Display of the time response to see this response.'),
+  );
+  await expect(page.locator('#bodeSine')).not.toContainText(ask);
+  await page.evaluate(() => {
+    $('timePlantOnly').checked = false;
+    $('timePlantOnly').dispatchEvent(new Event('change'));
+  });
+  await expect(page.locator('#bodeSine')).toContainText(ask);
   // another ω typed in while the reference is a sine: applied at once
   await page.fill('#sineW', '0.5');
   await page.press('#sineW', 'Enter');
