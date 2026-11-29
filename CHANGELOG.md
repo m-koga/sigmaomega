@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.111.0 (2026-11-29)
+- The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" have the buttons MATLAB and Python: they copy code to paste into MATLAB (Control System Toolbox: tf with InputDelay for the dead time, the loop built with feedback) or Python (python-control: ct.tf, ct.feedback, the dead time by a third-order Padé approximation).
+
 ## v1.110.0 (2026-11-29)
 - The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" have "Save data (CSV)": one row for each numerator and denominator (also C_r(s) with a 2-DOF PID, and all five loop transfer functions), with whether it is multiplied by the dead time e^(−Ls) and the coefficients in columns of the powers of s.
 

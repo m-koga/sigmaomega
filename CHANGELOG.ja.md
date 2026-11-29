@@ -6,6 +6,9 @@
 
 > このファイルは `npm run docs` で `src/ts/01-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.111.0（2026-11-29）
+- 区画「伝達関数 P(s)・C(s)」と「ループの伝達関数」に MATLAB と Python のボタンを追加。MATLAB（Control System Toolbox：むだ時間は tf の InputDelay、ループは feedback で作る）や Python（python-control：ct.tf、ct.feedback、むだ時間は 3 次のパデ近似）にそのまま貼り付けられるコードをコピーする。
+
 ## v1.110.0（2026-11-29）
 - 区画「伝達関数 P(s)・C(s)」と「ループの伝達関数」に「データを保存（CSV）」を追加。分子と分母ごとに 1 行（2 自由度 PID の C_r(s)、ループの 5 つの伝達関数すべてを含む）で、むだ時間 e^(−Ls) を掛けるかどうかと、s のべきごとの列に係数を書く。
 

@@ -249,6 +249,8 @@ Three exercise scenarios are included (for example: PID control of a third-order
 | Transfer functions P(s), C(s) | One row for each numerator and denominator of P(s), C(s) (and C_r(s) with a 2-DOF PID): name, part, whether it is multiplied by e^(−Ls), L [s], and the coefficients in columns s^n … s^0 aligned across the rows (file transfer_functions.csv) | — |
 | Loop transfer functions | The same for all five of L(s), S(s), T(s), G_yr(s) and G_yd(s), each as N(s) e^(−Ls)/(D0(s) + D1(s) e^(−Ls)) with the second denominator row only when it has the dead time, not reduced (file loop_transfer_functions.csv) | — |
 
+The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" also have the buttons MATLAB and Python, which copy code to the clipboard (where copying fails, it is saved as transfer_functions.m/.py or loop_transfer_functions.m/.py): `P = tf(num, den)` (with `'InputDelay', L` for dead time), `C = tf(...)` and `Cr = tf(...)` with a 2-DOF PID; for the loop, `L = C*P; S = feedback(1, L); T = feedback(L, 1); Gyr = feedback(L, 1)` (or `Cr*feedback(P, C)`) `; Gyd = feedback(P, C)`. The Python code uses python-control (`import control as ct`, `ct.tf`, `ct.feedback`), which has no dead time: e^(−Ls) is replaced by the third-order Padé approximation `ct.pade(L, 3)`, the same as the simulator uses for poles and zeros.
+
 Where files cannot be saved (for example in the artifact viewer), the content is copied to the clipboard instead; if that also fails, the text is shown selected so it can be copied by hand.
 
 ### 6.3 Reset the layout

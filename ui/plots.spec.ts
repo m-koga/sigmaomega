@@ -72,6 +72,11 @@ test('CSV and PNG files are saved', async ({ page }) => {
   );
   expect(files['transfer_functions.csv'].trim().split('\r\n').length).toBe(6);
   expect(files['loop_transfer_functions.csv'].trim().split('\r\n').length).toBe(12);
+  // MATLAB and Python code of the transfer functions: copied (a message says so) or, where that fails, saved
+  for (const sel of ['[data-code="tf:matlab"]', '[data-code="loop:python"]']) {
+    await page.click(sel);
+    await expect(page.locator('#toast')).toContainText(/MATLAB|Python|transfer_functions/);
+  }
   await page.hover('#cvY');
   const [png] = await Promise.all([
     page.waitForEvent('download'),

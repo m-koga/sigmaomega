@@ -289,7 +289,7 @@ window.MathJax = {
 
     <!-- Transfer functions C(s) and P(s): a panel like the plots (shown, hidden and moved the same way) -->
     <div class="card tabpanel" id="panel-tf">
-      <div class="h2row"><h2 data-i18n>Transfer functions P(s), C(s)</h2><button class="tool" data-csv="tf" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+      <div class="h2row"><h2 data-i18n>Transfer functions P(s), C(s)</h2><button class="tool" data-code="tf:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="tf:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="tf" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
       <div id="tf-wrap">
         <div class="tex" id="tex-P"></div>
         <div class="tex" id="tex-C"></div>
@@ -299,7 +299,7 @@ window.MathJax = {
     <!-- Transfer functions of the loop: the ones chosen with the buttons, each as its definition and as a rational
          function with the numbers substituted -->
     <div class="card tabpanel" id="panel-loop">
-      <div class="h2row"><h2 data-i18n>Loop transfer functions</h2><button class="tool" data-csv="loop" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+      <div class="h2row"><h2 data-i18n>Loop transfer functions</h2><button class="tool" data-code="loop:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="loop:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="loop" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
       <div class="ctg-row loop-opts" id="loopOpts">
         <label class="ctg" title="Open loop L(s) = C(s)P(s)" data-i18n-title><input type="checkbox" id="loopL" checked><span>L(s)</span></label>
         <label class="ctg" title="Sensitivity S(s) = 1/(1 + L(s))" data-i18n-title><input type="checkbox" id="loopS"><span>S(s)</span></label>

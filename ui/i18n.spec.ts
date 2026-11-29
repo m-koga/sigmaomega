@@ -31,6 +31,13 @@ const ALLOWED = new Set([
   'order',
   'hold',
   'seed',
+  // product names: MATLAB Control System Toolbox, Python, python-control
+  'Python',
+  'python',
+  'control',
+  'Control',
+  'System',
+  'Toolbox',
 ]);
 
 // Page states that bring out more text

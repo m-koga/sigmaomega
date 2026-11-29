@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.111.0',
+    d: '2026-11-29',
+    en: [
+      'The panels "Transfer functions P(s), C(s)" and "Loop transfer functions" have the buttons MATLAB and Python: they copy code to paste into MATLAB (Control System Toolbox: tf with InputDelay for the dead time, the loop built with feedback) or Python (python-control: ct.tf, ct.feedback, the dead time by a third-order Padé approximation).',
+    ],
+    ja: [
+      '区画「伝達関数 P(s)・C(s)」と「ループの伝達関数」に MATLAB と Python のボタンを追加。MATLAB（Control System Toolbox：むだ時間は tf の InputDelay、ループは feedback で作る）や Python（python-control：ct.tf、ct.feedback、むだ時間は 3 次のパデ近似）にそのまま貼り付けられるコードをコピーする。',
+    ],
+  },
+  {
     v: '1.110.0',
     d: '2026-11-29',
     en: [

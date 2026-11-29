@@ -249,6 +249,8 @@ SigmaOmega（フィードバック制御シミュレーター）は、ブラウ�
 | 伝達関数 P(s)・C(s) | P(s)、C(s)（2 自由度 PID では C_r(s) も）の分子と分母ごとに 1 行：名前、部分、e^(−Ls) を掛けるか、L [s]、行をそろえた s^n … s^0 の列の係数（ファイル名 transfer_functions.csv） | — |
 | ループの伝達関数 | L(s)、S(s)、T(s)、G_yr(s)、G_yd(s) の 5 つすべてについて同様。それぞれ N(s) e^(−Ls)/(D0(s) + D1(s) e^(−Ls)) の形で、分母の 2 行目はむだ時間があるときだけ。約分しない（ファイル名 loop_transfer_functions.csv） | — |
 
+区画「伝達関数 P(s)・C(s)」と「ループの伝達関数」には MATLAB と Python のボタンもあり、コードをクリップボードにコピーします（コピーできないときは transfer_functions.m/.py または loop_transfer_functions.m/.py として保存）：`P = tf(num, den)`（むだ時間は `'InputDelay', L`）、`C = tf(...)`、2 自由度 PID では `Cr = tf(...)`。ループでは `L = C*P; S = feedback(1, L); T = feedback(L, 1); Gyr = feedback(L, 1)`（または `Cr*feedback(P, C)`）`; Gyd = feedback(P, C)`。Python のコードは python-control（`import control as ct`、`ct.tf`、`ct.feedback`）を使います。python-control にはむだ時間がないので、e^(−Ls) をシミュレーターが極と零点の計算に使うのと同じ 3 次のパデ近似 `ct.pade(L, 3)` で置き換えます。
+
 ファイルを保存できない環境（アーティファクトのビューアーなど）では、クリップボードへのコピーに切り替え、それもできなければ手作業でコピーできるように文字列を選択して表示します。
 
 ### 6.3 レイアウトを既定に戻す

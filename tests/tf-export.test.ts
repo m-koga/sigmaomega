@@ -78,3 +78,33 @@ test('loop transfer functions: all five; with dead time, the second denominator 
   );
   assert.deepEqual(coefs(t[2]), coefs(t[0]));
 });
+
+test('MATLAB and Python code: P, C (and Cr), the dead time, the loop from feedback', () => {
+  const a = fresh();
+  Object.assign(a.S, { plant: 'dead', K: 2, T: 3, L: 0.5, mode: 'PI', Kp: 1.5, Ki: 0.4 });
+  const m = a.tfCode('matlab', false);
+  assert.match(m, /^% SigmaOmega /);
+  assert.ok(m.includes("P = tf([2], [3 1], 'InputDelay', 0.5);"), m);
+  assert.ok(m.includes('C = tf([1.5 0.4], [1 0]);'), m);
+  assert.ok(!m.includes('feedback'));
+  const ml = a.tfCode('matlab', true);
+  for (const line of [
+    'L = C*P;',
+    'S = feedback(1, L);',
+    'T = feedback(L, 1);',
+    'Gyr = feedback(L, 1);',
+    'Gyd = feedback(P, C);',
+  ])
+    assert.ok(ml.includes(line), line);
+  const py = a.tfCode('python', true);
+  assert.ok(py.includes('import control as ct'));
+  assert.ok(py.includes('nd, dd = ct.pade(0.5, 3)'));
+  assert.ok(py.includes('P = ct.tf([2], [3, 1]) * ct.tf(nd, dd)'), py);
+  assert.ok(py.includes('S = ct.feedback(ct.tf(1, 1), L)'));
+  // without dead time no Padé; with a 2-DOF PID, Cr and Gyr from it
+  Object.assign(a.S, { plant: 'first', L: 0, mode: 'PID', tdof: true, bw: 0.5, cw: 0 });
+  const p2 = a.tfCode('python', true);
+  assert.ok(!p2.includes('pade'));
+  assert.ok(p2.includes('Cr = ct.tf(') && p2.includes('Gyr = Cr * ct.feedback(P, C)'), p2);
+  assert.ok(a.tfCode('matlab', true).includes('Gyr = Cr*feedback(P, C);'));
+});

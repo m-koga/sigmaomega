@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Export of results (CSV, PNG) ================= */
+import { APP_VERSION } from './01-changelog.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { PLANTS, paramSym } from './10-definitions.ts';
@@ -159,6 +160,81 @@ export function loopCSV(st: State = S): string {
     'G(s) = numerator / (sum of the denominator rows); coefficients in descending powers of s; common factors are not cancelled',
   );
 }
+/* ---- The transfer functions as code to paste into MATLAB (Control System Toolbox) or Python (python-control) ---- */
+export type CodeLang = 'matlab' | 'python';
+// a polynomial as an array of the language: [6 41 20] or [6, 41, 20]
+const codeArr = (p: Poly, lang: CodeLang) => `[${p.map(v => csvNum(v) || '0').join(lang === 'matlab' ? ' ' : ', ')}]`;
+/** The code that defines P(s), C(s) (and C_r(s) with a 2-DOF PID), and with loop the five transfer functions of the
+ *  loop. MATLAB keeps the dead time (InputDelay; the loop built with feedback); python-control has no dead time, so
+ *  it is replaced by a third-order Padé approximation, as in the pole-zero computations of the simulator */
+export function tfCode(lang: CodeLang, loop: boolean, st: State = S): string {
+  const p = PLANTS[st.plant].tf(st),
+    c = ctrlTF(st),
+    two = twoDofShown(),
+    r = two ? ctrlTF(st, spWeights(st)) : null,
+    m = lang === 'matlab',
+    cm = m ? '%' : '#',
+    out: string[] = [
+      `${cm} SigmaOmega ${APP_VERSION}: ${loop ? 'loop transfer functions' : 'transfer functions P(s), C(s)'}`,
+    ];
+  if (m) {
+    out.push(
+      p.L > 0
+        ? `P = tf(${codeArr(p.num, lang)}, ${codeArr(p.den, lang)}, 'InputDelay', ${csvNum(p.L)});`
+        : `P = tf(${codeArr(p.num, lang)}, ${codeArr(p.den, lang)});`,
+      `C = tf(${codeArr(c.num, lang)}, ${codeArr(c.den, lang)});`,
+    );
+    if (r) out.push(`Cr = tf(${codeArr(r.num, lang)}, ${codeArr(r.den, lang)});  % acting on the reference`);
+    if (loop)
+      out.push(
+        'L = C*P;',
+        'S = feedback(1, L);',
+        'T = feedback(L, 1);',
+        `Gyr = ${r ? 'Cr*feedback(P, C)' : 'feedback(L, 1)'};`,
+        'Gyd = feedback(P, C);',
+      );
+  } else {
+    out.push('import control as ct', '');
+    if (p.L > 0)
+      out.push(
+        `# the dead time e^(-${csvNum(p.L)}s) by a 3rd-order Pade approximation (python-control has no dead time)`,
+        `nd, dd = ct.pade(${csvNum(p.L)}, 3)`,
+        `P = ct.tf(${codeArr(p.num, lang)}, ${codeArr(p.den, lang)}) * ct.tf(nd, dd)`,
+      );
+    else out.push(`P = ct.tf(${codeArr(p.num, lang)}, ${codeArr(p.den, lang)})`);
+    out.push(`C = ct.tf(${codeArr(c.num, lang)}, ${codeArr(c.den, lang)})`);
+    if (r) out.push(`Cr = ct.tf(${codeArr(r.num, lang)}, ${codeArr(r.den, lang)})  # acting on the reference`);
+    if (loop)
+      out.push(
+        'L = C * P',
+        'S = ct.feedback(ct.tf(1, 1), L)',
+        'T = ct.feedback(L, 1)',
+        `Gyr = ${r ? 'Cr * ct.feedback(P, C)' : 'ct.feedback(L, 1)'}`,
+        'Gyd = ct.feedback(P, C)',
+      );
+  }
+  return out.join('\n') + '\n';
+}
+// Copies the code of a panel (data-code="tf:matlab" and the like) to the clipboard; where that is not possible, the
+// code is saved as a file (.m or .py)
+export async function exportCode(panel: string, lang: CodeLang) {
+  const text = tfCode(lang, panel === 'loop'),
+    name = `${panel === 'loop' ? 'loop_transfer_functions' : 'transfer_functions'}.${lang === 'matlab' ? 'm' : 'py'}`,
+    what = lang === 'matlab' ? 'MATLAB' : 'Python';
+  if (await copyText(text)) {
+    toast(T('Copied as {lang} code: paste it into {lang}.', { lang: what }));
+    return;
+  }
+  const r = await saveFile(name, text, 'text/plain');
+  if (r === 'saved') toast(T('Saved as "{f}" (usually in the Downloads folder)', { f: name }));
+  else if (r === 'unavailable') toast(T('Could not save the file here.'), true);
+}
+document.querySelectorAll<HTMLElement>('[data-code]').forEach(b =>
+  b.addEventListener('click', () => {
+    const [panel, lang] = b.dataset.code!.split(':');
+    exportCode(panel, lang as CodeLang);
+  }),
+); // selected by [data-code]
 /** The CSV file of a panel: its text and file name, or null when there is nothing to save yet */
 type CsvFile = { text: string; name: string } | null;
 // The CSV file behind each button data-csv="KEY" in the title of a panel (a new plot with data to save gets an entry
