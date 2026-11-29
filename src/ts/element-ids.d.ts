@@ -193,6 +193,8 @@ interface ElementById {
   "qzOut": HTMLDivElement;
   "qzRead": HTMLDivElement;
   "qzShow": HTMLButtonElement;
+  "qzSteps": HTMLElementTagNameMap['ol'];
+  "qzStepsBtn": HTMLButtonElement;
   "qzTask": HTMLDivElement;
   "qzTitle": HTMLHeadingElement;
   "qzUse": HTMLButtonElement;

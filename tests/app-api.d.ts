@@ -390,6 +390,7 @@ interface AppApi {
   quizLoop: typeof import('../src/ts/32-quiz.ts').quizLoop;
   quizOk: typeof import('../src/ts/32-quiz.ts').quizOk;
   quizState: typeof import('../src/ts/32-quiz.ts').quizState;
+  quizSteps: typeof import('../src/ts/33-quiz-steps.ts').quizSteps;
   rafId: typeof import('../src/ts/62-update.ts').rafId;
   rangeSig: typeof import('../src/ts/15-frequency.ts').rangeSig;
   rangeText: typeof import('../src/ts/57-routh-panel.ts').rangeText;
@@ -947,6 +948,7 @@ declare var quizBode: AppApi['quizBode'];
 declare var quizLoop: AppApi['quizLoop'];
 declare var quizOk: AppApi['quizOk'];
 declare var quizState: AppApi['quizState'];
+declare var quizSteps: AppApi['quizSteps'];
 declare var rafId: AppApi['rafId'];
 declare var rangeSig: AppApi['rangeSig'];
 declare var rangeText: AppApi['rangeText'];

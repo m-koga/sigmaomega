@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.107.0 (2026-11-29)
+- Self-check exercises: "Show the steps" shows the solution of the problem one step at a time with its numbers (then "Next step"), for every kind: reading the margins, building the Routh table, the root-locus rules, the error constants, the second-order formulas, counting the encirclements, and reading ζ and ωn from the poles. After the last step the plant can be used.
+
 ## v1.106.0 (2026-11-29)
 - Self-check exercises: four new kinds. Steady-state error (the system type of a loop and its errors to a unit step, ramp and parabola; ∞ for an unbounded one), Transient response of a second-order system (ζ, ωn, the maximum overshoot, the peak time and the settling time 4/(ζωn) of a given closed loop), Nyquist stability criterion (P, N and Z for a drawn Nyquist plot) and Poles and step responses (which of four step responses belongs to the poles drawn).
 

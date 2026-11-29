@@ -6,6 +6,7 @@ import { numStr, polyTeX, polyval } from './03-math.ts';
 import { S } from './11-state.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk, secondPoles, secondStep } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
+import { quizSteps } from './33-quiz-steps.ts';
 import { $, byId } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
 import { plot } from './45-plot.ts';
@@ -17,6 +18,7 @@ import { CARD_SHOWN } from './79-layout.ts';
 
 // whether the answer is shown (the plant can then be used), and the exercise the card shows (kind:number)
 let qzShown = false,
+  qzStepN = 0, // the number of solution steps shown
   qzOn = '',
   qzLang = '';
 const qzLoop = (): QuizLoop => quizLoop(S.quiz.kind, S.quiz.n);
@@ -144,6 +146,8 @@ export function resetQuiz() {
   $('qzOut').innerHTML = '';
   $('qzRead').textContent = '';
   $('qzUse').disabled = true;
+  qzStepN = 0;
+  renderSteps();
   drawQuiz();
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('qzTask')]).catch(() => {});
 }
@@ -158,7 +162,28 @@ function relabelQuiz() {
   });
   if (qzShown) showQuizAnswer();
   else if ($('qzOut').innerHTML) checkQuiz();
+  renderSteps();
   drawQuiz();
+}
+// The solution steps shown so far (one more at each click of the button), and the button: "Show the steps", then
+// "Next step" while some remain; with the whole solution shown, the plant can be used
+function renderSteps() {
+  const steps = quizSteps(S.quiz.kind, qzLoop()),
+    box = $('qzSteps'),
+    btn = $('qzStepsBtn');
+  box.innerHTML = steps
+    .slice(0, qzStepN)
+    .map(s => `<li>${T(s.t, s.v)}${s.tex ? `<div class="qz-tex">\\[${s.tex}\\]</div>` : ''}</li>`)
+    .join('');
+  btn.textContent = T(qzStepN === 0 ? 'Show the steps' : 'Next step');
+  btn.disabled = qzStepN >= steps.length;
+  if (qzStepN && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
+}
+function nextStep() {
+  const all = quizSteps(S.quiz.kind, qzLoop()).length;
+  qzStepN = Math.min(all, qzStepN + 1);
+  if (qzStepN === all) $('qzUse').disabled = false;
+  renderSteps();
 }
 // The frequencies drawn for the margins: whole decades around the crossovers
 function quizRange(q: QuizLoop): [number, number] {
@@ -473,6 +498,7 @@ export function buildQuiz() {
   };
   $('qzCheck').onclick = checkQuiz;
   $('qzShow').onclick = showQuizAnswer;
+  $('qzStepsBtn').onclick = nextStep;
   $('qzUse').onclick = useQuizPlant;
   (['cvQz', 'cvQz2'] as const).forEach(id => {
     const cv = $(id);

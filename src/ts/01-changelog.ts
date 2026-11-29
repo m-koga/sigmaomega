@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.107.0',
+    d: '2026-11-29',
+    en: [
+      'Self-check exercises: "Show the steps" shows the solution of the problem one step at a time with its numbers (then "Next step"), for every kind: reading the margins, building the Routh table, the root-locus rules, the error constants, the second-order formulas, counting the encirclements, and reading ζ and ωn from the poles. After the last step the plant can be used.',
+    ],
+    ja: [
+      '自己採点の演習：「解き方を表示」で、その問題の数値を使った解き方を 1 手順ずつ示す（以後のボタンは「次の手順」）。すべての種類に対応：安定余裕の読み方、ラウス表の作り方、根軌跡の作図規則、偏差定数、2次系の公式、−1 を囲む回数の数え方、極から ζ と ωn を読む方法。最後の手順の後は「この制御対象を使う」が使える。',
+    ],
+  },
+  {
     v: '1.106.0',
     d: '2026-11-29',
     en: [

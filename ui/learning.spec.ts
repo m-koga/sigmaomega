@@ -223,3 +223,34 @@ test('self-check exercises: steady-state error, second order, Nyquist criterion,
   await allRight();
   expect(await page.evaluate(() => S.quiz.kind)).toBe('poles');
 });
+
+test('self-check exercises: the steps of the solution are shown one at a time', async ({ page }) => {
+  await openExercise(page, 'routh');
+  const btn = page.locator('#qzStepsBtn'),
+    steps = page.locator('#qzSteps li');
+  const all = await page.evaluate(() => quizSteps(S.quiz.kind, quizLoop(S.quiz.kind, S.quiz.n)).length);
+  await expect(btn).toHaveText(await page.evaluate(() => T('Show the steps')));
+  await expect(steps).toHaveCount(0);
+  await expect(page.locator('#qzUse')).toBeDisabled();
+  await btn.click();
+  await expect(steps).toHaveCount(1);
+  await expect(btn).toHaveText(await page.evaluate(() => T('Next step')));
+  // the step in the language of the page, with its numbers
+  await expect(steps.first()).toContainText(
+    await page.evaluate(() =>
+      T('The characteristic equation with K = {k}:', { k: numStr(quizLoop(S.quiz.kind, S.quiz.n).k0!) }),
+    ),
+  );
+  for (let i = 1; i < all; i++) await btn.click();
+  await expect(steps).toHaveCount(all);
+  await expect(btn).toBeDisabled();
+  await expect(page.locator('#qzUse')).toBeEnabled(); // the whole solution shown
+  // another language: the steps shown again in it
+  await page.selectOption('#langSel', 'en');
+  await expect(steps.first()).toContainText('The characteristic equation with K =');
+  // another exercise: none shown
+  await page.fill('#qzN', '9');
+  await page.press('#qzN', 'Enter');
+  await expect(steps).toHaveCount(0);
+  await expect(btn).toBeEnabled();
+});
