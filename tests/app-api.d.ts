@@ -535,6 +535,7 @@ interface AppApi {
   simulateStructure: typeof import('../src/ts/37-structures.ts').simulateStructure;
   simulatedShape: typeof import('../src/ts/30-second-order.ts').simulatedShape;
   sineMetrics: typeof import('../src/ts/16-simulation.ts').sineMetrics;
+  sineNow: typeof import('../src/ts/46-time-plot.ts').sineNow;
   sineResponse: typeof import('../src/ts/35-sine-response.ts').sineResponse;
   sineStep: typeof import('../src/ts/35-sine-response.ts').sineStep;
   slider: typeof import('../src/ts/70-controls.ts').slider;
@@ -1150,6 +1151,7 @@ declare var simulatePlant: AppApi['simulatePlant'];
 declare var simulateStructure: AppApi['simulateStructure'];
 declare var simulatedShape: AppApi['simulatedShape'];
 declare var sineMetrics: AppApi['sineMetrics'];
+declare var sineNow: AppApi['sineNow'];
 declare var sineResponse: AppApi['sineResponse'];
 declare var sineStep: AppApi['sineStep'];
 declare var slider: AppApi['slider'];

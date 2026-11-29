@@ -3,7 +3,7 @@
 /* ================= Time response plot and its metrics ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, ghosts, lastPZ, lastSweep, refValue } from './11-state.ts';
+import { S, ghosts, lastPZ, lastSim, lastSweep, refValue } from './11-state.ts';
 import { distMetrics, twoDof } from './15-frequency.ts';
 import { impulseMetrics, metricWindow, simulatePlant, sineMetrics, stepMetrics } from './16-simulation.ts';
 import { loopTFs } from './17-loop.ts';
@@ -11,6 +11,7 @@ import { evalSpecs, specIcon, specOn } from './27-specs.ts';
 import { SWEEP_COLORS, sweepSeries } from './28-sweep.ts';
 import { approxStep, dominantApprox, stepFinal } from './30-second-order.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
+import { sineResponse } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { GHOST_COLORS, fmtNum, metricCols, metricsHTML, plot, stretch } from './45-plot.ts';
@@ -21,6 +22,12 @@ export function plantSim(): ReturnType<typeof simulatePlant> {
   const key = JSON.stringify(S);
   if (plantRun?.key !== key) plantRun = { key, run: simulatePlant() };
   return plantRun.run;
+}
+/** The sine input of the system chosen in the block diagram panel: the plant alone against P(jω), or the feedback
+ *  system against Gyr(jω) (for the tab "Sine input" and its marks on the Bode plot) */
+export function sineNow() {
+  const plant = $('diagPlant').checked;
+  return sineResponse(plant ? plantSim() : lastSim, plant ? 'plant' : 'loop');
 }
 export function plantAlone(): PlotSeries[] {
   if (!$('timePlant').checked && !$('diagPlant').checked) return [];

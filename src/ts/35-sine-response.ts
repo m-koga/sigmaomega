@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Sine input: the steady-state sine of the plant output against the frequency response P(jω) ================= */
+/* ================= Sine input: the steady-state sine of the output against P(jω) (plant alone) or Gyr(jω) (feedback system) ================= */
 import { polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { evalPr } from './15-frequency.ts';
+import { evalPr, evalT } from './15-frequency.ts';
 
 /** A sine fitted to y over [t1, t2]: y ≈ M sin(ω(t − t0) + φ) + c (least squares); null with too few points */
 export function fitSine(T: number[], Y: number[], w: number, t0: number, t1: number, t2: number) {
@@ -50,21 +50,28 @@ export function plantStability(st: State = S): 'stable' | 'marginal' | 'unstable
     tol = 1e-9 * (1 + Math.max(0, ...re.map(Math.abs)));
   return re.some(x => x > tol) ? 'unstable' : re.some(x => x >= -tol) ? 'marginal' : 'stable';
 }
-/** The plant alone (simulatePlant) driven by a sine r = A sin(ω(t − t0)): the sine fitted to the last whole period of
- *  its output, the amplitude ratio and phase shift against the input, the same from P(jω) (with its dead time), and
+/** The plant alone (simulatePlant, sys 'plant') or the feedback system (simulate, sys 'loop') driven by a sine
+ *  r = A sin(ω(t − t0)): the sine fitted to the last whole period of its output, the amplitude ratio, phase shift and
+ *  time delay against the input, the same from P(jω) (with its dead time) or Gyr(jω), and
  *  whether the response has settled (the amplitude and mean level of the last period agree with the one before
  *  within 1 % of the amplitude, its phase within 1°); null without a sine reference or a result. short:
  *  fewer than two periods after t0 within the simulation time */
-export function sineResponse(sim: { T: number[]; Y: number[]; diverged?: boolean } | null, st: State = S) {
+export function sineResponse(
+  sim: { T: number[]; Y: number[]; diverged?: boolean } | null,
+  sys: 'plant' | 'loop' = 'plant',
+  st: State = S,
+) {
   if (st.refType !== 'sine' || !sim || !st.R) return null;
   const w = (2 * Math.PI) / st.rPer,
     tf = PLANTS[st.plant].tf(st),
-    g = evalPr(w, tf),
+    // P(jω) with its dead time, or Gyr(jω) of the feedback system
+    g = sys === 'plant' ? evalPr(w, tf) : evalT(w, st),
     theory = {
       db: 20 * Math.log10(Math.hypot(g[0], g[1])),
-      ph: ((Math.atan2(g[1], g[0]) - w * tf.L) * 180) / Math.PI,
+      ph: ((Math.atan2(g[1], g[0]) - (sys === 'plant' ? w * tf.L : 0)) * 180) / Math.PI,
     },
-    base = { w, A: st.R, theory };
+    // the disturbance, the noise and the saturation act only on the feedback system
+    base = { w, A: st.R, theory, sys, others: sys === 'loop' && (st.dOn || st.noise > 0 || st.sat) };
   const tEnd = sim.T[sim.T.length - 1],
     P = st.rPer;
   if (sim.diverged || tEnd - st.rT0 < 2 * P) return { ...base, short: true as const, measured: null, settled: false };
@@ -82,7 +89,8 @@ export function sineResponse(sim: { T: number[]; Y: number[]; diverged?: boolean
   return {
     ...base,
     short: false as const,
-    measured: { ratio, db: 20 * Math.log10(ratio), ph, offset: a.c },
+    // the time by which y lags the input: the phase shift as a part of the period (negative when y leads)
+    measured: { ratio, db: 20 * Math.log10(ratio), ph, delay: (-ph / 360) * P, offset: a.c },
     settled,
   };
 }

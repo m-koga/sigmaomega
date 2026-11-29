@@ -23,6 +23,8 @@ test('the steady state of the plant alone agrees with P(jω); short and unsettle
     a.S.rPer = (2 * Math.PI) / w;
     a.S.Tsim = 10 + 4 * a.S.rPer;
     const s = a.sineResponse(a.simulatePlant(a.S))!;
+    // the time delay is the phase shift as a part of the period
+    assert.ok(Math.abs(s.measured!.delay + (s.measured!.ph / 360) * a.S.rPer) < 1e-12);
     // P = 2/(s + 1): |P| = 2/sqrt(1 + w^2), ∠P = −atan w
     assert.ok(Math.abs(s.theory.db - 20 * Math.log10(2 / Math.hypot(1, w))) < 1e-9);
     assert.ok(Math.abs(s.theory.ph + (Math.atan(w) * 180) / Math.PI) < 1e-9);
@@ -49,6 +51,29 @@ test('the steady state of the plant alone agrees with P(jω); short and unsettle
   // no sine reference: nothing
   a.S.refType = 'step';
   assert.equal(a.sineResponse(a.simulatePlant(a.S)), null);
+});
+
+test('the feedback system: its steady state against Gyr(jω), with the time delay; the disturbance is told', () => {
+  const a = fresh();
+  Object.assign(a.S, { plant: 'first', K: 1, T: 1, L: 0, mode: 'PI', Kp: 2, Ki: 1, refType: 'sine', R: 1, rT0: 0 });
+  for (const w of [0.3, 1.5, 6]) {
+    a.S.rPer = (2 * Math.PI) / w;
+    a.S.Tsim = 20 + 4 * a.S.rPer;
+    const s = a.sineResponse(a.simulate(a.S), 'loop')!,
+      g = a.evalT(w, a.S);
+    assert.equal(s.sys, 'loop');
+    assert.ok(Math.abs(s.theory.db - 20 * Math.log10(Math.hypot(g[0], g[1]))) < 1e-9);
+    assert.ok(s.settled && s.measured, `settled at ${w}`);
+    assert.ok(Math.abs(s.measured.db - s.theory.db) < 0.05, `gain at ${w}`);
+    assert.ok(Math.abs(s.measured.ph - s.theory.ph) < 0.5, `phase at ${w}`);
+    // y lags r: a positive delay below one period
+    assert.ok(s.measured.delay > 0 && s.measured.delay < a.S.rPer);
+    assert.equal(s.others, false);
+  }
+  a.S.dOn = true;
+  assert.equal(a.sineResponse(a.simulate(a.S), 'loop')!.others, true);
+  // the plant alone is not affected by the disturbance
+  assert.equal(a.sineResponse(a.simulatePlant(a.S), 'plant')!.others, false);
 });
 
 test('the plant is told stable, marginal (a pole on the imaginary axis) or unstable', () => {

@@ -289,47 +289,55 @@ test('the block diagram zooms, pans, shows all and saves a PNG like the plots', 
   expect(data.readUInt32BE(16)).toBe(Math.round((await boxOf(page, '#diagBox svg')).width * 2));
 });
 
-test('sine input: the plant alone driven by a sine at the chosen ω, its steady state against P(jω) and the Bode marks', async ({
+test('sine input: the system chosen in the block diagram panel driven by a sine at the chosen ω, against Gyr(jω) or P(jω)', async ({
   page,
 }) => {
   await togglePanel(page, 'bode');
   await page.click('[data-itab=sinein]');
+  const txt = (k: string) => page.evaluate(k => T(k), k);
   await expect(page.locator('#bodeSine')).toContainText(
-    await page.evaluate(() =>
-      T(
-        'With a sine input u(t) = A sin ωt, the output of a stable plant settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of P(jω) on the Bode plot. Choose ω and press the button to try it with the plant alone.',
-      ),
+    await txt(
+      'With a sine reference r(t) = A sin ωt, the output of a stable closed loop settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of Gyr(jω) on the Bode plot. Choose ω and press the button to try it.',
     ),
   );
-  expect(await page.evaluate(() => $('diagPlant').checked)).toBe(false);
   await page.fill('#sineW', '2');
   await page.click('#sineUse');
-  // the reference is the sine, the plant alone is chosen in the block diagram panel, and P(jω) is on the Bode plot
+  // the feedback system stays chosen; the reference is the sine, and Gyr(jω) is on the Bode plot
   expect(
-    await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeP').checked, $('diagPlant').checked]),
+    await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeR').checked, $('diagLoop').checked]),
   ).toEqual(['sine', +Math.PI.toFixed(4), 0, true, true]);
-  await expect(page.locator('#tTitleP')).toBeVisible();
+  await expect(page.locator('#tTitleCL')).toBeVisible();
   await expect(page.locator('#bodeSine')).toContainText(
-    await page.evaluate(() =>
-      T(
-        'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
-      ),
+    await txt(
+      'The output has settled to a sine of the same ω: its amplitude ratio and phase shift agree with Gyr(jω) (× and o at ω on the Bode plot).',
     ),
   );
-  const s = await page.evaluate(() => sineResponse(plantSim())!),
+  const loop = await page.evaluate(() => sineNow()!);
+  expect(loop.sys).toBe('loop');
+  expect(Math.abs(loop.measured!.db - loop.theory.db)).toBeLessThan(0.05);
+  // the phase shift and the time delay of y, both shown
+  await expect(page.locator('#bodeSine')).toContainText(await txt('Time delay of y behind the input (simulation)'));
+  const per = await page.evaluate(() => S.rPer);
+  expect(loop.measured!.delay).toBeCloseTo((-loop.measured!.ph / 360) * per, 9);
+  // the plant alone chosen in the block diagram panel: the tab compares with P(jω)
+  await page.locator('label:has(#diagPlant)').click();
+  await page.click('#sineUse');
+  expect(await page.evaluate(() => $('bodeP').checked)).toBe(true);
+  await expect(page.locator('#tTitleP')).toBeVisible();
+  await expect(page.locator('#bodeSine')).toContainText(
+    await txt(
+      'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
+    ),
+  );
+  const s = await page.evaluate(() => sineNow()!),
     p = await page.evaluate(w => {
       const g = evalPr(w, PLANTS[S.plant].tf(S));
       return 20 * Math.log10(Math.hypot(g[0], g[1]));
     }, s.w);
+  expect(s.sys).toBe('plant');
   expect(Math.abs(s.theory.db - p)).toBeLessThan(1e-9);
   expect(Math.abs(s.measured!.db - s.theory.db)).toBeLessThan(0.05);
-  // the note asks for "Plant alone" when the feedback system is chosen again
-  const ask = await page.evaluate(() =>
-    T('Choose "Plant alone" in the block diagram panel to see this response in the time response.'),
-  );
-  await expect(page.locator('#bodeSine')).not.toContainText(ask);
   await page.locator('label:has(#diagLoop)').click();
-  await expect(page.locator('#bodeSine')).toContainText(ask);
   // another ω typed in while the reference is a sine: applied at once
   await page.fill('#sineW', '0.5');
   await page.press('#sineW', 'Enter');

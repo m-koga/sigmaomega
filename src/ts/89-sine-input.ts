@@ -1,51 +1,84 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Sine input tab under the Bode plot: the steady-state sine of the plant output against P(jω) ================= */
+/* ================= Sine input tab under the Bode plot: the steady-state sine of the output against P(jω) or Gyr(jω) ================= */
 import { T } from './02-i18n.ts';
 import { numStr, polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
-import { S, lastFr, lastFrB } from './11-state.ts';
-import { plantStability, sineResponse, sineStep } from './35-sine-response.ts';
+import { S, lastFr, lastFrB, lastPZ } from './11-state.ts';
+import { plantStability, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { fmtNum, metricsHTML } from './45-plot.ts';
-import { plantSim } from './46-time-plot.ts';
-import { syncBlockDiagram } from './53-block-diagram.ts';
-import { AFTER_UPDATE, DRAW_HOOKS, update } from './62-update.ts';
+import { sineNow } from './46-time-plot.ts';
+import { AFTER_UPDATE, DRAW_HOOKS, redraw, update } from './62-update.ts';
 import { buildRef } from './70-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
 
 // a gain as a ratio with its decibels
 const ratioText = (db: number) => `${numStr(10 ** (db / 20))} (${fmtNum(db, 2, ' dB')})`;
-/** The contents of the tab: the input, the amplitude ratio and phase shift of the simulated steady state of the plant
- *  alone and of P(jω), and whether they can be compared (a plant that settles, long enough) */
+// the texts of the tab for the plant alone (P) and for the feedback system (Gyr)
+const SINE_TEXT = {
+  plant: {
+    intro:
+      'With a sine input u(t) = A sin ωt, the output of a stable plant settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of P(jω) on the Bode plot. Choose ω and press the button to try it.',
+    input: 'Input u(t) = r(t)',
+    gain: '|P(jω)| (Bode plot)',
+    phase: '∠P(jω) (Bode plot)',
+    settled:
+      'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
+    curve: 'Turn on P(jω) in the tab Curves to see the curve that the points lie on.',
+  },
+  loop: {
+    intro:
+      'With a sine reference r(t) = A sin ωt, the output of a stable closed loop settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of Gyr(jω) on the Bode plot. Choose ω and press the button to try it.',
+    input: 'Reference r(t)',
+    gain: '|Gyr(jω)| (Bode plot)',
+    phase: '∠Gyr(jω) (Bode plot)',
+    settled:
+      'The output has settled to a sine of the same ω: its amplitude ratio and phase shift agree with Gyr(jω) (× and o at ω on the Bode plot).',
+    curve: 'Turn on Gyr(jω) in the tab Curves to see the curve that the points lie on.',
+  },
+};
+// why the output of the chosen system does not settle to a sine: an unstable plant or closed loop, a pole of the
+// plant on the imaginary axis; null when it does
+function sineUnstable(plant: boolean): string | null {
+  if (!plant)
+    return lastPZ && !lastPZ.cl.every(z => z[0] < 0)
+      ? T('The closed loop is unstable: the output does not settle to a sine.')
+      : null;
+  const stab = plantStability();
+  if (stab === 'unstable') return T('The plant is unstable: its output does not settle to a sine.');
+  if (stab === 'marginal')
+    return T(
+      'The plant has a pole on the imaginary axis (such as an integrator): its output does not settle to a sine about a fixed level.',
+    );
+  return null;
+}
+/** The contents of the tab for the system chosen in the block diagram panel: the input, the amplitude ratio, phase
+ *  shift and time delay of the simulated steady state and the gain and phase of P(jω) (plant alone) or Gyr(jω)
+ *  (feedback system), and whether they can be compared (a system that settles, long enough, nothing else acting) */
 export function renderSine() {
-  const s = sineResponse(plantSim()),
+  const s = sineNow(),
+    plant = $('diagPlant').checked,
+    tx = SINE_TEXT[plant ? 'plant' : 'loop'],
     inp = $('sineW');
   if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
   syncSineSlider();
   if (!s) {
-    $('bodeSine').innerHTML = `<p class="note">${T(
-      'With a sine input u(t) = A sin ωt, the output of a stable plant settles to a sine of the same ω; its amplitude ratio and phase shift are the gain and the phase of P(jω) on the Bode plot. Choose ω and press the button to try it with the plant alone.',
-    )}</p>`;
+    $('bodeSine').innerHTML = `<p class="note">${T(tx.intro)}</p>`;
     return;
   }
   const m = s.measured,
     rows: Metric[] = [
-      [T('Input u(t) = r(t)'), `${numStr(s.A)} sin ${numStr(s.w)}(t − ${numStr(S.rT0)})  (Tp = ${numStr(S.rPer)} s)`],
+      [T(tx.input), `${numStr(s.A)} sin ${numStr(s.w)}(t − ${numStr(S.rT0)})  (Tp = ${numStr(S.rPer)} s)`],
       [T('Amplitude ratio |y|/A (simulation)'), m ? ratioText(m.db) : '—'],
       [T('Phase shift of y (simulation)'), m ? fmtNum(m.ph, 1, '°') : '—'],
-      [T('|P(jω)| (Bode plot)'), ratioText(s.theory.db)],
-      [T('∠P(jω) (Bode plot)'), fmtNum(s.theory.ph, 1, '°')],
+      [T('Time delay of y behind the input (simulation)'), m ? fmtNum(m.delay, 3, ' s') : '—'],
+      [T(tx.gain), ratioText(s.theory.db)],
+      [T(tx.phase), fmtNum(s.theory.ph, 1, '°')],
     ],
-    stab = plantStability(),
+    why = sineUnstable(plant),
     notes: string[] = [];
-  if (stab === 'unstable') notes.push(T('The plant is unstable: its output does not settle to a sine.'));
-  else if (stab === 'marginal')
-    notes.push(
-      T(
-        'The plant has a pole on the imaginary axis (such as an integrator): its output does not settle to a sine about a fixed level.',
-      ),
-    );
+  if (why) notes.push(why);
   else if (s.short) notes.push(T('Fewer than two periods of the sine within the simulation time: lengthen it.'));
   else if (!s.settled)
     notes.push(
@@ -53,31 +86,27 @@ export function renderSine() {
         'The output has not settled yet: the last period still differs from the one before. Lengthen the simulation time.',
       ),
     );
-  else
-    notes.push(
-      T(
-        'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
-      ),
-    );
-  if (!$('diagPlant').checked)
-    notes.push(T('Choose "Plant alone" in the block diagram panel to see this response in the time response.'));
-  if (!$('bodeP').checked) notes.push(T('Turn on P(jω) in the tab Curves to see the curve that the points lie on.'));
+  else notes.push(T(tx.settled));
+  if (m && m.delay < 0) notes.push(T('A negative time delay: y leads the input.'));
+  if (s.others)
+    notes.push(T('The disturbance, the noise or the saturation also acts on the output, so it is not Gyr(jω) alone.'));
+  if (!$(plant ? 'bodeP' : 'bodeR').checked) notes.push(T(tx.curve));
   $('bodeSine').innerHTML = metricsHTML(rows) + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
-// "Input a sine at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the plant
-// alone ("Plant alone" in the block diagram panel); the simulation time long enough for the slowest pole of the
-// plant to settle and three more periods (at least 20 points a period); the curve P(jω) shown on the Bode plot
+// "Input a sine at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the system chosen in
+// the block diagram panel; the simulation time long enough for the slowest pole (of the plant alone, or of the
+// closed loop) to settle and three more periods (at least 20 points a period); the curve P(jω) or Gyr(jω) shown
 function useSine() {
   const w = clampW(parseFloat($('sineW').value));
   if (!(w > 0) || !isFinite(w)) return;
   $('sineW').value = String(w);
-  const Tp = (2 * Math.PI) / w,
-    re = polyRoots(PLANTS[S.plant].tf(S).den)
-      .map(z => Math.abs(z[0]))
-      .filter(x => x > 1e-9),
+  const plant = $('diagPlant').checked,
+    tf = PLANTS[S.plant].tf(S),
+    poles = plant ? polyRoots(tf.den) : (lastPZ?.cl ?? []),
+    re = poles.map(z => Math.abs(z[0])).filter(x => x > 1e-9),
     sigma = re.length ? Math.min(...re) : 1,
-    L = PLANTS[S.plant].tf(S).L,
-    need = (isFinite(sigma) && sigma > 0 ? 5 / sigma : 10) + L + 3 * Tp,
+    Tp = (2 * Math.PI) / w,
+    need = (isFinite(sigma) && sigma > 0 ? 5 / sigma : 10) + (plant ? tf.L : 0) + 3 * Tp,
     cap = (4000 / 20) * Tp,
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
   S.refType = 'sine';
@@ -85,9 +114,7 @@ function useSine() {
   S.rPer = +Tp.toPrecision(6);
   S.rT0 = 0;
   S.Tsim = Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need));
-  $('bodeP').checked = true; // the curve P(jω) that the points lie on
-  $('diagPlant').checked = true; // the block diagram and the time response show the plant alone driven by the sine
-  syncBlockDiagram();
+  $(plant ? 'bodeP' : 'bodeR').checked = true; // the curve that the points lie on
   buildRef();
   buildStatic();
   update();
@@ -139,7 +166,12 @@ $('sineW').addEventListener('keydown', e => {
 });
 (DRAW_HOOKS.bode ||= { before: [], after: [] }).after.push(syncSineSlider);
 $('sineUse').onclick = useSine;
-// its note on the system chosen in the block diagram panel
-(['diagLoop', 'diagPlant'] as const).forEach(id => $(id).addEventListener('change', renderSine));
+// its contents follow the system chosen in the block diagram panel
+(['diagLoop', 'diagPlant'] as const).forEach(id =>
+  $(id).addEventListener('change', () => {
+    renderSine();
+    if (S.refType === 'sine') redraw(); // the marks on the Bode plot
+  }),
+);
 $('sineW').onchange = () => setSineW(parseFloat($('sineW').value), true);
 AFTER_UPDATE.push(renderSine);

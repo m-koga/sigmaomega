@@ -8,6 +8,18 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.120.0',
+    d: '2026-11-30',
+    en: [
+      'Bode plot, tab "Sine input": the button "Input a sine at this ω" no longer chooses "Plant alone"; the sine drives the system chosen in the block diagram panel, compared with P(jω) for the plant alone or Gyr(jω) for the feedback system (with its curve and marks on the Bode plot).',
+      'Bode plot, tab "Sine input": the time delay of y behind the input (−phase shift/360° × the period) is shown beside the phase shift.',
+    ],
+    ja: [
+      'ボード線図のタブ「正弦波入力」：ボタン「この ω の正弦波を入力する」で「制御対象単体」を選ぶのをやめ、ブロック線図の区画で選んでいる系に正弦波を加えて、制御対象単体なら P(jω)、フィードバック系なら Gyr(jω) と比べるようにした（ボード線図の曲線と印も合わせる）。',
+      'ボード線図のタブ「正弦波入力」：位相のずれに加え、入力に対する y の遅れ時間（−位相のずれ/360° × 周期）を表示する。',
+    ],
+  },
+  {
     v: '1.119.0',
     d: '2026-11-30',
     en: [
