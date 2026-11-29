@@ -42,6 +42,7 @@ window.MathJax = {
   </div>
   <div class="vb-dd smenu" id="smenu-sys"><button class="vb-ddbtn smenu-btn" id="smenuBtn-sys" type="button" data-group="sys" aria-haspopup="true" aria-expanded="false" aria-controls="smenuList-sys"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5.5" cy="4" r="1.6" class="mb-dot"/><circle cx="10.5" cy="8" r="1.6" class="mb-dot"/><circle cx="6.5" cy="12" r="1.6" class="mb-dot"/></svg><span class="mb-full" data-i18n>System setup</span><span class="mb-short" data-i18n>System</span><span class="vb-caret" aria-hidden="true">▾</span></button><div class="vb-ddlist" id="smenuList-sys" role="menu"></div></div>
   <div class="vb-dd smenu" id="smenu-ana"><button class="vb-ddbtn smenu-btn" id="smenuBtn-ana" type="button" data-group="ana" aria-haspopup="true" aria-expanded="false" aria-controls="smenuList-ana"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2.25"/><path d="M8 .75v2.5M8 12.75v2.5M.75 8h2.5M12.75 8h2.5"/></svg><span class="mb-full" data-i18n>Analysis & design</span><span class="mb-short" data-i18n>Design</span><span class="vb-caret" aria-hidden="true">▾</span></button><div class="vb-ddlist" id="smenuList-ana" role="menu"><div class="vb-ddsep"></div></div></div>
+  <div class="vb-dd smenu" id="smenu-exer"><button class="vb-ddbtn smenu-btn" id="smenuBtn-exer" type="button" data-group="exer" aria-haspopup="true" aria-expanded="false" aria-controls="smenuList-exer"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.75 2.25l3 3-8 8H2.75v-3z"/><path d="M9.25 3.75l3 3"/></svg><span class="mb-full" data-i18n>Exercises</span><span class="mb-short" data-i18n>Practice</span><span class="vb-caret" aria-hidden="true">▾</span></button><div class="vb-ddlist" id="smenuList-exer" role="menu"></div></div>
   <div class="vb-dd" id="pcolsMenu">
     <button class="vb-ddbtn" id="pcolsBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pcolsList" title="Choose how the plots are arranged" data-i18n-title><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>Plot arrangement</span><span class="mb-short" data-i18n>Layout</span><span class="vb-caret" aria-hidden="true">▾</span></button>
     <div class="vb-ddlist" id="pcolsList" role="menu"></div>
@@ -147,9 +148,10 @@ window.MathJax = {
     </div>
 
     <div class="card">
-      <h2 data-i18n>Estimation exercise</h2>
+      <h2 id="exTitle"><span data-i18n>Estimation exercise</span><span class="card-sub" data-k="step" data-i18n>Step response</span><span class="card-sub" data-k="bode" data-i18n>Bode plot</span></h2>
+      <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <select id="exKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="step" data-i18n>Step response</option><option value="bode" data-i18n>Bode plot</option></select>
       <div class="tune-grid">
-        <label for="exKind" data-i18n>Read from</label><select id="exKind"><option value="step" data-i18n>Step response</option><option value="bode" data-i18n>Bode plot</option></select>
         <label for="exN" data-i18n>Exercise number</label><input type="number" id="exN" step="1" min="1">
       </div>
       <p class="hint" id="exHint"></p>
@@ -168,9 +170,10 @@ window.MathJax = {
 
     <!-- Self-check exercises (87-quiz-card.ts): stability margins, Routh table, root-locus rules -->
     <div class="card">
-      <h2 data-i18n>Self-check exercises</h2>
+      <h2 id="qzTitle"><span data-i18n>Self-check exercises</span><span class="card-sub" data-k="margins" data-i18n>Stability margins from the Bode plot</span><span class="card-sub" data-k="routh" data-i18n>Routh table</span><span class="card-sub" data-k="locus" data-i18n>Construction rules of the root locus</span></h2>
+      <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="margins" data-i18n>Stability margins from the Bode plot</option><option value="routh" data-i18n>Routh table</option><option value="locus" data-i18n>Construction rules of the root locus</option></select>
       <div class="tune-grid">
-        <label for="qzKind" data-i18n>Exercise</label><select id="qzKind"><option value="margins" data-i18n>Stability margins from the Bode plot</option><option value="routh" data-i18n>Routh table</option><option value="locus" data-i18n>Construction rules of the root locus</option></select>
         <label for="qzN" data-i18n>Exercise number</label><input type="number" id="qzN" step="1" min="1">
       </div>
       <p class="hint" id="qzHint"></p>

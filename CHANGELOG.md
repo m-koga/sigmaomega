@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.104.0 (2026-11-29)
+- A menu "Exercises" in the menu bar, after "Analysis & design": it lists the kinds of exercise, Step response and Bode plot under "Estimation exercise", Stability margins from the Bode plot, Routh table and Construction rules of the root locus under "Self-check exercises". Choosing one shows that card with that exercise; the kind is named after the heading of the card, and the chosen kind is checked in the menu. The two cards are no longer in "Analysis & design", and the drop-down lists of the kind are no longer in the cards
+- Menu bar: below 820 px the menus show their short names (the short name of "Exercises": "Practice"), so that the seven menus stay in one row; on phones the menus are a little narrower
+- User manual (every language), specification and README: the menu "Exercises". Development: the exercise menu in 82-menubar.ts; tests of the menu (ui/layout.spec.ts) and openExercise in ui/fixtures.ts
+
 ## v1.103.0 (2026-11-29)
 - Self-check exercises (a new card in Analysis & design): problems made from the exercise number, checked against the answers of the simulator. "Stability margins from the Bode plot": read the gain and phase margins and their crossover frequencies from the Bode plot of a hidden loop (within 1 dB, 3°, 10 %). "Routh table": the first column of the Routh table of 1 + K/D(s) = 0 for a given K, its sign changes and the limit of K for stability. "Construction rules of the root locus": the centroid and angles of the asymptotes, the breakaway and break-in points and the imaginary-axis crossing (ω and K) of a root locus whose poles and zeros are drawn. Each answer is marked ✓ or ✗, the answers can be shown, and "Use this plant" sets the loop as the plant to see the answer in the Bode plot, the Routh table or the pole-zero map
 - User manual (every language), specification and README: the exercises. Development: src/ts/32-quiz.ts (problems, answers, checking) and 87-quiz-card.ts; a card can be drawn when shown through CARD_SHOWN (79-layout.ts); new tests (tests/quiz.test.ts, ui/learning.spec.ts)

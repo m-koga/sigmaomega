@@ -239,9 +239,11 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 }
 /* Narrower screens: the menus without their icons, so that they fit in one row (two on a phone) */
 @media (max-width:960px){.menubar .mb-ic{display:none} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 8px}}
-/* Phones: short names of the menus and Help as its icon only, so that the menus fit in every language */
+/* Below 820 px: short names of the menus, so that the seven menus fit in one row in every language */
 .mb-short{display:none}
-@media (max-width:640px){.menubar .mb-help .mb-ic{display:block;width:18px;height:18px} .menubar .mb-help > span{display:none} .menubar .mb-full{display:none} .menubar .mb-short{display:inline} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 6px}}
+@media (max-width:820px){.menubar .mb-full{display:none} .menubar .mb-short{display:inline}}
+/* Phones: Help as its icon only and narrower menus, so that the menus fit in two rows in every language */
+@media (max-width:640px){.menubar .mb-help .mb-ic{display:block;width:18px;height:18px} .menubar .mb-help > span{display:none} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 5px}}
 /* Touch screens: plot buttons always visible, larger handles */
 @media (hover:none){
   .plot-tools,.pz-tools{opacity:1}
@@ -338,6 +340,11 @@ button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 .vb-ddlist .tab.on::before{content:"✓";color:var(--accent)}
 .vb-ddlist .tab:hover,.vb-ddlist .tab:focus-visible{background:#f2f3f5}
 .vb-ddsep{height:1px;background:var(--line);margin:4px 2px}
+/* the name of a group of items in a list (the menu "Exercises": the names of the two exercise cards) */
+.vb-ddhead{font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px 2px;white-space:nowrap}
+/* the kind of exercise shown after the heading of an exercise card (the other kinds hidden) */
+.card-sub{font-weight:400}
+.card-sub::before{content:" — "}
 /* single choice (the layout of the plots): a check on the chosen item; the list opens towards the left */
 .vb-opt{border:none;border-radius:6px;background:none;color:var(--ink);text-align:left;padding:6px 10px;white-space:nowrap;cursor:pointer;font-size:13px}
 .vb-opt::before{content:"";display:inline-block;width:1.4em;color:var(--accent)}

@@ -33,7 +33,8 @@ All menus sit in the menu bar in the order below. The menu bar is a dark band; e
 | File | Save and load, Compare & reset | Shows that one card in the settings panel |
 | Plots to show | Block diagram, Time response, Transfer functions, Loop transfer functions, Poles and zeros, Bode plot, Nyquist plot, Nichols chart, Pole-zero map, All | Shows or hides plot panels (several at once; the list stays open; the last panel cannot be hidden); All shows these nine |
 | System setup | Plant P(s), Controller C(s), Reference/disturbance/noise, Actuator saturation | Shows that card in the settings panel |
-| Analysis & design | Design specifications, Auto-tuning (tuning rules), Lead and lag compensator design, Parameter sweep, Estimation exercise; below a separator, Routh–Hurwitz test, Steady-state error | A card: shows it in the settings panel. The last two show or hide their panels like the items of Plots to show (checked when shown; the list stays open) |
+| Analysis & design | Design specifications, Auto-tuning (tuning rules), Lead and lag compensator design, Parameter sweep; below a separator, Routh–Hurwitz test, Steady-state error | A card: shows it in the settings panel. The last two show or hide their panels like the items of Plots to show (checked when shown; the list stays open) |
+| Exercises | Under "Estimation exercise": Step response, Bode plot; under "Self-check exercises": Stability margins from the Bode plot, Routh table, Construction rules of the root locus | Shows that exercise card with that kind of exercise (the kind is named after the card's heading; the chosen kind is checked) |
 | Plot arrangement | 1 column, 2 columns, 1 row, Free (drag ⠿), Rows (drag ⠿) | Changes how the plot panels are arranged |
 | Metrics display | Cards, Table | Changes how the response metrics are shown |
 | Help (button at the right end) | — | Opens the user manual in a dialog: a list of its eleven sections (one of them walks through the four exercises step by step, with screenshots of the plots and tables it describes, of the screen in the language of the page); figures and tables are numbered by section (Fig. 8.1, Table 2.1) with captions, and a reference in the text scrolls to its figure or table beside the text (above it on phones), written in every language of the page (src/help/<lang>.html); × , Esc or a click beside it closes it. On phones the button shows only its icon |
@@ -53,10 +54,11 @@ There are eleven panels: block diagram, time response, transfer functions, loop 
 
 | Screen width | Display |
 | --- | --- |
-| About 800 px or more | Menu bar on one line; settings panel and plots side by side |
+| About 770 px or more | Menu bar on one line; settings panel and plots side by side |
 | 920 px or less | Plot panels in one column (the ⠿ handles are hidden) |
-| Under about 800 px | Menu bar wraps onto two lines |
-| 640 px or less | The menus show short names (File, Plots, System, Design, Layout, Metrics) and Help only its icon, so that the menu bar takes at most two lines in every language |
+| 820 px or less | The menus show short names (File, Plots, System, Design, Practice, Layout, Metrics), so that the menu bar takes one line in every language |
+| Under about 770 px | Menu bar wraps onto two lines |
+| 640 px or less | Help shows only its icon, so that the menu bar takes at most two lines in every language |
 | Smartphone | A bar at the bottom switches between "Settings" and "Plots". The menu bar stays at the top and lists open across the full screen width. Choosing a card switches to "Settings"; choosing plots, an arrangement or a metrics display switches to "Plots" |
 
 ## 3. System settings
@@ -140,7 +142,7 @@ Holding the current response in the "Compare & reset" card overlays it as a gray
 
 ## 5. Design support
 
-Six cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators, sweep parameters, give an estimation exercise and give self-check exercises.
+Four cards in the "Analysis & design" menu check design specifications, tune controllers with tuning rules, design lead and lag compensators and sweep parameters. The "Exercises" menu shows two cards, the estimation exercise and the self-check exercises, with the kind of exercise chosen in the menu.
 
 ### 5.1 Design specifications
 
@@ -195,7 +197,7 @@ One parameter of the plant or the controller is given up to 8 values, and the re
 
 The exercise number n (from 1) determines a hidden plant K e^(−Ls)/(Ts + 1) through a seeded random generator: K in 0.5 … 3 (2 decimals), T in 0.5 … 5 s (1 decimal), L in 0.1 … min(2, T) s (steps of 0.05). The card draws its unit step response over 0 … L + 5T (rounded up to an even number of seconds) with the unit step, and shows t and y under the mouse. "Check" draws the response of the estimates over it and marks each estimate ✓ when its relative error is at most 10 %; "Show the answer" gives the true values; "Use this plant" sets the plant to the first-order lag + dead time with those values. "New exercise" chooses n at random; n is kept with the scenario. The exercise does not change the simulation until "Use this plant".
 
-"Read from" (kept with the scenario) switches to the Bode plot. The exercise number n then determines, through another seeded generator, one of three hidden plants, each about as often: K/((T1 s + 1)(T2 s + 1)) with K in 0.5 … 5 (2 decimals), T1 in 1 … 10 s (1 decimal), T2 = T1/(5 … 20) (2 significant digits); K e^(−Ls)/(Ts + 1) with the ranges above; K ωn²/(s² + 2ζωn s + ωn²) with K in 0.5 … 3 (2 decimals), ωn in 0.5 … 10 rad/s (log-uniform, 2 significant digits), ζ in 0.1 … 0.7 (steps of 0.05). The card draws the gain [dB] and the continuous phase [deg] over whole decades from a decade below the lowest corner (1/T1, 1/T or ωn/100) to beyond the highest (10/T2, 10/T or 100 ωn), in the vertical range of the true curves, and shows ω, the gain and the phase under the mouse. The labels of the three inputs follow the plant. The check is the same (T1 and T2 may be entered in either order); "Use this plant" sets the transfer function K/((T1 s + 1)(T2 s + 1)) (entered transfer function, L = 0), the first-order lag + dead time, or the second-order system.
+The kind "Bode plot" (menu "Exercises"; kept with the scenario) switches to the Bode plot. The exercise number n then determines, through another seeded generator, one of three hidden plants, each about as often: K/((T1 s + 1)(T2 s + 1)) with K in 0.5 … 5 (2 decimals), T1 in 1 … 10 s (1 decimal), T2 = T1/(5 … 20) (2 significant digits); K e^(−Ls)/(Ts + 1) with the ranges above; K ωn²/(s² + 2ζωn s + ωn²) with K in 0.5 … 3 (2 decimals), ωn in 0.5 … 10 rad/s (log-uniform, 2 significant digits), ζ in 0.1 … 0.7 (steps of 0.05). The card draws the gain [dB] and the continuous phase [deg] over whole decades from a decade below the lowest corner (1/T1, 1/T or ωn/100) to beyond the highest (10/T2, 10/T or 100 ωn), in the vertical range of the true curves, and shows ω, the gain and the phase under the mouse. The labels of the three inputs follow the plant. The check is the same (T1 and T2 may be entered in either order); "Use this plant" sets the transfer function K/((T1 s + 1)(T2 s + 1)) (entered transfer function, L = 0), the first-order lag + dead time, or the second-order system.
 
 ### 5.6 Self-check exercises
 

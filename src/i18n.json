@@ -6775,17 +6775,6 @@
 "pt": "Nenhuma atenuação é necessária em ωc: um compensador de avanço basta.",
 "ru": "На ωc ослабление не нужно: достаточно звена опережения."
 },
-"Read from": {
-"ja": "読み取る応答",
-"zh": "读取的响应",
-"ko": "읽을 응답",
-"th": "อ่านจาก",
-"fr": "Lire à partir de",
-"de": "Ablesen aus",
-"es": "Leer de",
-"pt": "Ler de",
-"ru": "Читать по"
-},
 "Time constant T1 [s]": {
 "ja": "時定数 T1 [s]",
 "zh": "时间常数 T1 [s]",
@@ -8040,17 +8029,6 @@
 "pt": "Exercícios de autoavaliação",
 "ru": "Упражнения с самопроверкой"
 },
-"Exercise": {
-"ja": "演習",
-"zh": "练习",
-"ko": "연습",
-"th": "แบบฝึกหัด",
-"fr": "Exercice",
-"de": "Übung",
-"es": "Ejercicio",
-"pt": "Exercício",
-"ru": "Упражнение"
-},
 "Stability margins from the Bode plot": {
 "ja": "ボード線図から安定余裕を読む",
 "zh": "从伯德图读取稳定裕度",
@@ -8116,5 +8094,27 @@
 "es": "Aplique las reglas de construcción al lugar de las raíces de L(s) de abajo (K de 0 a ∞): el centroide y los ángulos de las asíntotas, los puntos de ruptura y de llegada en el eje real, y dónde el lugar cruza el eje imaginario (deje ω y K vacíos si no lo cruza). Varios valores se separan con comas.",
 "pt": "Aplique as regras de construção ao lugar das raízes de L(s) abaixo (K de 0 a ∞): o centroide e os ângulos das assíntotas, os pontos de saída e de chegada no eixo real, e onde o lugar cruza o eixo imaginário (deixe ω e K vazios se não cruzar). Vários valores são separados por vírgulas.",
 "ru": "Примените правила построения к корневому годографу L(s) ниже (K от 0 до ∞): центр и углы асимптот, точки схода и входа на вещественной оси и где годограф пересекает мнимую ось (оставьте ω и K пустыми, если не пересекает). Несколько значений разделяются запятыми."
+},
+"Exercises": {
+"ja": "演習",
+"zh": "练习",
+"ko": "연습",
+"th": "แบบฝึกหัด",
+"fr": "Exercices",
+"de": "Übungen",
+"es": "Ejercicios",
+"pt": "Exercícios",
+"ru": "Упражнения"
+},
+"Practice": {
+"ja": "演習",
+"zh": "练习",
+"ko": "연습",
+"th": "ฝึก",
+"fr": "Exos",
+"de": "Üben",
+"es": "Práctica",
+"pt": "Prática",
+"ru": "Практика"
 }
 }

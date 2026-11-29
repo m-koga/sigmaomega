@@ -8,6 +8,20 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.104.0',
+    d: '2026-11-29',
+    en: [
+      'A menu "Exercises" in the menu bar, after "Analysis & design": it lists the kinds of exercise, Step response and Bode plot under "Estimation exercise", Stability margins from the Bode plot, Routh table and Construction rules of the root locus under "Self-check exercises". Choosing one shows that card with that exercise; the kind is named after the heading of the card, and the chosen kind is checked in the menu. The two cards are no longer in "Analysis & design", and the drop-down lists of the kind are no longer in the cards',
+      'Menu bar: below 820 px the menus show their short names (the short name of "Exercises": "Practice"), so that the seven menus stay in one row; on phones the menus are a little narrower',
+      'User manual (every language), specification and README: the menu "Exercises". Development: the exercise menu in 82-menubar.ts; tests of the menu (ui/layout.spec.ts) and openExercise in ui/fixtures.ts',
+    ],
+    ja: [
+      'メニューバーの「解析・設計」の後に「演習」メニューを追加。「推定の演習」の下に ステップ応答・ボード線図、「自己採点の演習」の下に ボード線図から安定余裕を読む・ラウス表・根軌跡の作図規則 を並べる。選ぶとそのカードをその演習で表示し、種類をカードの見出しの後に示し、メニューでは選んでいる種類にチェックを付ける。2 枚のカードは「解析・設計」から外し、カードの中の種類のプルダウンをなくした',
+      'メニューバー：820 px 以下ではメニューを短い名前で表示し（「演習」の短い名前は「演習」）、7 つのメニューを 1 行に収める。スマートフォンではメニューを少し詰めた',
+      '利用者マニュアル（全言語）・仕様書・README：「演習」メニューを説明した。開発：演習のメニューを 82-menubar.ts に追加。メニューのテスト（ui/layout.spec.ts）と ui/fixtures.ts の openExercise を追加',
+    ],
+  },
+  {
     v: '1.103.0',
     d: '2026-11-29',
     en: [

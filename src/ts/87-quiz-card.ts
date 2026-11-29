@@ -88,6 +88,7 @@ export function resetQuiz() {
   qzShown = false;
   qzOn = `${S.quiz.kind}:${S.quiz.n}`;
   $('qzKind').value = S.quiz.kind;
+  document.querySelectorAll<HTMLElement>('#qzTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.quiz.kind));
   $('qzN').value = String(S.quiz.n);
   $('qzHint').textContent = QZ_TEXT[S.quiz.kind].hint();
   qzLang = LANG;

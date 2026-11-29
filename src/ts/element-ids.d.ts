@@ -88,6 +88,7 @@ interface ElementById {
   "exRead": HTMLDivElement;
   "exShow": HTMLButtonElement;
   "exT": HTMLInputElement;
+  "exTitle": HTMLHeadingElement;
   "exTL": HTMLLabelElement;
   "exUse": HTMLButtonElement;
   "ghostInfo": HTMLDivElement;
@@ -199,6 +200,7 @@ interface ElementById {
   "qzRead": HTMLDivElement;
   "qzShow": HTMLButtonElement;
   "qzTask": HTMLDivElement;
+  "qzTitle": HTMLHeadingElement;
   "qzUse": HTMLButtonElement;
   "ref-params": HTMLDivElement;
   "refType": HTMLSelectElement;
@@ -223,12 +225,15 @@ interface ElementById {
   "sideHide": HTMLButtonElement;
   "sideOpen": HTMLButtonElement;
   "smenu-ana": HTMLDivElement;
+  "smenu-exer": HTMLDivElement;
   "smenu-file": HTMLDivElement;
   "smenu-sys": HTMLDivElement;
   "smenuBtn-ana": HTMLButtonElement;
+  "smenuBtn-exer": HTMLButtonElement;
   "smenuBtn-file": HTMLButtonElement;
   "smenuBtn-sys": HTMLButtonElement;
   "smenuList-ana": HTMLDivElement;
+  "smenuList-exer": HTMLDivElement;
   "smenuList-file": HTMLDivElement;
   "smenuList-sys": HTMLDivElement;
   "so2Box": HTMLDivElement;

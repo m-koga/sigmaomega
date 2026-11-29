@@ -97,11 +97,18 @@ async function showAllPanels(page: Page) {
 }
 
 // Shows card k of the settings panel: its drop-down list (System setup, Analysis & design, File) opened, the card chosen
+// (the exercise cards: openExercise)
 async function openCard(page: Page, k: string) {
   const g = await page.evaluate(key => CARD_GROUP[key], k);
   await page.click(`#smenuBtn-${g}`);
   await page.click(`#smenuList-${g} .vb-opt[data-card=${k}]`);
 }
 
+// Shows an exercise card with the kind `v` of exercise, chosen in the menu "Exercises"
+async function openExercise(page: Page, v: string) {
+  await page.click('#smenuBtn-exer');
+  await page.click(`#smenuList-exer .vb-opt[data-v=${v}]`);
+}
+
 const expect = base.expect;
-export { test, expect, PAGE, setup, dragY, boxOf, pickView, togglePanel, showAllPanels, openCard };
+export { test, expect, PAGE, setup, dragY, boxOf, pickView, togglePanel, showAllPanels, openCard, openExercise };

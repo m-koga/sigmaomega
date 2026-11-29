@@ -2,7 +2,17 @@
 // Copyright 2026 Masanobu Koga
 // Less frequent paths: sliders, sweeps drawn in every plot, pole-zero map options, scenario details,
 // the artifact viewer's downloads capability, area handles, card folding, the change log, timed messages
-import { test, expect, dragY, boxOf, pickView, togglePanel, showAllPanels, openCard } from './fixtures.ts';
+import {
+  test,
+  expect,
+  dragY,
+  boxOf,
+  pickView,
+  togglePanel,
+  showAllPanels,
+  openCard,
+  openExercise,
+} from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
 // Set by the stand-in for the artifact viewer below
@@ -88,7 +98,7 @@ test('lead and lag compensator design: the steps, the result and Apply', async (
 test('estimation exercise: the hidden step response, checking estimates, the answer and using the plant', async ({
   page,
 }) => {
-  await openCard(page, 'ex');
+  await openExercise(page, 'step');
   await expect(page.locator('#exN')).toHaveValue('1');
   await expect(page.locator('#exUse')).toBeDisabled();
   const p = await page.evaluate(() => exercisePlant(1));
@@ -113,9 +123,9 @@ test('estimation exercise: the hidden step response, checking estimates, the ans
 test('estimation exercise from the Bode plot: the plant of each kind, the readout, the check and using the plant', async ({
   page,
 }) => {
-  await openCard(page, 'ex');
+  await openExercise(page, 'step');
   await expect(page.locator('#cvEx2')).toBeHidden();
-  await page.selectOption('#exKind', 'bode');
+  await openExercise(page, 'bode');
   expect(await page.evaluate(() => S.ex.kind)).toBe('bode');
   await expect(page.locator('#cvEx2')).toBeVisible();
   // number 2: two lags, the time constants given in the other order
@@ -156,7 +166,7 @@ test('estimation exercise from the Bode plot: the plant of each kind, the readou
   await page.click('#exUse');
   expect(await page.evaluate(() => [S.plant, S.K, S.wn, S.zeta])).toEqual(['second', ...q.v]);
   // back to the step response
-  await page.selectOption('#exKind', 'step');
+  await openExercise(page, 'step');
   await expect(page.locator('#cvEx2')).toBeHidden();
   await expect(page.locator('#exTL')).toHaveText(await page.evaluate(() => T('Time constant T [s]')));
 });

@@ -3,7 +3,7 @@
 // Aids to learning: dragging a pole of the plant on the pole-zero map, the second-order approximation and the
 // modes under the time response, the lead design on the root locus, following the Nyquist contour, and the plants
 // that are physical models
-import { test, expect, boxOf, togglePanel, openCard } from './fixtures.ts';
+import { test, expect, boxOf, togglePanel, openCard, openExercise } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
 const showTab = async (page: Page, k: string) => {
@@ -132,7 +132,7 @@ test('physical models: the model with its equations above its parameters, which 
 });
 
 test('self-check exercises: the right answers pass, a wrong one fails, and the plant can be used', async ({ page }) => {
-  await openCard(page, 'quiz');
+  await openExercise(page, 'margins');
   await expect(page.locator('#qzHint')).not.toBeEmpty();
   // stability margins: the Bode plot of the hidden loop, the four answers entered right
   await expect(page.locator('#cvQz')).toBeVisible();
@@ -147,7 +147,7 @@ test('self-check exercises: the right answers pass, a wrong one fails, and the p
   await page.click('#qzCheck');
   await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('All right: well done!')));
   // the Routh table: its inputs follow the degree; one wrong entry is counted
-  await page.selectOption('#qzKind', 'routh');
+  await openExercise(page, 'routh');
   await expect(page.locator('#cvQz')).toBeHidden();
   await expect(page.locator('#qzTask mjx-container').first()).toBeVisible();
   const m = await fill();
@@ -157,7 +157,7 @@ test('self-check exercises: the right answers pass, a wrong one fails, and the p
     await page.evaluate(m => T('{n} of {m} right.', { n: m - 1, m }), m),
   );
   // the root locus: the poles drawn; the answer shown and the plant used (the same loop, with P control)
-  await page.selectOption('#qzKind', 'locus');
+  await openExercise(page, 'locus');
   await page.fill('#qzN', '3');
   await page.press('#qzN', 'Enter');
   await page.click('#qzShow');

@@ -421,8 +421,8 @@ export const EXAMPLES: { label: string; n: string; d: string }[] = [
 ];
 
 /* ---- Cards of the settings panel ----
-   Chosen one at a time from three drop-down lists (System setup, Analysis & design, File); only the chosen card is
-   shown. The keys follow the order of the cards in src/index.html. */
+   Chosen one at a time from four drop-down lists (System setup, Analysis & design, Exercises, File); only the chosen
+   card is shown. The cards of the exercises are listed by their kinds (82-menubar.ts). The keys follow the order of the cards in src/index.html. */
 export const CARD_KEYS: string[] = [
   'plant',
   'ctrl',
@@ -446,12 +446,13 @@ export const CARD_GROUP: Record<string, string> = {
   spec: 'ana',
   tune: 'ana',
   comp: 'ana',
-  ex: 'ana',
+  ex: 'exer',
   sweep: 'ana',
-  quiz: 'ana',
+  quiz: 'exer',
   scen: 'file',
   compare: 'file',
 };
+// the lists whose items are the cards themselves (Exercises lists the kinds of its cards: 82-menubar.ts)
 export const CARD_GROUPS = ['sys', 'ana', 'file'];
 // The card to show from stored data: a known card, else the first card of the stored group (stab, the tab of the
 // versions before 1.60), else the plant

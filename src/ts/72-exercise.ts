@@ -66,6 +66,7 @@ const exText = () => EX_TEXT[exBode() ? exFreq().kind : 'step'];
 function exLabels() {
   const t = exText();
   $('exKind').value = S.ex.kind;
+  document.querySelectorAll<HTMLElement>('#exTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.ex.kind));
   $('exHint').textContent = T(t.hint);
   (['exKL', 'exTL', 'exLL'] as const).forEach((id, i) => ($(id).textContent = T(t.labels[i])));
   $('cvEx2').style.display = exBode() ? '' : 'none';

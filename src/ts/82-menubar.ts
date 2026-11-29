@@ -5,6 +5,8 @@
    - File, System setup, Analysis & design: the card shown in the settings panel (one at a time, setSideCard); below
      the cards, Analysis & design also shows or hides the panels of the Routh–Hurwitz test and the steady-state error
      (.tab buttons like those of "Plots to show", placed in its list in src/index.html)
+   - Exercises: the kinds of the two exercise cards under their names; choosing one sets the kind (the hidden selects
+     #exKind and #qzKind) and shows its card
    - Plots to show: several panels at a time; the list stays open while they are chosen (its items, the .tab buttons,
      are handled with the panels in 79-layout.ts)
    - Plot arrangement, Metrics display: one choice each, kept in the hidden selects #pcols and #mview
@@ -105,6 +107,49 @@ CARD_GROUPS.forEach(g => {
     list.insertBefore(b, list.querySelector('.vb-ddsep'));
   });
 });
+
+// ---- Exercises: the kinds of the exercise cards (the options of their hidden selects), under the names of the cards
+const EXER_CARDS: [card: string, sel: string][] = [
+  ['ex', 'exKind'],
+  ['quiz', 'qzKind'],
+];
+function exerciseMenu() {
+  const btn = $('smenuBtn-exer'),
+    list = $('smenuList-exer'),
+    items: HTMLButtonElement[] = [];
+  const chosen = (b: HTMLElement) =>
+    b.dataset.card === layout.scard && byId<HTMLSelectElement>(b.dataset.sel ?? '').value === b.dataset.v;
+  const setOpen = dropdown($('smenu-exer'), btn, () => items, {
+    onOpen: () => check(items, chosen),
+    focus: () => items.find(chosen),
+  });
+  EXER_CARDS.forEach(([card, id], i) => {
+    if (i) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
+    const head = document.createElement('div'),
+      named = qs('h2 [data-i18n]', sideCards[CARD_KEYS.indexOf(card)]);
+    head.className = 'vb-ddhead';
+    i18nText(head, I18N_EL.find(([e, kind]) => e === named && kind === 'html')?.[2] ?? named.textContent ?? '');
+    list.append(head);
+    const sel = byId<HTMLSelectElement>(id);
+    // (no options in the unit-test environment)
+    Array.from(sel.options || []).forEach(o => {
+      const b = menuItem(o, { card, sel: id, v: o.value }, () => {
+        setOpen(false);
+        if (sel.value !== o.value) {
+          sel.value = o.value;
+          sel.dispatchEvent(new Event('change'));
+        }
+        setSideCard(card);
+        showSettings();
+        saveLayout();
+        btn.focus();
+      });
+      items.push(b);
+      list.append(b);
+    });
+  });
+}
+exerciseMenu();
 
 // ---- Plots to show: the list stays open while panels are chosen (all its buttons are items)
 dropdown($('panelMenu'), $('panelBtn'), () => [...$('panelList').querySelectorAll<HTMLElement>('button')]);
