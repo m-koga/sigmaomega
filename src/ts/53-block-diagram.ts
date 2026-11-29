@@ -17,7 +17,7 @@ export interface DiagramParts {
   n: boolean;
   /** 2-DOF form */
   two: boolean;
-  /** the plant alone (option "Only the plant alone" of the time response): u -> P(s) -> y */
+  /** the plant alone ("Plant alone" chosen in the block diagram panel): u -> P(s) -> y */
   plant?: boolean;
 }
 const DIAG_H = 165, // height of the drawing (the scale is kept when its width changes)
@@ -171,7 +171,7 @@ export function diagramSVG(p: DiagramParts): { svg: string; w: number } {
 let diagKey = '';
 // Draws the block diagram again when its parts or the language changed, then its labels
 export function syncBlockDiagram() {
-  const plant = $('timePlantOnly').checked,
+  const plant = $('diagPlant').checked,
     p: DiagramParts = plant ? { sat: false, d: false, n: false, two: false, plant } : diagramParts(),
     key = JSON.stringify(p) + LANG,
     box = $('diagBox');

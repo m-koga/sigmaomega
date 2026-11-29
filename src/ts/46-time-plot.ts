@@ -23,7 +23,7 @@ export function plantSim(): ReturnType<typeof simulatePlant> {
   return plantRun.run;
 }
 export function plantAlone(): PlotSeries[] {
-  if (!$('timePlant').checked && !$('timePlantOnly').checked) return [];
+  if (!$('timePlant').checked && !$('diagPlant').checked) return [];
   const r = plantSim();
   return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T('Plant alone (open loop)') }];
 }
@@ -54,7 +54,7 @@ export function modeSeries(sim: SimResult): PlotSeries[] {
 }
 // Time response: output y(t) and control input u(t) with their metrics
 export function drawTime(sim: SimResult) {
-  const only = $('timePlantOnly').checked;
+  const only = $('diagPlant').checked;
   (['tTitleCL', 'uTitleCL'] as const).forEach(id => ($(id).hidden = only));
   (['tTitleP', 'uTitleP'] as const).forEach(id => ($(id).hidden = !only));
   if (only) {

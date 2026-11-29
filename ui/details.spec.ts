@@ -185,14 +185,17 @@ test('time response: the response of the plant alone is drawn when chosen, and s
   expect(await page.evaluate(() => viewOptions().timePlant)).toBe(true);
 });
 
-test('time response: only the plant alone (no reference, no feedback loop), with its metrics and CSV', async ({
+test('block diagram panel: the plant alone chosen (no reference, no feedback loop) is simulated in the time response', async ({
   page,
 }) => {
-  await page.click('#tinfo [data-itab=tdisp]');
-  // the first option of the tab
-  await expect(page.locator('#timeOpts input').first()).toHaveAttribute('id', 'timePlantOnly');
+  // the choice is in the block diagram panel, no longer in the tab Display of the time response
+  await expect(page.locator('#timeOpts #diagPlant')).toHaveCount(0);
+  await expect(page.locator('#panel-diag .dg-sys #diagPlant')).toHaveCount(1);
+  await expect(page.locator('#diagLoop')).toBeChecked();
   await expect(page.locator('#diagBox')).toContainText('C(s)');
-  await page.check('#timePlantOnly');
+  await page.locator('label:has(#diagPlant)').click();
+  await expect(page.locator('#diagPlant')).toBeChecked();
+  await expect(page.locator('#diagLoop')).not.toBeChecked();
   // the block diagram follows: the plant alone, u -> P(s) -> y, without the controller
   await expect(page.locator('#diagBox')).toContainText('P(s)');
   await expect(page.locator('#diagBox')).not.toContainText('C(s)');
@@ -218,11 +221,19 @@ test('time response: only the plant alone (no reference, no feedback loop), with
   await expect(page.locator('#plantBanner')).toBeVisible();
   await expect(page.locator('#divBanner')).toBeHidden();
   // back to the closed loop
-  await page.uncheck('#timePlantOnly');
+  expect(await page.evaluate(() => viewOptions().diagPlant)).toBe(true);
+  await page.locator('label:has(#diagLoop)').click();
   await expect(page.locator('#tTitleCL')).toBeVisible();
   await expect(page.locator('#diagBox')).toContainText('C(s)');
   await expect(page.locator('#plantBanner')).toBeHidden();
-  expect(await page.evaluate(() => viewOptions().timePlantOnly)).toBe(false);
+  expect(await page.evaluate(() => viewOptions().diagPlant)).toBe(false);
+  // a scenario saved before v1.118.0 (timePlantOnly) still chooses the plant alone
+  await page.evaluate(() => {
+    applyScenarioLayout({ view: { timePlantOnly: true } } as unknown as Scenario);
+    update();
+  });
+  await expect(page.locator('#diagPlant')).toBeChecked();
+  await expect(page.locator('#tTitleP')).toBeVisible();
 });
 
 test('a parameter sweep is drawn in the Bode, Nyquist and pole-zero plots', async ({ page }) => {

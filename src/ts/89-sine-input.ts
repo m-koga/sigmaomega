@@ -58,13 +58,13 @@ export function renderSine() {
         'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
       ),
     );
-  if (!$('timePlantOnly').checked)
-    notes.push(T('Choose "Only the plant alone" in the tab Display of the time response to see this response.'));
+  if (!$('diagPlant').checked)
+    notes.push(T('Choose "Plant alone" in the block diagram panel to see this response in the time response.'));
   if (!$('bodeP').checked) notes.push(T('Turn on P(jω) in the tab Curves to see the curve that the points lie on.'));
   $('bodeSine').innerHTML = metricsHTML(rows) + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
 // "Use a sine reference at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the plant
-// alone ("Only the plant alone" of the time response); the simulation time long enough for the slowest pole of the
+// alone ("Plant alone" in the block diagram panel); the simulation time long enough for the slowest pole of the
 // plant to settle and three more periods (at least 20 points a period); the curve P(jω) shown on the Bode plot
 function useSine() {
   const w = parseFloat($('sineW').value);
@@ -84,14 +84,15 @@ function useSine() {
   S.rT0 = 0;
   S.Tsim = Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need));
   $('bodeP').checked = true; // the curve P(jω) that the points lie on
-  $('timePlantOnly').checked = true; // the time response shows the plant alone driven by the sine
+  $('diagPlant').checked = true; // the block diagram and the time response show the plant alone driven by the sine
   syncBlockDiagram();
   buildRef();
   buildStatic();
   update();
 }
 $('sineUse').onclick = useSine;
-$('timePlantOnly').addEventListener('change', renderSine); // its note on the time response
+// its note on the system chosen in the block diagram panel
+(['diagLoop', 'diagPlant'] as const).forEach(id => $(id).addEventListener('change', renderSine));
 $('sineW').onchange = () => {
   if (S.refType === 'sine') useSine();
 };

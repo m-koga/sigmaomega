@@ -301,12 +301,12 @@ test('sine input: the plant alone driven by a sine at the chosen ω, its steady 
       ),
     ),
   );
-  expect(await page.evaluate(() => $('timePlantOnly').checked)).toBe(false);
+  expect(await page.evaluate(() => $('diagPlant').checked)).toBe(false);
   await page.fill('#sineW', '2');
   await page.click('#sineUse');
-  // the reference is the sine, the time response shows the plant alone, and P(jω) is on the Bode plot
+  // the reference is the sine, the plant alone is chosen in the block diagram panel, and P(jω) is on the Bode plot
   expect(
-    await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeP').checked, $('timePlantOnly').checked]),
+    await page.evaluate(() => [S.refType, +S.rPer.toFixed(4), S.rT0, $('bodeP').checked, $('diagPlant').checked]),
   ).toEqual(['sine', +Math.PI.toFixed(4), 0, true, true]);
   await expect(page.locator('#tTitleP')).toBeVisible();
   await expect(page.locator('#bodeSine')).toContainText(
@@ -323,15 +323,12 @@ test('sine input: the plant alone driven by a sine at the chosen ω, its steady 
     }, s.w);
   expect(Math.abs(s.theory.db - p)).toBeLessThan(1e-9);
   expect(Math.abs(s.measured!.db - s.theory.db)).toBeLessThan(0.05);
-  // the note asks for "Only the plant alone" when it is turned off
+  // the note asks for "Plant alone" when the feedback system is chosen again
   const ask = await page.evaluate(() =>
-    T('Choose "Only the plant alone" in the tab Display of the time response to see this response.'),
+    T('Choose "Plant alone" in the block diagram panel to see this response in the time response.'),
   );
   await expect(page.locator('#bodeSine')).not.toContainText(ask);
-  await page.evaluate(() => {
-    $('timePlantOnly').checked = false;
-    $('timePlantOnly').dispatchEvent(new Event('change'));
-  });
+  await page.locator('label:has(#diagLoop)').click();
   await expect(page.locator('#bodeSine')).toContainText(ask);
   // another ω typed in while the reference is a sine: applied at once
   await page.fill('#sineW', '0.5');

@@ -74,7 +74,10 @@ interface ElementById {
   "cvQz2": HTMLCanvasElement;
   "cvU": HTMLCanvasElement;
   "cvY": HTMLCanvasElement;
+  "dgSysLbl": HTMLSpanElement;
   "diagBox": HTMLDivElement;
+  "diagLoop": HTMLInputElement;
+  "diagPlant": HTMLInputElement;
   "dist-params": HTMLDivElement;
   "divBanner": HTMLDivElement;
   "dOn": HTMLInputElement;
@@ -284,7 +287,6 @@ interface ElementById {
   "timeModes": HTMLInputElement;
   "timeOpts": HTMLDivElement;
   "timePlant": HTMLInputElement;
-  "timePlantOnly": HTMLInputElement;
   "timeSO2": HTMLInputElement;
   "tinfo": HTMLDivElement;
   "toast": HTMLDivElement;

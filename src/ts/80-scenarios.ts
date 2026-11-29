@@ -242,7 +242,7 @@ export const VIEW_CHECKS = [
   'bodeA',
   'bodeAc',
   'timePlant',
-  'timePlantOnly',
+  'diagPlant',
   'timeSO2',
   'timeModes',
   'loopL',
@@ -331,6 +331,12 @@ export function applyScenarioLayout(d: Scenario) {
         v = view[id];
       if (el && typeof v === 'boolean') el.checked = v;
     });
+  // the system of the block diagram panel: diagPlant, saved as timePlantOnly before v1.118.0
+  if (view && typeof view === 'object') {
+    if (typeof view.diagPlant !== 'boolean' && typeof view.timePlantOnly === 'boolean')
+      $('diagPlant').checked = view.timePlantOnly;
+    $('diagLoop').checked = !$('diagPlant').checked;
+  }
   if (typeof bodeDescDefault === 'function') bodeDescDefault();
 }
 export function PLOT_VIEWS_RESET() {

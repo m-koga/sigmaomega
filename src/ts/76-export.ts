@@ -242,7 +242,7 @@ type CsvFile = { text: string; name: string } | null;
 export const CSV_EXPORTS: Record<string, () => CsvFile> = {
   time: () => {
     if (!lastSim) return null;
-    if ($('timePlantOnly').checked) {
+    if ($('diagPlant').checked) {
       const s = plantAlone()[0];
       return { text: plantCSV(s.x, s.y), name: 'plant_response.csv' };
     }

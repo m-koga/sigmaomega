@@ -286,11 +286,13 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
         if (shownPanels.has('time') && lastSim) drawTime(lastSim);
       }),
   );
-  (['timePlant', 'timePlantOnly'] as const).forEach(
+  // the plant's response with the closed loop; the system chosen in the block diagram panel (the feedback system or
+  // the plant alone), drawn in the block diagram and simulated in the time response
+  (['timePlant', 'diagLoop', 'diagPlant'] as const).forEach(
     id =>
       ($(id).onchange = () => {
         if (shownPanels.has('time') && lastSim) drawTime(lastSim);
-        syncBlockDiagram(); // the block diagram shows the plant alone with the time response
+        syncBlockDiagram();
       }),
   );
   $('nyqMs').onchange = () => {

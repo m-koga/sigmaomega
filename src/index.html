@@ -259,7 +259,9 @@ window.MathJax = {
     <div class="pdrop" id="panelDrop"></div>
     <!-- Block diagram: a panel like the plots; on top across the whole width in the preset layouts -->
     <div class="card tabpanel diagram" id="panel-diag">
-      <div class="h2row"><h2 data-i18n>Block diagram</h2></div>
+      <div class="h2row"><h2 data-i18n>Block diagram</h2>
+      <!-- the system simulated and shown in the time response: the feedback system or the plant alone -->
+      <div class="dg-sys" role="radiogroup" aria-labelledby="dgSysLbl"><span id="dgSysLbl" data-i18n>Simulated system</span><label title="The feedback system: the controller and the plant in the loop" data-i18n-title><input type="radio" name="dgSys" id="diagLoop" checked><span data-i18n>Feedback system</span></label><label title="Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)" data-i18n-title><input type="radio" name="dgSys" id="diagPlant"><span data-i18n>Plant alone</span></label></div></div>
       <div class="dg-left">
       <div id="diagBox"></div>
       <div class="hgrip" data-target="diagBox" data-min="50" data-max="900"></div>
@@ -282,7 +284,7 @@ window.MathJax = {
       <div class="metrics" id="metrics"></div>
       </div>
       <div class="tsec" data-sec="tdisp">
-      <div class="pz-opts zoomable" id="timeOpts"><label class="chk"><input type="checkbox" id="timePlantOnly"><span data-i18n>Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)</span></label><label class="chk"><input type="checkbox" id="timePlant"><span data-i18n>Response of the plant alone to r(t) (open loop: P(s) driven by the reference, without the controller and the feedback)</span></label></div>
+      <div class="pz-opts zoomable" id="timeOpts"><label class="chk"><input type="checkbox" id="timePlant"><span data-i18n>Response of the plant alone to r(t) (open loop: P(s) driven by the reference, without the controller and the feedback)</span></label></div>
       </div>
       <div class="tsec tall" data-sec="so2">
       <div class="zoomable so2-box" id="so2Wrap"><label class="chk"><input type="checkbox" id="timeSO2"><span data-i18n>Draw the step response of the approximation (dashed, with the same final value)</span></label><div id="so2Box"></div></div>

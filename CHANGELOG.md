@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.118.0 (2026-11-30)
+- Block diagram: "Simulated system" in its header chooses "Feedback system" or "Plant alone"; the time response simulates the system chosen. This replaces the option "Only the plant alone" of the tab "Display" of the time response (scenarios saved with it still choose the plant alone). The button "Use a sine reference at this ω" of the tab "Sine input" chooses "Plant alone" here.
+
 ## v1.117.0 (2026-11-30)
 - Bode plot, tab "Sine input": compares the plant P(jω) instead of Gyr(jω). The button "Use a sine reference at this ω" now also chooses "Only the plant alone" in the time response and shows P on the Bode plot; the table compares the steady-state sine of the plant output with |P(jω)| and ∠P(jω) (with the dead time), and the notes tell an unstable plant and a pole on the imaginary axis (such as an integrator) apart.
 

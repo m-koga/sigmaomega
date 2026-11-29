@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.118.0',
+    d: '2026-11-30',
+    en: [
+      'Block diagram: "Simulated system" in its header chooses "Feedback system" or "Plant alone"; the time response simulates the system chosen. This replaces the option "Only the plant alone" of the tab "Display" of the time response (scenarios saved with it still choose the plant alone). The button "Use a sine reference at this ω" of the tab "Sine input" chooses "Plant alone" here.',
+    ],
+    ja: [
+      'ブロック線図の見出しに「シミュレーションする系」を追加し、「フィードバック系」か「制御対象単体」を選べるようにした。時間応答は選んだ系をシミュレーションする。時間応答のタブ「表示」にあった「制御対象単体のみ」はここへ移した（それを保存した例題も制御対象単体を選ぶ）。タブ「正弦波入力」のボタン「この ω の正弦波を目標値にする」はここで「制御対象単体」を選ぶ。',
+    ],
+  },
+  {
     v: '1.117.0',
     d: '2026-11-30',
     en: [
