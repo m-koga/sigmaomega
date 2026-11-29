@@ -5,6 +5,7 @@
 /** The page script as the tests see it (tests/harness.ts): every exported name of src/ts with its type */
 interface AppApi {
   $: typeof import('../src/ts/40-dom.ts').$;
+  AFTER_REDRAW: typeof import('../src/ts/62-update.ts').AFTER_REDRAW;
   AFTER_UPDATE: typeof import('../src/ts/62-update.ts').AFTER_UPDATE;
   ALL_PARAMS: typeof import('../src/ts/10-definitions.ts').ALL_PARAMS;
   APP_VERSION: typeof import('../src/ts/01-changelog.ts').APP_VERSION;
@@ -124,6 +125,7 @@ interface AppApi {
   applyPanels: typeof import('../src/ts/78-tiles.ts').applyPanels;
   applyScenario: typeof import('../src/ts/80-scenarios.ts').applyScenario;
   applyScenarioLayout: typeof import('../src/ts/80-scenarios.ts').applyScenarioLayout;
+  applySideW: typeof import('../src/ts/79-layout.ts').applySideW;
   applyStaticI18n: typeof import('../src/ts/40-dom.ts').applyStaticI18n;
   applySweepValue: typeof import('../src/ts/73-design-controls.ts').applySweepValue;
   applyTune: typeof import('../src/ts/73-design-controls.ts').applyTune;
@@ -571,6 +573,7 @@ interface AppApi {
 
 // In the built page these names are globals (one classic script): for code run in the page (page.evaluate)
 declare var $: AppApi['$'];
+declare var AFTER_REDRAW: AppApi['AFTER_REDRAW'];
 declare var AFTER_UPDATE: AppApi['AFTER_UPDATE'];
 declare var ALL_PARAMS: AppApi['ALL_PARAMS'];
 declare var APP_VERSION: AppApi['APP_VERSION'];
@@ -690,6 +693,7 @@ declare var applyLoopGain: AppApi['applyLoopGain'];
 declare var applyPanels: AppApi['applyPanels'];
 declare var applyScenario: AppApi['applyScenario'];
 declare var applyScenarioLayout: AppApi['applyScenarioLayout'];
+declare var applySideW: AppApi['applySideW'];
 declare var applyStaticI18n: AppApi['applyStaticI18n'];
 declare var applySweepValue: AppApi['applySweepValue'];
 declare var applyTune: AppApi['applyTune'];

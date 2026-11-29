@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 // Interaction: zooming and panning plots, the pole-zero map, transfer function input, held responses,
 // panel and formula sizes, simulation time, copying scenarios
-import { test, expect, dragY, setup, boxOf, togglePanel, openCard } from './fixtures.ts';
+import { test, expect, dragY, setup, boxOf, togglePanel, openCard, openExercise } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
 // Point on a canvas in page coordinates (x, y in CSS pixels from the top left of the canvas)
@@ -228,4 +228,37 @@ test('P control starts with the proportional gain 1; a gain changed by hand is k
   await page.press('#v-Kp', 'Enter');
   await page.selectOption('#mode', 'P');
   expect(await page.evaluate(() => S.Kp)).toBe(4);
+});
+
+test('the settings panel can be widened by its button or dragged beyond 40 % of the window; its plots follow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  const sideW = () => page.evaluate(() => Math.round(qs('.side').getBoundingClientRect().width));
+  expect(await sideW()).toBe(330);
+  await openExercise(page, 'poles');
+  // the button: half the window, marked; again: the default width
+  await page.click('#sideWide');
+  await expect(page.locator('#sideWide')).toHaveAttribute('aria-pressed', 'true');
+  expect(await sideW()).toBe(700);
+  expect(await page.evaluate(() => layout.sideW)).toBe(700);
+  // the plots of the card are drawn again at the new width (canvas pixels follow the box)
+  await expect
+    .poll(() => page.evaluate(() => Math.abs($('cvQz2').width / devicePixelRatio - $('cvQz2').clientWidth)))
+    .toBeLessThan(2);
+  await page.click('#sideWide');
+  await expect(page.locator('#sideWide')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => layout.sideW)).toBeNull();
+  expect(await sideW()).toBe(330);
+  // dragging the border is no longer held at 40 % of the window (560 px here); room is left for the plots
+  const b = await boxOf(page, '#vsplit');
+  await page.mouse.move(b.x + b.width / 2, b.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 700, b.y + 200, { steps: 8 });
+  await page.mouse.up();
+  expect(await sideW()).toBe(1400 - 420);
+  // kept after a reload
+  await page.reload();
+  await page.waitForSelector('#metrics .m');
+  expect(await sideW()).toBe(980);
 });

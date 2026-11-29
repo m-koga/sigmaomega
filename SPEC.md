@@ -43,7 +43,7 @@ A drop-down opens and closes with its button, and closes on a click outside the 
 ### 2.2 Settings panel
 
 - The panel shows only the one card chosen from a menu (at first, Plant P(s)). The menu that holds the shown card is marked on its button.
-- Its width changes by dragging its right edge, and ≪ folds it into a narrow strip. Choosing a card while it is folded opens it again.
+- Its width is 330 px (at most 40 % of the window) by default. Dragging its right edge sets the width, up to the window width less 420 px for the plots; ⇔ widens it to half the window (at least 480 px, within the same limit) and, pressed again, returns to the default width (double-clicking the edge too). The width is kept with the layout, and the plots of the card shown are drawn again at the new width. ≪ folds it into a narrow strip. Choosing a card while it is folded opens it again.
 
 ### 2.3 Plot panels
 

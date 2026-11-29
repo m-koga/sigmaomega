@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.109.0',
+    d: '2026-11-29',
+    en: [
+      'Settings panel: the ⇔ button at its top right widens it to half the window (pressed again, back to the default width), and dragging its right edge is no longer held at 40 % of the window (room is left for the plots). Fix: the plots in a card (exercises) are drawn again when the panel or the window changes width, instead of being stretched.',
+    ],
+    ja: [
+      '設定パネル：右上の ⇔ ボタンでウィンドウの半分の幅に広げられるようにした（もう一度押すと既定の幅）。右端のドラッグもウィンドウの 40 % で止まらなくなった（図の領域は残す）。修正：パネルやウィンドウの幅が変わったとき、カードの中の図（演習など）が引き伸ばされず、描き直されるようにした。',
+    ],
+  },
+  {
     v: '1.108.0',
     d: '2026-11-29',
     en: [

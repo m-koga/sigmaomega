@@ -24,7 +24,7 @@ import {
 import { diagMaxH } from './53-block-diagram.ts';
 import { fitTex } from './55-formulas.ts';
 import { renderComp, renderTune } from './60-design-cards.ts';
-import { redraw, scheduleRedraw } from './62-update.ts';
+import { AFTER_REDRAW, redraw, scheduleRedraw } from './62-update.ts';
 import { drawExercise } from './72-exercise.ts';
 import { applyPanels } from './78-tiles.ts';
 
@@ -90,10 +90,26 @@ export function setHidden(key: string, on: boolean) {
   document.querySelectorAll<HTMLElement>(`.hgrip[data-key="${key}"]`).forEach(g => g.classList.toggle('collapsed', on));
 }
 
-export function applyLayout() {
+// The width of the settings panel: the default (330 px, at most 40 % of the window), or the width set by dragging the
+// border or by the widen button (then up to the window less room for the plots)
+export function applySideW() {
   const wrap = qs('.wrap');
-  if (layout.sideW) wrap.style.setProperty('--sideW', layout.sideW + 'px');
-  else wrap.style.removeProperty('--sideW');
+  if (layout.sideW) {
+    wrap.style.setProperty('--sideW', layout.sideW + 'px');
+    wrap.style.setProperty('--sideMax', `calc(100vw - ${SIDE_ROOM}px)`);
+  } else {
+    wrap.style.removeProperty('--sideW');
+    wrap.style.removeProperty('--sideMax');
+  }
+  $('sideWide').setAttribute('aria-pressed', String(!!layout.sideW && layout.sideW >= wideW() - 1));
+}
+/** Room kept for the plots beside a widened settings panel [px] */
+const SIDE_ROOM = 420;
+// the width of the widened panel: half the window (at least 480 px), leaving room for the plots
+const wideW = () =>
+  Math.round(Math.max(240, Math.min(window.innerWidth - SIDE_ROOM, Math.max(480, window.innerWidth / 2))));
+export function applyLayout() {
+  applySideW();
   Object.entries(METRIC_SCALE).forEach(([id, k]) => {
     const m = byId(id);
     if (layout[k]) m.style.setProperty('--ms', String(layout[k]));
@@ -187,6 +203,13 @@ $('mview').onchange = () => {
   saveLayout();
   redraw();
 };
+// The widen button: half the window, or back to the default width when it is already widened
+$('sideWide').onclick = () => {
+  layout.sideW = layout.sideW && layout.sideW >= wideW() - 1 ? null : wideW();
+  applySideW();
+  saveLayout();
+  redraw();
+};
 $('sideHide').onclick = () => {
   setSideCollapsed(true);
   saveLayout();
@@ -197,6 +220,16 @@ $('sideOpen').onclick = () => {
 };
 /** What the files after this one draw when their card is shown (by its key) */
 export const CARD_SHOWN: Record<string, () => void> = {};
+// The plots in the card shown are drawn again when the settings panel changes width (its border dragged, the widen
+// button, the window resized)
+let sideWidth = 0;
+AFTER_REDRAW.push(() => {
+  const w = qs('.side').clientWidth;
+  if (w === sideWidth) return;
+  sideWidth = w;
+  if (layout.scard === 'ex') drawExercise();
+  else CARD_SHOWN[layout.scard]?.();
+});
 // Shows card `key` alone in the settings panel; the button of its drop-down list is marked
 export function setSideCard(key: string) {
   key = sideCardOf(key);
@@ -385,17 +418,15 @@ document.querySelectorAll<HTMLElement>('.hgrip[data-target]').forEach(g => {
 // Horizontal: border between the left and right columns
 (() => {
   const vs = $('vsplit'),
-    side = qs('.side'),
-    wrap = qs('.wrap');
+    side = qs('.side');
   dragger(
     vs,
     'x',
     () => side.getBoundingClientRect().width,
     (v: number) => {
-      const max = Math.max(260, window.innerWidth - 420);
-      v = Math.round(Math.max(240, Math.min(max, v)));
-      layout.sideW = v;
-      wrap.style.setProperty('--sideW', v + 'px');
+      const max = Math.max(260, window.innerWidth - SIDE_ROOM);
+      layout.sideW = Math.round(Math.max(240, Math.min(max, v)));
+      applySideW();
       scheduleRedraw();
     },
     () => {

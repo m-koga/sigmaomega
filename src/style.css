@@ -17,7 +17,7 @@ header p{margin:0;color:var(--muted);font-size:13px;flex:1 1 auto;min-width:0;ov
 header .lang-sel,header .ver{flex:none}
 @media (max-width:760px){header p{display:none} header{gap:10px;padding:10px 14px} header h1{font-size:17px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:480px){header .ver{display:none} header h1{font-size:15px} header .lang-sel{max-width:96px} header .app-sub{display:none} .app-logo svg{width:24px;height:24px}}
-.wrap{display:grid;grid-template-columns:min(var(--sideW,330px),40vw) 12px minmax(0,1fr);gap:4px;padding:16px;max-width:none;margin:0 auto}
+.wrap{display:grid;grid-template-columns:min(var(--sideW,330px),var(--sideMax,40vw)) 12px minmax(0,1fr);gap:4px;padding:16px;max-width:none;margin:0 auto}
 /* Side-by-side down to 641 px (the settings panel narrows with the window); stacked below */
 @media (max-width:640px){.wrap{grid-template-columns:1fr;gap:12px}.vsplit{display:none}}
 /* Resize handles */
@@ -203,6 +203,9 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 .st-left{display:flex;align-items:center;gap:6px}
 .side-tools .tool.side-hide{font-size:14px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
 .side-tools .tool.side-hide:hover{color:var(--accent);border-color:var(--accent)}
+/* widen the settings panel, or back to its default width (79-layout.ts) */
+.side-tools .tool.side-wide{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
+.side-tools .tool.side-wide:hover,.side-tools .tool.side-wide[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .side-open{display:none}
 /* Settings panel folded into a narrow strip (wide screens; phones use the bottom bar instead) */
 @media (min-width:641px){
@@ -226,7 +229,7 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   body.m-plot .side, body.m-plot .vsplit{display:none}
   body.m-set .main{display:none}
-  .side-tools .tool.side-hide{display:none}
+  .side-tools .tool.side-hide,.side-tools .tool.side-wide{display:none}
   .menubar.menubar{position:sticky;top:0;padding:0 6px}   /* over the rule below */
   /* the lists open under the menu bar across the screen, so that none runs past an edge */
   .menubar .vb-dd.vb-dd{position:static}

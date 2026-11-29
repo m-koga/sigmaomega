@@ -94,6 +94,9 @@ const PANEL_DRAW: Record<PanelKey, (() => void) | null> = {
 };
 // Draw the panels that are shown from the last results (also when only the view changes: zoom, size, panels)
 export function redraw() {
+  AFTER_REDRAW.forEach(f => f());
   if (!lastSim) return;
   for (const k of PANELS) if (shownPanels.has(k)) PANEL_DRAW[k]?.();
 }
+/** What the files after this one add to redraw() (called first, also before the first result) */
+export const AFTER_REDRAW: (() => void)[] = [];

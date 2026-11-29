@@ -230,6 +230,7 @@ interface ElementById {
   "sc-withLayout": HTMLInputElement;
   "sideHide": HTMLButtonElement;
   "sideOpen": HTMLButtonElement;
+  "sideWide": HTMLButtonElement;
   "smenu-ana": HTMLDivElement;
   "smenu-exer": HTMLDivElement;
   "smenu-file": HTMLDivElement;

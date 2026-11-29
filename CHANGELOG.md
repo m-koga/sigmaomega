@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.109.0 (2026-11-29)
+- Settings panel: the ⇔ button at its top right widens it to half the window (pressed again, back to the default width), and dragging its right edge is no longer held at 40 % of the window (room is left for the plots). Fix: the plots in a card (exercises) are drawn again when the panel or the window changes width, instead of being stretched.
+
 ## v1.108.0 (2026-11-29)
 - Design tasks (menu Exercises): a plant and specifications made from the exercise number, either specifications of the step response (overshoot, settling time, steady-state error) or stability margins and settling time. "Set up the task" sets the plant, the reference, the simulation time and the specifications; any controller may be designed, and "Grade" checks each specification. Every task is made so that a reference design (PID or PI from the IMC rule) meets it; "Show an example design" sets it.
 
