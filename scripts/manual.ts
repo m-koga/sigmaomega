@@ -760,6 +760,29 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#viewList .vb-ddhead >> nth=1', side: 'right', len: 14 },
     ],
   },
+  // the block diagram of each exercise of chapter 10 (the settings of its scenario, or of its last controller)
+  ...(
+    [
+      ['ex1', `exampleS(0);`],
+      ['ex2', `exampleS(1);`],
+      ['ex3', `exampleS(2);`],
+      ['ex4', `exampleS(3); S.mode = 'PI'; S.Kp = 3; S.Ki = 2;`],
+      ['ex5', `S.plant = 'nmp'; S.mode = 'PI'; S.Kp = 0.5; S.Ki = 0.3;`],
+      ['ex6', `S.plant = 'motorA'; S.mode = 'PD'; S.Kp = 5; S.Kd = 2; S.dOnMeas = true;`],
+      ['ex7', `S.plant = 'maglev'; S.mode = 'PID'; S.Kp = 180; S.Ki = 1000; S.Kd = 3.6; S.N = 500;`],
+      [
+        'ex8',
+        `S.plant = 'pendulum'; S.mode = 'PID'; S.Kp = 30; S.Ki = 30; S.Kd = 4; S.R = 0; S.dOn = true; S.d = 0.5;
+        S.td = 1;`,
+      ],
+      ['ex9', `S.plant = 'tanks'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.5;`],
+    ] as const
+  ).map(([n, set]) => ({
+    name: `diag-${n}`,
+    code: `const exampleS = i => applyScenario({ name: '', note: '', S: JSON.parse(JSON.stringify(SC_EXAMPLES[i].S)) }, {}); ${set}
+      emit('settingsReplaced'); shownPanels = new Set(['diag']); panelsChanged(); update();`,
+    target: '#diagBox svg',
+  })),
   // the figures of the physical models of exercises 5 to 9, as drawn in the plant card
   ...['nmp', 'motorA', 'maglev', 'pendulum', 'tanks'].map(k => ({
     name: `model-${k}`,

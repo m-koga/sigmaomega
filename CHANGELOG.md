@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.9 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual): each exercise of chapter 10 gives the formula of its controller C(s) with the values used (PID with its derivative filter, PI, the 2-DOF PID split into C_r(s) and C(s), PD, PI-D), what follows from it (the zero of the PI, the corner of the derivative filter, the disturbance transfer function G_yd), and the block diagram of the exercise as drawn in the panel Block diagram; the figures of chapter 10 are renumbered.
+
 ## v1.122.8 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): exercises 5 to 9 on physical models derive the transfer function of the plant after the figure of the model: the two paths of opposite signs of the non-minimum-phase plant, the armature circuit and the rotor of the DC motor, the linearized force on the ball of the magnetic levitation, the linearized equations of the cart and the pendulum, and the mass balance of the two tanks, each with the values of the defaults.
 

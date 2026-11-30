@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.9',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): each exercise of chapter 10 gives the formula of its controller C(s) with the values used (PID with its derivative filter, PI, the 2-DOF PID split into C_r(s) and C(s), PD, PI-D), what follows from it (the zero of the PI, the corner of the derivative filter, the disturbance transfer function G_yd), and the block diagram of the exercise as drawn in the panel Block diagram; the figures of chapter 10 are renumbered.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：10 章の各演習に、制御器 C(s) の式と使う値（微分フィルタ付き PID、PI、C_r(s) と C(s) に分けた 2自由度 PID、PD、微分先行型 PI-D）、そこからわかること（PI の零点、微分フィルタの折れ点、外乱の伝達関数 G_yd）と、ブロック線図の区画と同じその演習のブロック線図を加えた。10 章の図の番号を振り直した。',
+    ],
+  },
+  {
     v: '1.122.8',
     d: '2026-12-01',
     en: [
