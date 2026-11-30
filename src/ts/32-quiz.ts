@@ -394,7 +394,7 @@ interface QuizDef {
   answers: (q: QuizLoop, st: State) => QuizAnswer[];
 }
 /* ---- The kinds of self-check exercise ----
-   To add a kind, add an entry here; the menu "Exercises", the title of the card, the type QuizKind and the saved
+   To add a kind, add an entry here and to its topic in EXER_TOPICS (82-menubar.ts); the menu "Exercises", the title of the card, the type QuizKind and the saved
    scenarios follow. The compiler then asks for its texts (QZ_TEXT, 92-quiz-card.ts), its steps (STEPS,
    33-quiz-steps.ts) and its plots (QUIZ_PLOTS, 87-quiz-plots.ts, null for none); the tests ask for the
    translations of its texts and run every kind. */

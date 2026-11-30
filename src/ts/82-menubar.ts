@@ -5,8 +5,8 @@
    - File, System setup, Analysis & design: the card shown in the settings panel (one at a time, setSideCard); below
      the cards, Analysis & design also shows or hides the panels of the Routh–Hurwitz test and the steady-state error
      (.tab buttons like those of "Plots to show", placed in its list in src/index.html)
-   - Exercises: the kinds of the three exercise cards under their names; choosing one sets the kind (the hidden selects
-     #exKind, #qzKind and #dtKind) and shows its card
+   - Exercises: the kinds of the three exercise cards, grouped by topic in the order of learning (EXER_TOPICS); choosing
+     one sets the kind (the hidden selects #exKind, #qzKind and #dtKind) and shows its card
    - Plots to show: several panels at a time; the list stays open while they are chosen (its items, the .tab buttons,
      are handled with the panels in 79-layout.ts)
    - View settings: under the headings Plot arrangement and Metrics display, one choice each, kept in the hidden
@@ -14,6 +14,7 @@
    Every list opens and closes the same way (dropdown below); the buttons only name their lists, the chosen items are
    checked in the open lists. */
 import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './10-definitions.ts';
+import type { QuizKind } from './32-quiz.ts';
 import { $, I18N_EL, byId, i18nText, qs } from './40-dom.ts';
 import { layout, saveLayout } from './41-view.ts';
 import { setSideCard, showPlotsOnPhone, showSettings, sideCards } from './79-layout.ts';
@@ -109,12 +110,46 @@ CARD_GROUPS.forEach(g => {
   });
 });
 
-// ---- Exercises: the kinds of the exercise cards (the options of their hidden selects), under the names of the cards
-const EXER_CARDS: [card: string, sel: string][] = [
-  ['ex', 'exKind'],
-  ['quiz', 'qzKind'],
-  ['task', 'dtKind'],
+// ---- Exercises: every kind of the three exercise cards (the options of their hidden selects #exKind, #qzKind and
+// #dtKind), grouped by topic in the order they are usually learned (the plan of a course in chapter 12 of the manual);
+// an item names its kind (label: a name of its own, where the name of the option needs its card to be understood).
+// Every kind is listed exactly once (ui/layout.spec.ts checks it, also for a new kind of QUIZ_DEFS)
+type ExerItem = { card: 'ex' | 'quiz' | 'task'; v: string; label?: string };
+const EXER_TOPICS: { heading: string; items: ExerItem[] }[] = [
+  { heading: 'Transfer functions and block diagrams', items: [{ card: 'quiz', v: 'blocks' satisfies QuizKind }] },
+  {
+    heading: 'Transient response',
+    items: [
+      { card: 'ex', v: 'step', label: 'Estimating the plant from its step response' },
+      { card: 'quiz', v: 'second' satisfies QuizKind },
+      { card: 'quiz', v: 'poles' satisfies QuizKind },
+    ],
+  },
+  {
+    heading: 'Stability and steady-state error',
+    items: [
+      { card: 'quiz', v: 'routh' satisfies QuizKind },
+      { card: 'quiz', v: 'sse' satisfies QuizKind },
+    ],
+  },
+  {
+    heading: 'Frequency response',
+    items: [
+      { card: 'ex', v: 'bode', label: 'Estimating the plant from its Bode plot' },
+      { card: 'quiz', v: 'nyquist' satisfies QuizKind },
+      { card: 'quiz', v: 'margins' satisfies QuizKind },
+    ],
+  },
+  { heading: 'Root locus', items: [{ card: 'quiz', v: 'locus' satisfies QuizKind }] },
+  {
+    heading: 'Controller design',
+    items: [
+      { card: 'task', v: 'time', label: 'Design task: specifications of the step response' },
+      { card: 'task', v: 'margins', label: 'Design task: stability margins and settling time' },
+    ],
+  },
 ];
+const EXER_SELECT = { ex: 'exKind', quiz: 'qzKind', task: 'dtKind' } as const;
 function exerciseMenu() {
   const btn = $('smenuBtn-exer'),
     list = $('smenuList-exer'),
@@ -125,20 +160,22 @@ function exerciseMenu() {
     onOpen: () => check(items, chosen),
     focus: () => items.find(chosen),
   });
-  EXER_CARDS.forEach(([card, id], i) => {
+  EXER_TOPICS.forEach(({ heading, items: kinds }, i) => {
     if (i) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
-    const head = document.createElement('div'),
-      named = qs('h2 [data-i18n]', sideCards[CARD_KEYS.indexOf(card)]);
+    const head = document.createElement('div');
     head.className = 'vb-ddhead';
-    i18nText(head, I18N_EL.find(([e, kind]) => e === named && kind === 'html')?.[2] ?? named.textContent ?? '');
+    i18nText(head, heading);
     list.append(head);
-    const sel = byId<HTMLSelectElement>(id);
-    // (no options in the unit-test environment)
-    Array.from(sel.options || []).forEach(o => {
-      const b = menuItem(o, { card, sel: id, v: o.value }, () => {
+    kinds.forEach(({ card, v, label }) => {
+      const id = EXER_SELECT[card],
+        sel = byId<HTMLSelectElement>(id),
+        // (no options in the unit-test environment)
+        o = Array.from(sel.options || []).find(x => x.value === v);
+      if (!o) return;
+      const b = menuItem(o, { card, sel: id, v }, () => {
         setOpen(false);
-        if (sel.value !== o.value) {
-          sel.value = o.value;
+        if (sel.value !== v) {
+          sel.value = v;
           sel.dispatchEvent(new Event('change'));
         }
         setSideCard(card);
@@ -146,6 +183,7 @@ function exerciseMenu() {
         saveLayout();
         btn.focus();
       });
+      if (label) i18nText(b, label);
       items.push(b);
       list.append(b);
     });

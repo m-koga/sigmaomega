@@ -773,7 +773,12 @@ export const MANUAL_SHOTS: ManualShot[] = [
     code: `document.getElementById('smenuBtn-exer').click();`,
     target: '#smenuList-exer',
     pad: 50,
-    marks: [0, 1, 2].map(i => ({ sel: `#smenuList-exer .vb-ddhead >> nth=${i}`, side: 'right' as const, len: 14 })),
+    marks: [
+      { sel: '#smenuList-exer .vb-ddhead >> nth=1', side: 'right', len: 14 },
+      { sel: '#smenuList-exer .vb-opt[data-card=ex][data-v=step]', side: 'right', len: 14 },
+      { sel: '#smenuList-exer .vb-opt[data-card=quiz][data-v=second]', side: 'right', len: 14 },
+      { sel: '#smenuList-exer .vb-opt[data-card=task][data-v=time]', side: 'right', len: 14 },
+    ],
   },
   {
     name: 'ref-view',

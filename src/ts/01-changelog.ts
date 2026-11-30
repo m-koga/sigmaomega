@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.123.0',
+    d: '2026-12-01',
+    en: [
+      'The menu "Exercises" lists every kind of exercise by topic in the order of learning, the topics numbered: 1. Transfer functions and block diagrams (block diagram reduction), 2. Transient response (estimating the plant from its step response, transient response of a second-order system, poles and step responses), 3. Stability and steady-state error (Routh table, steady-state error), 4. Frequency response (estimating the plant from its Bode plot, Nyquist stability criterion, stability margins from the Bode plot), 5. Root locus (construction rules), 6. Controller design (the two design tasks). The kinds were grouped by card before; the cards themselves do not change.',
+      'User manual (every language, and the manual as Markdown and PDF), specification and README: the menu. Development: the topics in EXER_TOPICS (82-menubar.ts); a browser test checks that every kind of the three cards is listed once.',
+    ],
+    ja: [
+      '「演習」メニューで、演習のすべての種類を学習の順の話題ごとにまとめ、話題に番号を付けた。1. 伝達関数とブロック線図（ブロック線図の等価変換）、2. 過渡応答（ステップ応答から制御対象を推定、2次系の過渡応答、極とステップ応答）、3. 安定判別と定常偏差（ラウス表、定常偏差）、4. 周波数応答（ボード線図から制御対象を推定、ナイキストの安定判別、ボード線図から安定余裕を読む）、5. 根軌跡（作図規則）、6. 制御器の設計（2 つの設計課題）。これまではカードごとにまとめていた。カードそのものは変わらない。',
+      '利用者マニュアル（全言語、Markdown と PDF の版も）・仕様書・README：メニューを説明した。開発：話題を 82-menubar.ts の EXER_TOPICS に置いた。3 枚のカードのすべての種類が 1 回ずつ並ぶことをブラウザのテストで確かめる。',
+    ],
+  },
+  {
     v: '1.122.10',
     d: '2026-12-01',
     en: [

@@ -345,6 +345,9 @@ button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 .vb-ddsep{height:1px;background:var(--line);margin:4px 2px}
 /* the name of a group of items in a list (the menu "Exercises": the names of the two exercise cards) */
 .vb-ddhead{font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px 2px;white-space:nowrap}
+/* the topics of the menu "Exercises", numbered in the order of learning */
+#smenuList-exer{counter-reset:exer}
+#smenuList-exer .vb-ddhead::before{counter-increment:exer;content:counter(exer) ". "}
 /* the kind of exercise shown after the heading of an exercise card (the other kinds hidden) */
 .card-sub{font-weight:400}
 .card-sub::before{content:" — "}

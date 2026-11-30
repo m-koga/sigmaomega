@@ -91,13 +91,67 @@ test('settings panel: four drop-down lists choose the one card shown, which is r
 test('the menu "Exercises" chooses the kind of exercise and shows its card', async ({ page }) => {
   const list = page.locator('#smenuList-exer');
   await page.click('#smenuBtn-exer');
-  // the names of the two cards, each followed by its kinds
-  // the self-check exercises: their kinds in the order of QUIZ_DEFS
-  const quiz = await page.evaluate(() => QUIZ_KINDS as string[]);
-  expect(await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v || e.className))).toEqual(
-    ['vb-ddhead', 'step', 'bode', 'vb-ddsep', 'vb-ddhead', ...quiz, 'vb-ddsep', 'vb-ddhead', 'time', 'margins'],
+  // the topics in the order of learning, each heading numbered and followed by its kinds
+  const kids = await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v ?? e.className));
+  expect(kids).toEqual([
+    'vb-ddhead',
+    'blocks',
+    'vb-ddsep',
+    'vb-ddhead',
+    'step',
+    'second',
+    'poles',
+    'vb-ddsep',
+    'vb-ddhead',
+    'routh',
+    'sse',
+    'vb-ddsep',
+    'vb-ddhead',
+    'bode',
+    'nyquist',
+    'margins',
+    'vb-ddsep',
+    'vb-ddhead',
+    'locus',
+    'vb-ddsep',
+    'vb-ddhead',
+    'time',
+    'margins',
+  ]);
+  await expect(list.locator('.vb-ddhead')).toHaveText(
+    await page.evaluate(() =>
+      [
+        'Transfer functions and block diagrams',
+        'Transient response',
+        'Stability and steady-state error',
+        'Frequency response',
+        'Root locus',
+        'Controller design',
+      ].map(k => T(k)),
+    ),
   );
-  await expect(list.locator('.vb-ddhead').first()).toHaveText(await page.evaluate(() => T('Estimation exercise')));
+  expect(await list.locator('.vb-ddhead >> nth=1').evaluate(e => getComputedStyle(e, '::before').content)).toContain(
+    '. ',
+  );
+  // every kind of the three cards is listed once (a new kind of self-check exercise needs its place in EXER_TOPICS)
+  const listed = await list
+    .locator('.vb-opt')
+    .evaluateAll(es => es.map(e => `${(e as HTMLElement).dataset.card}:${(e as HTMLElement).dataset.v}`).sort());
+  const all = await page.evaluate(() =>
+    (
+      [
+        ['ex', 'exKind'],
+        ['quiz', 'qzKind'],
+        ['task', 'dtKind'],
+      ] as const
+    )
+      .flatMap(([c, id]) => [...$(id).options].map(o => `${c}:${o.value}`))
+      .sort(),
+  );
+  expect(listed).toEqual(all);
+  await expect(list.locator('.vb-opt[data-card=ex][data-v=step]')).toHaveText(
+    await page.evaluate(() => T('Estimating the plant from its step response')),
+  );
   await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveCount(0);
   // choosing a kind shows its card with the kind after the heading, the list closed and its button marked
   await list.locator('.vb-opt[data-v=bode]').click();
@@ -116,12 +170,15 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.locator('.side > .card[data-card=quiz]')).toBeVisible();
-  await expect(page.locator('#qzKind')).toHaveValue('routh');
-  await expect(page.locator('#qzTitle .card-sub:visible')).toHaveText(await page.evaluate(() => T('Routh table')));
-  expect(await page.evaluate(() => [S.ex.kind, S.quiz.kind, layout.scard])).toEqual(['bode', 'routh', 'quiz']);
+  await expect(page.locator('#qzKind')).toHaveValue('margins');
+  await expect(page.locator('#qzTitle .card-sub:visible')).toHaveText(
+    await page.evaluate(() => T('Stability margins from the Bode plot')),
+  );
+  expect(await page.evaluate(() => [S.ex.kind, S.quiz.kind, layout.scard])).toEqual(['bode', 'margins', 'quiz']);
   // the card of the estimation exercise again keeps its kind
   await page.click('#smenuBtn-exer');
-  await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveAttribute('data-v', 'routh');
+  await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveAttribute('data-v', 'margins');
+  await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveAttribute('data-card', 'quiz');
   await list.locator('.vb-opt[data-v=bode]').click();
   await expect(page.locator('.side > .card[data-card=ex]')).toBeVisible();
 });

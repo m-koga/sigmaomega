@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.123.0 (2026-12-01)
+- The menu "Exercises" lists every kind of exercise by topic in the order of learning, the topics numbered: 1. Transfer functions and block diagrams (block diagram reduction), 2. Transient response (estimating the plant from its step response, transient response of a second-order system, poles and step responses), 3. Stability and steady-state error (Routh table, steady-state error), 4. Frequency response (estimating the plant from its Bode plot, Nyquist stability criterion, stability margins from the Bode plot), 5. Root locus (construction rules), 6. Controller design (the two design tasks). The kinds were grouped by card before; the cards themselves do not change.
+- User manual (every language, and the manual as Markdown and PDF), specification and README: the menu. Development: the topics in EXER_TOPICS (82-menubar.ts); a browser test checks that every kind of the three cards is listed once.
+
 ## v1.122.10 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): every step of chapter 10 that reads a plot now shows it, 14 new screenshots with numbered marks: the margins on the Bode plot (exercise 1), held responses against the changed ones (exercises 2, 4 to 9: the final values of P control, the overshoot of PI control, the inverse response, the gain of the DC motor, its moment of inertia, the ramp error zoomed in, the derivative filter and the integral of the magnetic levitation, the undamped pendulum, the offset of the tanks), the tab Gain and phase (exercise 5) and the cancellation of a pole by the PI zero on the pole-zero map (exercise 9); the figures of chapter 10 are renumbered.
 - Fix: in the PDF of the manual, pictures higher than 120 mm were squeezed vertically; they are now made narrower, keeping their proportions.

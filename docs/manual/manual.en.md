@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.10** (2026-12-01)
+**Version 1.123.0** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -193,7 +193,7 @@ Table 3.1 lists the menus of the menu bar.
 | Plots to show | Shows or hides the panels (several at once; **All** shows every panel of the list) |
 | System setup | Cards for the plant, the controller, the reference, disturbance and noise, and the actuator saturation |
 | Analysis & design | Cards **Design specifications**, **Auto-tuning**, **Lead and lag compensator design**, **Feedforward and cascade control**, **Parameter sweep**; below them, the panels **Routh–Hurwitz test** and **Steady-state error** are shown or hidden |
-| Exercises | **Estimation exercise** (step response, Bode plot), **Self-check exercises** (eight kinds), **Design tasks** (two kinds); choosing one shows its card |
+| Exercises | Every kind of the **Estimation exercise** (two kinds), the **Self-check exercises** (eight kinds) and the **Design tasks** (two kinds), grouped by six topics in the order of learning (1. Transfer functions and block diagrams to 6. Controller design); choosing one shows its card |
 | View settings | **Plot arrangement**: how the panels are arranged (chapter 6); **Metrics display**: metrics as cards or as a table |
 | Help | The user manual in the app |
 
@@ -561,7 +561,7 @@ In **Analysis & design › Parameter sweep**, choose one parameter of the plant 
 
 ## 8. Exercises and design tasks
 
-The menu **Exercises** opens three cards for students to work on their own. Each makes its problem from the **Exercise number** with a random generator, so the same number gives the same problem: a teacher can give everyone the same problem by its number, and save it in a scenario. **New exercise** picks a number at random.
+The menu **Exercises** opens three cards for students to work on their own. Rather than by card, the menu lists every kind by topic in the order of learning (1. transfer functions and block diagrams, 2. transient response, 3. stability and steady-state error, 4. frequency response, 5. root locus, 6. controller design), so that students can work down it with the course (Table 12.1). Each makes its problem from the **Exercise number** with a random generator, so the same number gives the same problem: a teacher can give everyone the same problem by its number, and save it in a scenario. **New exercise** picks a number at random.
 
 ### 8.1 Estimation exercise
 
@@ -1590,13 +1590,14 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 
 ![Menu "Exercises"](img/ref-exer.en.webp)
 
-**Figure 17.6** The menu **Exercises** opened; the items under each group are the kinds of exercise. Numbers: ① Estimation exercise, ② Self-check exercises, ③ Design tasks.
+**Figure 17.6** The menu **Exercises** opened: the kinds of exercise grouped by topic in the order of learning. Numbers: ① a topic, numbered in the order of learning, ② a kind of the estimation exercise, ③ a kind of the self-check exercises, ④ a kind of the design tasks.
 
 | Feature | What it does | How to use it | What to look at |
 |---|---|---|---|
-| ① **Estimation exercise** › step response, Bode plot | Estimates the parameters of a hidden plant read off a plot | Choose the **Exercise number**, enter the estimates and press **Check** | ✓ within 10 %; how to estimate in section 8.1 |
-| ② **Self-check exercises** (8 kinds) | Problems on margins, Routh tables, root loci, steady-state errors, second-order systems, Nyquist, poles and responses, block diagrams | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.1) |
-| ③ **Design tasks** (2 kinds) | Designs a controller for the plant and specifications of a number | **Set up the task** → adjust the controller → **Grade** | **Show an example design** gives a reference design (section 8.3) |
+| ① Topics (1. Transfer functions and block diagrams to 6. Controller design) | Orders the exercises as they are learned | Work down from the first topic | The course plan in Table 12.1 |
+| ② **Estimation exercise** (estimating the plant from its step response or its Bode plot) | Estimates the parameters of a hidden plant read off a plot | Choose the **Exercise number**, enter the estimates and press **Check** | ✓ within 10 %; how to estimate in section 8.1 |
+| ③ **Self-check exercises** (8 kinds) | Problems on margins, Routh tables, root loci, steady-state errors, second-order systems, Nyquist, poles and responses, block diagrams | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.1) |
+| ④ **Design tasks** (2 kinds) | Designs a controller for the plant and specifications of a number | **Set up the task** → adjust the controller → **Grade** | **Show an example design** gives a reference design (section 8.3) |
 | **Exercise number**, **New exercise** | Fixes the problem by a number | Enter a number, or pick one at random with **New exercise** | The same number gives everyone the same problem |
 | **Use this plant** | Makes the system of the exercise the plant of the simulator | Press it after checking | The answer can be checked on the other plots |
 
