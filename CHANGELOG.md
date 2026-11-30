@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.6 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual): four exercises on physical models in chapter 10, each with a screenshot with numbered marks: 10.6 angle control of a DC motor (a type 1 plant, the derivative kick and PI-D, the moment of inertia), 10.7 stabilizing a magnetic levitation (P control cannot, the derivative filter against the unstable pole, the unavoidable overshoot), 10.8 stabilizing an inverted pendulum (a push held off by PD and PID, a shorter pendulum is harder), 10.9 level control of two water tanks (cancelling the slow pole with the PI zero, and redesigning when a tank is larger). The table of the course plan and the table of what to look up point to them.
+- Development: a unit test checks the numbers of exercises 6 to 9 against the simulator (tests/manual.test.ts).
+
 ## v1.122.5 (2026-11-30)
 - User manual as Markdown and PDF (docs/manual): each section of chapter 17 (feature reference) starts with a screenshot with numbered marks (the header with a task loaded, the card of saving and loading, the opened menus, the pole-zero map panel), and the rows of its table carry the same numbers ①②…, so that each feature can be found on the screen.
 - Development: a screenshot of the manual can take a margin around its target (pad, for a menu opened over the page) and rest the pointer on an element first (hover).

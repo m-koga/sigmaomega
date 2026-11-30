@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.122.5">
+<meta name="version" content="1.122.6">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3316,6 +3316,18 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.122.6',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): four exercises on physical models in chapter 10, each with a screenshot with numbered marks: 10.6 angle control of a DC motor (a type 1 plant, the derivative kick and PI-D, the moment of inertia), 10.7 stabilizing a magnetic levitation (P control cannot, the derivative filter against the unstable pole, the unavoidable overshoot), 10.8 stabilizing an inverted pendulum (a push held off by PD and PID, a shorter pendulum is harder), 10.9 level control of two water tanks (cancelling the slow pole with the PI zero, and redesigning when a tank is larger). The table of the course plan and the table of what to look up point to them.',
+      'Development: a unit test checks the numbers of exercises 6 to 9 against the simulator (tests/manual.test.ts).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：10 章に物理モデルの演習を 4 つ加えた（それぞれ番号付きのスクリーンショット付き）。10.6 直流モータの角度制御（1 型の制御対象、微分キックと微分先行型 PI-D、慣性モーメントの影響）、10.7 磁気浮上の安定化（P 制御では安定にできないこと、不安定な極と微分フィルタ、避けられない行き過ぎ）、10.8 倒立振子の安定化（押されたときの PD と PID、短い振子ほど難しいこと）、10.9 2 つの水槽の液位制御（PI の零点で遅い極を打ち消す設計と、水槽を大きくしたときの設計し直し）。授業の流れの表と、やりたいことから機能を探す表からも参照する。',
+      '開発：演習 6〜9 の数値をシミュレーターの計算と比べる単体テストを加えた（tests/manual.test.ts）。',
+    ],
+  },
   {
     v: '1.122.5',
     d: '2026-11-30',

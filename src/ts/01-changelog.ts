@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.6',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): four exercises on physical models in chapter 10, each with a screenshot with numbered marks: 10.6 angle control of a DC motor (a type 1 plant, the derivative kick and PI-D, the moment of inertia), 10.7 stabilizing a magnetic levitation (P control cannot, the derivative filter against the unstable pole, the unavoidable overshoot), 10.8 stabilizing an inverted pendulum (a push held off by PD and PID, a shorter pendulum is harder), 10.9 level control of two water tanks (cancelling the slow pole with the PI zero, and redesigning when a tank is larger). The table of the course plan and the table of what to look up point to them.',
+      'Development: a unit test checks the numbers of exercises 6 to 9 against the simulator (tests/manual.test.ts).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：10 章に物理モデルの演習を 4 つ加えた（それぞれ番号付きのスクリーンショット付き）。10.6 直流モータの角度制御（1 型の制御対象、微分キックと微分先行型 PI-D、慣性モーメントの影響）、10.7 磁気浮上の安定化（P 制御では安定にできないこと、不安定な極と微分フィルタ、避けられない行き過ぎ）、10.8 倒立振子の安定化（押されたときの PD と PID、短い振子ほど難しいこと）、10.9 2 つの水槽の液位制御（PI の零点で遅い極を打ち消す設計と、水槽を大きくしたときの設計し直し）。授業の流れの表と、やりたいことから機能を探す表からも参照する。',
+      '開発：演習 6〜9 の数値をシミュレーターの計算と比べる単体テストを加えた（tests/manual.test.ts）。',
+    ],
+  },
+  {
     v: '1.122.5',
     d: '2026-11-30',
     en: [

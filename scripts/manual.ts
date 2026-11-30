@@ -760,6 +760,63 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#viewList .vb-ddhead >> nth=1', side: 'right', len: 14 },
     ],
   },
+  // exercise 6: PD control of the angle of the DC motor; derivative on the output only (blue) against the held PD (grey)
+  {
+    name: 'ex6-motor',
+    code: `S.plant = 'motorA'; S.mode = 'PD'; S.Kp = 5; S.Kd = 2; S.Tsim = 5; S.spec.show = true; S.spec.ts = { on: true, v: 2 };
+      emit('settingsReplaced'); shownPanels = new Set(['time']); panelsChanged(); update();
+      document.getElementById('hold').click(); S.dOnMeas = true; emit('settingsReplaced'); update();
+      document.getElementById('itab-metrics').click();`,
+    target: '#panel-time',
+    marks: [
+      { sel: '#cvY', at: [0.153, 0.113], side: 'right', len: 50 },
+      { sel: '#cvY', at: [0.248, 0.273], side: 'bottom', len: 50 },
+      { sel: '#cvU', at: [0.07, 0.08], side: 'right', len: 50 },
+      { sel: '#metrics .m >> nth=5', side: 'left', len: 14 },
+    ],
+  },
+  // exercise 7: magnetic levitation with P control: the root locus stays on the axes
+  {
+    name: 'ex7-maglev',
+    code: `S.plant = 'maglev'; S.mode = 'P'; S.Kp = 60; S.R = 0.001; S.Tsim = 0.5; emit('settingsReplaced');
+      shownPanels = new Set(['pz']); panelsChanged(); update(); document.getElementById('itab-pzrange').click();`,
+    target: '#panel-pz',
+    marks: [
+      { sel: '#cvPZ', at: [0.576, 0.46], side: 'top', len: 40 },
+      { sel: '#cvPZ', at: [0.521, 0.405], side: 'left', len: 50 },
+      { sel: '#pzRange', side: 'right', len: 10 },
+    ],
+  },
+  // exercise 8: the inverted pendulum pushed at t = 1 s: PID (blue) against the held PD (grey)
+  {
+    name: 'ex8-pendulum',
+    code: `S.plant = 'pendulum'; S.mode = 'PD'; S.Kp = 30; S.Kd = 4; S.R = 0; S.dOn = true; S.d = 0.5; S.td = 1;
+      S.Tsim = 5; emit('settingsReplaced'); shownPanels = new Set(['time']); panelsChanged(); update();
+      document.getElementById('hold').click(); S.mode = 'PID'; S.Ki = 30; emit('settingsReplaced'); update();
+      document.getElementById('itab-metrics').click();`,
+    target: '#panel-time',
+    marks: [
+      { sel: '#cvY', at: [0.248, 0.48], side: 'left', len: 40 },
+      { sel: '#cvY', at: [0.7, 0.07], side: 'bottom', len: 50 },
+      { sel: '#cvY', at: [0.475, 0.66], side: 'right', len: 50 },
+      { sel: '#cvU', at: [0.79, 0.42], side: 'bottom', len: 30 },
+      { sel: '#metrics .m >> nth=7', side: 'left', len: 14 },
+    ],
+  },
+  // exercise 9: the two tanks with a larger tank 2: PI redesigned (blue) against the first PI (grey)
+  {
+    name: 'ex9-tanks',
+    code: `S.plant = 'tanks'; S.tankA2 = 4; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.5; S.spec.show = true; S.Tsim = 30;
+      emit('settingsReplaced'); shownPanels = new Set(['time']); panelsChanged(); update();
+      document.getElementById('hold').click(); S.Kp = 2; S.Ki = 0.5; emit('settingsReplaced'); update();
+      document.getElementById('itab-metrics').click();`,
+    target: '#panel-time',
+    marks: [
+      { sel: '#cvY', at: [0.32, 0.113], side: 'right', len: 40 },
+      { sel: '#cvY', at: [0.141, 0.38], side: 'right', len: 50 },
+      { sel: '#metrics .m >> nth=1', side: 'left', len: 14 },
+    ],
+  },
   {
     name: 'ref-plot',
     code: `S.plant = 'third'; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['pz']); panelsChanged();

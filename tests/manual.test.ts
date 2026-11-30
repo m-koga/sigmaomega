@@ -125,6 +125,68 @@ test('the numbers of exercise 5 (non-minimum-phase plant) are what the simulator
     for (const v of ['33°', '58°', '86°', '109.5°', '1.414']) assert.ok(md[l].includes(v), v);
 });
 
+test('the numbers of exercises 6 to 9 (physical models) are what the simulator computes', () => {
+  const a = appIn('en');
+  const run = (set: Record<string, unknown>) => {
+    a.defaults();
+    Object.assign(a.S, set);
+    const fr = a.freqResp(a.S),
+      sim = a.simulate(a.S);
+    return { fr, m: a.stepMetrics(sim, a.S), d: a.distMetrics(sim, a.S), cl: a.computePZ(a.S).cl };
+  };
+  const near = (v: number | null | undefined, w: number, tol: number, what: string) =>
+    assert.ok(v !== null && v !== undefined && Math.abs(v - w) < tol, `${what}: ${v}`);
+  // exercise 6: the DC motor (angle); [J, ω_gc, phase margin, overshoot, settling time] as in Table 10.3
+  const motor = { plant: 'motorA', mode: 'PD', Kp: 5, Kd: 2, Tsim: 10 };
+  const pd = run(motor);
+  near(pd.m?.os, 14.6, 0.5, 'PD overshoot');
+  near(pd.fr.pm, 54.2, 0.3, 'PD phase margin');
+  for (const [J, wgc, pm, os, ts] of [
+    [0.05, 9.8, 44, 0, 2.0],
+    [0.1, 5.7, 54, 0, 1.75],
+    [0.2, 3.3, 52, 4.2, 2.0],
+    [0.5, 1.8, 40, 25, 5.1],
+  ]) {
+    const r = run({ ...motor, dOnMeas: true, motJ: J });
+    near(r.fr.wgc, wgc, 0.05, `ωgc J = ${J}`);
+    near(r.fr.pm, pm, 0.5, `PM J = ${J}`);
+    near(r.m?.os, os, 0.5, `overshoot J = ${J}`);
+    near(r.m?.ts, ts, 0.06, `settling time J = ${J}`);
+  }
+  // exercise 7: the magnetic levitation; [N, phase margin] as in Table 10.4, and the offset of the PD
+  const mag = { plant: 'maglev', mode: 'PD', Kp: 180, Kd: 3.6, R: 0.001, Tsim: 0.5 };
+  for (const [N, pm] of [
+    [20, 4.9],
+    [100, 28.9],
+    [200, 41.6],
+    [500, 50.6],
+  ])
+    near(run({ ...mag, N }).fr.pm, pm, 0.1, `PM N = ${N}`);
+  near(run({ ...mag, N: 500 }).m?.sse, -0.000385, 0.00001, 'offset of the PD');
+  near(run({ ...mag, N: 500, mode: 'PID', Ki: 1000 }).m?.ts, 0.34, 0.01, 'settling time of the PID');
+  // exercise 8: the inverted pendulum pushed at t = 1 s; [l, phase margin] as in Table 10.5
+  const pend = { plant: 'pendulum', mode: 'PD', Kp: 30, Kd: 4, R: 0, dOn: true, d: 0.5, td: 1, Tsim: 5 };
+  for (const [l, pm] of [
+    [0.5, 34.7],
+    [0.25, 32.8],
+    [0.1, 24.3],
+    [0.05, 18.0],
+    [0.02, 11.7],
+  ])
+    near(run({ ...pend, pendL: l }).fr.pm, pm, 0.1, `PM l = ${l}`);
+  near(run(pend).d?.dev, 0.026, 0.0005, 'tilt of the PD');
+  near(run({ ...pend, mode: 'PID', Ki: 30 }).d?.rec, 1.42, 0.01, 'recovery of the PID');
+  // exercise 9: the tanks; the PI that cancels the slow pole, before and after A2 = 4 m² and redesigned
+  const tank = { plant: 'tanks', mode: 'PI', Kp: 1, Ki: 0.5, Tsim: 30 };
+  near(run(tank).m?.os, 4.4, 0.1, 'overshoot of the PI');
+  near(run(tank).fr.pm, 65.5, 0.1, 'PM of the PI');
+  near(run({ ...tank, tankA2: 4 }).m?.os, 17.2, 0.1, 'overshoot with A2 = 4');
+  near(run({ ...tank, tankA2: 4, Kp: 2 }).m?.ts, 8.44, 0.02, 'settling time redesigned');
+  for (const l of MANUAL_LANGS)
+    for (const v of ['14.35', '0.54', '−3.4 ± 62.1', '1.38', '−6.38 ± 8.08', '23.2', '1/(2*s*(*s* + 1))'])
+      assert.ok(md[l].includes(v), `${l}: ${v}`);
+});
+
 test('the explanatory figures are up to date and every one is used in both manuals', () => {
   for (const name of Object.keys(MANUAL_FIGURES))
     for (const l of MANUAL_LANGS) {
