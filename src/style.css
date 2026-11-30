@@ -550,6 +550,10 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .sine-row .sine-lim{color:var(--muted);font-size:11px}
 /* the tab "Frequency and time response" under the Bode plot (90-freq-time-tab.ts) */
 .cv-ft{width:100%;height:220px;display:block}
+.cv-gp-mag{width:100%;height:140px;display:block}
+.gp-info{font-size:12px}
+.gp-info p{margin:4px 0}
+.gp-list{margin:2px 0 4px;padding-left:20px}
 .ft-table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}
 .ft-table th,.ft-table td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right}
 .ft-table th:first-child,.ft-table td:first-child{text-align:left}

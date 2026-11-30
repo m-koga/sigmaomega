@@ -416,6 +416,15 @@ window.MathJax = {
       <div id="ftTable"></div>
       </div>
       </div>
+      <div class="tsec tall" data-sec="gainphase">
+      <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (93-gain-phase-tab.ts) -->
+      <div class="zoomable" id="gpWrap">
+      <div class="sine-row"><span data-i18n>System</span><label><input type="radio" name="gpSys" value="P" checked> <span data-i18n>Plant P(s)</span></label><label><input type="radio" name="gpSys" value="L"> <span data-i18n>Open loop L(s)</span></label></div>
+      <canvas id="cvGPm" class="cv-gp-mag"></canvas>
+      <canvas id="cvGPp" class="cv-ft"></canvas>
+      <div id="gpInfo" class="gp-info"></div>
+      </div>
+      </div>
       <div class="tsec tall" data-sec="bodeasym">
       <div class="zoomable" id="bodeAsym"></div>
       </div>

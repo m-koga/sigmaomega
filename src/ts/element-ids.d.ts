@@ -65,6 +65,8 @@ interface ElementById {
   "cvFF2": HTMLCanvasElement;
   "cvFT": HTMLCanvasElement;
   "cvG": HTMLCanvasElement;
+  "cvGPm": HTMLCanvasElement;
+  "cvGPp": HTMLCanvasElement;
   "cvN": HTMLCanvasElement;
   "cvNi": HTMLCanvasElement;
   "cvNS": HTMLCanvasElement;
@@ -115,6 +117,8 @@ interface ElementById {
   "ftTable": HTMLDivElement;
   "ftWrap": HTMLDivElement;
   "ghostInfo": HTMLDivElement;
+  "gpInfo": HTMLDivElement;
+  "gpWrap": HTMLDivElement;
   "helpBack": HTMLDivElement;
   "helpBody": HTMLDivElement;
   "helpBtn": HTMLButtonElement;

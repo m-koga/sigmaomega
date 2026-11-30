@@ -411,3 +411,46 @@ test('frequency and time response: the curve of the second-order loop, this loop
     ),
   );
 });
+
+test('gain and phase: the minimum-phase system with the same gain, and what makes the plant or the loop differ', async ({
+  page,
+}) => {
+  await togglePanel(page, 'bode');
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'nmp' });
+    buildPlant();
+    update();
+  });
+  await page.click('[data-itab=gainphase]');
+  await expect(page.locator('#cvGPp')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => $('cvGPp').width)).toBeGreaterThan(100);
+  const info = page.locator('#gpInfo');
+  await expect(info).toContainText(
+    await page.evaluate(() =>
+      T('{0} is not minimum-phase. Its phase lags more than that of the system with the same gain:').replace(
+        '{0}',
+        'P(s)',
+      ),
+    ),
+  );
+  await expect(info.locator('li')).toHaveCount(1);
+  // the loop L(s), and a minimum-phase plant
+  await page.check('input[name=gpSys][value=L]');
+  await expect(info).toContainText('L(s)');
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'first', K: 1, T: 1, L: 0 });
+    buildPlant();
+    update();
+  });
+  await expect(info).toContainText(
+    await page.evaluate(() => T('{0} is minimum-phase: its phase is fixed by its gain.').replace('{0}', 'L(s)')),
+  );
+  await expect(info.locator('li')).toHaveCount(0);
+  // dead time
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'dead', L: 0.5 });
+    buildPlant();
+    update();
+  });
+  await expect(info.locator('li')).toHaveCount(1);
+});

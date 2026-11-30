@@ -34,6 +34,7 @@ export const COLORS = {
   nyqCrossing: '#00838f', // crossings of the Nyquist plot with the real axis to the left of −1
   asymptote: '#d81b60', // straight-line approximation of the gain of L(jω) and its break frequencies (a color apart
   // from the blue of L, which it covers away from the breaks)
+  minPhase: '#ef6c00', // the minimum-phase system with the same gain (tab "Gain and phase" under the Bode plot)
   mContour: 'rgba(110,110,120,.45)', // M contours of the Nichols chart
   approx: '#d81b60', // second-order approximation of the time response (dashed)
   // the straight lines of the factors of L(jω) that add up to its asymptotes (K/s^q, each pole or zero, dead time)
@@ -290,6 +291,7 @@ export const INFO_AREAS: Record<string, { label: string; tabs: InfoTab[] }> = {
       ['margins', 'Stability margins'],
       ['sinein', 'Sine input', 'sineWrap'],
       ['freqtime', 'Frequency and time response', 'ftWrap'],
+      ['gainphase', 'Gain and phase', 'gpWrap'],
       ['bodeasym', 'Break frequencies', 'bodeAsym'],
       ['bodenote', 'Note', 'bodeNote'],
     ],

@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.0',
+    d: '2026-11-30',
+    en: [
+      'Bode plot: the tab "Gain and phase" draws, for the plant P or the open loop L, the phase beside that of the minimum-phase system with the same gain (every zero and pole reflected into the left half-plane, no dead time) and the phase 90° × slope/(20 dB/dec) of Bode’s gain-phase relation; it lists what makes the system non-minimum-phase (right half-plane zeros and poles, dead time, a negative static gain) and the extra lag at the gain crossover, by which the phase margin is smaller.',
+      'User manual (every language), specification and README: the tab. Development: src/ts/39-min-phase.ts and 93-gain-phase-tab.ts; tests/min-phase.test.ts.',
+    ],
+    ja: [
+      'ボード線図：タブ「ゲインと位相」を追加した。制御対象 P または開ループ L の位相を、同じゲインの最小位相系（零点と極をすべて左半平面に折り返し、むだ時間を除いた系）の位相、ボードのゲインと位相の関係による位相 90° × 傾き/(20 dB/dec) と並べて描く。最小位相系でない原因（右半平面の零点と極、むだ時間、負の静的ゲイン）と、ゲイン交差周波数での余分な遅れ（位相余裕がその分小さくなる）を示す。',
+      '利用者マニュアル（全言語）・仕様書・README：このタブを説明した。開発：src/ts/39-min-phase.ts と 93-gain-phase-tab.ts、tests/min-phase.test.ts を追加。',
+    ],
+  },
+  {
     v: '1.121.4',
     d: '2026-11-30',
     en: [
