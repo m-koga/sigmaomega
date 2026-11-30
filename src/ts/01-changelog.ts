@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.3',
+    d: '2026-11-30',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): 16 screenshots carry numbered marks ①②… (a frame or an arrow to the part described), and the caption under each picture says what each number points to, so that the text can be matched with the screen.',
+      'Development: the marks are given with each screenshot of scripts/manual.ts (marks: a selector, a point in the element or a frame, the side of the number) and drawn with Pillow; npm run manual -- --shots=name,… retakes only some screenshots; tests/manual.test.ts checks that every caption explains its numbers.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：16 枚のスクリーンショットの注目箇所に番号 ①②… を描き込んだ（説明する部分を枠で囲むか、矢印で指す）。図の下の説明に各番号が何を指すかを書き、本文と画面の対応を見つけやすくした。',
+      '開発：番号は scripts/manual.ts のスクリーンショットごとに marks（セレクター、要素内の位置または枠、番号を置く側）で指定し、Pillow で描く。npm run manual -- --shots=名前,… で一部のスクリーンショットだけを撮り直せる。tests/manual.test.ts が、すべての説明が番号を説明していることを確かめる。',
+    ],
+  },
+  {
     v: '1.122.2',
     d: '2026-11-30',
     en: [

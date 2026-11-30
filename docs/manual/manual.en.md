@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.2** (2026-11-30)
+**Version 1.122.3** (2026-11-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -145,7 +145,7 @@ Figure 2.1 shows the screen as it opens: the settings panel on the left and the 
 
 ![The screen as it opens](img/overview.en.webp)
 
-**Figure 2.1** The screen as it opens: the plant card in the settings panel on the left; the block diagram, time response and transfer functions on the right.
+**Figure 2.1** The screen as it opens: the plant card in the settings panel on the left; the block diagram, time response and transfer functions on the right. Numbers: ① menu bar, ② settings panel (the chosen card), ③ block diagram, ④ time response, ⑤ transfer functions, ⑥ version (opens the change log), ⑦ language.
 
 Follow these steps to see what PID control does.
 
@@ -208,7 +208,7 @@ Choose the plant in **System setup › Plant P(s)**. Appendix A lists the plants
 
 ![The card of the inverted pendulum](img/plant-card.en.webp)
 
-**Figure 4.1** The card of the physical model "Inverted pendulum on a cart (angle)": the figure, the equations and transfer function, and the sliders of the physical parameters.
+**Figure 4.1** The card of the physical model "Inverted pendulum on a cart (angle)": the figure, the equations and transfer function, and the sliders of the physical parameters. Numbers: ① choice of the plant, ② description of the model, ③ figure of the model (input u, output y), ④ transfer function from the equations, ⑤ sliders of the physical parameters.
 
 The panel of transfer functions shows *P*(*s*) both in its parameters and with their values.
 
@@ -298,7 +298,7 @@ Draws *r*, *y* and *u*, with the response metrics under the plot. Table 5.1 and 
 
 ![The time response and its metrics](img/time-metrics.en.webp)
 
-**Figure 5.2** The settings of exercise 1 (third-order lag, PID: *K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4, *K*<sub>D</sub> = 0.5). Top: output *y* and reference *r*; bottom: control input *u*. The red dashed line is the overshoot limit of 12 %, the green dotted lines the settling band. The settling time of 8.44 s gets ✓.
+**Figure 5.2** The settings of exercise 1 (third-order lag, PID: *K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4, *K*<sub>D</sub> = 0.5). Top: output *y* and reference *r*; bottom: control input *u*. The red dashed line is the overshoot limit of 12 %, the green dotted lines the settling band. The settling time of 8.44 s gets ✓. Numbers: ① output y, ② overshoot limit (specification), ③ control input u, ④ tabs under the plot, ⑤ value and check of the settling time.
 
 When the response diverges, no metrics are shown and the panel says so. The tabs under the plot:
 
@@ -347,7 +347,7 @@ The characteristic equation 1 + *L*(*s*) = 0 and its Routh table for the current
 
 ![The Routh table](img/routh.en.webp)
 
-**Figure 5.6** P control (*K*<sub>P</sub> = 2) of the third-order lag 1/(*s*+1)<sup>3</sup>. The characteristic equation is *s*<sup>3</sup> + 3*s*<sup>2</sup> + 3*s* + 3 = 0; the first column 1, 3, 2, 3 is all positive, so the loop is stable. Section 11.9 works this out by hand.
+**Figure 5.6** P control (*K*<sub>P</sub> = 2) of the third-order lag 1/(*s*+1)<sup>3</sup>. The characteristic equation is *s*<sup>3</sup> + 3*s*<sup>2</sup> + 3*s* + 3 = 0; the first column 1, 3, 2, 3 is all positive, so the loop is stable. Section 11.9 works this out by hand. Numbers: ① Routh table, ② verdict, ③ first column as expressions in k, ④ stable range of k.
 
 ### 5.6 Steady-state error
 
@@ -355,7 +355,7 @@ The type of *L*(*s*) (number of poles at the origin) and the position, velocity 
 
 ![The steady-state error panel](img/sse.en.webp)
 
-**Figure 5.7** P control (*K*<sub>P</sub> = 2) of the integrator + first-order lag 1/(*s*(*s*+1)). *L*(*s*) = 2/(*s*(*s*+1)) is of type 1 with *K*<sub>v</sub> = 2: the steady-state error is 0 for a step and 1/*K*<sub>v</sub> = 0.5 for a unit ramp.
+**Figure 5.7** P control (*K*<sub>P</sub> = 2) of the integrator + first-order lag 1/(*s*(*s*+1)). *L*(*s*) = 2/(*s*(*s*+1)) is of type 1 with *K*<sub>v</sub> = 2: the steady-state error is 0 for a step and 1/*K*<sub>v</sub> = 0.5 for a unit ramp. Numbers: ① system type, ② error constants, ③ steady-state errors to the reference, ④ steady-state error to a disturbance.
 
 ### 5.7 Bode plot
 
@@ -371,11 +371,11 @@ Gain and phase of *L*, *P*, *C*, *S*, *T*, *G*<sub>yd</sub> and *G*<sub>yr</sub>
 
 ![Asymptotes and their factors](img/bode-asym.en.webp)
 
-**Figure 5.8** The asymptotes (red dashed) and their factors for *L*(*s*) = 10/((*s*+1)(0.1*s*+1)) (entered transfer function, P control *K*<sub>P</sub> = 1). The gain is 20 dB at low frequencies and its slope changes by −20 dB/dec at the breaks 1 rad/s and 10 rad/s. The table below is the tab "Break frequencies". Section 11.9 works this out by hand.
+**Figure 5.8** The asymptotes (red dashed) and their factors for *L*(*s*) = 10/((*s*+1)(0.1*s*+1)) (entered transfer function, P control *K*<sub>P</sub> = 1). The gain is 20 dB at low frequencies and its slope changes by −20 dB/dec at the breaks 1 rad/s and 10 rad/s. The table below is the tab "Break frequencies". Section 11.9 works this out by hand. Numbers: ① asymptote of the gain, ② asymptote of the phase, ③ table of the break frequencies.
 
 ![Sine input](img/bode-sine.en.webp)
 
-**Figure 5.9** A sine at ω = 1 rad/s into PI control (*K*<sub>P</sub> = 0.5, *K*<sub>I</sub> = 0.5) of a second-order lag (ζ = 0.3). The simulated amplitude ratio 1.389 (2.85 dB) and phase shift −56.3° agree with \|*G*<sub>yr</sub>(*j*1)\| = 2.84 dB and ∠*G*<sub>yr</sub>(*j*1) = −56.3° of the Bode plot.
+**Figure 5.9** A sine at ω = 1 rad/s into PI control (*K*<sub>P</sub> = 0.5, *K*<sub>I</sub> = 0.5) of a second-order lag (ζ = 0.3). The simulated amplitude ratio 1.389 (2.85 dB) and phase shift −56.3° agree with \|*G*<sub>yr</sub>(*j*1)\| = 2.84 dB and ∠*G*<sub>yr</sub>(*j*1) = −56.3° of the Bode plot. Numbers: ① angular frequency ω, ② "Input a sine at this ω", ③ slider of ω, ④ simulation compared with the Bode plot.
 
 ![Frequency and time response](img/bode-freqtime.en.webp)
 
@@ -383,7 +383,7 @@ Gain and phase of *L*, *P*, *C*, *S*, *T*, *G*<sub>yd</sub> and *G*<sub>yr</sub>
 
 ![The Bode plot with the tab "Gain and phase"](img/bode-gainphase.en.webp)
 
-**Figure 5.11** PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5) of the non-minimum-phase plant *K*(1 − τ*s*)/((*T*<sub>1</sub>*s*+1)(*T*<sub>2</sub>*s*+1)), with the open loop *L* chosen in the tab "Gain and phase". The phase (blue) lags that of the minimum-phase system with the same gain (orange) by the lag of the right half-plane zero.
+**Figure 5.11** PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5) of the non-minimum-phase plant *K*(1 − τ*s*)/((*T*<sub>1</sub>*s*+1)(*T*<sub>2</sub>*s*+1)), with the open loop *L* chosen in the tab "Gain and phase". The phase (blue) lags that of the minimum-phase system with the same gain (orange) by the lag of the right half-plane zero. Numbers: ① choice of the system (P(s) or L(s)), ② gain (the same for both), ③ phase of L(s), ④ phase of the minimum-phase system with the same gain, ⑤ causes and the extra lag.
 
 The frequency range is set automatically from the poles, zeros, dead time and simulation time. Type values in **Frequency range** under the plot to set it by hand; **auto** returns to the automatic range, as does a change of the poles, zeros, dead time or simulation time. The stability margins always use the automatic range.
 
@@ -398,7 +398,7 @@ The frequency range is set automatically from the poles, zeros, dead time and si
 
 ![The Nyquist plot and the criterion](img/nyq-crit.en.webp)
 
-**Figure 5.12** PI control (*K*<sub>P</sub> = 3, *K*<sub>I</sub> = 1) of the unstable plant *K*/(*Ts* − 1): *P* = 1 and *N* = −1 (once counterclockwise), so *Z* = 0 and the closed loop is stable.
+**Figure 5.12** PI control (*K*<sub>P</sub> = 3, *K*<sub>I</sub> = 1) of the unstable plant *K*/(*Ts* − 1): *P* = 1 and *N* = −1 (once counterclockwise), so *Z* = 0 and the closed loop is stable. Numbers: ① the point −1, ② table of the criterion (P, N, Z and how N is counted).
 
 ![Contour mapping](img/nyq-map.en.webp)
 
@@ -423,7 +423,7 @@ The closed-loop poles (●), the poles and zeros of the plant and controller, th
 
 ![The construction rules of the root locus](img/pz-rules.en.webp)
 
-**Figure 5.15** Root locus of P control of the third-order lag with its construction rules: asymptotes (60°, 180°, −60°, center −1), imaginary-axis crossings (*s* = ±*j*1.732, *k* = 4) and departure angles.
+**Figure 5.15** Root locus of P control of the third-order lag with its construction rules: asymptotes (60°, 180°, −60°, center −1), imaginary-axis crossings (*s* = ±*j*1.732, *k* = 4) and departure angles. Numbers: ① asymptote, ② imaginary-axis crossing, ③ table of the construction rules.
 
 ![The parameter root locus](img/pz-param.en.webp)
 
@@ -486,7 +486,7 @@ The step-response, CHR and IMC rules use a first-order lag + dead time model $Ke
 
 ![The auto-tuning card](img/tune-card.en.webp)
 
-**Figure 7.1** The card with the PID of CHR (set-point, 0% overshoot) for the plant of exercise 1 (third-order lag): the model *K* = 1, *T* = 3.695, *L* = 0.8055 from the step response, and the gains *K*<sub>P</sub> = 2.752, *K*<sub>I</sub> = 0.7449, *K*<sub>D</sub> = 1.108 by the formulas of Table 7.1.
+**Figure 7.1** The card with the PID of CHR (set-point, 0% overshoot) for the plant of exercise 1 (third-order lag): the model *K* = 1, *T* = 3.695, *L* = 0.8055 from the step response, and the gains *K*<sub>P</sub> = 2.752, *K*<sub>I</sub> = 0.7449, *K*<sub>D</sub> = 1.108 by the formulas of Table 7.1. Numbers: ① tuning rule, ② controller type, ③ model and gains, ④ Apply to the controller.
 
 > **Key point**: tuning rules are rules of thumb for a model that approximates the plant by a first-order lag + dead time. When the approximation is rough, the response may not be what the rule aims at (this is why the three rules of section 10.1 give such different results). Use the result of a rule as a starting point and adjust it against the specifications.
 
@@ -511,7 +511,7 @@ The gain there is 1/√α times (−10 log<sub>10</sub>α dB), so choosing as th
 
 ![The card of lead compensator design](img/comp-card.en.webp)
 
-**Figure 7.2** The card designing a lead compensator for the integrator + first-order lag 1/(*s*(*s*+1)) with PM\* = 50°, *K*<sub>c</sub> = 10 and θ = 5°. It adds 37.04° to the uncompensated phase margin of 17.96° (crossover 3.084 rad/s), giving a phase margin of 49.77° at the crossover 4.425 rad/s.
+**Figure 7.2** The card designing a lead compensator for the integrator + first-order lag 1/(*s*(*s*+1)) with PM\* = 50°, *K*<sub>c</sub> = 10 and θ = 5°. It adds 37.04° to the uncompensated phase margin of 17.96° (crossover 3.084 rad/s), giving a phase margin of 49.77° at the crossover 4.425 rad/s. Numbers: ① kind of compensator, ② steps of the design, ③ Apply to the controller.
 
 
 **Lead compensator (root locus)** takes the damping ratio ζ and natural frequency ω<sub>n</sub> of the dominant poles $s_d=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}$ to place. The card follows the root-locus method: the phase φ the compensator must add at *s*<sub>d</sub> from the angle condition, the zero and pole by the bisector method, and the gain from the magnitude condition. It then shows the compensated closed-loop poles and warns when *s*<sub>d</sub> is not dominant.
@@ -558,7 +558,7 @@ The menu **Exercises** opens three cards for students to work on their own. Each
 
 ![Estimation exercise (step response)](img/ex-step.en.webp)
 
-**Figure 8.1** The card of the estimation exercise "Step response". Read *K*, *T* and *L* off the plot and enter them.
+**Figure 8.1** The card of the estimation exercise "Step response". Read *K*, *T* and *L* off the plot and enter them. Numbers: ① exercise number, ② step response of the hidden plant, ③ estimates entered, ④ Check.
 
 > **How to estimate** (step response): *K* is the final value (the response to a unit step settles at *K*), *L* the time when the response starts to move, and *T* the time when it reaches 63.2 % of the final value minus *L*. On a Bode plot, read *K* from the low-frequency gain 20 log<sub>10</sub>*K*, and *T* from the frequency 1/*T* where the gain is 3 dB down (and the phase −45°).
 
@@ -587,7 +587,7 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
-**Figure 8.2** The self-check exercise "Block diagram reduction" (exercise number 3).
+**Figure 8.2** The self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① exercise number, ② block diagram, ③ numerator and denominator entered, ④ Check, ⑤ Show the steps.
 
 ### 8.3 Design tasks
 
@@ -600,7 +600,7 @@ The card **Design tasks** makes a plant and specifications from the **Exercise n
 
 ![The design task card](img/task-card.en.webp)
 
-**Figure 8.3** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01.
+**Figure 8.3** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01. Numbers: ① exercise number, ② plant and specifications, ③ Set up the task, ④ Grade, ⑤ Show an example design.
 
 
 ## 9. Saving and sharing
@@ -620,7 +620,7 @@ The card **File › Save and load** saves all settings as a **scenario** with a 
 
 ![The card of saving and loading](img/scen-card.en.webp)
 
-**Figure 9.1** The card "Save and load". Enter a name and a task or note at the top to save; load a practice scenario from **Examples** below.
+**Figure 9.1** The card "Save and load". Enter a name and a task or note at the top to save; load a practice scenario from **Examples** below. Numbers: ① name, ② Save in this browser, ③ Copy link, ④ Save to a file, ⑤ lists of saved scenarios and examples.
 
 
 The list **Examples** has scenarios for practice (chapter 10). Loading one shows its task above the plots.

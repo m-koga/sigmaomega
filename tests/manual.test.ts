@@ -165,3 +165,15 @@ test('the numbers of the examples solved by hand (section 11.9) and of the figur
     for (const v of ['51.8°', '0.786', '59.3°', '7.82', '3.05', '32.6°', '9.5 dB', '−1 < *K* < 8'])
       assert.ok(md[l].includes(v), `${l}: ${v}`);
 });
+
+test('the caption of every screenshot with numbered marks explains each number, in both manuals', () => {
+  const circled = '①②③④⑤⑥⑦⑧⑨';
+  for (const s of MANUAL_SHOTS.filter(s => s.marks))
+    for (const l of MANUAL_LANGS) {
+      const lines = md[l].split('\n'),
+        i = lines.findIndex(x => x.includes(`](img/${s.name}.${l}.webp)`)),
+        caption = lines.slice(i + 1).find(x => x.trim())!;
+      const used = [...caption].filter(c => circled.includes(c));
+      assert.deepEqual(used, [...circled.slice(0, s.marks!.length)], `${l}: ${s.name}`);
+    }
+});

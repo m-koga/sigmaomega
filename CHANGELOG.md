@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.3 (2026-11-30)
+- User manual as Markdown and PDF (docs/manual): 16 screenshots carry numbered marks ①②… (a frame or an arrow to the part described), and the caption under each picture says what each number points to, so that the text can be matched with the screen.
+- Development: the marks are given with each screenshot of scripts/manual.ts (marks: a selector, a point in the element or a frame, the side of the number) and drawn with Pillow; npm run manual -- --shots=name,… retakes only some screenshots; tests/manual.test.ts checks that every caption explains its numbers.
+
 ## v1.122.2 (2026-11-30)
 - User manual as Markdown and PDF (docs/manual): 19 more screenshots (the tabs of the time response, asymptotes, sine input, frequency and time response, Routh table, steady-state errors, loop transfer functions, Nichols chart, contour mapping, parameter root locus, sweep, and the cards of tuning, compensator design, feedforward, estimation, design tasks and saving), 9 explanatory figures drawn from their formulas (the feedback loop, the response metrics, damping ratio, poles and responses, margins on the Bode and Nyquist plots, asymptotes of a first-order lag, Bode's gain-phase relation, error to a ramp), key points for students, tables of poles and responses, ζ against overshoot and phase margin, and Bode plots of the factors, the maximum phase of a lead compensator, how to estimate a plant, and a section of examples solved by hand and checked in the simulator with common mistakes.
 - Development: scripts/manual-figures.ts draws the figures as SVG in Japanese and English; the PDF carries the screenshots as JPEG; tests/manual.test.ts also checks the figures and the numbers of the worked examples.

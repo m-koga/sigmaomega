@@ -339,18 +339,108 @@ interface ManualShot {
   target?: string;
   width?: number;
   height?: number;
+  /** numbered marks ①②… drawn on the picture, in their order (the manual explains them under the figure) */
+  marks?: Mark[];
+}
+/** A numbered mark: the element it points to (a Playwright selector, the first visible match); a point in it as
+ *  fractions of its width and height (an arrow to that point), or none (a frame around the element and an arrow to the
+ *  middle of its side); the side of the point or frame where the number goes (default left); the length of the arrow
+ *  (in pixels of the page, default 34) */
+interface Mark {
+  sel: string;
+  at?: [number, number];
+  side?: 'left' | 'right' | 'top' | 'bottom';
+  len?: number;
+}
+// Draws the marks on a screenshot (Python with Pillow): argv = picture in, picture out, marks as JSON in its pixels
+const DRAW_MARKS = `import sys, json
+from PIL import Image, ImageDraw, ImageFont
+im = Image.open(sys.argv[1]).convert('RGB')
+marks = json.loads(sys.argv[3])
+d = ImageDraw.Draw(im)
+W, H = im.size
+r = max(22, round(W / 64))
+red = (211, 47, 47)
+try:
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', round(r * 1.25))
+except OSError:
+    font = ImageFont.load_default(size=round(r * 1.25))
+# frames first, so that no arrow or number is hidden under one
+for m in marks:
+    if m['box']:
+        x, y, w, h = m['x'], m['y'], m['w'], m['h']
+        d.rounded_rectangle([x - 4, y - 4, x + w + 4, y + h + 4], radius=8, outline=red, width=max(4, r // 5))
+for m in marks:
+    ax, ay = m['ax'], m['ay']
+    dx, dy = {'left': (-1, 0), 'right': (1, 0), 'top': (0, -1), 'bottom': (0, 1)}[m['side']]
+    cx = min(max(ax + dx * m['len'], r + 4), W - r - 4)
+    cy = min(max(ay + dy * m['len'], r + 4), H - r - 4)
+    vx, vy = ax - cx, ay - cy
+    n = (vx * vx + vy * vy) ** 0.5
+    if n > r + 6:
+        ux, uy = vx / n, vy / n
+        hl = r * 0.8
+        bx, by = ax - ux * hl, ay - uy * hl
+        d.line([cx + ux * r, cy + uy * r, bx, by], fill=red, width=max(5, r // 4))
+        px, py = -uy, ux
+        d.polygon([(ax, ay), (bx + px * hl * 0.55, by + py * hl * 0.55), (bx - px * hl * 0.55, by - py * hl * 0.55)], fill=red)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=red, outline=(255, 255, 255), width=max(3, r // 7))
+    d.text((cx, cy), str(m['n']), fill=(255, 255, 255), font=font, anchor='mm')
+im.save(sys.argv[2])`;
+/** The places of the marks in the screenshot of the element at box (scale: pixels of the picture per pixel of the page) */
+async function markPlaces(
+  page: import('@playwright/test').Page,
+  s: ManualShot,
+  box: { x: number; y: number },
+  scale: number,
+) {
+  const out = [];
+  for (const [i, m] of (s.marks ?? []).entries()) {
+    const b = await page.locator(m.sel).first().boundingBox();
+    if (!b) throw new Error(`${s.name}: mark ${i + 1} (${m.sel}) not found`);
+    const x = (b.x - box.x) * scale,
+      y = (b.y - box.y) * scale,
+      w = b.width * scale,
+      h = b.height * scale,
+      side = m.side ?? 'left';
+    const edge = { left: [0, 0.5], right: [1, 0.5], top: [0.5, 0], bottom: [0.5, 1] }[side];
+    const [fx, fy] = m.at ?? edge;
+    out.push({ n: i + 1, x, y, w, h, box: !m.at, side, ax: x + w * fx, ay: y + h * fy, len: (m.len ?? 34) * scale });
+  }
+  return out;
 }
 // exercise 1 of the manual: the third-order plant with PID control and the specifications shown
 const EX1 = `S.plant = 'third'; S.mode = 'PID'; S.Kp = 1; S.Ki = 0.4; S.Kd = 0.5; S.spec.show = true;
   S.spec.os = { on: true, v: 12 }; S.spec.ts = { on: true, v: 10 }; emit('settingsReplaced');`;
 export const MANUAL_SHOTS: ManualShot[] = [
   // the whole screen as it opens
-  { name: 'overview', code: '', width: 1400, height: 860 },
+  {
+    name: 'overview',
+    code: '',
+    width: 1400,
+    height: 860,
+    marks: [
+      { sel: '#menubar', at: [0.25, 0.5], side: 'bottom', len: 40 },
+      { sel: '.side .card:visible', side: 'right' },
+      { sel: '#panel-diag', at: [0.3, 0.5], side: 'left', len: 20 },
+      { sel: '#panel-time', at: [0.01, 0.03], side: 'left', len: 14 },
+      { sel: '#panel-tf', at: [0.01, 0.07], side: 'left', len: 14 },
+      { sel: '#verBtn', side: 'left' },
+      { sel: '#langSel', side: 'left' },
+    ],
+  },
   // a physical model in the plant card
   {
     name: 'plant-card',
     code: `S.plant = 'pendulum'; emit('settingsReplaced'); setSideCard('plant'); update();`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '#plant', side: 'right', len: 16 },
+      { sel: '.plant-model', side: 'right', len: 16 },
+      { sel: '.plant-fig', side: 'right', len: 16 },
+      { sel: '.plant-tf', side: 'right', len: 16 },
+      { sel: '#plant-params input[type=range] >> nth=0', side: 'right', len: 16 },
+    ],
   },
   // the Bode plot with the tab "Gain and phase" for the non-minimum-phase model
   {
@@ -359,6 +449,13 @@ export const MANUAL_SHOTS: ManualShot[] = [
       panelsChanged(); update(); document.getElementById('itab-gainphase').click();
       document.querySelector('input[name=gpSys][value=L]').click();`,
     target: '#panel-bode',
+    marks: [
+      { sel: '#gpWrap .sine-row', side: 'right', len: 20 },
+      { sel: '#cvGPm', at: [0.7, 0.45], side: 'top', len: 30 },
+      { sel: '#cvGPp', at: [0.5, 0.52], side: 'bottom', len: 60 },
+      { sel: '#cvGPp', at: [0.62, 0.3], side: 'top', len: 40 },
+      { sel: '#gpInfo', side: 'left', len: 10 },
+    ],
   },
   // the root locus with its construction rules
   {
@@ -367,6 +464,11 @@ export const MANUAL_SHOTS: ManualShot[] = [
       const c = document.getElementById('pzRules'); c.checked = true; c.dispatchEvent(new Event('change')); update();
       document.getElementById('itab-pzrules').click();`,
     target: '#panel-pz',
+    marks: [
+      { sel: '#cvPZ', at: [0.6, 0.2], side: 'left', len: 60 },
+      { sel: '#cvPZ', at: [0.62, 0.38], side: 'right', len: 60 },
+      { sel: '#pzRulesBox', side: 'left', len: 10 },
+    ],
   },
   // the Nyquist plot with the criterion
   {
@@ -374,12 +476,23 @@ export const MANUAL_SHOTS: ManualShot[] = [
     code: `S.plant = 'unstable'; S.mode = 'PI'; S.Kp = 3; S.Ki = 1; emit('settingsReplaced'); shownPanels = new Set(['nyq']);
       panelsChanged(); update(); document.getElementById('itab-nyqcrit').click();`,
     target: '#panel-nyq',
+    marks: [
+      { sel: '#cvN', at: [0.52, 0.5], side: 'top', len: 60 },
+      { sel: '#nyqCrit', side: 'right', len: 14 },
+    ],
   },
   // exercise 1 (third-order plant, PID) with the specifications: the metrics, the second-order approximation, modes
   {
     name: 'time-metrics',
     code: `${EX1} shownPanels = new Set(['time']); panelsChanged(); update(); document.getElementById('itab-metrics').click();`,
     target: '#panel-time',
+    marks: [
+      { sel: '#cvY', at: [0.3, 0.33], side: 'right', len: 60 },
+      { sel: '#cvY', at: [0.62, 0.09], side: 'bottom', len: 50 },
+      { sel: '#cvU', at: [0.09, 0.2], side: 'right', len: 60 },
+      { sel: '#tinfo .ptabs', side: 'right', len: 20 },
+      { sel: '#metrics', at: [0.85, 0.25], side: 'bottom', len: 20 },
+    ],
   },
   {
     name: 'time-so2',
@@ -399,6 +512,11 @@ export const MANUAL_SHOTS: ManualShot[] = [
       panelsChanged(); for (const id of ['bodeA', 'bodeAc']) { const c = document.getElementById(id); c.checked = true;
       c.dispatchEvent(new Event('change')); } update(); document.getElementById('itab-bodeasym').click();`,
     target: '#panel-bode',
+    marks: [
+      { sel: '#cvG', at: [0.62, 0.3], side: 'bottom', len: 50 },
+      { sel: '#cvPh', at: [0.6, 0.45], side: 'bottom', len: 50 },
+      { sel: '#bodeAsym', side: 'left', len: 10 },
+    ],
   },
   // a sine at ω = 1 into the feedback loop of a second-order plant
   {
@@ -408,6 +526,12 @@ export const MANUAL_SHOTS: ManualShot[] = [
       const w = document.getElementById('sineW'); w.value = '1'; w.dispatchEvent(new Event('change'));
       document.getElementById('sineUse').click();`,
     target: '#panel-bode',
+    marks: [
+      { sel: '#sineW', side: 'bottom', len: 30 },
+      { sel: '#sineUse', side: 'bottom', len: 30 },
+      { sel: '#sineSl', side: 'bottom', len: 20 },
+      { sel: '#bodeSine', side: 'right', len: 14 },
+    ],
   },
   // the standard second-order loop 1/(s(s + 1)) with P control: frequency and time response
   {
@@ -419,14 +543,26 @@ export const MANUAL_SHOTS: ManualShot[] = [
   // the Routh table, the steady-state errors and the loop transfer functions
   {
     name: 'routh',
-    code: `S.plant = 'third'; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['routh']); panelsChanged(); update();`,
+    code: `S.plant = 'third'; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['routh']); panelsChanged(); update(); for (const e of [document.getElementById('panel-routh'), document.getElementById('routhBox')]) { e.style.height = 'auto'; e.style.maxHeight = 'none'; e.style.overflow = 'visible'; }`,
     target: '#panel-routh',
+    marks: [
+      { sel: '#routhBox table.pzt >> nth=0', side: 'left', len: 10 },
+      { sel: '#routhBox p.verdict >> nth=0', side: 'left', len: 10 },
+      { sel: '#routhBox table.pzt >> nth=1', side: 'left', len: 10 },
+      { sel: '#routhBox p.verdict >> nth=1', side: 'left', len: 10 },
+    ],
   },
   {
     name: 'sse',
     code: `S.plant = 'integ'; S.K = 1; S.T = 1; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['sse']);
-      panelsChanged(); update();`,
+      panelsChanged(); update(); for (const e of [document.getElementById('panel-sse'), document.getElementById('sseBox')]) { e.style.height = 'auto'; e.style.maxHeight = 'none'; e.style.overflow = 'visible'; }`,
     target: '#panel-sse',
+    marks: [
+      { sel: '#sseBox p >> nth=0', side: 'left', len: 10 },
+      { sel: '#sseBox table.pzt >> nth=0', side: 'left', len: 10 },
+      { sel: '#sseBox table.pzt >> nth=1', side: 'left', len: 10 },
+      { sel: '#sseBox table.pzt >> nth=2', side: 'left', len: 10 },
+    ],
   },
   {
     name: 'loop-tf',
@@ -467,12 +603,23 @@ export const MANUAL_SHOTS: ManualShot[] = [
     name: 'tune-card',
     code: `${EX1} S.tune = { method: 'chr-sp0', type: 'PID', lam: null }; emit('settingsReplaced'); setSideCard('tune'); update();`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '.side .card:visible', at: [0.95, 0.22], side: 'right', len: 16 },
+      { sel: '.side .card:visible', at: [0.95, 0.37], side: 'right', len: 16 },
+      { sel: '.side .card:visible', at: [0.95, 0.58], side: 'right', len: 16 },
+      { sel: '#ctrl-tune button >> nth=0', side: 'right', len: 16 },
+    ],
   },
   {
     name: 'comp-card',
     code: `S.plant = 'integ'; S.K = 1; S.T = 1; S.comp = { method: 'lead', pm: 50, kc: 10, theta: 5, wc: null, zeta: 0.5, wn: 2 };
       emit('settingsReplaced'); setSideCard('comp'); update();`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '#comp-card select >> nth=0', side: 'right', len: 16 },
+      { sel: '#comp-card ol', side: 'right', len: 16 },
+      { sel: '#comp-card button >> nth=0', side: 'right', len: 16 },
+    ],
   },
   {
     name: 'ff-card',
@@ -485,26 +632,53 @@ export const MANUAL_SHOTS: ManualShot[] = [
     name: 'ex-step',
     code: `S.ex = { n: 5, kind: 'step' }; setSideCard('ex'); update(); emit('cardShown', 'ex');`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '#exN', side: 'right', len: 16 },
+      { sel: '#cvEx', side: 'right', len: 16 },
+      { sel: '#exK', side: 'right', len: 16 },
+      { sel: '#exCheck', side: 'bottom', len: 20 },
+    ],
   },
   {
     name: 'task-card',
     code: `S.task = { n: 2, kind: 'time' }; setSideCard('task'); update(); emit('cardShown', 'task');`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '#dtN', side: 'right', len: 16 },
+      { sel: '#dtTask', side: 'right', len: 16 },
+      { sel: '#dtStart', side: 'bottom', len: 20 },
+      { sel: '#dtGrade', side: 'bottom', len: 20 },
+      { sel: '#dtExample', side: 'bottom', len: 20 },
+    ],
   },
   // the card of saving and loading
   {
     name: 'scen-card',
     code: `setSideCard('scen'); update(); emit('cardShown', 'scen');`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '#sc-name', side: 'right', len: 16 },
+      { sel: '#sc-save', side: 'left', len: 10 },
+      { sel: '#sc-link', side: 'right', len: 16 },
+      { sel: '#sc-export', side: 'bottom', len: 16 },
+      { sel: '#sc-list', side: 'right', len: 16 },
+    ],
   },
   // the block diagram exercise
   {
     name: 'quiz-blocks',
     code: `S.quiz.kind = 'blocks'; S.quiz.n = 3; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
     target: '.side .card:visible',
+    marks: [
+      { sel: '#qzN', side: 'right', len: 16 },
+      { sel: '#qzDiag', side: 'right', len: 16 },
+      { sel: '#qzInputs', side: 'right', len: 16 },
+      { sel: '#qzCheck', side: 'bottom', len: 20 },
+      { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
+    ],
   },
 ];
-async function takeShots() {
+async function takeShots(only?: string[]) {
   const { chromium } = await import('@playwright/test');
   const chrome =
     process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
@@ -513,7 +687,7 @@ async function takeShots() {
   const out = path.join(MANUAL_DIR, 'img');
   fs.mkdirSync(out, { recursive: true });
   for (const l of MANUAL_LANGS)
-    for (const s of MANUAL_SHOTS) {
+    for (const s of MANUAL_SHOTS.filter(s => !only || only.includes(s.name))) {
       const page = await browser.newPage({
         viewport: { width: s.width ?? 1400, height: s.height ?? 1800 },
         deviceScaleFactor: 2,
@@ -533,11 +707,15 @@ async function takeShots() {
       await page.waitForTimeout(400);
       const png = path.join(os.tmpdir(), `${s.name}.${l}.png`),
         file = path.join(out, `${s.name}.${l}.webp`);
+      let box = { x: 0, y: 0 };
       if (s.target) {
         const loc = page.locator(s.target).first();
         await loc.scrollIntoViewIfNeeded();
+        box = (await loc.boundingBox())!;
         await loc.screenshot({ path: png, animations: 'disabled' });
       } else await page.screenshot({ path: png, animations: 'disabled' });
+      if (s.marks)
+        execFileSync('python3', ['-c', DRAW_MARKS, png, png, JSON.stringify(await markPlaces(page, s, box, 2))]);
       // at most 1600 pixels wide, as WebP
       execFileSync('python3', [
         '-c',
@@ -559,7 +737,11 @@ im.save(sys.argv[2], 'WEBP', quality=82, method=6)`,
 if (process.argv[1] === import.meta.filename) {
   const check = process.argv.includes('--check');
   let stale = false;
-  if (process.argv.includes('--shots')) await takeShots();
+  const only = process.argv
+    .find(a => a.startsWith('--shots='))
+    ?.slice(8)
+    .split(',');
+  if (process.argv.includes('--shots') || only) await takeShots(only);
   // the explanatory figures (docs/manual/fig)
   const figDir = path.join(MANUAL_DIR, 'fig');
   fs.mkdirSync(figDir, { recursive: true });

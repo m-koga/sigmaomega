@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.122.2">
+<meta name="version" content="1.122.3">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3316,6 +3316,18 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.122.3',
+    d: '2026-11-30',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): 16 screenshots carry numbered marks ①②… (a frame or an arrow to the part described), and the caption under each picture says what each number points to, so that the text can be matched with the screen.',
+      'Development: the marks are given with each screenshot of scripts/manual.ts (marks: a selector, a point in the element or a frame, the side of the number) and drawn with Pillow; npm run manual -- --shots=name,… retakes only some screenshots; tests/manual.test.ts checks that every caption explains its numbers.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：16 枚のスクリーンショットの注目箇所に番号 ①②… を描き込んだ（説明する部分を枠で囲むか、矢印で指す）。図の下の説明に各番号が何を指すかを書き、本文と画面の対応を見つけやすくした。',
+      '開発：番号は scripts/manual.ts のスクリーンショットごとに marks（セレクター、要素内の位置または枠、番号を置く側）で指定し、Pillow で描く。npm run manual -- --shots=名前,… で一部のスクリーンショットだけを撮り直せる。tests/manual.test.ts が、すべての説明が番号を説明していることを確かめる。',
+    ],
+  },
   {
     v: '1.122.2',
     d: '2026-11-30',
