@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.4 (2026-11-30)
+- User manual as Markdown and PDF (docs/manual): a new chapter 17, "Feature reference", describes every feature in tables of the same form (what it does, how to use it, what to look at), by place: the screen and header, each menu (File, Plots to show, System setup, Analysis & design, Exercises, View settings) and the operations, display items and tabs of the plot panels; a last table finds a feature from what you want to do.
+
 ## v1.122.3 (2026-11-30)
 - User manual as Markdown and PDF (docs/manual): 16 screenshots carry numbered marks ①②… (a frame or an arrow to the part described), and the caption under each picture says what each number points to, so that the text can be matched with the screen.
 - Development: the marks are given with each screenshot of scripts/manual.ts (marks: a selector, a point in the element or a frame, the side of the number) and drawn with Pillow; npm run manual -- --shots=name,… retakes only some screenshots; tests/manual.test.ts checks that every caption explains its numbers.

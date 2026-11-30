@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.3** (2026-11-30)
+**Version 1.122.4** (2026-11-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -86,6 +86,16 @@ English | [日本語](manual.ja.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmeg
 - [14. Numerical accuracy](#14-numerical-accuracy)
 - [15. Speed](#15-speed)
 - [16. Troubleshooting](#16-troubleshooting)
+- [17. Feature reference](#17-feature-reference)
+  - [17.1 The screen and the header](#171-the-screen-and-the-header)
+  - [17.2 Menu "File"](#172-menu-file)
+  - [17.3 Menu "Plots to show"](#173-menu-plots-to-show)
+  - [17.4 Menu "System setup"](#174-menu-system-setup)
+  - [17.5 Menu "Analysis & design"](#175-menu-analysis--design)
+  - [17.6 Menu "Exercises"](#176-menu-exercises)
+  - [17.7 Menu "View settings"](#177-menu-view-settings)
+  - [17.8 Working in the plot panels](#178-working-in-the-plot-panels)
+  - [17.9 Finding a feature from what you want to do](#179-finding-a-feature-from-what-you-want-to-do)
 - [Appendix A. Plants](#appendix-a-plants)
 - [Appendix B. Reference signals](#appendix-b-reference-signals)
 - [Appendix C. Design specifications](#appendix-c-design-specifications)
@@ -126,6 +136,7 @@ $$
 | Use it in class (teachers) | Chapters 9 and 12 |
 | Know how accurate and fast it is | Chapters 14 and 15 |
 | Fix something that does not work | Chapter 16 |
+| See every feature in one list, or find a feature from what you want to do | Chapter 17 |
 
 Terms: a **panel** is the frame of one plot or table, a **card** is a group of inputs in the settings panel, a **tab** switches what the area under a panel shows, and a **scenario** is all the settings saved under a name.
 
@@ -1073,6 +1084,174 @@ Use **File › Compare & reset › Reset the layout**; the settings stay.
 
 **Going back to the first settings**  
 Use **File › Compare & reset › Reset to defaults**; saved scenarios are kept.
+
+## 17. Feature reference
+
+This chapter describes every feature of the simulator, by menu and place on the screen, in tables of the same form. The columns are:
+
+- **Feature**: the name on the screen (in bold) and where it is.
+- **What it does**: what the feature is for.
+- **How to use it**: the steps.
+- **What to look at**: what to check when using it, and the point for learning, with the section that explains it in detail.
+
+To find a feature from what you want to do, use the table of section 17.9.
+
+### 17.1 The screen and the header
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Language** (top right) | Chooses the language of the screen among 10 | Choose in the menu at the top right; the choice is remembered | Also handy for checking a term in Japanese (Appendix D) |
+| **Version** (top right) | Opens the change log | Press the version number | New features and fixes |
+| **Help** (right end of the menu bar) | Opens the user manual in the app | Press it: a dialog with contents opens; <span class="kbd">Esc</span> closes it | A short form of this manual, with the steps of the four exercises |
+| **Settings** panel (left) | Shows the chosen card | **≪** folds it, **≫** opens it, **⇔** widens it to half the window; drag its right edge to resize | The menu of the card is underlined in red |
+| **Task banner** (above the plots) | Shows the name and the task or note of a loaded scenario | Appears when a scenario is loaded; **×** closes it | The conditions of a task handed out in class |
+| **Narrow screens** (phones) | Puts the panels in one column | Switch with **Setup** and **Plots** in the bar at the bottom | Settings and plots in turn on a tall screen |
+| **Install as an app** | Opens the simulator from the home screen or desktop | On the GitHub Pages site, the browser's "Add to Home Screen" or "Install" | Even installed, the page is opened from the internet; offline, open a downloaded `index.html` (section 1.3) |
+| **Keyboard** | Works without a mouse | Menus with <span class="kbd">↑</span> <span class="kbd">↓</span> and <span class="kbd">Enter</span>, handles with the arrow keys, <span class="kbd">Esc</span> closes | Every menu, handle and button |
+
+**Table 17.1** Features of the screen and the header
+
+### 17.2 Menu "File"
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Save and load › Name, Task or note** | Gives a scenario a name and a text shown when it is loaded | Type them, then press a save button | The task or note appears above the plots (17.1) |
+| **Save in this browser** | Saves the current settings in this browser as a scenario | Press it: the scenario joins the list below; **Load** or delete it there | Not carried over to another browser or device |
+| **Copy as text** / **Load from text** | Passes the settings as text | Paste the copied text into a message; the receiver pastes it into the box and presses **Load from text** | Handy for short settings (section 9.2) |
+| **Copy link** | Makes a link that opens the page with the settings | Press it and share the link | The settings are after `#` in the address and are not sent to the server |
+| **Save to a file** / **Load from a file** | Keeps or hands out scenarios as a .json file | Hand out the saved file; load it with **Load from a file** | Several scenarios can go in one file |
+| **Save the layout too** / **Apply the layout saved in a scenario** | Puts the shown plots and their arrangement into the scenario | Check before saving; choose whether to apply it when loading | To hand out the same screen in class |
+| **Examples** list | Loads the four practice scenarios | Press **Load** | Used in the steps of chapter 10 |
+| **Compare & reset › Hold current response** | Keeps the current response as a gray line (up to 4) | Press it, then change a setting | Before and after on the same plot (section 7.6) |
+| **Clear held** | Removes the held lines | Press it | |
+| **Reset to defaults** | Returns all settings to the first ones | Press it | Saved scenarios are kept |
+| **Reset the layout** | Returns the arrangement and sizes of the plots to the first ones | Press it | The settings stay |
+
+**Table 17.2** Features of the menu "File"
+
+### 17.3 Menu "Plots to show"
+
+Shows or hides the panels; several can be chosen in turn, and **All** shows every panel of the list.
+
+| Panel | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Block diagram** | Shows the structure of the current loop | Switch between **Feedback system** and **Plant alone** at the top right | Saturation, disturbance and noise are drawn only when used (section 5.1) |
+| **Time response** (output and reference, control input) | Shows *y*, *r*, *u* over time with the response metrics | The tabs below switch between metrics, second-order approximation, modes, simulation time and display | Overshoot and settling time (section 5.2) |
+| **Transfer functions P(s), C(s)** | Shows the formulas of the plant and the controller | **MATLAB** and **Python** copy them as code | Both in the parameters and with their values |
+| **Loop transfer functions** | Shows the formulas of *L*, *S*, *T*, *G*<sub>yr</sub>, *G*<sub>yd</sub> | Choose with the buttons of the panel | The denominator is the characteristic polynomial (section 5.3) |
+| **Poles and zeros** | Shows a table of the poles and zeros of the chosen transfer function | Choose with the buttons of the panel | Right half-plane poles in red |
+| **Routh–Hurwitz test** | Shows the Routh table and the stable range of *k* | Shown from the bottom of the menu **Analysis & design** | The sign changes of the first column (section 5.5) |
+| **Steady-state error** | Shows the system type, error constants and steady-state errors | Shown from the bottom of the menu **Analysis & design** | Valid only for a stable closed loop (section 5.6) |
+| **Bode plot** | Shows the gain, the phase and the stability margins | The tabs below switch between curves, margins, sine input and more | Phase and gain margins (section 5.7) |
+| **Nyquist plot** | Shows *L*(*j*ω) against −1 | The tabs below switch between the criterion and the contour mapping | *Z* = *N* + *P* (section 5.8) |
+| **Nichols chart** | Shows gain against phase with the M contours | Zoom near −180° and 0 dB | The resonant peak *M*<sub>t</sub> (section 5.9) |
+| **Pole-zero map** | Shows the closed-loop poles and the root locus | The tabs below switch between display items, stability, locus rules and more | Whether the poles are in the left half-plane (section 5.10) |
+
+**Table 17.3** The panels
+
+### 17.4 Menu "System setup"
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Plant P(s)** › basic systems | Chooses a first-order lag, second-order system, third-order lag, first-order lag + dead time, integrator + first-order lag or unstable first-order | Choose in the menu; change the parameters with the sliders | Formulas and ranges in Appendix A |
+| **Plant P(s)** › **Physical models** | Chooses the mass–spring–damper, RLC circuit, DC motors, water tanks, inverted pendulum, magnetic levitation or non-minimum phase | Choose from the group at the bottom of the menu; change the physical quantities | The figure, equations and transfer function in the card (Figure 4.1) |
+| **Enter transfer function** | Enters any numerator and denominator | Write them as `(s+1)^2` or `[1 3 2]`; a dead time can be added | Poles, zeros and stability are shown as you type (section 4.2) |
+| **Controller C(s)** › P, PI, PD, PID | Chooses a PID-type controller and its gains | Sliders or the boxes (<span class="kbd">Enter</span> also accepts values outside the range) | The derivative has a filter coefficient *N* (Table 4.2) |
+| **Controller C(s)** › lead, lag, lead-lag compensators | Chooses a compensator and its *K*<sub>c</sub>, *T*, α, β | The card of section 7.3 can also set them with **Apply to the controller** | How a compensator adds phase (section 7.3) |
+| **Controller C(s)** › Enter transfer function | Makes the controller any transfer function | Enter the numerator and denominator; it can be converted from the current PID settings | It only needs to be proper |
+| **PI-D** | Makes the D term act on the output *y* only | Check it (for PID-type controllers) | A step of the reference no longer kicks the control input |
+| **2-DOF PID** | Changes only the response to the reference with the weights *b*, *c* | Check it and change *b*, *c* | Stability margins and disturbance response do not change (section 10.3) |
+| **Reference, disturbance & noise** › reference | Chooses a step, ramp, parabola, trapezoid, pulse, square wave, sine or impulse | Choose the kind and set its size, start time, period and so on | Formulas in Appendix B |
+| **Add step disturbance** | Adds a step disturbance *d* at the plant input from a given time | Check it and set its size and time | Largest deviation and recovery time (Table 5.1) |
+| Measurement noise | Adds white noise of standard deviation σ<sub>n</sub> to the measured output | Set σ<sub>n</sub> above 0 | The same settings give the same noise every time |
+| **Actuator saturation** | Limits the control input to \|*u*\| ≤ *u*<sub>max</sub> | Check **Enable saturation** and change *u*<sub>max</sub> | *u* levels off even with a large gain |
+| **Anti-windup** | Stops the integrator while saturated | Compare the response with and without it | With saturation, an integrator that winds up overshoots far |
+
+**Table 17.4** Features of the menu "System setup"
+
+### 17.5 Menu "Analysis & design"
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Design specifications** | Checks specifications on overshoot, settling time, rise time, steady-state error, phase margin, gain margin, peak sensitivity and damping ratio | Check the ones to use and enter their values; **Show the specifications on the plots** draws their lines and regions | Time-domain specifications are checked for step and trapezoid references only; the region on the pole-zero map uses second-order approximations (Appendix C) |
+| **Auto-tuning (tuning rules)** | Finds PID gains with a tuning rule | Choose the rule and the controller type, then **Apply to the controller** | Different rules give very different responses (Table 7.1, section 10.1) |
+| **Lead and lag compensator design** | Designs a compensator by the frequency response or the root locus | Enter the target phase margin, gain and allowance (or ζ and ω<sub>n</sub>), read the steps, then **Apply to the controller** | Whether the final phase margin reaches the target (section 7.3) |
+| **Feedforward and cascade control** | Compares a changed structure with feedback alone | Choose the **Structure** and change its parameters | Largest deviation, recovery time and IAE in the table (section 7.4) |
+| **Parameter sweep** | Overlays the results for up to 8 values of one parameter | Check it and choose the parameter and values; **Values around the current setting** fills them in; press a row of the table to use that value | Overlaid on the time response, the Bode and Nyquist plots of *L* and the closed-loop poles (section 7.5) |
+| **Routh–Hurwitz test** (panel) | Finds the stability and the stable range of *k* with the Routh table | Shown with the item at the bottom of the menu | Example 1 of section 11.9 |
+| **Steady-state error** (panel) | Finds the system type and the steady-state errors | Shown with the item at the bottom of the menu | Example 2 of section 11.9 |
+
+**Table 17.5** Features of the menu "Analysis & design"
+
+### 17.6 Menu "Exercises"
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Estimation exercise** › step response, Bode plot | Estimates the parameters of a hidden plant read off a plot | Choose the **Exercise number**, enter the estimates and press **Check** | ✓ within 10 %; how to estimate in section 8.1 |
+| **Self-check exercises** (8 kinds) | Problems on margins, Routh tables, root loci, steady-state errors, second-order systems, Nyquist, poles and responses, block diagrams | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.1) |
+| **Design tasks** (2 kinds) | Designs a controller for the plant and specifications of a number | **Set up the task** → adjust the controller → **Grade** | **Show an example design** gives a reference design (section 8.3) |
+| **Exercise number**, **New exercise** | Fixes the problem by a number | Enter a number, or pick one at random with **New exercise** | The same number gives everyone the same problem |
+| **Use this plant** | Makes the system of the exercise the plant of the simulator | Press it after checking | The answer can be checked on the other plots |
+
+**Table 17.6** Features of the menu "Exercises"
+
+### 17.7 Menu "View settings"
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| **Plot arrangement** › one column, two columns, one row | The block diagram across the top, the other panels below | Just choose it | One column or one row reads well on a projector |
+| **Plot arrangement** › Free (drag ⠿) | Arranges the panels freely in up to 4 columns | Drag a panel's **⠿** or its title | Put the plots to compare side by side |
+| **Plot arrangement** › Rows (drag ⠿) | 1 to 3 panels side by side in each row | Drag **⠿** to another row | The panels of a row have the same height |
+| **Metrics display** › Cards, Table | Shows the response metrics as cards or a table | Just choose it | A table suits many metrics at a glance |
+
+**Table 17.7** Features of the menu "View settings"
+
+### 17.8 Working in the plot panels
+
+The operations common to all plots, and the display items and tabs of each panel.
+
+| Feature | What it does | How to use it | What to look at |
+|---|---|---|---|
+| Zoom and move | Looks closely at part of a plot | Wheel (<span class="kbd">Shift</span>: horizontal, <span class="kbd">Alt</span>: vertical only), drag to move, double-click to **Fit** | The buttons **＋**, **−**, **Fit** and **PNG** appear on hovering |
+| Reading values | Reads the value of a curve | Hover over the curve | Used to read plots in the exercises |
+| **Save data (CSV)**, **PNG** | Saves data and pictures | Press the buttons in the panel's title | Copied to the clipboard where files cannot be saved |
+| **MATLAB**, **Python** | Copies the transfer functions as code | Press the buttons of the transfer-function panels | For reports and other tools (section 6.3) |
+| **⠿**, **×**, bottom edge | Moves, hides or resizes a panel | Drag, **×**, drag the bottom edge (double-click: original height) | The last panel cannot be hidden |
+| Tab **Display** of the time response | Overlays the response of the plant alone to *r*(*t*) | Check it | The effect of feedback (against the open loop) |
+| Tabs **Second-order approximation**, **Modes** | Draws the approximate response or the term of each pole | Check the box in the tab | Figures 5.3 and 5.4 |
+| Tab **Curves** of the Bode plot | Draws *L*, *P*, *C*, *S*, *T*, *G*<sub>yd</sub>, *G*<sub>yr</sub>; overlays **L asymptotes** and **Factors of the asymptotes** | Choose with the buttons and boxes | Figure 5.8 |
+| **Frequency range** of the Bode plot | Sets the range of the frequency axis by hand | Enter the values; **auto** returns | The margins always use the automatic range |
+| Tab **Options** of the Nyquist plot | Draws the 1/Ms circle and the crossings of the real axis left of −1 | Check them | The ▲ and ▼ of the crossings add up to *N* |
+| Tab **Display** of the pole-zero map | Chooses plant and controller poles and zeros, closed-loop poles, root locus, construction rules, ζ and ω<sub>n</sub> grid; **Parameter** chooses the parameter of the locus | Boxes and the menu | Figures 5.15 and 5.16 |
+| Tabs of the pole-zero map (Stability, Gain ranges, Locus rules, Pole list, Note, How to use) | Shows the stability, the stable range of *k*, the values of the rules and the list of poles | Choose the tab | Clicking the root locus applies that *k* to the controller |
+| Dragging poles and zeros | Moves the poles and zeros of the plant | Drag × or ○ on the pole-zero map | How the place of a pole changes the response (section 4.6) |
+
+**Table 17.8** Working in the plot panels
+
+### 17.9 Finding a feature from what you want to do
+
+| You want to | Use | See |
+|---|---|---|
+| See how the response changes with a gain | Move its slider; to compare several values at once, **Parameter sweep** | Chapter 2, section 7.5 |
+| Compare before and after a change | **Hold current response** | Section 7.6 |
+| Know whether the closed loop is stable | **Pole-zero map**, **Routh–Hurwitz test**, **Nyquist plot** | Sections 5.5, 5.8, 5.10 |
+| Know how far the gain can go | Tab **Gain ranges** of the pole-zero map, the range of *k* of the Routh table | Sections 5.10, 11.9 |
+| Check the specifications | **Design specifications** and **Show the specifications on the plots** | Section 7.1 |
+| Choose PID gains | A starting point from **Auto-tuning**, then fine tuning with the **sweep** | Sections 7.2, 10.1 |
+| Reach a target phase margin | **Lead and lag compensator design** | Section 7.3 |
+| Check a Bode plot drawn by hand | **L asymptotes**, **Factors of the asymptotes**, tab **Break frequencies** | Sections 5.7, 11.9 |
+| Check a root locus drawn by hand | **Construction rules of the root locus** and the tab **Locus rules** | Sections 5.10, 11.7 |
+| Get a feel for the frequency response | Tab **Sine input** of the Bode plot | Section 5.7 |
+| Relate the phase margin to the overshoot | Tab **Frequency and time response** | Section 5.7, Table 11.2 |
+| See the effect of a disturbance | **Add step disturbance**, *G*<sub>yd</sub>, **Feedforward and cascade control** | Sections 4.4, 7.4 |
+| Reduce only the overshoot to the reference | Weights *b*, *c* of the **2-DOF PID** | Section 10.3 |
+| Work with an unstable plant | **Unstable first-order**, **inverted pendulum**, **magnetic levitation** | Section 10.4 |
+| Know why a loop cannot be made faster | **Non-minimum phase**, tab **Gain and phase** | Sections 10.5, 11.8 |
+| Check your understanding | **Self-check exercises**, **Estimation exercise** | Chapter 8 |
+| Hand out or hand in settings | **Copy link**, **Save to a file** | Chapter 9 |
+| Use plots in a report | **PNG**, **Save data (CSV)**, **MATLAB**, **Python** | Section 6.3 |
+
+**Table 17.9** Finding a feature from what you want to do
 
 ## Appendix A. Plants
 

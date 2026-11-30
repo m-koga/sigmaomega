@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.4',
+    d: '2026-11-30',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): a new chapter 17, "Feature reference", describes every feature in tables of the same form (what it does, how to use it, what to look at), by place: the screen and header, each menu (File, Plots to show, System setup, Analysis & design, Exercises, View settings) and the operations, display items and tabs of the plot panels; a last table finds a feature from what you want to do.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：17 章「機能リファレンス」を加えた。画面全体とヘッダー、各メニュー（ファイル、表示する図、系の設定、解析・設計、演習、表示の設定）、図の区画の操作・表示項目・タブごとに、すべての機能を同じ形の表（できること・使い方・ここを見る）で説明する。最後の表で、やりたいことから機能を探せる。',
+    ],
+  },
+  {
     v: '1.122.3',
     d: '2026-11-30',
     en: [
