@@ -24,7 +24,8 @@
     "shots": "node scripts/help-shots.ts",
     "icon": "node scripts/icon-png.ts",
     "pages": "node scripts/pages.ts",
-    "i18n": "node scripts/i18n.ts"
+    "i18n": "node scripts/i18n.ts",
+    "manual": "node scripts/manual.ts"
   },
   "engines": {
     "node": ">=22.18"

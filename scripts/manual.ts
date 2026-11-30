@@ -1,0 +1,424 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// The user manual as Markdown and PDF, in Japanese and English: docs/manual/manual.<lang>.md (written by hand) and
+// docs/manual/SigmaOmega-manual.<lang>.pdf (made from it). The Markdown has generated blocks
+//   <!-- BEGIN:name --> … <!-- END:name -->
+// that this script fills from the built page: the version, the table of contents, and the appendices of the plants,
+// the reference signals and the design specifications. Math is TeX between $ … $ (inline) or $$ … $$ (own lines),
+// as GitHub shows it; the PDF typesets it with MathJax.
+//   npm run manual                 fill the blocks and write the PDFs (Chrome)
+//   npm run manual -- --shots      take the screenshots of docs/manual/img first (needs Python 3 with Pillow)
+//   node scripts/manual.ts --check exit 1 when a block is out of date (tests/manual.test.ts does the same)
+// Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fresh } from '../tests/harness.ts';
+
+const ROOT = path.join(import.meta.dirname, '..');
+export const MANUAL_DIR = path.join(ROOT, 'docs', 'manual');
+export const MANUAL_LANGS = ['ja', 'en'] as const;
+type MLang = (typeof MANUAL_LANGS)[number];
+export const manualPath = (l: MLang) => path.join(MANUAL_DIR, `manual.${l}.md`);
+const pdfPath = (l: MLang) => path.join(MANUAL_DIR, `SigmaOmega-manual.${l}.pdf`);
+
+/* ---------------- Generated blocks ---------------- */
+
+/** The anchor of a heading, as GitHub makes it: lower case, punctuation removed, spaces to hyphens */
+export const slug = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, '')
+    .replace(/\$[^$]*\$/g, m => m.slice(1, -1))
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M} _-]/gu, '')
+    .replace(/ /g, '-');
+// \( … \) of the dictionary to $ … $
+const texInline = (s: string) => s.replace(/\\\((.*?)\\\)/g, (_, m) => `$${m}$`);
+const num = (v: number) => String(+v.toPrecision(6));
+type App = ReturnType<typeof fresh>;
+const WORDS = {
+  ja: {
+    version: (v: string, d: string) => `**版 ${v}**（${d}）`,
+    name: '名前',
+    tf: '伝達関数',
+    params: 'パラメータ（既定値、スライダーの範囲）',
+    physical: '物理モデル',
+    custom: '分子と分母を入力する（10 次まで、厳密にプロパー）。むだ時間 $L$ も加えられる',
+    signal: '式',
+    spec: '仕様',
+    def: '既定値',
+    onAtFirst: '最初から使う',
+    yes: '○',
+    no: '',
+  },
+  en: {
+    version: (v: string, d: string) => `**Version ${v}** (${d})`,
+    name: 'Name',
+    tf: 'Transfer function',
+    params: 'Parameters (default, range of the slider)',
+    physical: 'physical model',
+    custom: 'numerator and denominator entered (up to degree 10, strictly proper), with a dead time $L$',
+    signal: 'Signal',
+    spec: 'Specification',
+    def: 'Default',
+    onAtFirst: 'On at first',
+    yes: '✓',
+    no: '',
+  },
+};
+function paramText(a: App, k: string, l: MLang): string {
+  const d = a.ALL_PARAMS[k as keyof typeof a.ALL_PARAMS] as ParamDef | undefined;
+  if (!d) return k;
+  const label = texInline(a.T(d.label));
+  return l === 'ja'
+    ? `${label}：${num(d.val)}（${num(d.min)}〜${num(d.max)}）`
+    : `${label}: ${num(d.val)} (${num(d.min)}–${num(d.max)})`;
+}
+function plantsBlock(a: App, l: MLang): string {
+  const w = WORDS[l];
+  const rows = Object.values(a.PLANTS).map(p => {
+    const tf = p.tex ? `$${p.tex}$` : w.custom;
+    const name = a.T(p.name) + (p.model ? ` (${w.physical})` : '');
+    return `| ${name} | ${tf} | ${p.p.map(k => paramText(a, k, l)).join('<br>')} |`;
+  });
+  return [`| ${w.name} | ${w.tf} | ${w.params} |`, '|---|---|---|', ...rows].join('\n');
+}
+function refsBlock(a: App, l: MLang): string {
+  const w = WORDS[l];
+  const rows = Object.values(a.REF_TYPES).map(
+    r => `| ${a.T(r.name)} | $${r.tex}$ | ${r.p.map(k => paramText(a, k, l)).join('<br>')} |`,
+  );
+  return [`| ${w.name} | ${w.signal} | ${w.params} |`, '|---|---|---|', ...rows].join('\n');
+}
+function specsBlock(a: App, l: MLang): string {
+  const w = WORDS[l];
+  const rows = Object.values(a.SPECS).map(
+    s =>
+      `| ${a.T(s.label).replace(/\|/g, '\\|')} | ${num(s.v)}${s.unit ? ' ' + s.unit : ''} | ${s.on ? w.yes : w.no} |`,
+  );
+  return [`| ${w.spec} | ${w.def} | ${w.onAtFirst} |`, '|---|---|---|', ...rows].join('\n');
+}
+function tocBlock(md: string): string {
+  return md
+    .split('\n')
+    .filter(s => /^#{2,3} /.test(s) && !/^## (目次|Contents)$/.test(s))
+    .map(s => {
+      const h3 = s.startsWith('### '),
+        t = s.replace(/^#+ /, '');
+      return h3 && !/^[A-Z0-9]+\.\d/.test(t) ? null : `${h3 ? '  ' : ''}- [${t}](#${slug(t)})`;
+    })
+    .filter(s => s !== null)
+    .join('\n');
+}
+/** The Markdown with its generated blocks filled in */
+export function fillBlocks(md: string, l: MLang, a: App): string {
+  const c = a.CHANGELOG[0];
+  const blocks: Record<string, () => string> = {
+    version: () => WORDS[l].version(c.v, c.d),
+    plants: () => plantsBlock(a, l),
+    refs: () => refsBlock(a, l),
+    specs: () => specsBlock(a, l),
+    toc: () => tocBlock(md),
+  };
+  return md.replace(/<!-- BEGIN:(\w+) -->\n[\s\S]*?<!-- END:\1 -->/g, (m, name: string) =>
+    blocks[name] ? `<!-- BEGIN:${name} -->\n${blocks[name]()}\n<!-- END:${name} -->` : m,
+  );
+}
+/** The app in a language, for the generated blocks */
+export function appIn(l: MLang): App {
+  const a = fresh();
+  a.setLang(l);
+  return a;
+}
+
+/* ---------------- Markdown to HTML (the subset the manual uses) ---------------- */
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// inline: code, math (kept for MathJax), images, links, bold, italic, \| and \*; raw HTML tags pass through
+function inline(s: string, math: string[]): string {
+  const keep: string[] = [];
+  const hold = (h: string) => `\u0000${keep.push(h) - 1}\u0000`;
+  s = s.replace(/`([^`]+)`/g, (_, c) => hold(`<code>${esc(c)}</code>`));
+  s = s.replace(/\$([^$\n]+?)\$/g, (_, m) => hold(`\\(${esc(m)}\\)`));
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => hold(`\\[${esc(math[+i])}\\]`));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => hold(`<img src="${src}" alt="${esc(alt)}">`));
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\\])\*([^*\s](?:[^*]*?[^*\s])?)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\\([|*_$\\])/g, '$1');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+}
+const cells = (line: string) =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split(/(?<!\\)\|/)
+    .map(c => c.trim());
+/** HTML of the Markdown: headings (with GitHub's anchors), paragraphs, lists (nested by indentation), tables,
+ *  block quotes, rules, code blocks, and a paragraph of only an image as a figure */
+export function mdToHtml(md: string): string {
+  const math: string[] = [];
+  md = md
+    .replace(/<!--[\s\S]*?-->\n?/g, '')
+    .replace(/^\$\$\n?([\s\S]*?)\n?\$\$$/gm, (_, m) => `\u0001${math.push(m) - 1}\u0001`);
+  const lines = md.split('\n'),
+    out: string[] = [],
+    il = (s: string) => inline(s, math);
+  let i = 0;
+  const isList = (s: string) => /^\s*([-*]|\d+\.)\s/.test(s);
+  const isBlockStart = (s: string) => /^(#{1,6} |\||> |```|---\s*$)/.test(s) || isList(s);
+  function list(indent: number): string {
+    const ordered = /^\s*\d+\./.test(lines[i]),
+      start = ordered ? parseInt(lines[i].trim(), 10) : 1;
+    let h = ordered ? `<ol${start !== 1 ? ` start="${start}"` : ''}>` : '<ul>';
+    while (i < lines.length && isList(lines[i])) {
+      const ind = lines[i].match(/^\s*/)![0].length;
+      if (ind < indent || (ind === indent && /^\s*\d+\./.test(lines[i]) !== ordered)) break;
+      if (ind > indent) {
+        h = h.replace(/<\/li>$/, '') + list(ind) + '</li>';
+        continue;
+      }
+      let text = lines[i].replace(/^\s*([-*]|\d+\.)\s+/, '');
+      i++;
+      while (i < lines.length && lines[i].trim() && !isList(lines[i]) && /^\s/.test(lines[i]))
+        text += ' ' + lines[i++].trim();
+      h += `<li>${il(text)}</li>`;
+      if (i < lines.length && !lines[i].trim() && i + 1 < lines.length && isList(lines[i + 1])) i++;
+    }
+    return h + (ordered ? '</ol>' : '</ul>');
+  }
+  while (i < lines.length) {
+    const s = lines[i];
+    if (!s.trim()) {
+      i++;
+      continue;
+    }
+    let m: RegExpMatchArray | null;
+    if ((m = s.match(/^(#{1,6}) (.*)$/))) {
+      out.push(`<h${m[1].length} id="${slug(m[2])}">${il(m[2])}</h${m[1].length}>`);
+      i++;
+    } else if (s.startsWith('```')) {
+      const code: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
+      i++;
+      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+    } else if (/^---\s*$/.test(s)) {
+      out.push('<hr>');
+      i++;
+    } else if (s.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1])) {
+      const head = cells(s);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(cells(lines[i++]));
+      out.push(
+        `<table><thead><tr>${head.map(c => `<th>${il(c)}</th>`).join('')}</tr></thead><tbody>` +
+          rows.map(r => `<tr>${r.map(c => `<td>${il(c)}</td>`).join('')}</tr>`).join('') +
+          '</tbody></table>',
+      );
+    } else if (s.startsWith('> ')) {
+      const q: string[] = [];
+      while (i < lines.length && lines[i].startsWith('>')) q.push(lines[i++].replace(/^> ?/, ''));
+      out.push(`<blockquote>${mdToHtml(q.join('\n'))}</blockquote>`);
+    } else if (isList(s)) {
+      out.push(list(s.match(/^\s*/)![0].length));
+    } else if (/^\u0001\d+\u0001$/.test(s.trim())) {
+      out.push(`<div class="math">${il(s.trim())}</div>`);
+      i++;
+    } else {
+      const p: string[] = [];
+      while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) p.push(lines[i++]);
+      const text = p.map(x => (x.endsWith('  ') ? x.trimEnd() + '<br>' : x.trim())).join(' ');
+      out.push(/^!\[[^\]]*\]\([^)]+\)$/.test(text) ? `<figure>${il(text)}</figure>` : `<p>${il(text)}</p>`);
+    }
+  }
+  return out.join('\n');
+}
+
+/* ---------------- PDF ---------------- */
+
+const CSS = `
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: 'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-size: 10pt;
+  line-height: 1.6; color: #1b1d22; }
+h1 { font-size: 22pt; margin: 30mm 0 6mm; color: #1f5fbf; }
+h2 { font-size: 15pt; border-bottom: 2px solid #1f5fbf; padding-bottom: 2pt; margin-top: 0; break-before: page; }
+h3 { font-size: 12pt; margin: 14pt 0 4pt; break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 10pt 0 2pt; break-after: avoid; }
+p, li { orphans: 2; widows: 2; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 8.8pt; break-inside: auto; }
+th, td { border: 1px solid #c9c6be; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { background: #f1f0ec; }
+tr { break-inside: avoid; }
+figure { margin: 8pt 0 2pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 120mm; border: 1px solid #e4e2dc; }
+figure + p { text-align: center; font-size: 9pt; color: #444; margin-top: 2pt; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; background: #f3f2ee; padding: 0 2pt; }
+pre { background: #f3f2ee; padding: 6pt; font-size: 8.5pt; white-space: pre-wrap; }
+blockquote { margin: 6pt 0; padding: 4pt 10pt; border-left: 4px solid #1f5fbf; background: #f4f7fc; }
+.kbd { border: 1px solid #999; border-radius: 3px; padding: 0 3pt; font-size: 8.5pt; }
+a { color: #1f5fbf; text-decoration: none; }
+.math { margin: 6pt 0; }
+mjx-container[display="true"] { margin: 4pt 0 !important; }
+#toc + ul, h2#目次 + ul { columns: 1; }
+`;
+async function writePdfs() {
+  const { chromium } = await import('@playwright/test');
+  const chrome =
+    process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
+  const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+  const mathjax = fs.readFileSync(path.join(ROOT, 'node_modules/mathjax/es5/tex-svg.js'), 'utf8');
+  for (const l of MANUAL_LANGS) {
+    const md = fs.readFileSync(manualPath(l), 'utf8'),
+      title = (md.match(/^# (.*)$/m) ?? ['', 'SigmaOmega'])[1];
+    // the page is written next to the Markdown, so that the relative paths of the pictures hold
+    const html = `<!DOCTYPE html><html lang="${l}"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<style>${CSS}</style>
+<script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']] },
+  svg: { fontCache: 'global' }, startup: { typeset: true } };</script>
+<script>${mathjax}</script></head><body>${mdToHtml(md)}</body></html>`;
+    const tmp = path.join(MANUAL_DIR, `.manual.${l}.html`);
+    fs.writeFileSync(tmp, html);
+    const page = await browser.newPage();
+    try {
+      await page.goto('file://' + tmp);
+      await page.waitForFunction(() => (window as any).MathJax?.startup?.promise);
+      await page.evaluate(() => (window as any).MathJax.startup.promise);
+      await page.evaluate(() => Promise.all([...document.images].map(im => im.decode().catch(() => {}))));
+      await page.pdf({
+        path: pdfPath(l),
+        format: 'A4',
+        printBackground: true,
+        displayHeaderFooter: true,
+        headerTemplate: '<span></span>',
+        footerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#666">${esc(title)} — <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
+        margin: { top: '16mm', bottom: '18mm', left: '16mm', right: '16mm' },
+      });
+    } finally {
+      await page.close();
+      fs.rmSync(tmp);
+    }
+    console.log(`${path.relative(ROOT, pdfPath(l))}: ${(fs.statSync(pdfPath(l)).size / 1024).toFixed(0)} KB`);
+  }
+  await browser.close();
+}
+
+/* ---------------- Screenshots ---------------- */
+
+/** A screenshot of the manual: the settings changed in the page (code run in it, with the names of the page's
+ *  script), and the element captured (none: the whole window) */
+interface ManualShot {
+  name: string;
+  code: string;
+  target?: string;
+  width?: number;
+  height?: number;
+}
+export const MANUAL_SHOTS: ManualShot[] = [
+  // the whole screen as it opens
+  { name: 'overview', code: '', width: 1400, height: 860 },
+  // a physical model in the plant card
+  {
+    name: 'plant-card',
+    code: `S.plant = 'pendulum'; emit('settingsReplaced'); setSideCard('plant'); update();`,
+    target: '.side .card:visible',
+  },
+  // the Bode plot with the tab "Gain and phase" for the non-minimum-phase model
+  {
+    name: 'bode-gainphase',
+    code: `S.plant = 'nmp'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.5; emit('settingsReplaced'); shownPanels = new Set(['bode']);
+      panelsChanged(); update(); document.getElementById('itab-gainphase').click();
+      document.querySelector('input[name=gpSys][value=L]').click();`,
+    target: '#panel-bode',
+  },
+  // the root locus with its construction rules
+  {
+    name: 'pz-rules',
+    code: `S.plant = 'third'; S.mode = 'P'; emit('settingsReplaced'); shownPanels = new Set(['pz']); panelsChanged();
+      const c = document.getElementById('pzRules'); c.checked = true; c.dispatchEvent(new Event('change')); update();
+      document.getElementById('itab-pzrules').click();`,
+    target: '#panel-pz',
+  },
+  // the Nyquist plot with the criterion
+  {
+    name: 'nyq-crit',
+    code: `S.plant = 'unstable'; S.mode = 'PI'; S.Kp = 3; S.Ki = 1; emit('settingsReplaced'); shownPanels = new Set(['nyq']);
+      panelsChanged(); update(); document.getElementById('itab-nyqcrit').click();`,
+    target: '#panel-nyq',
+  },
+  // the block diagram exercise
+  {
+    name: 'quiz-blocks',
+    code: `S.quiz.kind = 'blocks'; S.quiz.n = 3; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+  },
+];
+async function takeShots() {
+  const { chromium } = await import('@playwright/test');
+  const chrome =
+    process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
+  const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+  const mathjax = fs.readFileSync(path.join(ROOT, 'node_modules/mathjax/es5/tex-svg.js'));
+  const out = path.join(MANUAL_DIR, 'img');
+  fs.mkdirSync(out, { recursive: true });
+  for (const l of MANUAL_LANGS)
+    for (const s of MANUAL_SHOTS) {
+      const page = await browser.newPage({
+        viewport: { width: s.width ?? 1400, height: s.height ?? 1800 },
+        deviceScaleFactor: 2,
+        locale: l,
+      });
+      await page.route('**/*', r => {
+        const u = r.request().url();
+        if (u.includes('mathjax')) return r.fulfill({ body: mathjax, contentType: 'text/javascript' });
+        if (u.includes('fonts.g')) return r.fulfill({ body: '', contentType: 'text/css' });
+        return r.continue();
+      });
+      await page.goto('file://' + path.join(ROOT, 'index.html'));
+      await page.waitForFunction(() => document.querySelector('#tex-C svg'));
+      await page.evaluate(`setLang('${l}'); ${s.code}; renderTeX();`);
+      await page.waitForTimeout(600);
+      await page.evaluate(() => (window as any).MathJax?.startup?.promise);
+      await page.waitForTimeout(400);
+      const png = path.join(os.tmpdir(), `${s.name}.${l}.png`),
+        file = path.join(out, `${s.name}.${l}.webp`);
+      if (s.target) {
+        const loc = page.locator(s.target).first();
+        await loc.scrollIntoViewIfNeeded();
+        await loc.screenshot({ path: png, animations: 'disabled' });
+      } else await page.screenshot({ path: png, animations: 'disabled' });
+      // at most 1600 pixels wide, as WebP
+      execFileSync('python3', [
+        '-c',
+        `import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGB')
+w = min(im.width, 1600)
+im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+im.save(sys.argv[2], 'WEBP', quality=82, method=6)`,
+        png,
+        file,
+      ]);
+      console.log(`${path.relative(ROOT, file)}: ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
+      await page.close();
+    }
+  await browser.close();
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const check = process.argv.includes('--check');
+  let stale = false;
+  if (process.argv.includes('--shots')) await takeShots();
+  for (const l of MANUAL_LANGS) {
+    const md = fs.readFileSync(manualPath(l), 'utf8'),
+      filled = fillBlocks(md, l, appIn(l));
+    if (filled === md) continue;
+    if (check) {
+      console.error(`${path.relative(ROOT, manualPath(l))}: generated blocks out of date (npm run manual)`);
+      stale = true;
+    } else fs.writeFileSync(manualPath(l), filled);
+  }
+  if (check) process.exit(stale ? 1 : 0);
+  await writePdfs();
+}

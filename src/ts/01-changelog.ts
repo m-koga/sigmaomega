@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.1',
+    d: '2026-11-30',
+    en: [
+      'User manual as Markdown and PDF, in Japanese and English (docs/manual): the manual of the app extended with a quick start, how to read each plot and tab, tables of the controllers, tuning rules and transfer-function input, a fifth exercise (the limit of speed with a non-minimum-phase plant), the essentials of classical control with where to check them in the simulator, how to use it in class with a course plan, more troubleshooting, and appendices listing the plants, references, specifications and terms.',
+      'Development: npm run manual (scripts/manual.ts) fills the generated blocks of the Markdown (version, contents and lists from the page), takes its screenshots (--shots) and writes the PDFs with Chrome; tests/manual.test.ts checks the blocks, pictures, the two languages, the contents, the controllers and tuning rules described and the numbers of exercise 5.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアルを日本語と英語で作った（docs/manual）。アプリ内のマニュアルに、クイックスタート、図とタブごとの読み方、制御器・調整則・伝達関数の書き方の表、5 つ目の演習（非最小位相系と速さの限界）、古典制御の要点とシミュレーターで確かめる場所、授業での使い方と授業の流れの例、トラブルの対処の追加、制御対象・目標値・設計仕様・用語の一覧の付録を加えた。',
+      '開発：npm run manual（scripts/manual.ts）が Markdown の生成部分（版、目次、ページから作る一覧）を埋め、スクリーンショットを撮り（--shots）、Chrome で PDF を書き出す。tests/manual.test.ts が、生成部分、画像、2 つの言語、目次、制御器と調整則の説明、演習 5 の数値を確かめる。',
+    ],
+  },
+  {
     v: '1.122.0',
     d: '2026-11-30',
     en: [

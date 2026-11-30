@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.1 (2026-11-30)
+- User manual as Markdown and PDF, in Japanese and English (docs/manual): the manual of the app extended with a quick start, how to read each plot and tab, tables of the controllers, tuning rules and transfer-function input, a fifth exercise (the limit of speed with a non-minimum-phase plant), the essentials of classical control with where to check them in the simulator, how to use it in class with a course plan, more troubleshooting, and appendices listing the plants, references, specifications and terms.
+- Development: npm run manual (scripts/manual.ts) fills the generated blocks of the Markdown (version, contents and lists from the page), takes its screenshots (--shots) and writes the PDFs with Chrome; tests/manual.test.ts checks the blocks, pictures, the two languages, the contents, the controllers and tuning rules described and the numbers of exercise 5.
+
 ## v1.122.0 (2026-11-30)
 - Bode plot: the tab "Gain and phase" draws, for the plant P or the open loop L, the phase beside that of the minimum-phase system with the same gain (every zero and pole reflected into the left half-plane, no dead time) and the phase 90° × slope/(20 dB/dec) of Bode’s gain-phase relation; it lists what makes the system non-minimum-phase (right half-plane zeros and poles, dead time, a negative static gain) and the extra lag at the gain crossover, by which the phase margin is smaller.
 - User manual (every language), specification and README: the tab. Development: src/ts/39-min-phase.ts and 93-gain-phase-tab.ts; tests/min-phase.test.ts.

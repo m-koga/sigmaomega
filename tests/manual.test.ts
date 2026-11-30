@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// The user manual in Markdown (docs/manual/manual.<lang>.md, scripts/manual.ts): its generated blocks are up to date,
+// its pictures exist, the Japanese and English manuals have the same chapters, sections, figures and tables, every
+// controller and tuning rule is described, and the Markdown converter of the PDF handles the forms the manual uses
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { MANUAL_LANGS, MANUAL_SHOTS, appIn, fillBlocks, manualPath, mdToHtml, slug } from '../scripts/manual.ts';
+
+const md = Object.fromEntries(MANUAL_LANGS.map(l => [l, fs.readFileSync(manualPath(l), 'utf8')])) as Record<
+  (typeof MANUAL_LANGS)[number],
+  string
+>;
+const dir = path.dirname(manualPath('ja'));
+
+test('the generated blocks of the manuals are up to date (npm run manual)', () => {
+  for (const l of MANUAL_LANGS) assert.equal(fillBlocks(md[l], l, appIn(l)), md[l], l);
+});
+
+test('every picture of the manuals exists, and every screenshot of the manual is used', () => {
+  for (const l of MANUAL_LANGS) {
+    const srcs = [...md[l].matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1]);
+    for (const s of srcs) assert.ok(fs.existsSync(path.join(dir, s)), `${l}: ${s}`);
+    for (const s of MANUAL_SHOTS) assert.ok(srcs.includes(`img/${s.name}.${l}.webp`), `${l}: ${s.name}`);
+  }
+});
+
+test('the Japanese and English manuals have the same chapters, sections, figures, tables and formulas', () => {
+  const shape = (s: string) => ({
+    headings: s.match(/^#{1,4} /gm)!.join(''),
+    sections: [...s.matchAll(/^#{2,3} (\d+(?:\.\d+)?)/gm)].map(m => m[1]),
+    figures: (s.match(/^!\[/gm) ?? []).length,
+    tables: (s.match(/^\|[-|]+\|$/gm) ?? []).length,
+    display: (s.match(/^\$\$$/gm) ?? []).length,
+    lists: (s.match(/^\s*(\d+\.|-) /gm) ?? []).length,
+  });
+  assert.deepEqual(shape(md.en), shape(md.ja));
+});
+
+test('the table of contents links to every chapter and section', () => {
+  for (const l of MANUAL_LANGS) {
+    const ids = new Set([...md[l].matchAll(/^#{2,3} (.*)$/gm)].map(m => slug(m[1])));
+    const links = [...md[l].matchAll(/\]\(#([^)]+)\)/g)].map(m => m[1]);
+    assert.ok(links.length > 50);
+    for (const a of links) assert.ok(ids.has(a), `${l}: #${a}`);
+  }
+});
+
+test('every controller and tuning rule is in the manuals, by its name on the screen', () => {
+  for (const l of MANUAL_LANGS) {
+    const a = appIn(l);
+    for (const c of Object.values(a.CONTROLLERS)) assert.ok(md[l].includes(a.T(c.label)), `${l}: ${c.label}`);
+    for (const r of Object.values(a.TUNE_RULES)) assert.ok(md[l].includes(a.T(r.label)), `${l}: ${r.label}`);
+  }
+});
+
+test('the converter of the PDF: headings with anchors, lists, tables, math, figures', () => {
+  const h = mdToHtml(
+    [
+      '## 1. A *b*',
+      '',
+      '1. one $x_1$',
+      '2. two',
+      '   more',
+      '',
+      '3. three',
+      '',
+      '- a',
+      '  - b',
+      '',
+      '| x | y |',
+      '|---|---|',
+      '| a \\| b | `c` |',
+      '',
+      '$$',
+      'a_1+b_1',
+      '$$',
+      '',
+      '![cap](img/x.webp)',
+      '',
+      '**Q**  ',
+      'A',
+    ].join('\n'),
+  );
+  assert.match(h, /<h2 id="1-a-b">1\. A <em>b<\/em><\/h2>/);
+  // a list goes on over a blank line, as on GitHub; a list of the other kind starts a new one
+  assert.match(h, /<ol><li>one \\\(x_1\\\)<\/li><li>two more<\/li><li>three<\/li><\/ol>/);
+  assert.match(h, /<ul><li>a<ul><li>b<\/li><\/ul><\/li><\/ul>/);
+  assert.match(h, /<td>a \| b<\/td><td><code>c<\/code><\/td>/);
+  assert.match(h, /<div class="math">\\\[a_1\+b_1\\\]<\/div>/);
+  assert.match(h, /<figure><img src="img\/x.webp" alt="cap"><\/figure>/);
+  assert.match(h, /<p><strong>Q<\/strong><br> A<\/p>/);
+  // a numbered list after a figure goes on with its number
+  assert.match(mdToHtml('1. a\n\ntext\n\n3. b'), /<ol start="3"><li>b<\/li><\/ol>/);
+});
+
+test('the numbers of exercise 5 (non-minimum-phase plant) are what the simulator computes', () => {
+  const a = appIn('en');
+  const row = (Kp: number, Ki: number, tau: number) => {
+    a.defaults();
+    Object.assign(a.S, { plant: 'nmp', nmpTau: tau, mode: 'PI', Kp, Ki });
+    const fr = a.freqResp(a.S),
+      tf = a.gainPhaseTF('L'),
+      g = a.gainPhase(tf.num, tf.den, tf.L, fr.W)!;
+    return { pm: fr.pm!, wgc: fr.wgc!, lag: -a.extraLag(g, fr.wgc!)! };
+  };
+  // [K_P, K_I, τ, ω_gc, extra lag, phase margin] as in Table 10.2 and step 4 of the manual
+  const table: [number, number, number, number, number, number][] = [
+    [0.5, 0.3, 1, 0.3, 33, 61],
+    [1, 0.5, 1, 0.55, 58, 46],
+    [1.5, 0.75, 1, 0.93, 86, 22],
+    [1, 0.5, 0, 0.49, 0, 76],
+    [2, 1, 0, 0.91, 0, 66],
+  ];
+  for (const [Kp, Ki, tau, wgc, lag, pm] of table) {
+    const r = row(Kp, Ki, tau);
+    assert.ok(Math.abs(r.wgc - wgc) < 0.01, `ωgc ${Kp}: ${r.wgc}`);
+    assert.ok(Math.abs(r.lag - lag) < 0.6, `lag ${Kp}: ${r.lag}`);
+    assert.ok(Math.abs(r.pm - pm) < 0.6, `PM ${Kp}: ${r.pm}`);
+  }
+  for (const l of MANUAL_LANGS)
+    for (const v of ['33°', '58°', '86°', '109.5°', '1.414']) assert.ok(md[l].includes(v), v);
+});
