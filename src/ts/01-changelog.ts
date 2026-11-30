@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.8',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): exercises 5 to 9 on physical models derive the transfer function of the plant after the figure of the model: the two paths of opposite signs of the non-minimum-phase plant, the armature circuit and the rotor of the DC motor, the linearized force on the ball of the magnetic levitation, the linearized equations of the cart and the pendulum, and the mass balance of the two tanks, each with the values of the defaults.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：物理モデルの演習 5〜9 で、モデルの図の後に制御対象の伝達関数の導出を書いた。非最小位相系の逆向きの 2 つの経路、直流モータの電機子回路と回転体、磁気浮上の鉄球にはたらく力の線形化、台車と振子の運動方程式の線形化、2 つの水槽の水の収支から伝達関数を導き、既定値での値も示す。',
+    ],
+  },
+  {
     v: '1.122.7',
     d: '2026-12-01',
     en: [

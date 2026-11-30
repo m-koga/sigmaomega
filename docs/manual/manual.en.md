@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.7** (2026-12-01)
+**Version 1.122.8** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -736,6 +736,20 @@ Plant **Physical models › Non-minimum phase (inverse response)** $P(s)=K(1-\ta
 
 **Figure 10.7** The figure of the physical model "Non-minimum phase (inverse response)": after a step of the input *u*, the output *y* first moves the wrong way, then heads to its final value.
 
+**Derivation of the transfer function**: in this model the input acts on the output through two paths with opposite signs. A small, fast negative effect (gain *K*<sub>b</sub>, time constant *T*<sub>2</sub>) is subtracted from a large, slow positive one (gain *K*<sub>a</sub>, time constant *T*<sub>1</sub>):
+
+$$
+P(s)=\frac{K_a}{T_1s+1}-\frac{K_b}{T_2s+1}=\frac{(K_aT_2-K_bT_1)s+(K_a-K_b)}{(T_1s+1)(T_2s+1)}
+$$
+
+Choosing *K*<sub>a</sub> − *K*<sub>b</sub> = *K* (the final value) and *K*<sub>a</sub>*T*<sub>2</sub> − *K*<sub>b</sub>*T*<sub>1</sub> = −*K*τ gives *K*<sub>a</sub> = *K*(*T*<sub>1</sub> + τ)/(*T*<sub>1</sub> − *T*<sub>2</sub>) and *K*<sub>b</sub> = *K*(*T*<sub>2</sub> + τ)/(*T*<sub>1</sub> − *T*<sub>2</sub>), and the form
+
+$$
+P(s)=\frac{K(1-\tau s)}{(T_1s+1)(T_2s+1)}
+$$
+
+Its zero *s* = 1/τ lies in the right half-plane. By the initial value theorem, the step response starts with the slope lim<sub>*s*→∞</sub> *sP*(*s*) = −*K*τ/(*T*<sub>1</sub>*T*<sub>2</sub>) < 0: the output first moves the wrong way.
+
 1. Choose the plant, then **PI control** with *K*<sub>P</sub> = 0.5 and *K*<sub>I</sub> = 0.3. The step response first moves the wrong way (down to about −0.13) before heading to 1. The phase margin is about 61° and the settling time about 11.7 s.
 2. Add the **Bode plot** and choose **Open loop L(s)** in the tab **Gain and phase** under it. At the gain crossover ω<sub>gc</sub> ≈ 0.30 rad/s, the extra lag of the right half-plane zero is about 33° (2·arctan(0.30·τ) ≈ 33°).
 3. To make the loop faster, raise the gains keeping the ratio *K*<sub>I</sub>/*K*<sub>P</sub> (Table 10.2). The higher ω<sub>gc</sub>, the larger the extra lag, and the phase margin drops quickly. With *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 1 the loop is at the stability limit (extra lag 109.5° at ω<sub>gc</sub> = 1.414 rad/s).
@@ -759,6 +773,20 @@ Plant **Physical models › DC motor (angle)** (defaults *J* = 0.1 kg·m², *b* 
 ![The figure of the physical model](img/model-motorA.en.webp)
 
 **Figure 10.8** The figure of the physical model "DC motor (angle)": the armature circuit (voltage *u*, resistance *R*<sub>a</sub>, inductance *L*<sub>a</sub>, current *i*) drives the motor (motor constant *K*<sub>m</sub>), and the angle θ of the rotor with moment of inertia *J* and viscous friction *b* is the output *y*.
+
+**Derivation of the transfer function**: in the armature circuit, the voltage *u* equals the drops across the resistance and the inductance plus the back emf *K*<sub>m</sub>ω (Kirchhoff's voltage law). On the rotor, the motor torque *K*<sub>m</sub>*i* balances the inertia and the viscous friction (in SI units the back emf constant equals the torque constant). The angle θ is the integral of the speed ω:
+
+$$
+L_a\frac{di}{dt}+R_ai=u-K_m\omega,\qquad J\frac{d\omega}{dt}+b\omega=K_mi,\qquad \frac{d\theta}{dt}=\omega
+$$
+
+The Laplace transform with zero initial values gives (*L*<sub>a</sub>*s* + *R*<sub>a</sub>)*I*(*s*) = *U*(*s*) − *K*<sub>m</sub>Ω(*s*) and (*Js* + *b*)Ω(*s*) = *K*<sub>m</sub>*I*(*s*). Putting *I*(*s*) = (*Js* + *b*)Ω(*s*)/*K*<sub>m</sub> from the second into the first eliminates *I*, and with Θ(*s*) = Ω(*s*)/*s*:
+
+$$
+P(s)=\frac{\Theta(s)}{U(s)}=\frac{K_m}{s\{(Js+b)(L_as+R_a)+K_m^2\}}
+$$
+
+With the defaults, (0.1*s* + 0.05)(0.1*s* + 2) + 0.25 = 0.01*s*<sup>2</sup> + 0.205*s* + 0.35, and the poles are 0, −1.88 and −18.6. The pole −18.6 belongs mostly to the electrical time constant *L*<sub>a</sub>/*R*<sub>a</sub> = 0.05 s, and −1.88 to the mechanical one (including the braking by the back emf). The term *K*<sub>m</sub><sup>2</sup> in the denominator is this electrical braking: the back emf opposes the rotation.
 
 1. Choose the plant, then **P control** with *K*<sub>P</sub> = 1. The overshoot is about 14 % and the settling time about 4.7 s, both ✗. The steady-state error, however, is 0: the plant integrates (the angle is the integral of the speed), so even P control follows a step reference without error. The phase margin is about 54° and the gain margin about 23 dB.
 2. Raise *K*<sub>P</sub> to 5. The rise time drops from about 1.0 s to about 0.33 s, but the overshoot becomes about 60 % and the phase margin about 19°. From the gain margin of about 23 dB (about 14 times), the stability limit is *K*<sub>P</sub> ≈ 14.3 (the Routh–Hurwitz test gives 0.205 × 0.35/(0.01 × 0.5) = 14.35).
@@ -790,6 +818,20 @@ Plant **Physical models › Magnetic levitation (ball height)** (defaults *y*<su
 
 **Figure 10.10** The figure of the physical model "Magnetic levitation (ball height)": the change *u* of the current of the electromagnet moves the height *y* of the ball (mass *m*) from the operating point (gap *y*<sub>0</sub>).
 
+**Derivation of the transfer function**: the steel ball of mass *m* at the gap *z* below the electromagnet (positive downward) feels its weight *mg* and the attraction *k i*<sup>2</sup>/*z*<sup>2</sup>, proportional to the square of the current *i* and inversely to the square of the gap:
+
+$$
+m\frac{d^2z}{dt^2}=mg-k\frac{i^2}{z^2}
+$$
+
+At the operating point (*z* = *y*<sub>0</sub>, *i* = *i*<sub>0</sub>) the forces balance: *mg* = *k i*<sub>0</sub><sup>2</sup>/*y*<sub>0</sub><sup>2</sup>. Expanding the right-hand side to first order about it (linearizing), the partial derivatives are 2*k i*<sub>0</sub><sup>2</sup>/*y*<sub>0</sub><sup>3</sup> = 2*mg*/*y*<sub>0</sub> in *z* and −2*k i*<sub>0</sub>/*y*<sub>0</sub><sup>2</sup> = −2*mg*/*i*<sub>0</sub> in *i*. Written with the height of the ball *y* = *y*<sub>0</sub> − *z* (positive upward) and the change of the current *u* = *i* − *i*<sub>0</sub>, *m* and *k* drop out:
+
+$$
+\frac{d^2y}{dt^2}=\frac{2g}{y_0}\,y+\frac{2g}{i_0}\,u,\qquad P(s)=\frac{Y(s)}{U(s)}=\frac{2g/i_0}{s^2-2g/y_0}
+$$
+
+The positive coefficient 2*g*/*y*<sub>0</sub> of *y* (the higher the ball, the stronger the pull) causes the right half-plane pole +√(2*g*/*y*<sub>0</sub>). With the defaults, 2*g*/*i*<sub>0</sub> = 19.62 and 2*g*/*y*<sub>0</sub> = 981, and the poles are ±31.3 rad/s.
+
 1. Choose **P control** with *K*<sub>P</sub> = 40. The closed-loop poles are at ±14.0, and the ball drifts away (the response diverges). With *K*<sub>P</sub> = 60 the poles move onto the imaginary axis at ±14.0*j*, and the oscillation does not die out (Figure 10.11). The characteristic equation *s*<sup>2</sup> − 981 + 19.62*K*<sub>P</sub> = 0 has no term in *s*, so no *K*<sub>P</sub> makes the loop asymptotically stable; the tab **Gain ranges** says "none". Damping the oscillation needs feedback of the velocity (a derivative).
 
 ![The pole-zero map of exercise 7](img/ex7-maglev.en.webp)
@@ -818,6 +860,26 @@ Plant **Physical models › Inverted pendulum on a cart (angle)** (defaults *M* 
 
 **Figure 10.12** The figure of the physical model "Inverted pendulum on a cart (angle)": the force *u* pushes the cart (mass *M*), and the output *y* is the angle from upright of the pendulum with the mass *m* at the length *l* (positive against the direction of *u*).
 
+**Derivation of the transfer function**: let *x* be the position of the cart and θ the angle of the pendulum from upright (positive in the direction of *u*), with the mass *m* of the pendulum at its tip. The horizontal motion of the cart and the pendulum together, and the rotation of the pendulum about its pivot, give:
+
+$$
+(M+m)\ddot x+ml(\ddot\theta\cos\theta-\dot\theta^2\sin\theta)=u,\qquad \ddot x\cos\theta+l\ddot\theta=g\sin\theta
+$$
+
+For a small θ about upright, linearize with sin θ ≈ θ, cos θ ≈ 1 and $\dot\theta^2$ ≈ 0:
+
+$$
+(M+m)\ddot x+ml\ddot\theta=u,\qquad \ddot x+l\ddot\theta=g\theta
+$$
+
+Putting $\ddot x=g\theta-l\ddot\theta$ from the second into the first eliminates the acceleration of the cart: (*M* + *m*)*g*θ − *Ml*$\ddot\theta$ = *u*. With the output *y* = −θ (positive against the direction of *u*), *Ml*$\ddot y$ − (*M* + *m*)*g y* = *u*, and the Laplace transform gives:
+
+$$
+P(s)=\frac{Y(s)}{U(s)}=\frac{1}{Mls^2-(M+m)g},\qquad s=\pm\sqrt{\frac{(M+m)g}{Ml}}
+$$
+
+With the defaults, *Ml* = 0.5 and (*M* + *m*)*g* = 10.79, and the poles are ±4.65 rad/s. The smaller *l*, the larger the poles, and the faster the pendulum falls (Table 10.5).
+
 1. With **P control** and *K*<sub>P</sub> = 5, the closed-loop poles are at ±3.40 and the pendulum falls over. With *K*<sub>P</sub> = 15 they move to ±2.90*j*, and the pendulum keeps swinging. As with the magnetic levitation (section 10.7), damping needs a derivative term.
 2. Choose **PD control** with *K*<sub>P</sub> = 30 and *K*<sub>D</sub> = 4. The closed-loop poles are −6.38 ± 8.08*j* and −7.25, and the phase margin is about 35°. The push does not make the pendulum fall: it tilts by at most about 0.026 rad (about 1.5°), but stays tilted while it is pushed (grey in Figure 10.13). With *K*<sub>D</sub> = 2 the phase margin drops to about 20° and the swinging lasts longer. Now press **Hold current response**.
 3. Choose **PID control** and add *K*<sub>I</sub> = 30. The pendulum is upright again after about 1.4 s (largest deviation about 0.023 rad, blue in Figure 10.13). The input settles at −0.5 N, which cancels the push exactly.
@@ -845,6 +907,20 @@ Plant **Physical models › Two water tanks in series** (defaults *A*<sub>1</sub
 ![The figure of the physical model](img/model-tanks.en.webp)
 
 **Figure 10.14** The figure of the physical model "Two water tanks in series": the inflow *u* enters tank 1 (cross-section *A*<sub>1</sub>), flows through the outflow resistance *R*<sub>1</sub> into tank 2 (cross-section *A*<sub>2</sub>), and leaves through *R*<sub>2</sub>. The output is the level *y* = *h*<sub>2</sub> of tank 2.
+
+**Derivation of the transfer function**: the volume of water in a tank changes by the inflow minus the outflow. The outflow is taken as proportional to the level (linearized), with the outflow resistance *R* as the inverse of the factor: *h*<sub>1</sub>/*R*<sub>1</sub> flows from tank 1 into tank 2, and *h*<sub>2</sub>/*R*<sub>2</sub> out of tank 2:
+
+$$
+A_1\frac{dh_1}{dt}=u-\frac{h_1}{R_1},\qquad A_2\frac{dh_2}{dt}=\frac{h_1}{R_1}-\frac{h_2}{R_2}
+$$
+
+The Laplace transform gives (*A*<sub>1</sub>*R*<sub>1</sub>*s* + 1)*H*<sub>1</sub>(*s*) = *R*<sub>1</sub>*U*(*s*) and (*A*<sub>2</sub>*R*<sub>2</sub>*s* + 1)*H*<sub>2</sub>(*s*) = (*R*<sub>2</sub>/*R*<sub>1</sub>)*H*<sub>1</sub>(*s*). Eliminating *H*<sub>1</sub>:
+
+$$
+P(s)=\frac{H_2(s)}{U(s)}=\frac{R_2}{(A_1R_1s+1)(A_2R_2s+1)}
+$$
+
+The water of tank 1 falls into tank 2 from above, so the outflow of tank 1 does not depend on *h*<sub>2</sub>. The plant is therefore the product of two first-order lags (in series), with the time constants *T*<sub>1</sub> = *A*<sub>1</sub>*R*<sub>1</sub> and *T*<sub>2</sub> = *A*<sub>2</sub>*R*<sub>2</sub> and the DC gain *R*<sub>2</sub>. With the defaults it is 1/((*s* + 1)(2*s* + 1)).
 
 1. Choose **P control** with *K*<sub>P</sub> = 2. The level stops at 2/3: the steady-state error is 1/3 = 1/(1 + *K*<sub>P</sub>*R*<sub>2</sub>). Holding a level needs a steady inflow, and with P control that inflow needs an error.
 2. Choose **PI control** and place the zero −*K*<sub>I</sub>/*K*<sub>P</sub> of the integral action on the slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.5 (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5). The zero cancels the pole, and the loop becomes *L*(*s*) = 1/(2*s*(*s* + 1)). The closed-loop poles are −0.5 ± 0.5*j* (ζ ≈ 0.71), the overshoot is about 4.4 %, the settling time about 8.4 s and the phase margin about 66°, with no steady-state error. For comparison, *K*<sub>I</sub> = 0.3 is slow (settling time about 15 s) and *K*<sub>I</sub> = 1 oscillates (overshoot about 31 %).

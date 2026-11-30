@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.8 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual): exercises 5 to 9 on physical models derive the transfer function of the plant after the figure of the model: the two paths of opposite signs of the non-minimum-phase plant, the armature circuit and the rotor of the DC motor, the linearized force on the ball of the magnetic levitation, the linearized equations of the cart and the pendulum, and the mass balance of the two tanks, each with the values of the defaults.
+
 ## v1.122.7 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): exercises 5 to 9 on physical models start with the figure of the model as drawn in the plant card (non-minimum phase, DC motor, magnetic levitation, inverted pendulum, water tanks), with a caption on its inputs, outputs and parameters; the figures after them in chapter 10 are renumbered.
 
