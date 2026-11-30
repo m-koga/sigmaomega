@@ -89,8 +89,8 @@ export function sineResponse(
   return {
     ...base,
     short: false as const,
-    // the time by which y lags the input: the phase shift as a part of the period (negative when y leads)
-    measured: { ratio, db: 20 * Math.log10(ratio), ph, delay: (-ph / 360) * P, offset: a.c },
+    // the time by which y lags the input within one period: the phase shift as a part of the period, in [0, Tp)
+    measured: { ratio, db: 20 * Math.log10(ratio), ph, delay: ((((-ph / 360) % 1) + 1) % 1) * P, offset: a.c },
     settled,
   };
 }

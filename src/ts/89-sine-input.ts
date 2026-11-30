@@ -71,8 +71,8 @@ export function renderSine() {
     rows: Metric[] = [
       [T(tx.input), `${numStr(s.A)} sin ${numStr(s.w)}(t − ${numStr(S.rT0)})  (Tp = ${numStr(S.rPer)} s)`],
       [T('Amplitude ratio |y|/A (simulation)'), m ? ratioText(m.db) : '—'],
-      [T('Phase shift of y (simulation)'), m ? fmtNum(m.ph, 1, '°') : '—'],
       [T('Time delay of y behind the input (simulation)'), m ? fmtNum(m.delay, 3, ' s') : '—'],
+      [T('Phase shift of y (simulation)'), m ? fmtNum(m.ph, 1, '°') : '—'],
       [T(tx.gain), ratioText(s.theory.db)],
       [T(tx.phase), fmtNum(s.theory.ph, 1, '°')],
     ],
@@ -87,7 +87,6 @@ export function renderSine() {
       ),
     );
   else notes.push(T(tx.settled));
-  if (m && m.delay < 0) notes.push(T('A negative time delay: y leads the input.'));
   if (s.others)
     notes.push(T('The disturbance, the noise or the saturation also acts on the output, so it is not Gyr(jω) alone.'));
   if (!$(plant ? 'bodeP' : 'bodeR').checked) notes.push(T(tx.curve));

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.120.1 (2026-11-30)
+- Bode plot, tab "Sine input": the time delay of y is brought within one period (0 ≤ delay < period; the phase shift still follows the curve and can pass −360°), and is shown above the phase shift.
+
 ## v1.120.0 (2026-11-30)
 - Bode plot, tab "Sine input": the button "Input a sine at this ω" no longer chooses "Plant alone"; the sine drives the system chosen in the block diagram panel, compared with P(jω) for the plant alone or Gyr(jω) for the feedback system (with its curve and marks on the Bode plot).
 - Bode plot, tab "Sine input": the time delay of y behind the input (−phase shift/360° × the period) is shown beside the phase shift.

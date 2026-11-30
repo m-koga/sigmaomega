@@ -30,7 +30,7 @@ SigmaOmega is a browser-based simulator for feedback control systems. Its name c
 - **Bode plot**: gain and phase margins; the frequency range automatic or set by hand (back to automatic when the poles, zeros, dead time or simulation time change)
   - sensitivity S(jω) and complementary sensitivity T(jω), peak sensitivity Ms, peak Mt and closed-loop bandwidth
   - Gyd = P/(1+L) and Gyr = Cr P/(1+L)
-  - sine input: the system chosen in the block diagram panel driven by a sine at an ω chosen within the frequency range of the plot (slider, or − and + by 0.1 below 1 and 0.01 below 0.1); the amplitude ratio, phase shift and time delay of the simulated steady state compared with P(jω) (plant alone) or G_yr(jω) (feedback system) and marked at ω on the plot
+  - sine input: the system chosen in the block diagram panel driven by a sine at an ω chosen within the frequency range of the plot (slider, or − and + by 0.1 below 1 and 0.01 below 0.1); the amplitude ratio, time delay (within one period) and phase shift of the simulated steady state compared with P(jω) (plant alone) or G_yr(jω) (feedback system) and marked at ω on the plot
   - frequency and time response: the loop on the overshoot–phase-margin curve of the standard second-order loop, and the overshoot, settling time and rise time predicted from the phase margin, ωgc and ωBW beside the simulation
   - asymptotes of L: straight-line approximations of the gain and the phase with the break frequencies, optionally the line of each factor whose sum they are, and a table of the break frequencies, slopes, the gap to the true gain and the change of phase
 - **Nyquist plot**: the Nyquist criterion (P, N counted from the crossings of the real axis to the left of −1, and Z = N + P) and the 1/Ms circle

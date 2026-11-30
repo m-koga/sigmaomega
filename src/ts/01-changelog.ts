@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.120.1',
+    d: '2026-11-30',
+    en: [
+      'Bode plot, tab "Sine input": the time delay of y is brought within one period (0 ≤ delay < period; the phase shift still follows the curve and can pass −360°), and is shown above the phase shift.',
+    ],
+    ja: [
+      'ボード線図のタブ「正弦波入力」：y の遅れ時間を 1 周期以内の値（0 ≤ 遅れ時間 < 周期）に直して表示し、位相のずれより上に置いた（位相のずれは曲線に連続するように選ぶので、−360° を超えることがある）。',
+    ],
+  },
+  {
     v: '1.120.0',
     d: '2026-11-30',
     en: [

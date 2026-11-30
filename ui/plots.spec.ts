@@ -316,7 +316,12 @@ test('sine input: the system chosen in the block diagram panel driven by a sine 
   expect(loop.sys).toBe('loop');
   expect(Math.abs(loop.measured!.db - loop.theory.db)).toBeLessThan(0.05);
   // the phase shift and the time delay of y, both shown
-  await expect(page.locator('#bodeSine')).toContainText(await txt('Time delay of y behind the input (simulation)'));
+  // the time delay first, then the phase shift
+  const rowText = await page.locator('#bodeSine').innerText(),
+    iDelay = rowText.indexOf(await txt('Time delay of y behind the input (simulation)')),
+    iPhase = rowText.indexOf(await txt('Phase shift of y (simulation)'));
+  expect(iDelay).toBeGreaterThanOrEqual(0);
+  expect(iDelay).toBeLessThan(iPhase);
   const per = await page.evaluate(() => S.rPer);
   expect(loop.measured!.delay).toBeCloseTo((-loop.measured!.ph / 360) * per, 9);
   // the plant alone chosen in the block diagram panel: the tab compares with P(jω)

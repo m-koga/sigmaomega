@@ -23,7 +23,7 @@ test('the steady state of the plant alone agrees with P(jω); short and unsettle
     a.S.rPer = (2 * Math.PI) / w;
     a.S.Tsim = 10 + 4 * a.S.rPer;
     const s = a.sineResponse(a.simulatePlant(a.S))!;
-    // the time delay is the phase shift as a part of the period
+    // the time delay is the phase shift as a part of the period (less than one period here)
     assert.ok(Math.abs(s.measured!.delay + (s.measured!.ph / 360) * a.S.rPer) < 1e-12);
     // P = 2/(s + 1): |P| = 2/sqrt(1 + w^2), ∠P = −atan w
     assert.ok(Math.abs(s.theory.db - 20 * Math.log10(2 / Math.hypot(1, w))) < 1e-9);
@@ -37,6 +37,13 @@ test('the steady state of the plant alone agrees with P(jω); short and unsettle
   const d = a.sineResponse(a.simulatePlant(a.S))!;
   assert.ok(Math.abs(d.theory.ph + ((Math.atan(1.5) + 0.75) * 180) / Math.PI) < 1e-9);
   assert.ok(Math.abs(d.measured!.ph - d.theory.ph) < 0.5, `${d.measured!.ph} vs ${d.theory.ph}`);
+  // a long dead time: the phase shift beyond −360°, the time delay brought within one period
+  Object.assign(a.S, { L: 5, Tsim: 40 });
+  const l = a.sineResponse(a.simulatePlant(a.S))!,
+    turns = -l.measured!.ph / 360;
+  assert.ok(turns > 1, `${l.measured!.ph}`);
+  assert.ok(Math.abs(l.measured!.delay - (turns - Math.floor(turns)) * a.S.rPer) < 1e-9);
+  assert.ok(l.measured!.delay >= 0 && l.measured!.delay < a.S.rPer);
   Object.assign(a.S, { plant: 'first', L: 0 });
   // a negative amplitude turns the input, not the measured phase shift
   a.S.R = -2;
