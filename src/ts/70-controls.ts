@@ -6,7 +6,7 @@ import { lastOf, numStr, polyRoots, rootList } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
 import { CONTROLLERS, EXAMPLES, PARAMS, PLANTS, REFP, REF_TYPES, entriesOf, hardRange } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { $, errMessage, fmtVal, i18nText, must } from './40-dom.ts';
+import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './41-view.ts';
 import { renderTeX, scheduleTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
@@ -109,19 +109,28 @@ export let prevPlant = 'first'; // plant shown before the current one (its param
 export function setPrevPlant(p: string) {
   prevPlant = p;
 }
-// Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS
+// Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS; the physical models (those with a model)
+// in the group "Physical models" at the end of the plant menu
 export function buildMenus() {
-  const fill = (sel: HTMLSelectElement, items: [string, string][]) =>
+  const fill = (sel: HTMLElement, items: [string, string][]) =>
     items.forEach(([value, label]) => {
       const o = document.createElement('option');
       o.value = value;
       i18nText(o, label);
       sel.append(o);
     });
+  const plants = Object.entries(PLANTS),
+    phys = document.createElement('optgroup');
   fill(
     $('plant'),
-    Object.entries(PLANTS).map(([k, v]) => [k, v.name]),
+    plants.filter(([, v]) => !v.model).map(([k, v]) => [k, v.name]),
   );
+  i18nLabel(phys, 'Physical models');
+  fill(
+    phys,
+    plants.filter(([, v]) => v.model).map(([k, v]) => [k, v.name]),
+  );
+  $('plant').append(phys);
   fill(
     $('mode'),
     Object.entries(CONTROLLERS).map(([k, v]) => [k, v.label]),

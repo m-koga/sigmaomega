@@ -259,6 +259,26 @@ export const PHYSICAL_PLANTS: Record<string, PlantType> = {
     model:
       'The same DC motor, with its angle \\(\\theta\\) [rad] as the output \\(y\\) (\\(\\dot\\theta=\\omega\\)): the speed integrated, a type 1 plant.',
   },
+  tanks: {
+    tfTeX: [
+      '(A_1R_1s+1)\\,H_1(s)=R_1U(s)',
+      '(A_2R_2s+1)\\,H_2(s)=\\dfrac{R_2}{R_1}H_1(s)',
+      'P(s)=\\dfrac{H_2(s)}{U(s)}=\\dfrac{R_2}{(A_1R_1s+1)(A_2R_2s+1)}',
+      'P(0)=R_2,\\quad T_1=A_1R_1,\\quad T_2=A_2R_2',
+    ],
+    figure: tanksFigure,
+    name: 'Two water tanks in series',
+    p: ['tankA1', 'tankA2', 'tankR1', 'tankR2'],
+    tex: 'P(s)=\\dfrac{R_2}{(A_1R_1s+1)(A_2R_2s+1)}',
+    texNum: p => `\\dfrac{${nT(p.tankR2)}}{(${cT(p.tankA1 * p.tankR1)}s+1)(${cT(p.tankA2 * p.tankR2)}s+1)}`,
+    tf: p => ({
+      num: [p.tankR2],
+      den: pMul([p.tankA1 * p.tankR1, 1], [p.tankA2 * p.tankR2, 1]),
+      L: 0,
+    }),
+    model:
+      'Water flows at the rate \\(u\\) [m³/s] into tank 1, from tank 1 into tank 2 and out of tank 2, each outflow in proportion to the level (linearized); the output \\(y\\) is the level of tank 2 [m]: \\(A_1\\dot h_1=u-h_1/R_1\\), \\(A_2\\dot h_2=h_1/R_1-h_2/R_2\\).',
+  },
   pendulum: {
     tfTeX: [
       '(M+m)s^2X(s)+mls^2\\Theta(s)=U(s)',
@@ -307,25 +327,5 @@ export const PHYSICAL_PLANTS: Record<string, PlantType> = {
     tf: p => ({ num: nmpTF(p)[0], den: nmpTF(p)[1], L: 0 }),
     model:
       'The input acts on the output in two ways with opposite signs: a fast effect moves the output the wrong way first, and a slower, larger one then takes it to its final value \\(K\\), as the water level of a boiler drum swells before it falls. The zero \\(1/\\tau\\) is in the right half-plane, which limits how fast a feedback loop can be made.',
-  },
-  tanks: {
-    tfTeX: [
-      '(A_1R_1s+1)\\,H_1(s)=R_1U(s)',
-      '(A_2R_2s+1)\\,H_2(s)=\\dfrac{R_2}{R_1}H_1(s)',
-      'P(s)=\\dfrac{H_2(s)}{U(s)}=\\dfrac{R_2}{(A_1R_1s+1)(A_2R_2s+1)}',
-      'P(0)=R_2,\\quad T_1=A_1R_1,\\quad T_2=A_2R_2',
-    ],
-    figure: tanksFigure,
-    name: 'Two water tanks in series',
-    p: ['tankA1', 'tankA2', 'tankR1', 'tankR2'],
-    tex: 'P(s)=\\dfrac{R_2}{(A_1R_1s+1)(A_2R_2s+1)}',
-    texNum: p => `\\dfrac{${nT(p.tankR2)}}{(${cT(p.tankA1 * p.tankR1)}s+1)(${cT(p.tankA2 * p.tankR2)}s+1)}`,
-    tf: p => ({
-      num: [p.tankR2],
-      den: pMul([p.tankA1 * p.tankR1, 1], [p.tankA2 * p.tankR2, 1]),
-      L: 0,
-    }),
-    model:
-      'Water flows at the rate \\(u\\) [m³/s] into tank 1, from tank 1 into tank 2 and out of tank 2, each outflow in proportion to the level (linearized); the output \\(y\\) is the level of tank 2 [m]: \\(A_1\\dot h_1=u-h_1/R_1\\), \\(A_2\\dot h_2=h_1/R_1-h_2/R_2\\).',
   },
 };

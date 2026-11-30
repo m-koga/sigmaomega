@@ -156,7 +156,7 @@ export async function savePNG(c: HTMLCanvasElement, base: string) {
   else if (r === 'unavailable') toast(T('Could not save the file here.'), true);
 }
 // Record the source (English) text of static strings (data-i18n / data-i18n-title)
-export const I18N_EL: [HTMLElement, 'html' | 'title', string][] = [];
+export const I18N_EL: [HTMLElement, 'html' | 'title' | 'label', string][] = [];
 // innerHTML serializes "&" as "&amp;"; convert it back to match the dictionary keys
 document
   .querySelectorAll<HTMLElement>('[data-i18n]')
@@ -174,10 +174,15 @@ export function i18nTitle(el: HTMLElement, key: string) {
   I18N_EL.push([el, 'title', key]);
   el.title = T(key);
 }
+// The same for the label of an option group made by the script
+export function i18nLabel(el: HTMLElement, key: string) {
+  I18N_EL.push([el, 'label', key]);
+  el.setAttribute('label', T(key));
+}
 export function applyStaticI18n() {
   I18N_EL.forEach(([el, kind, key]) => {
     if (kind === 'html') el.innerHTML = T(key);
-    else el.setAttribute('title', T(key));
+    else el.setAttribute(kind, T(key));
   });
   document.documentElement.lang = LANGUAGES[LANG].tag;
   const hp = document.querySelector<HTMLElement>('header p');

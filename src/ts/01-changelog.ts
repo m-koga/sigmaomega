@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.121.1',
+    d: '2026-11-30',
+    en: [
+      'Plant P(s): the menu lists the presets and "Enter transfer function" first, and the physical models in the group "Physical models" at its end.',
+    ],
+    ja: [
+      '制御対象 P(s)：メニューにグループ「物理モデル」を作って物理モデルをその中に入れ、メニューの一番下に置いた（プリセットと「伝達関数を入力」が先）。',
+    ],
+  },
+  {
     v: '1.121.0',
     d: '2026-11-30',
     en: [

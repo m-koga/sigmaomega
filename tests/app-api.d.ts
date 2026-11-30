@@ -283,6 +283,7 @@ interface AppApi {
   hasTerm: typeof import('../src/ts/10-definitions.ts').hasTerm;
   helpChapters: typeof import('../src/ts/84-help.ts').helpChapters;
   hurwitzK: typeof import('../src/ts/18-routh.ts').hurwitzK;
+  i18nLabel: typeof import('../src/ts/40-dom.ts').i18nLabel;
   i18nText: typeof import('../src/ts/40-dom.ts').i18nText;
   i18nTitle: typeof import('../src/ts/40-dom.ts').i18nTitle;
   importScenarioFile: typeof import('../src/ts/81-scenario-card.ts').importScenarioFile;
@@ -925,6 +926,7 @@ declare var hardRange: AppApi['hardRange'];
 declare var hasTerm: AppApi['hasTerm'];
 declare var helpChapters: AppApi['helpChapters'];
 declare var hurwitzK: AppApi['hurwitzK'];
+declare var i18nLabel: AppApi['i18nLabel'];
 declare var i18nText: AppApi['i18nText'];
 declare var i18nTitle: AppApi['i18nTitle'];
 declare var importScenarioFile: AppApi['importScenarioFile'];

@@ -132,7 +132,13 @@ for (const lang of ['en', 'ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru'])
 
 test('the menus of plants and controllers are made from their tables and follow the language', async ({ page }) => {
   const values = (id: string) => page.$$eval(`#${id} option`, os => os.map(o => (o as HTMLOptionElement).value));
-  expect(await values('plant')).toEqual(await page.evaluate(() => Object.keys(PLANTS)));
+  // the plants: every one of the table, the physical models (with a model) in their group at the end
+  expect(await values('plant')).toEqual(
+    await page.evaluate(() => {
+      const ks = Object.keys(PLANTS);
+      return [...ks.filter(k => !PLANTS[k].model), ...ks.filter(k => PLANTS[k].model)];
+    }),
+  );
   expect(await values('mode')).toEqual(await page.evaluate(() => Object.keys(CONTROLLERS)));
   expect(await page.inputValue('#mode')).toBe('PID');
   await page.selectOption('#langSel', 'ja');

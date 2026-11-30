@@ -664,3 +664,24 @@ test('the page starts with any card of the settings panel remembered from the la
     if (k === 'comp') await expect(page.locator('#compOut')).not.toBeEmpty();
   }
 });
+
+test('plant menu: the presets and the transfer function first, the physical models in their group at the end', async ({
+  page,
+}) => {
+  const menu = await page.evaluate(() => {
+    const sel = $('plant');
+    return {
+      top: [...sel.children].map(c => (c.tagName === 'OPTGROUP' ? 'group' : (c as HTMLOptionElement).value)),
+      group: [...sel.querySelectorAll('optgroup option')].map(o => (o as HTMLOptionElement).value),
+    };
+  });
+  expect(menu.top).toEqual(['first', 'second', 'third', 'dead', 'integ', 'unstable', 'custom', 'group']);
+  expect(menu.group).toEqual(['msd', 'rlc', 'motorW', 'motorA', 'tanks', 'pendulum', 'maglev', 'nmp']);
+  // the label of the group follows the language
+  await page.evaluate(() => setLang('ja'));
+  await expect(page.locator('#plant optgroup')).toHaveAttribute('label', '物理モデル');
+  // a physical model is still chosen as before
+  await openCard(page, 'plant');
+  await page.selectOption('#plant', 'maglev');
+  expect(await page.evaluate(() => S.plant)).toBe('maglev');
+});

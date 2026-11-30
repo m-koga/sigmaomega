@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.121.1 (2026-11-30)
+- Plant P(s): the menu lists the presets and "Enter transfer function" first, and the physical models in the group "Physical models" at its end.
+
 ## v1.121.0 (2026-11-30)
 - Plants: three physical models, the unstable "Inverted pendulum on a cart (angle)" 1/(M l s² − (M+m) g) and "Magnetic levitation (ball height)" (2g/i0)/(s² − 2g/y0), and the "Non-minimum phase (inverse response)" K(1 − τs)/((T1 s + 1)(T2 s + 1)) with a zero in the right half-plane, each with its figure, its equations and its transfer function in its parameters.
 - Pole-zero map: "Parameter" beside "Root locus" draws the parameter root locus, the closed-loop poles as one parameter of the plant or the controller (such as K_I, T or ζ) varies from 1/1000 to 1000 times its value; point at it to see the value, click to apply it; the text under the map gives the range of the parameter for which the loop is stable.

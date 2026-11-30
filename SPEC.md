@@ -73,6 +73,7 @@ The system is a single loop: reference r → controller C(s) → control input u
 | First-order lag + dead time | K e^(−Ls)/(Ts+1) | K, T, L |
 | Integrator + first-order lag | K/(s(Ts+1)) | K, T |
 | Unstable first-order | K/(Ts−1) | K, T |
+| Enter transfer function | N(s)/D(s)·e^(−Ls) | Numerator and denominator polynomials, dead time L |
 | Mass–spring–damper (input force u [N], output position [m]: m ÿ + c ẏ + k y = u) | 1/(ms²+cs+k) | m [kg], c [N·s/m], k [N/m] |
 | RLC circuit (input voltage [V], output voltage of the capacitor [V]: LC ÿ + RC ẏ + y = u) | 1/(LCs²+RCs+1) | R [Ω], L [H], C [F] |
 | DC motor (speed) (input armature voltage [V], output speed ω [rad/s]: L_a i̇ + R_a i = u − K_m ω, J ω̇ + b ω = K_m i) | K_m/((Js+b)(L_a s+R_a)+K_m²) | J [kg·m²], b [N·m·s/rad], K_m [N·m/A], R_a [Ω], L_a [H] |
@@ -81,7 +82,8 @@ The system is a single loop: reference r → controller C(s) → control input u
 | Inverted pendulum on a cart (angle) (input force on the cart [N], output angle from upright [rad], positive against u: (M+m)ẍ + m l θ̈ = u, ẍ + l θ̈ = g θ, θ = −y; unstable) | 1/(M l s² − (M+m) g) | M, m [kg], l [m] |
 | Magnetic levitation (ball height) (input change of the current [A], output height of the ball above the operating point [m]: m z̈ = m g − k i²/z², linearized at the gap y_0 and the current i_0; unstable) | (2g/i_0)/(s² − 2g/y_0) | y_0 [m], i_0 [A] |
 | Non-minimum phase (inverse response) (a fast effect of the input in the opposite direction and a slower, larger one, as the drum level of a boiler; zero 1/τ in the right half-plane) | K(1−τs)/((T_1s+1)(T_2s+1)) | K, τ, T_1, T_2 [s] |
-| Enter transfer function | N(s)/D(s)·e^(−Ls) | Numerator and denominator polynomials, dead time L |
+
+The menu lists the presets and "Enter transfer function" first, then the physical models in the group "Physical models" at the end (an option group of the menu).
 
 The card of a physical model shows what it is with its equations and a figure (SVG: the input u in the colour of u(t), the output y in that of y(t), labelled with the symbols of the parameters), and the transfer function derived from the equations by the Laplace transform with zero initial values, in the physical parameters (the second-order standard form with K, ωn and ζ for the mass–spring–damper and the RLC circuit, the expanded denominator and the DC gain for the DC motor, the DC gain and the time constants for the tanks), above its parameters. The transfer functions panel shows P(s) of a physical model in the parameters and then with their values.
 
