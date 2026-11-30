@@ -760,6 +760,12 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#viewList .vb-ddhead >> nth=1', side: 'right', len: 14 },
     ],
   },
+  // the figures of the physical models of exercises 5 to 9, as drawn in the plant card
+  ...['nmp', 'motorA', 'maglev', 'pendulum', 'tanks'].map(k => ({
+    name: `model-${k}`,
+    code: `S.plant = '${k}'; emit('settingsReplaced'); setSideCard('plant'); update();`,
+    target: '.side .card:visible .plant-fig',
+  })),
   // exercise 6: PD control of the angle of the DC motor; derivative on the output only (blue) against the held PD (grey)
   {
     name: 'ex6-motor',

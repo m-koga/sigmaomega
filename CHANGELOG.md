@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.7 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual): exercises 5 to 9 on physical models start with the figure of the model as drawn in the plant card (non-minimum phase, DC motor, magnetic levitation, inverted pendulum, water tanks), with a caption on its inputs, outputs and parameters; the figures after them in chapter 10 are renumbered.
+
 ## v1.122.6 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): four exercises on physical models in chapter 10, each with a screenshot with numbered marks: 10.6 angle control of a DC motor (a type 1 plant, the derivative kick and PI-D, the moment of inertia), 10.7 stabilizing a magnetic levitation (P control cannot, the derivative filter against the unstable pole, the unavoidable overshoot), 10.8 stabilizing an inverted pendulum (a push held off by PD and PID, a shorter pendulum is harder), 10.9 level control of two water tanks (cancelling the slow pole with the PI zero, and redesigning when a tank is larger). The table of the course plan and the table of what to look up point to them.
 - Development: a unit test checks the numbers of exercises 6 to 9 against the simulator (tests/manual.test.ts).

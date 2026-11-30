@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.6** (2026-12-01)
+**Version 1.122.7** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -732,6 +732,10 @@ Plant 1/(*s*−1), P control (*K*<sub>P</sub> = 0.5). Specification: damping rat
 
 Plant **Physical models › Non-minimum phase (inverse response)** $P(s)=K(1-\tau s)/((T_1s+1)(T_2s+1))$ (defaults *K* = 1, τ = 1 s, *T*<sub>1</sub> = 2 s, *T*<sub>2</sub> = 0.5 s), PI control. This shows how the right half-plane zero *s* = 1/τ limits how fast the loop can be made.
 
+![The figure of the physical model](img/model-nmp.en.webp)
+
+**Figure 10.7** The figure of the physical model "Non-minimum phase (inverse response)": after a step of the input *u*, the output *y* first moves the wrong way, then heads to its final value.
+
 1. Choose the plant, then **PI control** with *K*<sub>P</sub> = 0.5 and *K*<sub>I</sub> = 0.3. The step response first moves the wrong way (down to about −0.13) before heading to 1. The phase margin is about 61° and the settling time about 11.7 s.
 2. Add the **Bode plot** and choose **Open loop L(s)** in the tab **Gain and phase** under it. At the gain crossover ω<sub>gc</sub> ≈ 0.30 rad/s, the extra lag of the right half-plane zero is about 33° (2·arctan(0.30·τ) ≈ 33°).
 3. To make the loop faster, raise the gains keeping the ratio *K*<sub>I</sub>/*K*<sub>P</sub> (Table 10.2). The higher ω<sub>gc</sub>, the larger the extra lag, and the phase margin drops quickly. With *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 1 the loop is at the stability limit (extra lag 109.5° at ω<sub>gc</sub> = 1.414 rad/s).
@@ -752,14 +756,18 @@ Plant **Physical models › Non-minimum phase (inverse response)** $P(s)=K(1-\ta
 
 Plant **Physical models › DC motor (angle)** (defaults *J* = 0.1 kg·m², *b* = 0.05 N·m·s/rad, *K*<sub>m</sub> = 0.5 N·m/A, *R*<sub>a</sub> = 2 Ω, *L*<sub>a</sub> = 0.1 H). The input is the armature voltage *u* [V] and the output the angle θ [rad]. The transfer function is $P(s)=K_m/(s\{(Js+b)(L_as+R_a)+K_m^2\})=0.5/(s(0.01s^2+0.205s+0.35))$, with poles at 0, −1.88 and −18.6: with its pole at the origin, the plant is of type 1. Specifications: overshoot at most 10 %, settling time at most 2 s (set the settling time to 2 s in **Analysis & design › Design specifications**). The simulation time is 10 s.
 
+![The figure of the physical model](img/model-motorA.en.webp)
+
+**Figure 10.8** The figure of the physical model "DC motor (angle)": the armature circuit (voltage *u*, resistance *R*<sub>a</sub>, inductance *L*<sub>a</sub>, current *i*) drives the motor (motor constant *K*<sub>m</sub>), and the angle θ of the rotor with moment of inertia *J* and viscous friction *b* is the output *y*.
+
 1. Choose the plant, then **P control** with *K*<sub>P</sub> = 1. The overshoot is about 14 % and the settling time about 4.7 s, both ✗. The steady-state error, however, is 0: the plant integrates (the angle is the integral of the speed), so even P control follows a step reference without error. The phase margin is about 54° and the gain margin about 23 dB.
 2. Raise *K*<sub>P</sub> to 5. The rise time drops from about 1.0 s to about 0.33 s, but the overshoot becomes about 60 % and the phase margin about 19°. From the gain margin of about 23 dB (about 14 times), the stability limit is *K*<sub>P</sub> ≈ 14.3 (the Routh–Hurwitz test gives 0.205 × 0.35/(0.01 × 0.5) = 14.35).
 3. Choose **PD control** with *K*<sub>P</sub> = 5 and *K*<sub>D</sub> = 2 (derivative filter coefficient *N* = 20). The phase margin is back to about 54° and the settling time is about 0.77 s, but the overshoot is about 15 % (✗) and the input peaks at about 45 V: the derivative of the step reference makes the voltage jump at *t* = 0 (derivative kick). Now press **File › Compare & reset › Hold current response**.
-4. In **System setup › Controller C(s)**, choose **PI-D (derivative acts on output y only)**. The overshoot is 0 % and the settling time about 1.75 s, so all the specifications are met, and the largest input drops to 5 V (*K*<sub>P</sub> × the reference) (Figure 10.7; a simulation time of 5 s makes it easier to see). The feedback path is unchanged, so the phase margin and the closed-loop poles are those of step 3.
+4. In **System setup › Controller C(s)**, choose **PI-D (derivative acts on output y only)**. The overshoot is 0 % and the settling time about 1.75 s, so all the specifications are met, and the largest input drops to 5 V (*K*<sub>P</sub> × the reference) (Figure 10.9; a simulation time of 5 s makes it easier to see). The feedback path is unchanged, so the phase margin and the closed-loop poles are those of step 3.
 
 ![The time response of exercise 6](img/ex6-motor.en.webp)
 
-**Figure 10.7** PD control (*K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2) of the angle of the DC motor: the PD of step 3 in grey (held) and the PI-D in blue. Numbers: ① overshoot of the PD (about 15 %), ② response of the PI-D (overshoot 0 %), ③ input of the PI-D (5 V at *t* = 0), ④ largest input (about 45 V with the PD).
+**Figure 10.9** PD control (*K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2) of the angle of the DC motor: the PD of step 3 in grey (held) and the PI-D in blue. Numbers: ① overshoot of the PD (about 15 %), ② response of the PI-D (overshoot 0 %), ③ input of the PI-D (5 V at *t* = 0), ④ largest input (about 45 V with the PD).
 
 5. Check what happens when the load changes. With the controller of step 4, changing the **Moment of inertia *J*** gives Table 10.3. The larger *J*, the slower the loop (lower ω<sub>gc</sub>); with *J* = 0.5 the phase margin falls to about 40° and the overshoot exceeds the specification.
 
@@ -778,11 +786,15 @@ Plant **Physical models › DC motor (angle)** (defaults *J* = 0.1 kg·m², *b* 
 
 Plant **Physical models › Magnetic levitation (ball height)** (defaults *y*<sub>0</sub> = 0.02 m, *i*<sub>0</sub> = 1 A). The input is the change of the current *u* [A] and the output the height *y* of the ball above the operating point [m]. The transfer function is $P(s)=(2g/i_0)/(s^2-2g/y_0)=19.62/(s^2-981)$, with poles at ±31.3 rad/s. The right half-plane pole +31.3 is the instability of a ball that is pulled harder the closer it gets to the magnet. In **System setup › Reference, disturbance & noise**, set the size of the reference to 0.001 (lift the ball by 1 mm), and set the simulation time to 0.5 s.
 
-1. Choose **P control** with *K*<sub>P</sub> = 40. The closed-loop poles are at ±14.0, and the ball drifts away (the response diverges). With *K*<sub>P</sub> = 60 the poles move onto the imaginary axis at ±14.0*j*, and the oscillation does not die out (Figure 10.8). The characteristic equation *s*<sup>2</sup> − 981 + 19.62*K*<sub>P</sub> = 0 has no term in *s*, so no *K*<sub>P</sub> makes the loop asymptotically stable; the tab **Gain ranges** says "none". Damping the oscillation needs feedback of the velocity (a derivative).
+![The figure of the physical model](img/model-maglev.en.webp)
+
+**Figure 10.10** The figure of the physical model "Magnetic levitation (ball height)": the change *u* of the current of the electromagnet moves the height *y* of the ball (mass *m*) from the operating point (gap *y*<sub>0</sub>).
+
+1. Choose **P control** with *K*<sub>P</sub> = 40. The closed-loop poles are at ±14.0, and the ball drifts away (the response diverges). With *K*<sub>P</sub> = 60 the poles move onto the imaginary axis at ±14.0*j*, and the oscillation does not die out (Figure 10.11). The characteristic equation *s*<sup>2</sup> − 981 + 19.62*K*<sub>P</sub> = 0 has no term in *s*, so no *K*<sub>P</sub> makes the loop asymptotically stable; the tab **Gain ranges** says "none". Damping the oscillation needs feedback of the velocity (a derivative).
 
 ![The pole-zero map of exercise 7](img/ex7-maglev.en.webp)
 
-**Figure 10.8** P control (*K*<sub>P</sub> = 60) of the magnetic levitation. The root locus lies only on the real and imaginary axes and never enters the left half-plane. Numbers: ① unstable pole of the plant (+31.3), ② closed-loop poles (±14.0*j*, on the imaginary axis), ③ range of the gain factor for stability (none).
+**Figure 10.11** P control (*K*<sub>P</sub> = 60) of the magnetic levitation. The root locus lies only on the real and imaginary axes and never enters the left half-plane. Numbers: ① unstable pole of the plant (+31.3), ② closed-loop poles (±14.0*j*, on the imaginary axis), ③ range of the gain factor for stability (none).
 
 2. Choose **PD control** with *K*<sub>P</sub> = 180 and *K*<sub>D</sub> = 3.6. With the default derivative filter coefficient *N* = 20, the phase margin is only about 4.9°, and the closed-loop poles −3.4 ± 62.1*j* give a violent oscillation: the corner *N* = 20 rad/s of the derivative filter lies below the unstable pole at 31.3 rad/s, so the derivative adds too little phase lead. Entering a larger value in **Derivative filter coefficient *N*** of **System setup › Controller C(s)** improves the loop as in Table 10.4.
 
@@ -802,13 +814,17 @@ Plant **Physical models › Magnetic levitation (ball height)** (defaults *y*<su
 
 Plant **Physical models › Inverted pendulum on a cart (angle)** (defaults *M* = 1 kg, *m* = 0.1 kg, *l* = 0.5 m). The input is the force *u* [N] pushing the cart and the output the angle *y* [rad] of the pendulum from upright (the cart position is not controlled). The transfer function is $P(s)=1/(Mls^2-(M+m)g)=1/(0.5s^2-10.79)$, with poles at $\pm\sqrt{(M+m)g/(Ml)}=\pm 4.65$ rad/s. The aim is to keep the pendulum upright, so in **System setup › Reference, disturbance & noise** set the size of the reference to 0, choose **Add step disturbance (at plant input)** with the disturbance magnitude *d* = 0.5 and the disturbance time 1 s (a push of 0.5 N from *t* = 1 s on). The simulation time is 5 s.
 
+![The figure of the physical model](img/model-pendulum.en.webp)
+
+**Figure 10.12** The figure of the physical model "Inverted pendulum on a cart (angle)": the force *u* pushes the cart (mass *M*), and the output *y* is the angle from upright of the pendulum with the mass *m* at the length *l* (positive against the direction of *u*).
+
 1. With **P control** and *K*<sub>P</sub> = 5, the closed-loop poles are at ±3.40 and the pendulum falls over. With *K*<sub>P</sub> = 15 they move to ±2.90*j*, and the pendulum keeps swinging. As with the magnetic levitation (section 10.7), damping needs a derivative term.
-2. Choose **PD control** with *K*<sub>P</sub> = 30 and *K*<sub>D</sub> = 4. The closed-loop poles are −6.38 ± 8.08*j* and −7.25, and the phase margin is about 35°. The push does not make the pendulum fall: it tilts by at most about 0.026 rad (about 1.5°), but stays tilted while it is pushed (grey in Figure 10.9). With *K*<sub>D</sub> = 2 the phase margin drops to about 20° and the swinging lasts longer. Now press **Hold current response**.
-3. Choose **PID control** and add *K*<sub>I</sub> = 30. The pendulum is upright again after about 1.4 s (largest deviation about 0.023 rad, blue in Figure 10.9). The input settles at −0.5 N, which cancels the push exactly.
+2. Choose **PD control** with *K*<sub>P</sub> = 30 and *K*<sub>D</sub> = 4. The closed-loop poles are −6.38 ± 8.08*j* and −7.25, and the phase margin is about 35°. The push does not make the pendulum fall: it tilts by at most about 0.026 rad (about 1.5°), but stays tilted while it is pushed (grey in Figure 10.13). With *K*<sub>D</sub> = 2 the phase margin drops to about 20° and the swinging lasts longer. Now press **Hold current response**.
+3. Choose **PID control** and add *K*<sub>I</sub> = 30. The pendulum is upright again after about 1.4 s (largest deviation about 0.023 rad, blue in Figure 10.13). The input settles at −0.5 N, which cancels the push exactly.
 
 ![The time response of exercise 8](img/ex8-pendulum.en.webp)
 
-**Figure 10.9** The inverted pendulum pushed with 0.5 N from *t* = 1 s on: PD (*K*<sub>P</sub> = 30, *K*<sub>D</sub> = 4, held) in grey and PID (with *K*<sub>I</sub> = 30 added) in blue. Numbers: ① time of the disturbance, ② the PD leaves the pendulum tilted (about 0.026 rad), ③ the PID brings it back upright, ④ the input settles at −0.5 N and cancels the push, ⑤ recovery time after the disturbance (about 1.42 s).
+**Figure 10.13** The inverted pendulum pushed with 0.5 N from *t* = 1 s on: PD (*K*<sub>P</sub> = 30, *K*<sub>D</sub> = 4, held) in grey and PID (with *K*<sub>I</sub> = 30 added) in blue. Numbers: ① time of the disturbance, ② the PD leaves the pendulum tilted (about 0.026 rad), ③ the PID brings it back upright, ④ the input settles at −0.5 N and cancels the push, ⑤ recovery time after the disturbance (about 1.42 s).
 
 4. Go back to the PD (*K*<sub>P</sub> = 30, *K*<sub>D</sub> = 4) and shorten the **Pendulum length *l*** (Table 10.5). The shorter the pendulum, the farther right its unstable pole (it falls faster), and the smaller the phase margin with the same controller: balancing a short pencil on your hand is harder than balancing a long stick.
 
@@ -826,14 +842,18 @@ Plant **Physical models › Inverted pendulum on a cart (angle)** (defaults *M* 
 
 Plant **Physical models › Two water tanks in series** (defaults *A*<sub>1</sub> = 1 m², *A*<sub>2</sub> = 2 m², *R*<sub>1</sub> = *R*<sub>2</sub> = 1 s/m²). The input is the inflow *u* into tank 1 [m³/s] and the output the level *y* of tank 2 [m]. The transfer function is $P(s)=R_2/((A_1R_1s+1)(A_2R_2s+1))=1/((s+1)(2s+1))$: each time constant is the cross-section of a tank times its outflow resistance (1 s and 2 s). The specifications are the defaults (overshoot at most 10 %, settling time at most 10 s), and the simulation time is 30 s.
 
+![The figure of the physical model](img/model-tanks.en.webp)
+
+**Figure 10.14** The figure of the physical model "Two water tanks in series": the inflow *u* enters tank 1 (cross-section *A*<sub>1</sub>), flows through the outflow resistance *R*<sub>1</sub> into tank 2 (cross-section *A*<sub>2</sub>), and leaves through *R*<sub>2</sub>. The output is the level *y* = *h*<sub>2</sub> of tank 2.
+
 1. Choose **P control** with *K*<sub>P</sub> = 2. The level stops at 2/3: the steady-state error is 1/3 = 1/(1 + *K*<sub>P</sub>*R*<sub>2</sub>). Holding a level needs a steady inflow, and with P control that inflow needs an error.
 2. Choose **PI control** and place the zero −*K*<sub>I</sub>/*K*<sub>P</sub> of the integral action on the slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.5 (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5). The zero cancels the pole, and the loop becomes *L*(*s*) = 1/(2*s*(*s* + 1)). The closed-loop poles are −0.5 ± 0.5*j* (ζ ≈ 0.71), the overshoot is about 4.4 %, the settling time about 8.4 s and the phase margin about 66°, with no steady-state error. For comparison, *K*<sub>I</sub> = 0.3 is slow (settling time about 15 s) and *K*<sub>I</sub> = 1 oscillates (overshoot about 31 %).
 3. Make the **Cross-section of tank 2 *A*<sub>2</sub>** 4 m². The time constant grows to 4 s, the cancellation no longer holds, and the overshoot becomes about 17 % and the settling time about 19.5 s, both ✗. Now press **Hold current response**.
-4. Place the zero again on the new slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.25, and keep the gain of the loop: *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5. Then *L*(*s*) = 2(*s* + 0.25)/*s* · 1/((*s* + 1)(4*s* + 1)) = 1/(2*s*(*s* + 1)), and the response is that of step 2 again (overshoot about 4.4 %, settling time about 8.4 s; Figure 10.10). The largest input (inflow), however, grows from about 1.32 m³/s to about 2.15 m³/s: filling a larger tank as fast takes more water.
+4. Place the zero again on the new slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.25, and keep the gain of the loop: *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5. Then *L*(*s*) = 2(*s* + 0.25)/*s* · 1/((*s* + 1)(4*s* + 1)) = 1/(2*s*(*s* + 1)), and the response is that of step 2 again (overshoot about 4.4 %, settling time about 8.4 s; Figure 10.15). The largest input (inflow), however, grows from about 1.32 m³/s to about 2.15 m³/s: filling a larger tank as fast takes more water.
 
 ![The time response of exercise 9](img/ex9-tanks.en.webp)
 
-**Figure 10.10** PI control of the tanks with *A*<sub>2</sub> = 4 m²: the first PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5, held) in grey and the redesigned PI (*K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5) in blue. Numbers: ① overshoot of the first PI (about 17 %), ② response of the redesigned PI, ③ overshoot (about 4.4 %).
+**Figure 10.15** PI control of the tanks with *A*<sub>2</sub> = 4 m²: the first PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5, held) in grey and the redesigned PI (*K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5) in blue. Numbers: ① overshoot of the first PI (about 17 %), ② response of the redesigned PI, ③ overshoot (about 4.4 %).
 
 5. In short: the physical parameters set the time constants, and cancelling a pole with the zero is possible only when that time constant is known. When the parameters change, the cancellation no longer holds: redesign, or choose a design that tolerates the change (with larger margins).
 

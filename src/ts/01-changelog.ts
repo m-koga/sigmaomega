@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.7',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): exercises 5 to 9 on physical models start with the figure of the model as drawn in the plant card (non-minimum phase, DC motor, magnetic levitation, inverted pendulum, water tanks), with a caption on its inputs, outputs and parameters; the figures after them in chapter 10 are renumbered.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：物理モデルの演習 5〜9 の始めに、制御対象のカードと同じモデルの図（非最小位相系、直流モータ、磁気浮上、倒立振子、水槽）を置き、入力・出力・パラメータを説明文に書いた。10 章のその後の図の番号を振り直した。',
+    ],
+  },
+  {
     v: '1.122.6',
     d: '2026-12-01',
     en: [
