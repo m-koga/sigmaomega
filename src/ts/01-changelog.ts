@@ -8,6 +8,16 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.120.2',
+    d: '2026-11-30',
+    en: [
+      'Feedforward and cascade control, "Disturbance feedforward": the block K_d/(T_m s + 1) is placed between the measuring point of d and the summing point of the controller output, so that its path turns only once instead of in steps.',
+    ],
+    ja: [
+      'フィードフォワード制御とカスケード制御の「外乱フィードフォワード」：ブロック K_d/(T_m s + 1) を d の検出点と制御器出力の加え合わせ点の間に置き、その経路の矢印が階段状にならず 1 回だけ曲がるようにした。',
+    ],
+  },
+  {
     v: '1.120.1',
     d: '2026-11-30',
     en: [

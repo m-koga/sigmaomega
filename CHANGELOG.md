@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.120.2 (2026-11-30)
+- Feedforward and cascade control, "Disturbance feedforward": the block K_d/(T_m s + 1) is placed between the measuring point of d and the summing point of the controller output, so that its path turns only once instead of in steps.
+
 ## v1.120.1 (2026-11-30)
 - Bode plot, tab "Sine input": the time delay of y is brought within one period (0 ≤ delay < period; the phase shift still follows the curve and can pass −360°), and is shown above the phase shift.
 
