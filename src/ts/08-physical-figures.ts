@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Figures of the physical models (SVG in the plant card) and the parts they are drawn with ================= */
+import { headPoints, svgDoc } from './07-svg-parts.ts';
 /* ---- The figures (SVG, shown in the plant card): the input u in the colour of u(t), the output y
    in the colour of y(t); symbols only, so they need no translation ---- */
 // An arrowhead at (x, y) pointing in the direction a [rad]
-export const pfHead = (x: number, y: number, a: number, cls: string) => {
-  const p = (r: number, t: number) => `${(x + r * Math.cos(a + t)).toFixed(1)},${(y + r * Math.sin(a + t)).toFixed(1)}`;
-  return `<polygon class="${cls}" points="${x},${y} ${p(-9, -0.4)} ${p(-9, 0.4)}"/>`;
-};
+export const pfHead = (x: number, y: number, a: number, cls: string) =>
+  `<polygon class="${cls}" points="${headPoints(x, y, a)}"/>`;
 // A line from (x0, y0) to (x1, y1) with an arrowhead at its end
 export const pfArrow = (x0: number, y0: number, x1: number, y1: number, cls = 'pf-line') =>
   `<line class="${cls}" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>` +
@@ -32,8 +31,7 @@ export const pfCoil = (x0: number, x1: number, y: number, n: number) => {
 // A voltage source at (x, y) of radius 13, with + above, and the label u
 export const pfSource = (x: number, y: number) =>
   `<circle class="pf-line" cx="${x}" cy="${y}" r="13"/>${pfLab(x - 4, y - 2, '+', 'pf-sign')}${pfLab(x - 3, y + 9, '−', 'pf-sign')}${pfLab(x - 30, y + 5, 'u', 'pf-u')}`;
-export const pfSvg = (w: number, h: number, body: string) =>
-  `<svg class="plant-svg" viewBox="0 0 ${w} ${h}" role="img">${body}</svg>`;
+export const pfSvg = (w: number, h: number, body: string) => svgDoc(w, h, 'class="plant-svg"', body);
 // Mass–spring–damper: a wall, the spring k and the damper c in parallel, the mass m on the ground, the force u and the
 // position y
 export const msdFigure = pfSvg(

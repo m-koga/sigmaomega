@@ -3,6 +3,7 @@
 /* ================= Feedforward and cascade card: the structure, its parameters, and its response beside feedback alone ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
+import { svgDot } from './07-svg-parts.ts';
 import { S, refValue } from './11-state.ts';
 import { stepMetrics } from './16-simulation.ts';
 import { STRUCT_KINDS, ffGainAuto, simulateStructure, structDistMetrics } from './37-structures.ts';
@@ -76,7 +77,7 @@ const FF_DIAGRAMS: Record<StructKind, () => string[]> = {
     svgText(506, 104, 'y', 'start'),
     svgText(330, 14, 'd'),
     svgArrow('330,20 330,93'),
-    '<circle cx="330" cy="45" r="2.5" fill="currentColor"/>',
+    svgDot(330, 45),
     svgArrow('330,45 305,45'),
     `<rect x="245" y="31" width="60" height="28" rx="3" fill="#fff" stroke="currentColor"/>`,
     svgText(275, 43, 'K<tspan font-size="9" dy="2">d</tspan>'),

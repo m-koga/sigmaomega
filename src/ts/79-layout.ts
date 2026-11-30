@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout of the page: areas under the plots, their handles, the settings panel and the plot panels ================= */
-import { APP_VERSION, CHANGELOG } from './01-changelog.ts';
-import { T, TXT_COLLAPSED, TXT_TIP, docsLang, docsTranslated } from './02-i18n.ts';
+import { T, TXT_COLLAPSED, TXT_TIP } from './02-i18n.ts';
 import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './10-definitions.ts';
 import { $, byId, dragger, i18nText, i18nTitle, qs } from './40-dom.ts';
 import {
@@ -529,37 +528,3 @@ if (window.ResizeObserver) {
     }
   }).observe(qs('.main'));
 }
-
-// Change log in the dialog (English, or Japanese when the page is in Japanese)
-export function renderChangelog() {
-  $('clBody').innerHTML =
-    (docsTranslated() ? '' : `<p class="note">${T('(The change log is shown in English.)')}</p>`) +
-    CHANGELOG.map(
-      e =>
-        `<div class="cl-item"><span class="cl-v">v${e.v}</span><span class="cl-d">${e.d}</span><ul>${(docsLang() === 'ja' ? e.ja : e.en).map(x => `<li>${x}</li>`).join('')}</ul></div>`,
-    ).join('');
-}
-
-(() => {
-  const btn = $('verBtn'),
-    back = $('clBack');
-  btn.textContent = `v${APP_VERSION}（${CHANGELOG[0].d}）`;
-
-  renderChangelog();
-  const open = () => {
-      back.classList.add('open');
-      $('clClose').focus();
-    },
-    close = () => {
-      back.classList.remove('open');
-      btn.focus();
-    };
-  btn.onclick = open;
-  $('clClose').onclick = close;
-  back.addEventListener('click', e => {
-    if (e.target === back) close();
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && back.classList.contains('open')) close();
-  });
-})();

@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Small block diagrams as SVG: blocks, summing points, arrows, and the block diagram exercises ================= */
 import { T } from './02-i18n.ts';
+import { arrowMarker, svgDoc, svgDot } from './07-svg-parts.ts';
 
 export const svgBox = (x: number, y: number, w: number, label: string) =>
   `<rect x="${x}" y="${y - 14}" width="${w}" height="28" rx="3" fill="#fff" stroke="currentColor"/><text x="${x + w / 2}" y="${y + 4}" text-anchor="middle" font-style="italic">${label}</text>`;
@@ -11,17 +12,16 @@ export const svgArrow = (pts: string) =>
   `<polyline points="${pts}" fill="none" stroke="currentColor" marker-end="url(#ffArr)"/>`;
 export const svgText = (x: number, y: number, t: string, a = 'middle', size = 11) =>
   `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${size}">${t}</text>`;
-// a branch point
-const svgDot = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="2.5" fill="currentColor"/>`;
 /** A diagram of the given parts in a viewBox 520 wide, with its own arrowhead (arr-<id>, unique in the page) */
 export function svgDiagram(id: string, height: number, parts: string[], size = 13): string {
-  return (
-    `<svg viewBox="0 0 520 ${height}" width="100%" role="img" aria-label="${T('Block diagram')}">` +
-    `<defs><marker id="arr-${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">` +
-    '<path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>' +
-    `<g font-size="${size}" fill="currentColor">` +
-    parts.join('').replaceAll('url(#ffArr)', `url(#arr-${id})`) +
-    '</g></svg>'
+  return svgDoc(
+    520,
+    height,
+    `width="100%" aria-label="${T('Block diagram')}"`,
+    arrowMarker(id) +
+      `<g font-size="${size}" fill="currentColor">` +
+      parts.join('').replaceAll('url(#ffArr)', `url(#arr-${id})`) +
+      '</g>',
   );
 }
 // the texts of the exercise diagrams, larger: they are read in a narrow card

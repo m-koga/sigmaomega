@@ -6,6 +6,12 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.121.2 (2026-11-30)
+- Development: the dictionary src/i18n.json has one entry a line, kept in that form (tests) and edited with npm run i18n (add, set, remove, unused, format).
+- Development: files near the length limit split by topic: the construction rules of the root locus drawn on the pole-zero map (67), the plots of the self-check exercises (87; the card is now 92), the change log dialog (43).
+- Development: the small SVG drawings (block diagrams and figures of the physical models) share their parts (07: the drawing, arrowheads, branch points).
+- Development: the versions of the change log before 1.100.0 are data in src/changelog-old.json, joined to the change log by the build.
+
 ## v1.121.1 (2026-11-30)
 - Plant P(s): the menu lists the presets and "Enter transfer function" first, and the physical models in the group "Physical models" at its end.
 

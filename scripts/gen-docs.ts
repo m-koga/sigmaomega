@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Generate the English (CHANGELOG.md) and Japanese (CHANGELOG.ja.md) change logs
-// from the CHANGELOG array in src/ts/01-changelog.ts, read from the built index.html (en: English, ja: Japanese),
+// from the CHANGELOG array in src/ts/01-changelog.ts (with the old versions of src/changelog-old.json), read from the built index.html (en: English, ja: Japanese),
 // and the citation file CITATION.cff (its version and date are those of the newest entry).
 //   Usage: npm run docs
 //          node scripts/gen-docs.ts --notes [X.Y.Z]   (release notes of a version, default the newest, to stdout;

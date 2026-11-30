@@ -11,7 +11,8 @@ import { buildPlant } from './70-controls.ts';
 import { buildCtrlCustom } from './71-controller-input.ts';
 import { ghostText } from './73-design-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
-import { refreshGripLabels, renderChangelog } from './79-layout.ts';
+import { renderChangelog } from './43-changelog-dialog.ts';
+import { refreshGripLabels } from './79-layout.ts';
 import { renderScenarios } from './81-scenario-card.ts';
 
 export function setLang(l: Lang) {

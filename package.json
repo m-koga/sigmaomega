@@ -23,7 +23,8 @@
     "edits": "node scripts/publish-edits.ts",
     "shots": "node scripts/help-shots.ts",
     "icon": "node scripts/icon-png.ts",
-    "pages": "node scripts/pages.ts"
+    "pages": "node scripts/pages.ts",
+    "i18n": "node scripts/i18n.ts"
   },
   "engines": {
     "node": ">=22.18"

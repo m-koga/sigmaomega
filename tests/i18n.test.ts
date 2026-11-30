@@ -5,6 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './harness.ts';
 import { uiStrings } from './ui-strings.ts';
+import { readFileSync } from 'node:fs';
+import { DICT, LANG_ORDER, formatDict, readDict } from '../scripts/i18n.ts';
 
 const { api, html } = load();
 // the translated languages: every language of the page but English (src/ts/02-i18n.ts, LANGUAGES)
@@ -64,6 +66,7 @@ test('no Japanese is written directly in the UI strings of index.html', () => {
     src = src.slice(0, a) + src.slice(b);
   };
   cut('const I18N', 'const isLang'); // dictionary, and the language table (names of the languages in their scripts)
+  cut('const CHANGELOG_OLD', '\n];'); // the old versions of the change log (src/changelog-old.json; ja items)
   cut('const CHANGELOG = [', '\n];'); // change log (ja items)
   cut('const HELP =', 'const helpChapters'); // user manual (src/help/<lang>.html)
   src = src
@@ -93,4 +96,10 @@ test('translation function: language switching and placeholders', () => {
   assert.equal(api.T(s, { n: 3 }), 'Holding 3 (gray lines)');
   api.setLang('ja');
   assert.equal(api.T('A string not in the dictionary'), 'A string not in the dictionary');
+});
+
+test('the dictionary is in its one form: an entry a line, the languages in the order of the page (npm run i18n -- format)', () => {
+  assert.equal(readFileSync(DICT, 'utf8'), formatDict(readDict()));
+  // its languages are those of the page
+  assert.deepEqual([...LANG_ORDER].sort(), [...LANGS].sort());
 });

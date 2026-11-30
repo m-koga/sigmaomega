@@ -4,6 +4,8 @@
 //   src/index.html     page template (placeholders: @@VERSION@@, /*@@CSS@@*/, //@@JS@@)
 //   src/style.css      style sheet
 //   src/i18n.json      translation dictionary (keys are the English strings)
+//   src/changelog-old.json  the versions of the change log before 1.100.0 (put at /*@@CHANGELOG_OLD@@*/[] of
+//                      01-changelog.ts)
 //   src/ts/*.ts        script in TypeScript, one ES module per topic; joined in file-name order into one classic script
 //                      (02-i18n.ts holds the placeholder /*@@I18N@@*/{} for the dictionary;
 //                       99-init.ts builds the page and is left out when the unit tests load the script)
@@ -28,6 +30,8 @@ const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
 const INIT_FILE = '99-init.ts';
 const I18N_MARK = '/*@@I18N@@*/{}';
+// the place of the old versions of the change log (src/changelog-old.json) in 01-changelog.ts
+const CHANGELOG_OLD_MARK = /\/\*@@CHANGELOG_OLD@@\*\/ ?\[\]/;
 // The user manual, one file per language (src/help/<lang>.html: one <section id="…" title="…"> per chapter), put
 // into the script at this placeholder of src/ts/84-help.ts as {lang: [[id, title, HTML], …]}, one chapter per line
 const HELP_MARK = '/*@@HELP@@*/{}';
@@ -169,10 +173,15 @@ function buildScript({ withInit = true, compact: small = false } = {}) {
   if (js.split(I18N_MARK).length !== 2)
     throw new Error(`the placeholder ${I18N_MARK} must appear exactly once in src/ts`);
   js = js.replace(I18N_MARK, () => i18n);
+  const old = read('changelog-old.json').replace(/\s+$/, '');
+  JSON.parse(old);
+  if (js.split(CHANGELOG_OLD_MARK).length !== 2)
+    throw new Error('the placeholder of the old change log must appear exactly once in src/ts');
+  js = js.replace(CHANGELOG_OLD_MARK, () => old);
   if (js.split(HELP_MARK).length !== 2)
     throw new Error(`the placeholder ${HELP_MARK} must appear exactly once in src/ts`);
   js = js.replace(HELP_MARK, () => helpText());
-  const m = js.match(/const CHANGELOG = \[[\s\S]*?\bv: *'([^']+)'/); // first entry (any formatting)
+  const m = js.match(/const CHANGELOG\s*=\s*\[[\s\S]*?\bv: *'([^']+)'/); // first entry (any formatting; types blanked)
   if (!m) throw new Error('the version number was not found in the first entry of CHANGELOG');
   return { js, files, version: m[1] };
 }
@@ -215,7 +224,8 @@ export function copyright(js: string) {
   if (!author) throw new Error('package.json has no author');
   const lic = LICENSES[license ?? ''];
   if (!lic) throw new Error(`package.json: unknown license ${license}`);
-  const years = [...js.matchAll(/\bd: *'(\d{4})-\d\d-\d\d'/g)].map(m => Number(m[1]));
+  // the dates of the entries: d: '…' in 01-changelog.ts, "d": "…" in the old change log
+  const years = [...js.matchAll(/\bd"?: *['"](\d{4})-\d\d-\d\d['"]/g)].map(m => Number(m[1]));
   if (!years.length) throw new Error('no dates found in CHANGELOG');
   const [y0, y1] = [Math.min(...years), Math.max(...years)];
   return { author, notice: `Copyright © ${y0 === y1 ? y0 : `${y0}–${y1}`} ${author}`, license: lic };

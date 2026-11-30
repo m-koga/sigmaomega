@@ -1,0 +1,2200 @@
+[
+  {
+    "v": "1.99.2",
+    "d": "2026-11-28",
+    "en": [
+      "Time response: lightly damped loops are as accurate as the others. The time step is made smaller in proportion to the damping ratio ζ of the least damped closed-loop poles below ζ = 0.7 (up to 14 times for ζ = 0.05), since holding the controller output over a step acts like a delay of half a step that lowers the damping a little. The error of y is now within about 0.3 % down to ζ = 0.05 (before: 1 % for ζ = 0.1, 2 % for ζ = 0.05), the overshoot within about 0.3 point; the other plots do not change, and the times hardly do",
+      "Numerical accuracy (ACCURACY.md, the manual, the specification) and time efficiency (PERFORMANCE.md) updated for it; the screenshot of exercise 3 taken again"
+    ],
+    "ja": [
+      "時間応答：減衰の小さいループもほかと同じ精度にした。制御器の出力を刻みのあいだ保持することは半刻みの遅れのように働き、減衰をわずかに下げる。そこで、最も減衰の小さい閉ループ極の減衰比 ζ が 0.7 未満のときは、時間刻みを ζ に比例して小さくする（ζ = 0.05 で最大 14 分の 1）。y の誤差は ζ = 0.05 まで 約 0.3 % 以内（以前は ζ = 0.1 で 1 %、ζ = 0.05 で 2 %）、オーバーシュートは 約 0.3 ポイント以内になった。ほかの図は変わらず、時間もほとんど変わらない",
+      "数値精度（ACCURACY.md、マニュアル、仕様書）と時間効率（PERFORMANCE.md）をこれに合わせて更新した。例題 3 のスクリーンショットを撮り直した"
+    ]
+  },
+  {
+    "v": "1.99.1",
+    "d": "2026-11-28",
+    "en": [
+      "Numerical accuracy (ACCURACY.md and the manual): the time response is also evaluated for lightly damped loops (pure second-order closed loops with ζ = 0.35 to 0.05, and a second-order plant with PI). The error grows as the damping falls, since the controller sees the output once per time step: for ζ = 0.1 y is off by about 1 % and the overshoot about 1 point too large, for ζ = 0.05 by 2 % and 1.3 points, and below ζ = 0.2 the settling time can be later by up to half a period. The summary, the limits and the manual now say so (they gave 0.3 % and 0.1 point for every case)",
+      "Development: npm run accuracy prints the table of the lightly damped loops, and tests/accuracy.test.ts checks their bounds"
+    ],
+    "ja": [
+      "数値精度（ACCURACY.md とマニュアル）：減衰の小さいループ（ζ = 0.35〜0.05 の純粋な 2 次系の閉ループと、2 次系の制御対象の PI 制御）でも時間応答を評価した。制御器が出力を時間刻みごとに 1 回だけ見るため、減衰が小さいほど誤差が大きくなる。ζ = 0.1 では y の誤差が 約 1 %、オーバーシュートが 約 1 ポイント大きく、ζ = 0.05 では 2 %、1.3 ポイント。ζ が 0.2 未満では整定時間が最大で半周期遅くなることがある。要約・限界・マニュアルの記述をこれに合わせて直した（どの場合も 0.3 %、0.1 ポイント以内としていた）",
+      "開発：npm run accuracy が減衰の小さいループの表を出力し、tests/accuracy.test.ts がその範囲を確かめる"
+    ]
+  },
+  {
+    "v": "1.99.0",
+    "d": "2026-11-27",
+    "en": [
+      "Pole-zero map: drag a pole or zero of the plant to move it (a real one along the real axis, a complex pair together, to a double pole on the axis); the plant becomes \"Enter transfer function\" with the new factors, its gain at s = 0 kept, and every plot follows while dragging",
+      "Time response, tab \"Second-order approximation\": the dominant closed-loop poles (ζ, ωn) and the textbook formulas of the overshoot, peak time, settling time and rise time beside the simulated values, with whether the approximation holds (the next pole far enough, no zero of Gyr nearby; poles nearly cancelled by a zero left out); an option draws the approximate step response",
+      "Time response, tab \"Modes\": for a step, ramp, parabola, impulse or sine reference, y(t) as the sum of the terms of the poles of Y(s) = Gyr(s)R(s) from its partial fractions (repeated and complex poles included), as a formula and a table with the time constants, checked against the simulation; an option draws each term",
+      "Lead and lag compensator design: \"Lead compensator (root locus)\" places the dominant poles given by ζ and ωn: the angle condition, the bisector method and the magnitude condition step by step, the closed-loop poles reached (with a warning when they are not dominant), and Apply sets the lead",
+      "Nyquist plot, tab \"Contour mapping\": the Nyquist contour in the s-plane with the poles and zeros of L(s), and a slider or a play button moving a point along it while its image L(s) and the arrow from −1 move on the Nyquist plot; the clockwise turns of the arrow add up to N, and Z = N + P at the end",
+      "User manual (every language) and specification: the new aids; the screenshots of the exercises taken again (the tabs under the time response)",
+      "Development: update() and redraw() call the files after them through AFTER_UPDATE and DRAW_HOOKS; pixcmp ignores the numbering of MathJax and shows where two texts differ; new tests (tests/learning.test.ts, ui/learning.spec.ts, the root-locus design in tests/compensator.test.ts)"
+    ],
+    "ja": [
+      "極・零点配置：制御対象の極や零点をドラッグして動かせるようにした（実数のものは実軸に沿って、複素共役の対は一緒に。実軸に寄せると重根）。制御対象は新しい因数の「伝達関数を入力（任意）」になり（s = 0 のゲインは保つ）、ドラッグ中もすべての図が追従する",
+      "時間応答のタブ「2次系近似」：閉ループの代表極（ζ、ωn）と、オーバーシュート・行き過ぎ時間・整定時間・立ち上がり時間の教科書の公式をシミュレーションの値と並べ、近似が成り立つか（次の極が十分遠いか、Gyr の零点が近くにないか。零点でほぼ打ち消される極は除く）を示す。選択で近似のステップ応答を描く",
+      "時間応答のタブ「モード」：ステップ・ランプ・定加速度・インパルス・正弦波の目標値について、y(t) を Y(s) = Gyr(s)R(s) の部分分数展開による極ごとの項の和（重根・複素数の極も）として、式と時定数付きの表で示し、シミュレーションと照合する。選択で各項を描く",
+      "位相進み・遅れ補償器の設計：「位相進み補償器（根軌跡法）」を追加。ζ と ωn で決まる代表極を配置する。角度条件・二等分線法・大きさの条件を順に示し、補償後の閉ループ極（代表極にならないときは注意）を示す。「制御器に適用」で位相進み補償器を設定する",
+      "ナイキスト線図のタブ「経路の写像」：L(s) の極と零点を描いた s 平面のナイキスト経路と、その上の点をスライダーか再生ボタンで動かすと、ナイキスト線図上の像 L(s) と −1 からの矢印が一緒に動く。矢印が時計回りに回った回数の合計が N になり、最後に Z = N + P を示す",
+      "利用者マニュアル（全言語）と仕様書：新しい機能を説明した。例題のスクリーンショットを撮り直した（時間応答の下のタブ）",
+      "開発：update() と redraw() は後のファイルを AFTER_UPDATE と DRAW_HOOKS を通して呼ぶ。pixcmp は MathJax の通し番号を無視し、テキストの違う位置を示す。テストを追加した（tests/learning.test.ts、ui/learning.spec.ts、tests/compensator.test.ts の根軌跡法による設計）"
+    ]
+  },
+  {
+    "v": "1.98.2",
+    "d": "2026-11-27",
+    "en": [
+      "Time efficiency (PERFORMANCE.md and the manual) measured again for this version: with every panel, curve and analysis shown a change takes 31–60 ms (0.16–0.28 s on a processor 4 times slower), the page is ready after 0.33 s (1.3 s), and changing the language takes 0.15 s (0.7 s); a new section compares the start-up and the update with version 1.75.0, and the download times are corrected for the larger page",
+      "Development: npm run performance also times the straight-line approximation, the Nyquist count, the root-locus rules, the Routh–Hurwitz and steady-state panels and the change of language, and shows every curve and analysis; a test checks that the analyses of the loop stay fast"
+    ],
+    "ja": [
+      "時間効率（PERFORMANCE.md とマニュアル）をこの版で計測し直した：すべての図・曲線・解析を表示して 1 回の変更は 31〜60 ms（処理速度 4 分の 1 では 0.16〜0.28 秒）、ページは 0.33 秒（1.3 秒）で使えるようになり、言語の切り替えは 0.15 秒（0.7 秒）。版 1.75.0 との起動と変更の時間の比較を加え、大きくなったページに合わせてダウンロードの時間を直した",
+      "開発：npm run performance が、折れ線近似、ナイキストの回転数、根軌跡の作図規則、ラウス・フルビッツの判別と定常偏差のパネル、言語の切り替えの時間も計測し、すべての曲線と解析を表示して計測するようにした。ループの解析が速いままであることをテストで確かめる"
+    ]
+  },
+  {
+    "v": "1.98.1",
+    "d": "2026-11-27",
+    "en": [
+      "The peak of the disturbance gain max|Gyd| is refined between the frequency points, like Ms and Mt; it could be up to 1.6 % too small for a lightly damped loop (ζ = 0.05)",
+      "Numerical accuracy (ACCURACY.md and the manual): the evaluation also covers the closed-loop peaks and bandwidth, the stable range of k (Routh–Hurwitz and root locus), the steady-state errors, the Nyquist criterion (189 cases), the straight-line approximation of the Bode plot and the construction rules of the root locus, against exact values and independent references; the tests check these bounds"
+    ],
+    "ja": [
+      "外乱ゲインのピーク max|Gyd| を、Ms・Mt と同じく周波数の点の間で詰めるようにした。減衰の小さいループ（ζ = 0.05）では最大 1.6 % 小さく表示されることがあった",
+      "数値精度（ACCURACY.md とマニュアル）：閉ループのピークと帯域幅、k の安定範囲（ラウス・フルビッツと根軌跡）、定常偏差、ナイキストの安定判別（189 例）、ボード線図の折れ線近似、根軌跡の作図規則も、厳密な値や独立な参照解と比べて評価した。テストがこれらの範囲を確かめる"
+    ]
+  },
+  {
+    "v": "1.98.0",
+    "d": "2026-11-27",
+    "en": [
+      "User manual in every language of the page: besides English and Japanese, it is now written in Chinese, Korean, Thai, French, German, Spanish, Portuguese and Russian (no longer the English text with a note), with the names of the menus and buttons as the page shows them in that language, and the screenshots of the chapter \"Trying the exercises\" taken of the screen in that language; figures and tables are numbered in that language (for example \"Abb. 8.1\", \"Рис. 8.1\"). The page is about 1.4 MB compressed (0.5 MB before), mostly the screenshots",
+      "Development: the text of the manual is in src/help/<lang>.html, one file per language, which the build puts into the page like the dictionary; the tests check that every language has it, with the same chapters, figures, tables, references and structure as the English text, and a screenshot in each language for each figure"
+    ],
+    "ja": [
+      "利用者マニュアルをページのすべての言語に：英語と日本語に加え、中国語・韓国語・タイ語・フランス語・ドイツ語・スペイン語・ポルトガル語・ロシア語で書いた（これまでは注記付きの英語）。メニューやボタンの名前はその言語の画面の表示どおりにし、章「例題で試す」のスクリーンショットもその言語の画面で撮った。図と表の番号もその言語で付ける（例：「Abb. 8.1」「Рис. 8.1」）。ページは圧縮して約 1.4 MB（以前は 0.5 MB）になった。増えた分の多くはスクリーンショット",
+      "開発：マニュアルの本文を言語ごとのファイル src/help/<言語>.html にし、ビルドが辞書と同じようにページに入れる。テストは、すべての言語にマニュアルがあり、英語版と同じ章・図・表・参照・構造を持つこと、各図に各言語のスクリーンショットがあることを確かめる"
+    ]
+  },
+  {
+    "v": "1.97.0",
+    "d": "2026-11-27",
+    "en": [
+      "Portuguese and Russian: the language menu at the top right has Português and Русский, and a browser set to Portuguese or Russian opens the page in that language. Every text of the page is translated (the user manual and the change log are shown in English, with a note, as in the other languages but Japanese)"
+    ],
+    "ja": [
+      "ポルトガル語とロシア語：右上の言語メニューに Português と Русский を追加し、ブラウザの言語がポルトガル語かロシア語ならその言語で開くようにした。ページのすべての文言を訳した（利用者マニュアルと更新履歴は、日本語以外の言語と同じく注記付きの英語で表示する）"
+    ]
+  },
+  {
+    "v": "1.96.0",
+    "d": "2026-11-27",
+    "en": [
+      "Spanish: the language menu at the top right has Español, and a browser set to Spanish opens the page in Spanish. Every text of the page is translated (the user manual and the change log are shown in English, with a note, as in the other languages but Japanese)"
+    ],
+    "ja": [
+      "スペイン語：右上の言語メニューに Español を追加し、ブラウザの言語がスペイン語ならスペイン語で開くようにした。ページのすべての文言を訳した（利用者マニュアルと更新履歴は、日本語以外の言語と同じく注記付きの英語で表示する）"
+    ]
+  },
+  {
+    "v": "1.95.0",
+    "d": "2026-11-27",
+    "en": [
+      "French and German: the language menu at the top right has Français and Deutsch, and a browser set to French or German opens the page in that language. Every text of the page is translated (the user manual and the change log are shown in English, with a note, as in Chinese, Korean and Thai)"
+    ],
+    "ja": [
+      "フランス語とドイツ語：右上の言語メニューに Français と Deutsch を追加し、ブラウザの言語がフランス語かドイツ語ならその言語で開くようにした。ページのすべての文言を訳した（利用者マニュアルと更新履歴は、中国語・韓国語・タイ語と同じく注記付きの英語で表示する）"
+    ]
+  },
+  {
+    "v": "1.94.3",
+    "d": "2026-11-27",
+    "en": [
+      "Development: the script is in 57 files of one topic each instead of 30 (the largest held up to 1,300 lines and a dozen topics): the analyses of the loop (Routh–Hurwitz test, Bode asymptotes, Nyquist criterion, root-locus rules, steady-state error), the tuning rules, the compensator design and the exercises, each plot, each panel (block diagram, formulas, poles, Routh test, steady-state errors, design cards, sweep), the parts of the settings panel and the scenarios have their own files",
+      "Development: the number of a file says its layer (basics 01–09, model 10–14, computing 15–39, page basics 40–44, showing 45–69, controls 70–98, start-up 99), with room for new files in each; the test of the modules checks that every file is in a layer, starts with its title and is at most 600 lines long, and that the files below 40 do not touch the page. The page is unchanged (pixel comparison identical)"
+    ],
+    "ja": [
+      "開発：スクリプトを、30 ファイルから 1 つの話題ごとの 57 ファイルに分けた（最大のファイルは約 1,300 行で十数個の話題を持っていた）。ループの解析（Routh–Hurwitz の判定、ボード線図の折れ線近似、ナイキストの安定判別、根軌跡の作図規則、定常偏差）、調整則・補償器の設計・演習、図ごと、パネルごと（ブロック線図、式、極、Routh の判定、定常偏差、設計のカード、掃引）、設定パネルの部分、例題がそれぞれのファイルを持つ",
+      "開発：ファイルの番号で層を表すようにした（基礎 01–09、モデル 10–14、計算 15–39、ページの基礎 40–44、表示 45–69、操作 70–98、起動 99）。各層には新しいファイルのための空き番号がある。モジュールのテストは、すべてのファイルがいずれかの層にあり、タイトルで始まり、600 行以内であること、40 より小さい番号のファイルがページに触れないことを確かめる。画面は変わらない（ピクセル比較で一致）"
+    ]
+  },
+  {
+    "v": "1.94.2",
+    "d": "2026-11-27",
+    "en": [
+      "Development: the panels are one table (PANEL_DEFS: their item in the menu, the menu, a panel without a plot), from which the items of \"Plots to show\" and \"Analysis & design\" are made; what redraw() draws in each panel is a table checked by the type checker (PANEL_DRAW), and so are the CSV files of the plots (CSV_EXPORTS). Adding a panel is one entry in each, plus its card in the page",
+      "Development: the kinds of compensator design are one table (COMP_METHODS: item in the menu, design function, the parameters set in the controller of the same name, whether ωc can be given), with the steps each shows in COMP_STEPS; their menu, the ωc input, applying the result and checking a loaded scenario follow from it (they were written out in five files). Tests check the new tables; the page, its menus and the plots are unchanged (pixel comparison identical)"
+    ],
+    "ja": [
+      "開発：パネルを 1 つの表（PANEL_DEFS：メニューの項目名、どのメニューか、図のないパネルか）にし、「表示する図」と「解析・設計」の項目をそこから作るようにした。redraw() が各パネルに描く内容（PANEL_DRAW）とグラフの CSV（CSV_EXPORTS）も、型チェックで漏れを見つける表にした。パネルの追加は、それぞれの表への 1 項目とページへのパネル本体で済む",
+      "開発：補償器の設計法を 1 つの表（COMP_METHODS：メニューの項目名、設計の関数、同じ名前の制御器に設定するパラメータ、ωc を指定できるか）にし、表示する手順を COMP_STEPS にまとめた。メニュー、ωc の入力欄、結果の適用、読み込んだ例題の検査はそこから決まる（5 つのファイルに書かれていた）。新しい表はテストが確かめる。画面・メニュー・図は変わらない（ピクセル比較で一致）"
+    ]
+  },
+  {
+    "v": "1.94.1",
+    "d": "2026-11-27",
+    "en": [
+      "Development: the ten functions of more than 80 lines (the Bode plot, the root-locus rules, the Nyquist criterion, the block diagram, the steady-state error and compensator panels, the exercise and scenario cards, the frequency response and the root-locus rules panel) are split into named parts, each with a comment saying what it does; the block diagram and the scenario buttons lose their repeated code; tests/modules.test.ts now keeps every function at 80 lines or fewer",
+      "Development: npm run pixcmp also compares the analysis panels (Routh table, steady-state errors, Bode asymptotes, Nyquist criterion, root-locus rules, tuning and the compensator card for each method) and the block diagram for every combination of its parts, so that a refactoring of them is checked too; with it, this version shows exactly what 1.94.0 showed. A test of the Nichols CSV export was added (it was the one export no test ran)"
+    ],
+    "ja": [
+      "開発：80 行を超えていた 10 個の関数（ボード線図、根軌跡の作図規則、ナイキストの安定判別、ブロック線図、定常偏差と補償器設計のパネル、演習と例題のカード、周波数応答、作図規則のパネル）を、何をするかをコメントに書いた名前付きの部分に分けた。ブロック線図と例題のボタンの重複したコードをなくした。すべての関数が 80 行以内であることを tests/modules.test.ts が確かめる",
+      "開発：npm run pixcmp が解析のパネル（ラウス表、定常偏差、ボード線図の漸近線、ナイキストの安定判別、根軌跡の作図規則、自動調整、補償器設計（設計法ごと））と、部品のすべての組み合わせのブロック線図も比べるようにし、それらのリファクタリングも確かめられるようにした。これにより、この版の表示は 1.94.0 と完全に一致することを確かめた。ニコルス線図の CSV の書き出しのテストを追加（どのテストも実行していなかった唯一の書き出し）"
+    ]
+  },
+  {
+    "v": "1.94.0",
+    "d": "2026-11-27",
+    "en": [
+      "Menus: \"Routh–Hurwitz test\" and \"Steady-state error\" moved from \"Plots to show\" to \"Analysis & design\", below its cards. They still show or hide their panels among the plots (checked when shown), and \"All\" in \"Plots to show\" now shows the nine plots of its list."
+    ],
+    "ja": [
+      "メニュー：「ラウス・フルビッツの安定判別」と「定常偏差」を「表示する図」から「解析・設計」のカードの下へ移した。区画の表示・非表示を切り替える働きは同じ（表示中はチェック）。「表示する図」の「すべて」は、一覧の 9 つの図を表示する。"
+    ]
+  },
+  {
+    "v": "1.93.0",
+    "d": "2026-11-27",
+    "en": [
+      "Estimation exercise: \"Read from\" adds the Bode plot. The exercise number gives one of three hidden plants, K/((T1 s + 1)(T2 s + 1)), K e^(−Ls)/(Ts + 1) or K ωn²/(s² + 2ζωn s + ωn²); its gain and phase are drawn, the mouse reads ω, the gain and the phase, and the three estimates are checked within 10 % (T1 and T2 in either order). \"Use this plant\" sets that plant.",
+      "Development: the legend of a plot can be placed at the bottom left."
+    ],
+    "ja": [
+      "推定の演習：「読み取る応答」でボード線図を選べるようにした。演習の番号で、隠された制御対象 K/((T1 s + 1)(T2 s + 1))、K e^(−Ls)/(Ts + 1)、K ωn²/(s² + 2ζωn s + ωn²) のどれかが決まる。そのゲインと位相を描き、マウスで ω、ゲイン、位相を読み取り、3 つの推定値を 10 % 以内か判定する（T1 と T2 の順は問わない）。「この制御対象を使う」でその制御対象を設定する。",
+      "開発：グラフの凡例を左下にも置けるようにした。"
+    ]
+  },
+  {
+    "v": "1.92.1",
+    "d": "2026-11-27",
+    "en": [
+      "Fix: the page stopped while starting when the lead and lag compensator card had been open at the last visit (it was drawn before it was built), leaving the page in English, without plots and unusable."
+    ],
+    "ja": [
+      "修正：前回、位相進み・遅れ補償器のカードを開いたまま閉じると、次の起動が途中で止まり、英語のまま図が描かれず操作できなかった（カードを作る前に描こうとしていた）。"
+    ]
+  },
+  {
+    "v": "1.92.0",
+    "d": "2026-11-27",
+    "en": [
+      "Lead and lag compensator design: the new kind \"Lead-lag compensator\" combines both by the classical steps: the new crossover ωc (the phase crossover of K_c P, or a value given), the phase lead φm to add there with α and T1 = 1/(ωc√α), and the lag β = |K_c P(jωc)|/√α with T2 = 10/ωc, so that ωc becomes the gain crossover; \"Apply to the controller\" sets the lead-lag compensator"
+    ],
+    "ja": [
+      "位相進み・遅れ補償器の設計：新しい種類「位相進み遅れ補償」で両者を組み合わせて設計できるようにした。古典的な手順で、新しい交差周波数 ωc（K_c P の位相交差周波数、または指定値）、そこで加える位相 φm と α、T1 = 1/(ωc√α)、ωc がゲイン交差周波数になるように β = |K_c P(jωc)|/√α、T2 = 10/ωc を求め、「制御器に適用」で位相進み遅れ補償器を設定する"
+    ]
+  },
+  {
+    "v": "1.91.1",
+    "d": "2026-11-27",
+    "en": [
+      "Time response: \"Only the plant alone\" is now the first option of the tab \"Display\", and while it is chosen the block diagram shows the plant alone, u → P(s) → y"
+    ],
+    "ja": [
+      "時間応答：「制御対象単体のみ」をタブ「表示」の先頭に置き、選んでいる間はブロック線図も制御対象単体（u → P(s) → y）を表示するようにした"
+    ]
+  },
+  {
+    "v": "1.91.0",
+    "d": "2026-11-27",
+    "en": [
+      "Time response: the option \"Only the plant alone\" (tab \"Display\") shows the plant by itself, with no reference and no feedback loop: the input set as the reference drives P(s) directly, the upper plot shows only the plant's output and the lower one its input, the metrics are the plant's own (final value, rise time, overshoot and settling time relative to the final value, steady-state gain y/u), an unstable plant gets its own banner, and the CSV holds t, u and y of the plant"
+    ],
+    "ja": [
+      "時間応答：タブ「表示」の「制御対象単体のみ」で、目標値もフィードバック系もない制御対象だけの応答を表示できるようにした。目標値として設定した入力を P(s) に直接加え、上の図は制御対象の出力だけ、下の図はその入力を示す。応答指標も制御対象の応答のもの（最終値、最終値に対する立ち上がり時間・オーバーシュート・整定時間、定常ゲイン y/u）。不安定な制御対象では専用の警告を表示し、CSV は制御対象の t・u・y を保存する"
+    ]
+  },
+  {
+    "v": "1.90.0",
+    "d": "2026-11-27",
+    "en": [
+      "Time response: the new tab \"Display\" under the plot can add the response of the plant alone to r(t) (open loop: P(s) with its dead time driven by the reference itself, without the controller and the feedback), drawn as a green dashed line beside the closed-loop output y for comparison, and saved as a column of the CSV"
+    ],
+    "ja": [
+      "時間応答：図の下の新しいタブ「表示」で、制御対象単体の r(t) に対する応答（開ループ：制御器もフィードバックもなく、むだ時間を含む P(s) に目標値をそのまま入力）を緑の破線で閉ループの出力 y に重ねて比べられるようにした。CSV にも列として保存する"
+    ]
+  },
+  {
+    "v": "1.89.0",
+    "d": "2026-11-27",
+    "en": [
+      "Bode plot: the new button \"Factors of the asymptotes\" (off at first) draws the gain and phase lines of each factor of L(jω) — K/s^q, each pole and zero (a complex pair as one), the dead time — in its own color, named in the legend, so that the asymptote can be seen as their sum, as when it is drawn by hand"
+    ],
+    "ja": [
+      "ボード線図：新しいボタン「折れ線の成分」（最初は非表示）で、L(jω) の各因子——K/s^q、各極・零点（複素の対は 1 組で 1 つ）、むだ時間——のゲインと位相の直線を色を分けて描き、凡例に名前を示す。手で描くときと同じく、折れ線近似がそれらの和であることがわかる"
+    ]
+  },
+  {
+    "v": "1.88.1",
+    "d": "2026-11-27",
+    "en": [
+      "Bode plot: the tab \"Note\" describes the method of the straight-line approximation (button \"L asymptotes\") for the gain, the phase and the dead time; the tab makes the area taller only while shown"
+    ],
+    "ja": [
+      "ボード線図：タブ「注記」に、折れ線近似（ボタン「L の折れ線近似」）の方法をゲイン・位相・むだ時間に分けて記載した。このタブは表示中だけ区画を高くする"
+    ]
+  },
+  {
+    "v": "1.88.0",
+    "d": "2026-11-27",
+    "en": [
+      "Bode plot: the button \"L asymptotes\" also draws the straight-line approximation of the phase of L(jω): a real pole changes it by −90° and a zero by +90° along a straight line from ω_b/10 to 10ω_b, a complex pair by ∓180° from ωn·10^(−ζ) to ωn·10^ζ, with the exact −ωL of the dead time. The tab \"Break frequencies\" adds the change of phase of each break with its frequency range"
+    ],
+    "ja": [
+      "ボード線図：ボタン「L の折れ線近似」で L(jω) の位相の折れ線近似も描くようにした。実数の極は ω_b/10 から 10ω_b までの直線で −90°、零点は +90°、複素の対は ωn·10^(−ζ) から ωn·10^ζ まで ∓180° 変わり、むだ時間は厳密な −ωL を加える。タブ「折れ点周波数」に、各折れ点の位相の変化とその周波数の範囲を加えた"
+    ]
+  },
+  {
+    "v": "1.87.1",
+    "d": "2026-11-27",
+    "en": [
+      "Fix: the Bode gain asymptotes (button \"L asymptotes\") were drawn in a blue close to that of L(jω) and hidden under its curve away from the break frequencies, so that they looked missing; they are now drawn in magenta, thicker, with larger circles at the break frequencies"
+    ],
+    "ja": [
+      "修正：ボード線図の折れ線近似（ボタン「L の折れ線近似」）を L(jω) に近い青で描いていたため、折れ点から離れたところでは L の曲線に隠れ、描かれていないように見えた。マゼンタで太く描き、折れ点周波数の ○ も大きくした"
+    ]
+  },
+  {
+    "v": "1.87.0",
+    "d": "2026-11-27",
+    "en": [
+      "New card \"Estimation exercise\" (Analysis & design): the unit step response of a hidden plant K e^(−Ls)/(Ts + 1), with t and y read under the mouse; enter estimates of K, T and L and \"Check\" draws their response over it and marks each one within 10 %; \"Show the answer\" gives the true values and \"Use this plant\" sets them as the plant. The same exercise number always gives the same plant (kept with the scenario), so a class can work on the same exercise"
+    ],
+    "ja": [
+      "新しいカード「推定の演習」（解析・設計）：隠された制御対象 K e^(−Ls)/(Ts + 1) の単位ステップ応答を表示し、マウスの位置の t と y を読める。K・T・L の推定値を入力して「答え合わせ」を押すと推定値の応答を重ね、10 % 以内の推定値に ✓ を付ける。「答えを表示」で真の値を示し、「この制御対象を使う」でその値を制御対象に設定する。演習の番号が同じなら制御対象も同じ（例題に保存される）なので、クラス全員で同じ演習に取り組める"
+    ]
+  },
+  {
+    "v": "1.86.0",
+    "d": "2026-11-27",
+    "en": [
+      "New card \"Lead and lag compensator design\" (Analysis & design): from the target phase margin PM*, the gain K_c (for the steady-state error) and an allowance θ, it works through the classical frequency-response steps for K_c P(s) one by one — lead: φm, α, the new crossover ωm where |K_c P| = √α, and T1; lag: the frequency where the phase is −180° + PM* + θ, β and T2 = 10/ω — and shows the phase margin reached; \"Apply to the controller\" sets the compensator",
+      "Development: npm run pixcmp matches the canvases of the two pages by id, so that a new plot does not show as differences in the others"
+    ],
+    "ja": [
+      "新しいカード「位相進み・遅れ補償器の設計」（解析・設計）：目標の位相余裕 PM*、ゲイン K_c（定常偏差から決める）、余裕 θ から、K_c P(s) の周波数応答に基づく古典的な手順を一つずつ示す。位相進みでは φm、α、|K_c P| = √α となる新しい交差周波数 ωm、T1。位相遅れでは位相が −180° + PM* + θ となる周波数、β、T2 = 10/ω。最後に得られる位相余裕を示し、「制御器に適用」で補償器を設定する",
+      "開発：npm run pixcmp で 2 つのページの canvas を id で対応させるようにした（新しいグラフが加わっても、ほかのグラフの差に見えない）"
+    ]
+  },
+  {
+    "v": "1.85.0",
+    "d": "2026-11-27",
+    "en": [
+      "New panel \"Nichols chart\" (in \"Plots to show\", hidden at first): the gain of L(jω) [dB] against its phase [deg], over the M contours of the closed loop |T| (12 … −20 dB, labelled) and the critical point (−180°, 0 dB). The largest M the curve touches is the resonance peak Mt; the margins are read where it crosses −180° and 0 dB. It zooms like the other plots, and its data can be saved as CSV"
+    ],
+    "ja": [
+      "新しい区画「ニコルス線図」（「表示する図」の中。最初は非表示）：L(jω) の位相 [deg] に対するゲイン [dB] を、閉ループの |T| の M 軌跡（12 〜 −20 dB、ラベル付き）と臨界点（−180°, 0 dB）に重ねて描く。曲線が接する最大の M が共振ピーク Mt で、−180° と 0 dB を横切るところから安定余裕を読み取れる。ほかのグラフと同じく拡大縮小でき、データを CSV で保存できる"
+    ]
+  },
+  {
+    "v": "1.84.0",
+    "d": "2026-11-27",
+    "en": [
+      "Bode plot: straight-line (asymptotic) approximation of the gain of L(jω). The new button \"L asymptotes\" (off at first) draws it with its break frequencies (○): K/ω^q at low frequencies and a change of slope of ±20 dB/dec per real pole or zero (±40 per complex pair) at |s|. The new tab \"Break frequencies\" lists each one with its poles and zeros, the change of slope, the slope after it and the gap to the true gain (3 dB at a real break, −20 log10(2ζ) at a complex pair), for checking a Bode plot drawn by hand"
+    ],
+    "ja": [
+      "ボード線図：L(jω) のゲインの折れ線近似。新しいボタン「L の折れ線近似」（最初は非表示）で、折れ線と折れ点周波数（○）を描く。低周波では K/ω^q、|s| で実数の極・零点 1 つごとに ±20 dB/dec（複素の対は ±40）傾きが変わる。新しいタブ「折れ点周波数」に、各折れ点の極・零点、傾きの変化、その後の傾き、実際のゲインとの差（実数の折れ点で 3 dB、複素の対で −20 log10(2ζ)）を示す。手で描いたボード線図の確認に使える"
+    ]
+  },
+  {
+    "v": "1.83.0",
+    "d": "2026-11-27",
+    "en": [
+      "New reference type \"Impulse\" A δ(t − t0): applied in the simulation as a pulse of area A over one substep (the recorded r and u leave the impulse out; a vertical line marks t0). Its metrics: the peak of y and its time, the area ∫ y dt beside its theory A·T(0) (A·Gyr(0) with set-point weights), y at the end and the largest |u| without the impulse"
+    ],
+    "ja": [
+      "新しい目標値「インパルス」A δ(t − t0)：シミュレーションでは刻み 1 つの間に面積 A のパルスとして加える（記録する r と u にはインパルスそのものを含めず、t0 に縦線を引く）。応答指標は y のピークとその時刻、面積 ∫ y dt と理論値 A·T(0)（目標値の重みがあるときは A·Gyr(0)）、終わりの y、インパルスを除く最大 |u|"
+    ]
+  },
+  {
+    "v": "1.82.0",
+    "d": "2026-11-27",
+    "en": [
+      "Nyquist plot: the Nyquist stability criterion. The new tab \"Nyquist criterion\" shows P (open-loop poles in the right half-plane), N (clockwise encirclements of −1) and Z = N + P (closed-loop poles in the right half-plane) with the verdict, and lists the crossings of the real axis to the left of −1 one by one (upward +1, downward −1) so that N can be counted by hand. The count follows the Nyquist contour, passing poles on the imaginary axis (integrators) by small half circles, and uses the exact dead time; when L(jω) passes through −1 it says so (marginally stable). The new option \"Crossings of the real axis to the left of −1\" marks them on the plot (▲ +1, ▼ −1)"
+    ],
+    "ja": [
+      "ナイキスト線図：ナイキストの安定判別。新しいタブ「ナイキストの安定判別」に、P（右半平面にある開ループの極の数）、N（−1 を時計回りに回る回数）、Z = N + P（右半平面にある閉ループの極の数）と判定を示し、−1 より左での実軸との交差を一つずつ（下から上 +1、上から下 −1）一覧にして、N を手で数えられるようにした。虚軸上の極（積分器）を小さな半円で避けるナイキスト周回路に沿って数え、むだ時間も厳密に扱う。L(jω) が −1 を通るときはその旨（安定限界）を示す。新しい表示項目「−1 より左での実軸との交差」で交差を図に示す（▲ +1、▼ −1）"
+    ]
+  },
+  {
+    "v": "1.81.0",
+    "d": "2026-11-27",
+    "en": [
+      "Pole-zero map: construction rules of the root locus. The new option \"Construction rules of the root locus\" (off at first) draws the real-axis segments, the asymptotes from their centroid, the breakaway and break-in points, the imaginary-axis crossings and the departure and arrival angles with their values; the new tab \"Locus rules\" lists each rule with how it is found and its value (k at the breakaway points and crossings), for checking a locus sketched by hand. The 0° locus (leading coefficients of opposite signs, as with the Padé approximation of a dead time), repeated poles and cancelled pole-zero pairs are handled"
+    ],
+    "ja": [
+      "極・零点配置：根軌跡の作図規則。新しい表示項目「根軌跡の作図規則」（最初は非表示）で、実軸上の根軌跡、漸近線とその交点、分岐点・合流点、虚軸との交点、出発角・到着角（値付き）を描く。新しいタブ「作図規則」に、各規則の求め方と値（分岐点・虚軸との交点では k も）を一覧で示す。手で描いた根軌跡の確認に使える。0° の根軌跡（むだ時間の Padé 近似のように最高次の係数の符号が逆のとき）、重根、約分される極と零点の組にも対応"
+    ]
+  },
+  {
+    "v": "1.80.0",
+    "d": "2026-11-27",
+    "en": [
+      "New panel \"Steady-state error\" (in \"Plots to show\", hidden at first): the system type of L(s) and the position, velocity and acceleration error constants K_p, K_v, K_a; the steady-state errors to a step, ramp and parabola of the reference (per unit input and for the current setting, with the textbook formulas) and to a step disturbance at the plant input, beside the error at the end of the simulation. With set-point weights the errors come from 1 − G_yr(s), and the values of the textbook formulas are shown in small type"
+    ],
+    "ja": [
+      "新しい区画「定常偏差」（「表示する図」の中。最初は非表示）：L(s) の型と、位置・速度・加速度偏差定数 K_p・K_v・K_a。目標値のステップ・ランプ・放物線入力（単位入力と現在の設定。教科書の式も示す）と、制御対象の入力に加わるステップ外乱に対する定常偏差を、シミュレーションの終わりの偏差と並べて示す。目標値の重みがあるときは 1 − G_yr(s) から求め、教科書の式による値を小さな字で示す"
+    ]
+  },
+  {
+    "v": "1.79.0",
+    "d": "2026-11-26",
+    "en": [
+      "New panel \"Routh–Hurwitz test\" (in \"Plots to show\", hidden at first): the characteristic equation 1 + L(s) = 0 and its Routh table for the current setting, with the first column in bold, negative entries in red, the number of sign changes and the verdict (ε for a zero first entry, the auxiliary polynomial for a row of zeros); below, with the controller multiplied by a gain factor k, the first column as functions of k (ratios of Hurwitz determinants) and the range of k (and of K_P with P control) where all are positive, compared with the range from the root locus"
+    ],
+    "ja": [
+      "新しい区画「ラウス・フルビッツの安定判別」（「表示する図」の中。最初は非表示）：特性方程式 1 + L(s) = 0 と現在の設定でのラウス表を、第 1 列を太字、負の値を赤で示し、符号の変化の回数と判定を表示する（第 1 列の 0 は ε、すべて 0 の行は補助多項式）。その下に、制御器をゲイン倍率 k 倍したときの第 1 列を k の式（フルビッツ行列式の比）で示し、すべてが正となる k の範囲（P 制御では K_P の範囲も）を根軌跡による範囲と比べて示す"
+    ]
+  },
+  {
+    "v": "1.78.0",
+    "d": "2026-11-26",
+    "en": [
+      "The panel \"Poles\" is now \"Poles and zeros\": its table lists the zeros of each chosen transfer function beside its poles (the roots of the numerators as written in the loop transfer functions panel: for example the zeros of S(s) are the poles of P(s) and C(s); the dead time has no zeros); the columns of ζ, ωn, ωd and the time constant are removed"
+    ],
+    "ja": [
+      "区画「極」を「極と零点」にした：表に、選んだ伝達関数それぞれの極と並べて零点を示す（ループの伝達関数の区画に表示した式の分子の根。例えば S(s) の零点は P(s) と C(s) の極。むだ時間は零点を持たない）。ζ、ωn、ωd、時定数の列は削除した"
+    ]
+  },
+  {
+    "v": "1.77.0",
+    "d": "2026-11-26",
+    "en": [
+      "New panel \"Poles\" (in \"Plots to show\", hidden at first): its buttons choose which of P(s), C(s), L(s), S(s), T(s), G_yr(s) and G_yd(s) are listed, and a table gives their poles with ζ, ωn, ωd and the time constant 1/|Re| (a conjugate pair on one row; poles in the right half-plane in red). The poles are those of the transfer functions as written in the loop transfer functions panel (common factors not cancelled); with a dead time the closed-loop poles come from the third-order Padé approximation, as noted under the table. The height of the table is changed at its bottom edge; the choice is saved with the layout of a scenario",
+      "Layout \"Rows\": when the panels hidden at first are gathered in rows at the bottom, the plots come first, so that they come back side by side",
+      "Fix of ACCURACY.md and the manual section \"Numerical accuracy\": the error of repeated roots was measured only from the exact root to the nearest computed one, which hides the spread of the computed roots; measured both ways, a pole repeated k times is found to a few times 10^(−16/k) (2×10⁻⁵ for a triple pole, not 2.2×10⁻⁶)"
+    ],
+    "ja": [
+      "新しい区画「極」（「表示する図」の中。最初は非表示）：区画のボタンで P(s)・C(s)・L(s)・S(s)・T(s)・G_yr(s)・G_yd(s) のうち表示するものを選び、その極を ζ・ωn・ωd・時定数 1/|Re| とともに表で示す（共役な対は 1 行、右半平面の極は赤）。極はループの伝達関数の区画に表示した伝達関数のもの（共通因子は約分しない）。むだ時間があるとき、閉ループの極は 3 次の Padé 近似によるもので、表の下に注記する。表の高さは区画の下端で変えられ、選んだものは例題のレイアウトと一緒に保存する",
+      "並べ方「行」：最初は隠れている区画を下の行にまとめるとき、グラフを先に置くようにした（表示したときにグラフが横に並ぶ）",
+      "ACCURACY.md とマニュアルの章「数値精度」の修正：重根の誤差を、厳密な根から最も近い計算値までの距離だけで測っていたため、計算値のばらつきが見えていなかった。両方向で測ると、k 重の極は 10^(−16/k) の数倍まで求まる（3 重なら 2.2×10⁻⁶ ではなく 2×10⁻⁵）"
+    ]
+  },
+  {
+    "v": "1.76.0",
+    "d": "2026-11-26",
+    "en": [
+      "New panel \"Loop transfer functions\" (in \"Plots to show\", hidden at first): its buttons choose which of L(s), S(s), T(s), G_yr(s) and G_yd(s) are shown, each as its definition and as a rational function with the numbers substituted, for example L(s) = C(s)P(s) = (22s² + 41s + 20)/(s³ + 21s² + 20s). The dead time is kept as e^(−Ls), the denominator is monic, and common factors are not cancelled; G_yr(s) uses C_r(s) with set-point weights. The bottom edge of the panel scales the formulas like that of the transfer functions panel, with a size of its own; the choice is saved with the layout of a scenario"
+    ],
+    "ja": [
+      "新しい区画「ループの伝達関数」（「表示する図」の中。最初は非表示）：区画のボタンで L(s)・S(s)・T(s)・G_yr(s)・G_yd(s) のうち表示するものを選び、それぞれ定義と数値を入れた有理式で表示する（例：L(s) = C(s)P(s) = (22s² + 41s + 20)/(s³ + 21s² + 20s)）。むだ時間は e^(−Ls) のまま、分母の最高次の係数を 1 にし、共通因子は約分しない。目標値の重みがあるとき G_yr(s) は C_r(s) で定義する。区画の下端で、伝達関数の区画と同じように式を拡大縮小できる（大きさは別に記憶）。選んだ式は例題のレイアウトと一緒に保存する"
+    ]
+  },
+  {
+    "v": "1.75.1",
+    "d": "2026-11-26",
+    "en": [
+      "Exercise 1 (PID control of a third-order plant): the overshoot specification is now at most 12 % (was 10 %), so that CHR (set-point, 0 % overshoot), whose overshoot is about 11 %, meets every specification as the exercise intends; the task text, the user manual and its screenshot were updated",
+      "The vertical range of the output plot now includes the specification lines that are shown (the overshoot limit, the settling band, the error limits), so a limit just above the response is no longer cut off"
+    ],
+    "ja": [
+      "演習 1（3 次遅れ系の PID 制御）：オーバーシュートの仕様を 12 % 以下にした（以前は 10 %）。オーバーシュートが 約 11 % の CHR（目標値追従、オーバーシュート 0%）が、演習のねらいどおりすべての仕様を満たす。課題文、利用者マニュアルとそのスクリーンショットも更新した",
+      "出力の図の縦軸の範囲に、表示中の仕様の線（オーバーシュートの上限、整定の幅、偏差の上限）を含めるようにした。応答のすぐ上にある上限の線が図の外に切れなくなった"
+    ]
+  },
+  {
+    "v": "1.75.0",
+    "d": "2026-11-26",
+    "en": [
+      "Faster: with the pole-zero map shown, a change takes 2 to 60 times less time (start-up settings 223 → 26 ms, an eighth-order plant 2.6 s → 43 ms on the test computer). The roots were found by an iteration that stopped at an absolute step of 1e-13, which large roots (the root locus at high gain) and repeated roots never reach, so it always ran 2000 times; it now stops at a step relative to the root, or when the polynomial is as small as its rounding error allows, and the stable gain ranges reuse the roots of the root locus. The results are unchanged (accuracy tests pass, every plot pixel-identical)",
+      "New document PERFORMANCE.md (English and Japanese) and a section \"Time efficiency\" of the user manual: how long the page takes to open, to respond to a change and to follow a slider, in Chrome at normal speed and with the processor slowed down 4 times, judged against the RAIL and INP guidelines, with the upper limits of the work for one change; npm run performance measures it, and tests/performance.test.ts keeps the heaviest computations fast"
+    ],
+    "ja": [
+      "高速化：極・零点配置を表示しているときの変更が 2〜60 倍速くなった（計測に使った計算機で、起動時の設定 223 → 26 ms、8 次の制御対象 2.6 秒 → 43 ms）。根を求める反復は更新量の絶対値 1e-13 で止めていたが、大きな根（高いゲインでの根軌跡）や重根ではそこまで届かず、毎回 2000 回反復していた。根の大きさに対する更新量か、多項式の値が丸め誤差の大きさまで小さくなったところで止めるようにし、安定なゲインの範囲は根軌跡で求めた根を使い回すようにした。結果は変わらない（数値精度のテストに合格、すべての図がピクセル単位で一致）",
+      "新しい文書 PERFORMANCE.md（英語・日本語）と利用者マニュアルの章「時間効率」：ページを開く時間、変更への反応の時間、スライダーへの追従を、Chrome の通常の速さと処理速度 4 分の 1 で計測し、RAIL と INP の目安で評価した結果と、1 回の変更の計算量の上限。npm run performance で計測し、tests/performance.test.ts で最も重い計算が速いままであることを確かめる"
+    ]
+  },
+  {
+    "v": "1.74.0",
+    "d": "2026-11-26",
+    "en": [
+      "More accurate time responses: the controller output held over each simulation step is now the exact average of the continuous controller over the step (the derivative part of a PID decays within a step), and the step is also chosen small enough for the derivative filter N and for fast poles of a controller entered as a transfer function. The largest error against the exact closed loop drops from about 1–6 % to about 0.3 % (for example 3rd-order lag + PID with N = 100: from 6.4 % to 0.004 %)",
+      "A dead time that is not a whole number of simulation steps is no longer rounded to one",
+      "Rise and settling times are interpolated between the recorded points, and the overshoot is taken from a parabola through the peak, so they no longer change in steps of the simulation time / 4000; the peak sensitivity Ms and the peak Mt are refined between the points of the frequency grid (for a sharp peak near instability, from 30.55 to the exact 31.00)",
+      "Fix: some numbers of the exercises in the user manual came from the less accurate computation. Exercise 1: the PID tuning rules give 55 %, 11 % and 15 % overshoot, so none of them meets every specification as it is (the manual said CHR did, with 9.9 %); exercise 3 overshoots by about 19 % (not 21 %), and by 0.3 % with b = 0.7, c = 0; the settling times of exercises 1 and 2 are 8.4 s and 8.8 s. The screenshots of the manual were taken again",
+      "User manual: a new section \"Numerical accuracy\" with the error bounds of each result and what to keep in mind; ACCURACY.md and ACCURACY.ja.md describe the evaluation against exact solutions and independent references, and its results",
+      "Development: npm run accuracy (scripts/accuracy.ts) computes the comparisons and prints the tables of ACCURACY.md; tests/accuracy.test.ts checks the stated bounds"
+    ],
+    "ja": [
+      "時間応答の精度を上げた：シミュレーションの各刻みのあいだ保持する制御器の出力を、その刻みでの連続時間の制御器の出力の厳密な平均にした（PID の微分項は刻みの中で減衰する）。刻みの大きさも、微分フィルタ N と、伝達関数で入力した制御器の速い極に十分小さくなるように選ぶ。厳密な閉ループとの最大誤差は 約 1〜6 % から 約 0.3 % 以内になった（例：3 次遅れ＋PID、N = 100 で 6.4 % → 0.004 %）",
+      "むだ時間がシミュレーションの刻みの整数倍でないときに、整数倍に丸めないようにした",
+      "立ち上がり時間と整定時間を記録点の間で補間し、オーバーシュートをピークを通る放物線から求めるようにした（シミュレーション時間/4000 の刻みで値が飛ばなくなった）。最大感度 Ms と Mt も周波数の点の間で詰める（安定限界近くの鋭いピークで 30.55 → 厳密値 31.00）",
+      "修正：利用者マニュアルの演習の数値の一部が、精度の低い計算によるものだった。演習 1：PID のチューニング則のオーバーシュートは 55 %、11 %、15 % で、そのままですべての仕様を満たすものはない（マニュアルでは CHR が 9.9 % で満たすとしていた）。演習 3 のオーバーシュートは 約 19 %（21 % ではない）、b = 0.7、c = 0 で 0.3 %。演習 1・2 の整定時間は 8.4 s・8.8 s。マニュアルのスクリーンショットも撮り直した",
+      "利用者マニュアルに章「数値精度」を追加：結果ごとの誤差の範囲と注意点。ACCURACY.md・ACCURACY.ja.md に、厳密解や独立に求めた参照解と比べた評価の方法と結果をまとめた",
+      "開発：npm run accuracy（scripts/accuracy.ts）で比較を計算して ACCURACY.md の表を出力する。tests/accuracy.test.ts で書いてある精度の範囲を確かめる"
+    ]
+  },
+  {
+    "v": "1.73.9",
+    "d": "2026-11-26",
+    "en": [
+      "Development: the script is in layers with no cycles: each file of src/ts imports only from files with a lower number (it used to have two cycles, one of 4 and one of 12 files), and files 01–12 (math, parser, definitions, state, frequency response, simulation, loop and root locus, tuning rules, specifications, sweep) do not touch the page; tests/modules.test.ts checks both",
+      "Development: new files for what was mixed with other topics: complex numbers and polynomials (03-math), the loop and root locus (09-loop), page elements and files (13-dom), the view state (14-view: layout, shown plots, plot views, colours), the contents of the panels and formulas (17-panels), update and redraw (18-update), and the language switch (29-language); what is drawn is separate from what reacts to input (for example, a click on a row of the sweep table is set up once with the other controls); the page and the plots are unchanged (pixel comparison identical)"
+    ],
+    "ja": [
+      "開発：スクリプトを循環のない層にした。src/ts の各ファイルは番号の小さいファイルからだけ import する（以前は 4 ファイルと 12 ファイルの 2 つの循環があった）。ファイル 01–12（数学、構文解析、定義、状態、周波数応答、シミュレーション、ループと根軌跡、調整則、設計仕様、掃引）はページに触れない。どちらも tests/modules.test.ts が確かめる",
+      "開発：ほかの内容と混ざっていたものを新しいファイルに分けた：複素数と多項式（03-math）、ループと根軌跡（09-loop）、ページの要素とファイル（13-dom）、表示の状態（14-view：レイアウト、表示する図、図の拡大、色）、パネルの内容と式（17-panels）、更新と再描画（18-update）、言語の切り替え（29-language）。描く処理と入力に応じる処理を分けた（例：掃引の表の行のクリックは、ほかの操作と一緒に一度だけ設定する）。画面と図は変わらない（ピクセル比較で一致）"
+    ]
+  },
+  {
+    "v": "1.73.8",
+    "d": "2026-11-25",
+    "en": [
+      "Development: each parameter carries its own limits for typed values, its symbol and its first sweep values (they were in three separate lists), the design specifications are one table (label, unit, smallest limit, direction, default and measurement) from which the rows of the card, the defaults and the checks are made, and the languages are one table (page language, name, font of the plots, language of the manual) from which the language menu is made; adding a parameter, a specification or a language is now one entry, checked by the tests; the page and the plots are unchanged (pixel comparison identical)",
+      "Development: the test that no Japanese is written in the script outside the dictionary now checks the whole script (it had stopped at the dictionary)"
+    ],
+    "ja": [
+      "開発：入力できる範囲・記号・掃引の最初の値を各パラメータの定義に持たせた（3 つの別の表にあった）。設計仕様を 1 つの表（表示名・単位・最小値・向き・既定値・測り方）にし、カードの行・既定値・判定をそこから作るようにした。言語を 1 つの表（ページの言語・名前・図のフォント・マニュアルの言語）にし、言語のメニューをそこから作るようにした。パラメータ・設計仕様・言語の追加は 1 項目の追加で済み、テストが確かめる。画面と図は変わらない（ピクセル比較で一致）",
+      "開発：辞書の外のスクリプトに日本語が書かれていないかのテストが、スクリプト全体を確かめるようにした（辞書のところで止まっていた）"
+    ]
+  },
+  {
+    "v": "1.73.7",
+    "d": "2026-11-25",
+    "en": [
+      "Development: the parser of transfer functions is split into its steps (normalizing the input, the coefficient vector, the tokens, and the grammar, which is written out in a comment), and the simulation into the choice of the time step, the controller (PID or transfer function, with its state), the dead time and the noise, so that the main loop shows only the signal flow; results are unchanged (pixel comparison identical)"
+    ],
+    "ja": [
+      "開発：伝達関数の構文解析を段階ごと（入力の正規化、係数ベクトル、字句、文法。文法はコメントに明記）に、シミュレーションを時間刻みの決定・制御器（PID か伝達関数と、その状態）・むだ時間・ノイズに分け、主ループには信号の流れだけが見えるようにした。結果は変わらない（ピクセル比較で一致）"
+    ]
+  },
+  {
+    "v": "1.73.6",
+    "d": "2026-11-25",
+    "en": [
+      "Development: the coverage report counts the browser tests again (they had counted as 0% since the page script was compacted); together the tests run 98.9% of the lines and 1009 of 1018 functions",
+      "Development: the edits for publishing leave an unchanged <title> line out, which edit_version refuses to touch",
+      "Development: GitHub Actions moved to the versions on Node.js 24 (checkout, setup-node, upload/download-artifact v6), and Dependabot proposes updates of the tools and the actions once a week",
+      "Release: a version tag now also reaches GitHub Pages: the release starts the workflow again on main for the tag, since the github-pages environment does not let a tag deploy"
+    ],
+    "ja": [
+      "開発：カバレッジの集計にブラウザのテストが再び入るようにした（ページのスクリプトを詰めて以来 0% と数えていた）。テスト全体で行の 98.9%、1018 関数中 1009 関数を実行",
+      "開発：公開用の置き換えから、変わっていない <title> の行を外すようにした（edit_version はこの要素に触れる置き換えを拒む）",
+      "開発：GitHub Actions を Node.js 24 で動く版に更新（checkout、setup-node、upload/download-artifact を v6 に）。Dependabot が週に 1 回ツールとアクションの更新を提案する",
+      "リリース：版のタグからも GitHub Pages に配置されるようにした。github-pages の環境はタグからの配置を許さないため、リリースの後に同じワークフローを main でそのタグについて動かす"
+    ]
+  },
+  {
+    "v": "1.73.5",
+    "d": "2026-11-25",
+    "en": [
+      "Distribution: a version tag pushed by the developer makes a GitHub release with index.html and the web site as a zip file, its notes taken from the change log, and deploys the site to GitHub Pages when Pages is set to GitHub Actions (.github/workflows/release.yml)",
+      "Citation: CITATION.cff (generated by npm run docs with the version and date of the newest entry), shown by GitHub as \"Cite this repository\" and read by Zenodo for a DOI"
+    ],
+    "ja": [
+      "配布：開発者が版のタグを push すると、index.html とサイト一式の zip を添えた GitHub のリリースを作り（説明は更新履歴から）、Pages の公開元が GitHub Actions なら GitHub Pages にサイトを配置する（.github/workflows/release.yml）",
+      "引用：CITATION.cff を追加（npm run docs で最新の版番号と日付から生成）。GitHub の「Cite this repository」に表示され、Zenodo が DOI を付けるときにも読み取る"
+    ]
+  },
+  {
+    "v": "1.73.4",
+    "d": "2026-11-25",
+    "en": [
+      "Development: every source file (TypeScript, style sheet, icon, workflow, generated type files) starts with the lines \"SPDX-License-Identifier: Apache-2.0\" and \"Copyright 2026 Masanobu Koga\"; a test checks it"
+    ],
+    "ja": [
+      "開発：すべてのソースファイル（TypeScript、スタイルシート、アイコン、ワークフロー、生成される型のファイル）の先頭に「SPDX-License-Identifier: Apache-2.0」と「Copyright 2026 Masanobu Koga」の 2 行を入れた。テストで確認する"
+    ]
+  },
+  {
+    "v": "1.73.3",
+    "d": "2026-11-25",
+    "en": [
+      "License: Apache License 2.0 (LICENSE and NOTICE), shown with the copyright notice under the change log and the user manual, with a link to the license",
+      "User manual: the statement about data is now exact: the simulator sends no settings or results, but the page loads fonts and MathJax from the internet (which, as for any web page, learn the IP address); details in section 9",
+      "README: the license, and a note that the simulator was developed with AI assistance (Claude)"
+    ],
+    "ja": [
+      "ライセンスを Apache License 2.0 に（LICENSE と NOTICE）。更新履歴と利用者マニュアルの下端に、著作権表示とともにライセンスへのリンクを表示",
+      "利用者マニュアル：データについての記述を正確に。シミュレーターは設定や計算結果を送らないが、ページはフォントと MathJax をインターネットから読み込む（一般のウェブページと同じく IP アドレスは伝わる）。詳しくは 9 章",
+      "README：ライセンスと、AI（Claude）の支援を受けて開発したことを記載"
+    ]
+  },
+  {
+    "v": "1.73.2",
+    "d": "2026-11-25",
+    "en": [
+      "Copyright notice \"Copyright © 2026 Masanobu Koga\" at the bottom of the change log and the user manual, and at the top of the page source (the author is also given in the page head)"
+    ],
+    "ja": [
+      "著作権表示「Copyright © 2026 Masanobu Koga」を、更新履歴と利用者マニュアルの下端、ページのソースの先頭に表示（ページの head にも作成者を記載）"
+    ]
+  },
+  {
+    "v": "1.73.1",
+    "d": "2026-11-25",
+    "en": [
+      "Development: for a GitHub Pages site, npm run pages writes site/ with the page, a web app manifest (src/manifest.webmanifest) and its icons (192×192 and 512×512, and a 512×512 maskable one for Android), so that the site can be installed as an app; npm run icon makes the icons from src/icon.svg"
+    ],
+    "ja": [
+      "開発：GitHub Pages で公開するために、npm run pages でページ・ウェブアプリマニフェスト（src/manifest.webmanifest）・アイコン（192×192 と 512×512、Android 用のマスカブル 512×512）を site/ に書き出せるようにした。アプリとしてインストールできる。アイコンは npm run icon で src/icon.svg から作る"
+    ]
+  },
+  {
+    "v": "1.73.0",
+    "d": "2026-11-25",
+    "en": [
+      "Home-screen icon: the same design as a 180×180 PNG (apple-touch-icon), used when the page is added to the home screen of a smartphone or tablet",
+      "Development: npm run icon makes src/icon-180.png from src/icon.svg"
+    ],
+    "ja": [
+      "ホーム画面用のアイコンを追加：同じ図案の 180×180 の PNG（apple-touch-icon）。スマートフォンやタブレットでページをホーム画面に追加したときに使う",
+      "開発：npm run icon で src/icon.svg から src/icon-180.png を作る"
+    ]
+  },
+  {
+    "v": "1.72.0",
+    "d": "2026-11-25",
+    "en": [
+      "Icon: σ and ω on the axes of the s-plane (s = σ + jω), shown before the name in the header and as the icon of the browser tab"
+    ],
+    "ja": [
+      "アイコンを追加：s 平面の軸の上に σ と ω を置いた図案（s = σ + jω）。ヘッダーの名前の前と、ブラウザのタブに表示"
+    ]
+  },
+  {
+    "v": "1.71.0",
+    "d": "2026-11-25",
+    "en": [
+      "New name: SigmaOmega, with the subtitle \"Feedback Control Simulator\" (from s = σ + jω of the Laplace transform). The header shows the name with the subtitle in the language of the page, and the browser tab shows both; the user manual explains the name",
+      "Saved settings, files and links of earlier versions still work (the storage keys keep the earlier short name ctrlsim)"
+    ],
+    "ja": [
+      "名前を SigmaOmega に変更し、副題「フィードバック制御シミュレーター」を付けた（ラプラス変換の s = σ + jω に由来）。ヘッダーに名前とページの言語の副題を、ブラウザのタブに両方を表示。利用者マニュアルで名前の由来を説明",
+      "以前の版で保存した設定・ファイル・リンクはそのまま使える（保存領域の名前は以前の短い名前 ctrlsim のまま）"
+    ]
+  },
+  {
+    "v": "1.70.0",
+    "d": "2026-11-24",
+    "en": [
+      "User manual: figures and tables are numbered by section (Fig. 8.1, Table 2.1) with captions, and the text refers to each of them by its number; a click on a reference scrolls to the figure or table and marks it for a moment",
+      "User manual: in exercise 2 the table of the sweep is shown only as its screenshot; the text gives the values that matter",
+      "Development: unit tests check that every figure and table has an id and a caption and is referred to, and that the English and Japanese texts have the same ones (tests/help.test.ts)"
+    ],
+    "ja": [
+      "利用者マニュアル：図と表に章ごとの番号（図 8.1、表 2.1）と説明文を付け、本文から番号で参照するようにした。参照をクリックすると、その図や表まで移動して一瞬強調する",
+      "利用者マニュアル：演習 2 の掃引の表は、スクリーンショットだけにした（大事な値は本文に書いた）",
+      "開発：すべての図と表に id と説明文があり本文から参照されていること、英語と日本語で図と表が同じことを確かめる単体テストを追加（tests/help.test.ts）"
+    ]
+  },
+  {
+    "v": "1.69.0",
+    "d": "2026-11-24",
+    "en": [
+      "User manual: the chapter \"Trying the exercises\" shows screenshots of the plots and tables it describes (six pictures with captions, in English or in Japanese with the language of the manual)",
+      "Development: the screenshots are taken from the built page by npm run shots (scripts/help-shots.ts) and put into the page by the build; tests check that each figure has its pictures and that they are shown"
+    ],
+    "ja": [
+      "利用者マニュアルの章「例題で試す」に、説明している図や表のスクリーンショットを追加（説明文付きの 6 枚。マニュアルの言語に合わせて英語または日本語の画面）",
+      "開発：スクリーンショットは npm run shots（scripts/help-shots.ts）で作ったページから撮り、ビルドでページに入れる。各図に画像があり表示されることをテストで確認"
+    ]
+  },
+  {
+    "v": "1.68.0",
+    "d": "2026-11-24",
+    "en": [
+      "User manual: new chapter \"Trying the exercises\", which walks through the four built-in exercises step by step with the values the simulator shows (manual tuning and the tuning rules for the third-order plant, a sweep of K_I for the plant with dead time, set-point weights of the 2-DOF PID, stabilizing an unstable plant with P and PI control)",
+      "Development: unit tests check every number quoted in the chapter (tests/tutorial.test.ts)"
+    ],
+    "ja": [
+      "利用者マニュアルに章「例題で試す」を追加：4 つの演習を、シミュレーターが表示する値とともに手順どおりに説明（3次系の手での調整とチューニング則、むだ時間を含む系の K_I の掃引、2自由度 PID の目標値の重み、P 制御と PI 制御による不安定な系の安定化）",
+      "開発：章に書いた数値をすべて確かめる単体テストを追加（tests/tutorial.test.ts）"
+    ]
+  },
+  {
+    "v": "1.67.1",
+    "d": "2026-11-24",
+    "en": [
+      "On phones (640 px wide or less) the menus show short names (File, Plots, System, Design, Layout, Metrics) with less space around them, so that the menu bar takes at most two rows in every language (one row in Japanese, Chinese and Korean at 390 px); English and Thai took three rows before",
+      "Development: browser test of the short names on phones in five languages"
+    ],
+    "ja": [
+      "スマートフォン（幅 640 px 以下）では、メニューを短い名前（ファイル、図、系、設計、並び方、指標）にして左右の余白も詰め、どの言語でもメニューバーを 2 行以内に収めた（幅 390 px で日本語・中国語・韓国語は 1 行）。これまで英語とタイ語は 3 行だった",
+      "開発：スマートフォンでの短い名前のブラウザのテスト（5 言語）を追加"
+    ]
+  },
+  {
+    "v": "1.67.0",
+    "d": "2026-11-24",
+    "en": [
+      "User manual in the app: \"Help\" at the right end of the menu bar opens it in a dialog, with nine sections (getting started, the screen, setting up the system, reading and working with the plots, design aids, saving and sharing, language and keyboard, troubleshooting) and a contents list. In English and Japanese; in Chinese, Korean and Thai the English text is shown with a note. On phones the button shows only its icon",
+      "Development: the manual is in the new file 22-help.ts; browser tests of the manual (help.spec.ts)"
+    ],
+    "ja": [
+      "アプリの中に利用者マニュアルを追加：メニューバー右端の「使い方」でダイアログを開く。9 つの章（はじめに、画面の構成、制御系の設定、図を読む・操作する、設計を支援する機能、保存と共有、言語・キーボード、うまくいかないとき）と目次。日本語と英語で、中国語・韓国語・タイ語では注記付きで英語を表示。スマートフォンではボタンをアイコンだけにする",
+      "開発：マニュアルは新しいファイル 22-help.ts。マニュアルのブラウザのテスト（help.spec.ts）を追加"
+    ]
+  },
+  {
+    "v": "1.66.0",
+    "d": "2026-11-24",
+    "en": [
+      "New design of the menu bar: a dark bar with a line icon before each menu (left out below about 960 px wide, so that the menus stay on one row in every language). The open menu and the one whose card is in the settings panel are underlined in red; the lists fade in, and a list near the right edge is moved left to stay on the screen",
+      "Development: browser test of the menu bar design (colours, icons, underlines, one row from 770 px in five languages)"
+    ],
+    "ja": [
+      "メニューバーのデザインを変更：濃い色の帯に、各メニューの線のアイコンを付けた（幅がおよそ 960 px 未満ではアイコンを省き、どの言語でも 1 行に収める）。開いているメニューと、設定パネルにカードを表示しているメニューには赤い下線。一覧はふわっと開き、右端に近い一覧は画面に収まるよう左にずらす",
+      "開発：メニューバーのデザインのブラウザのテスト（色、アイコン、下線、5 つの言語で 770 px から 1 行）を追加"
+    ]
+  },
+  {
+    "v": "1.65.0",
+    "d": "2026-11-24",
+    "en": [
+      "Every panel (the plots, the block diagram and the transfer functions) has a × at the right end of its title: a click hides the panel, as its item in \"Plots to show\" does (shown again from there). The last panel shown cannot be hidden, so its × is not available",
+      "Development: browser test of the × (hiding, the list of plots, reload, keyboard, the last panel)"
+    ],
+    "ja": [
+      "すべての区画（図、ブロック線図、伝達関数）の見出しの右端に × を追加：クリックするとその区画を非表示にする（「表示する図」で外すのと同じで、そこからもう一度表示できる）。最後の 1 つの区画は非表示にできないため、その × は押せない",
+      "開発：×（非表示、表示する図の一覧、再読み込み、キーボード、最後の区画）のブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.64.0",
+    "d": "2026-11-24",
+    "en": [
+      "Block diagram: the button \"Fit to width\" is removed. The bottom edge of the panel still changes the size of the diagram (up to the width of the panel), and the zoom buttons show a part of it",
+      "Development: the browser test of the block diagram checks the width limit without the button"
+    ],
+    "ja": [
+      "ブロック線図：「幅に合わせる」ボタンを削除。図の大きさは区画の下端のつまみで変えられ（区画の幅まで）、拡大のボタンで一部を拡大して表示できる",
+      "開発：ブロック線図のブラウザのテストは、ボタンなしで幅の上限を確認するように変更"
+    ]
+  },
+  {
+    "v": "1.63.1",
+    "d": "2026-11-24",
+    "en": [
+      "Development: npm run edits also writes the lines to read back after a page is published as text replacements (the number of lines, and the changed lines with samples of long changes), so that a mistake in copying the replacements is found; unit test of these checks"
+    ],
+    "ja": [
+      "開発：npm run edits が、文字列の置き換えで公開した後に読んで確かめる行（ページの行数、変わった行と長い変更の見本）も書き出すようにした。置き換えの書き写しの誤りを見つけるため。この確認の単体テストを追加"
+    ]
+  },
+  {
+    "v": "1.63.0",
+    "d": "2026-11-24",
+    "en": [
+      "Block diagram: the buttons ＋, −, Fit and PNG, as on the plots (shown while the pointer is over the diagram or while zoomed). Zooming shows a part of the drawing in the same area: the wheel zooms at the pointer, a drag pans, a double-click or Fit shows the whole drawing (also after it is drawn again for other parts). PNG saves the part shown (block_diagram.png)",
+      "Development: the zoom of the block diagram is in the new file 21-diagram-zoom.ts; browser test of the buttons, wheel, drag, double-click and PNG"
+    ],
+    "ja": [
+      "ブロック線図：ほかの図と同じく＋、−、全体表示、PNG のボタンを追加（マウスを乗せたとき・拡大中に表示）。拡大は区画の大きさを変えずに図の一部を表示：ホイールでマウスの位置を中心に拡大、ドラッグで移動、ダブルクリックか「全体表示」で全体に戻る（構成が変わって描き直したときも全体に戻る）。PNG は表示中の範囲を保存（block_diagram.png）",
+      "開発：ブロック線図の拡大の処理は新しいファイル 21-diagram-zoom.ts。ボタン・ホイール・ドラッグ・ダブルクリック・PNG のブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.62.2",
+    "d": "2026-11-24",
+    "en": [
+      "Change log: the wording of a Japanese item of 1.61.5 is corrected"
+    ],
+    "ja": [
+      "更新履歴：1.61.5 の日本語の項目の文の誤り（「作業できるように」で終わっていた）を修正"
+    ]
+  },
+  {
+    "v": "1.62.1",
+    "d": "2026-11-24",
+    "en": [
+      "Development: the published page no longer has the runs of spaces left where the types were removed (the lines stay those of src/ts; about 27 KB smaller). An account that may edit the shared artifact but does not own it can publish a new version as text replacements (npm run edits)"
+    ],
+    "ja": [
+      "開発：公開するページから、型を消した跡の空白の並びをなくした（行は src/ts と同じまま。約 27 KB 小さくなる）。共有中のアーティファクトの編集を許された、所有者でないアカウントも、文字列の置き換えで新しい版を公開できる（npm run edits）"
+    ]
+  },
+  {
+    "v": "1.62.0",
+    "d": "2026-11-24",
+    "en": [
+      "Bode plot: the frequency range can be set by hand (\"Frequency range\" under the plot, in rad/s). It stays until \"Auto\" is pressed or the poles, zeros, dead time or simulation time change (changing only a gain keeps it). The sweep curves and the CSV follow it; the stability margins and the Nyquist plot keep using the automatic range"
+    ],
+    "ja": [
+      "ボード線図：周波数範囲を手動で設定できるようにした（図の下の「周波数範囲」、rad/s）。「自動」を押すか、極・零点・むだ時間・シミュレーション時間が変わるまで保つ（ゲインだけの変更では保つ）。掃引の曲線と CSV もこの範囲。安定余裕とナイキスト線図は自動の範囲のまま"
+    ]
+  },
+  {
+    "v": "1.61.5",
+    "d": "2026-11-24",
+    "en": [
+      "Development: the specification of the simulator in English and Japanese (SPEC.md, SPEC.ja.md)",
+      "Development: the development procedure for Claude is kept in the repository (CLAUDE.md, .claude/skills/control-sim-dev), so that work from several Claude accounts follows the same rules (pull before work, rebuild generated files on conflicts, no force push)",
+      "Development: npm run pixcmp compares the plots and metrics of two builds pixel by pixel (scripts/pixcmp.ts)"
+    ],
+    "ja": [
+      "開発：シミュレーターの仕様書を英語と日本語で追加（SPEC.md、SPEC.ja.md）",
+      "開発：Claude 向けの開発手順をリポジトリに置き（CLAUDE.md、.claude/skills/control-sim-dev）、複数の Claude のアカウントから同じ決まりで作業できるようにした（作業前の pull、衝突時は生成物を作り直す、強制 push をしない）",
+      "開発：npm run pixcmp で 2 つのビルドの図と指標を画素単位で比較（scripts/pixcmp.ts）"
+    ]
+  },
+  {
+    "v": "1.61.4",
+    "d": "2026-11-24",
+    "en": [
+      "Development: leftovers of removed features deleted: 15 dictionary entries (such as \"Show all\", \"Hide all\", the old labels \"Layout\" and \"Metrics\", old tab names of the areas), 3 style rules (vb-lbl, vb-sep, vb-sel) and the stored layout item of folded cards (cards; a stored value is ignored)",
+      "Development: new unit tests (tests/leftovers.test.ts) report dictionary entries, classes and ids of the style sheet, and stored layout items that nothing uses any more; the UI strings are collected once in tests/ui-strings.ts for these and the translation tests"
+    ],
+    "ja": [
+      "開発：廃止した機能の残りを削除：辞書の 15 項目（「すべて表示」「すべて隠す」、以前のラベル「並べ方」「指標」、以前の区画のタブ名など）、CSS の 3 規則（vb-lbl、vb-sep、vb-sel）、カードの折りたたみの保存項目（cards。保存されていても無視）",
+      "開発：どこからも使われなくなった辞書の項目、CSS のクラス・id、保存するレイアウトの項目を見つける単体テスト（tests/leftovers.test.ts）を追加。UI の文字列の収集は tests/ui-strings.ts にまとめ、翻訳のテストと共用"
+    ]
+  },
+  {
+    "v": "1.61.3",
+    "d": "2026-11-24",
+    "en": [
+      "Development: the defaults of the layout are listed once, in defaultLayout() (17-events-layout.ts), used at start, by resetLayout and for scenarios without a layout (they were written out three times)",
+      "Development: the drop-down lists of the menu bar share one function, dropdown(), in the new file 20-menubar.ts (the opening, closing and keys were written three times in 17-events-layout.ts)",
+      "Development: unit test of the single defaults"
+    ],
+    "ja": [
+      "開発：レイアウトの既定値を defaultLayout()（17-events-layout.ts）の 1 か所にまとめ、起動時・resetLayout・レイアウトのない例題で使うように変更（これまでは 3 か所に同じ内容）",
+      "開発：メニューバーのプルダウンの処理を、新しいファイル 20-menubar.ts の共通の関数 dropdown() にまとめた（開く・閉じる・キー操作が 17-events-layout.ts に 3 通り書かれていた）",
+      "開発：既定値が 1 か所であることの単体テストを追加"
+    ]
+  },
+  {
+    "v": "1.61.2",
+    "d": "2026-11-23",
+    "en": [
+      "The Bode plot names its curve in the legend also when only one curve is shown (such as L(jω) at first); it was named only with two or more",
+      "Development: browser test of the legend of a single curve"
+    ],
+    "ja": [
+      "ボード線図で、線が 1 本だけのとき（最初の L(jω) など）も凡例に線の名前を表示（これまでは 2 本以上のときだけ）",
+      "開発：線が 1 本のときの凡例のブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.61.1",
+    "d": "2026-11-23",
+    "en": [
+      "The note at the bottom of \"Save and load\" (\"A scenario holds every setting: …\") is removed"
+    ],
+    "ja": [
+      "「保存と読み込み」の最下部の注記（「例題には、制御対象、制御器…」）を削除"
+    ]
+  },
+  {
+    "v": "1.61.0",
+    "d": "2026-11-23",
+    "en": [
+      "A menu bar under the header holds every menu of the page, in this order: File, Plots to show, System setup, Analysis & design, Plot arrangement, Metrics display; the settings panel and the plots lie below it side by side. The menus of the settings panel and the plot selection bar above the plots are gone",
+      "On a narrow screen the menu bar wraps to a second row (the ⚙ menu is gone) and stays at the top while the page scrolls; its lists open across the screen. Choosing a card shows the settings panel (unfolds it; on a phone switches to the settings), choosing plots, their arrangement or the metrics view on a phone switches to the plots",
+      "Development: browser tests of the menu bar (order, rows at each width, lists on the screen, position above the panels); two tests of a failed PNG save wait longer for the asynchronous image"
+    ],
+    "ja": [
+      "ヘッダーの下にメニューバーを作り、ページのすべてのメニューを「ファイル、表示する図、系の設定、解析・設計、図の並び方、指標の表示」の順に配置。設定パネルと図の区画はその下に並べる。設定パネルのメニューと、図の上の選択バーは廃止",
+      "狭い画面ではメニューバーを 2 行に折り返し（⚙ メニューは廃止）、ページをスクロールしても上端に表示。一覧は画面幅いっぱいに開く。カードを選ぶと設定パネルを表示（畳んでいれば開き、スマートフォンでは設定に切り替え）、スマートフォンで表示する図・並べ方・指標を選ぶと図に切り替え",
+      "開発：メニューバーのブラウザのテスト（順番、幅ごとの行数、画面内に収まる一覧、区画の上の位置）を追加。PNG の保存に失敗するテスト 2 件は、非同期に作る画像を長めに待つように変更"
+    ]
+  },
+  {
+    "v": "1.60.0",
+    "d": "2026-11-23",
+    "en": [
+      "The settings panel shows one card at a time, chosen from three drop-down lists instead of tabs: \"System setup\" (plant P(s), controller C(s), reference, disturbance & noise, actuator saturation), \"Analysis & design\" (design specifications, auto-tuning, parameter sweep) and \"File\" (save and load, compare & reset). The list of the shown card is marked and the chosen item checked; the choice is remembered in the browser and in scenarios with the layout (a tab stored by an earlier version opens its first card)",
+      "The cards no longer fold (their headings are plain headings), and \"Show all / Hide all\" is gone",
+      "Development: the cards and their groups (CARD_KEYS, CARD_GROUP) are in 03-definitions.ts; browser test of the drop-down lists; the browser tests open the cards they use (openCard in ui/fixtures.ts)"
+    ],
+    "ja": [
+      "設定パネルを、タブの代わりに 3 つのプルダウンメニューから選んだ 1 枚のカードだけを表示するように変更：「系の設定」（制御対象 P(s)、制御器 C(s)、目標値・外乱・ノイズ、操作量の飽和）、「解析・設計」（設計仕様、自動調整、パラメータの掃引）、「ファイル」（保存と読み込み、比較・リセット）。表示中のカードのメニューに印を付け、選んだ項目にチェック。選択はブラウザと、レイアウト付きの例題に保存（以前の版で保存したタブは、そのタブの最初のカードを表示）",
+      "カードの折りたたみ（見出しのクリック）と「すべて表示／すべて隠す」を廃止",
+      "開発：カードとそのグループ（CARD_KEYS、CARD_GROUP）を 03-definitions.ts に移動。プルダウンメニューのブラウザのテストを追加。ブラウザのテストは使うカードを開いてから操作（ui/fixtures.ts の openCard）"
+    ]
+  },
+  {
+    "v": "1.59.0",
+    "d": "2026-11-23",
+    "en": [
+      "New button \"Reset the layout\" in the File tab of the settings panel (beside \"Reset to defaults\"): the plots shown, their arrangement and the sizes of the areas go back to the first layout; the settings, the metrics view and the open tab are kept",
+      "Development: browser test of the button (layout back, settings kept, reload)"
+    ],
+    "ja": [
+      "設定パネルの「ファイル」タブ（「初期値に戻す」の隣）に「レイアウトを既定に戻す」ボタンを追加：表示する図・並べ方・各領域の大きさを最初の状態に戻す。設定・指標の表示・開いているタブは変えない",
+      "開発：ボタンのブラウザのテスト（レイアウトが戻ること、設定が変わらないこと、再読み込み）を追加"
+    ]
+  },
+  {
+    "v": "1.58.9",
+    "d": "2026-11-23",
+    "en": [
+      "The button \"Reset layout\" is removed from the plot selection bar",
+      "Development: the reset of the layout is kept as resetLayout() for scripts and tests; the browser tests call it instead of the button and check that the button is gone"
+    ],
+    "ja": [
+      "図の選択バーから「表示サイズを元に戻す」ボタンを削除",
+      "開発：レイアウトを既定に戻す処理は resetLayout() として残し、ブラウザのテストはボタンの代わりにこれを呼ぶように変更。ボタンが無いことも確認"
+    ]
+  },
+  {
+    "v": "1.58.8",
+    "d": "2026-11-23",
+    "en": [
+      "The metrics view (cards or table) is chosen in a drop-down list like the layout: closed, it reads only \"Metrics display\" (the label \"Metrics\" is gone); open, the chosen view is checked",
+      "The menus of the plot selection bar are packed from the left (the layout, metrics and reset choices were at the right end); opening one drop-down list closes the others",
+      "On a narrow screen the choices in the ⚙ menu are one below the other and the menu opens from the left, so that it stays on the screen (it ran past the right edge)",
+      "Development: browser test of the metrics drop-down and the packing; the tests choose the metrics view through it"
+    ],
+    "ja": [
+      "指標の表示（カード・表）の選択を、並べ方と同じプルダウンメニューに変更：閉じているときは「指標の表示」だけを表示（「指標」のラベルは廃止）。開くと選んでいる表示にチェック",
+      "図の選択バーのメニューを左から詰めて並べるように変更（並べ方・指標・リセットは右端にあった）。プルダウンメニューを 1 つ開くと、ほかは閉じる",
+      "狭い画面では ⚙ メニューの中の項目を縦に並べ、メニューを左から開くように変更（右端からはみ出していた）",
+      "開発：指標のプルダウンメニューと左詰めの配置のブラウザのテストを追加。テストは指標の表示をこのメニューから選ぶように変更"
+    ]
+  },
+  {
+    "v": "1.58.7",
+    "d": "2026-11-23",
+    "en": [
+      "The layout of the plots is chosen in a drop-down list like the plots to show: closed, it reads only \"Plot arrangement\" (it showed the chosen layout, after the label \"Layout\", which is gone); open, the chosen layout is checked. Arrow keys and Enter choose; Escape or a click outside closes it (inside the ⚙ menu, Escape closes the list first)",
+      "Development: browser test of the layout drop-down; the tests choose the layout through it"
+    ],
+    "ja": [
+      "図の並べ方の選択を、表示する図と同じプルダウンメニューに変更：閉じているときは「図の並び方」だけを表示（これまでは「並べ方」のラベルと選んだ並べ方を表示していた。ラベルは廃止）。開くと選んでいる並べ方にチェック。矢印キーと Enter で選び、Esc やメニューの外のクリックで閉じる（⚙ メニューの中では Esc でまず一覧を閉じる）",
+      "開発：並べ方のプルダウンメニューのブラウザのテストを追加。テストは並べ方をこのメニューから選ぶように変更"
+    ]
+  },
+  {
+    "v": "1.58.6",
+    "d": "2026-11-23",
+    "en": [
+      "The drop-down list of the plots to show reads only \"Plots to show\" while it is closed (it listed the names of the plots shown); the separate label \"Show\" before it is gone. The checks in the open list show what is shown",
+      "Development: the browser test of the drop-down list checks the fixed label in two languages"
+    ],
+    "ja": [
+      "表示する図のプルダウンメニューは、閉じているとき「表示する図」だけを表示するように変更（これまでは表示中の図の名前を並べていた）。手前の「表示」のラベルは廃止。表示中の図は、開いた一覧のチェックで確認",
+      "開発：プルダウンメニューのブラウザのテストで、2 つの言語で固定の表示を確認"
+    ]
+  },
+  {
+    "v": "1.58.5",
+    "d": "2026-11-23",
+    "en": [
+      "Fix: the buttons of the pole-zero map (＋, −, Fit, PNG) were always shown; like those of the other plots they now appear while the pointer is over the plot, while one of them has the keyboard focus, or while the map is zoomed or moved (touch screens: always)",
+      "Fix: after a click on a plot button (such as \"Fit\"), the buttons of that plot stayed shown until something else was clicked; the keyboard focus still keeps them shown",
+      "Development: browser test of when the buttons of the plots are shown"
+    ],
+    "ja": [
+      "修正：極・零点配置の図のボタン（＋、−、全体表示、PNG）が常に表示されていた。ほかの図と同じく、図にマウスを乗せたとき、キーボードでボタンを選んでいるとき、拡大・移動しているときだけ表示（タッチ画面では常に表示）",
+      "修正：図のボタン（「全体表示」など）をクリックしたあと、ほかをクリックするまでその図のボタンが表示されたままだった。キーボードで選んでいるときは引き続き表示",
+      "開発：図のボタンが表示される条件のブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.58.4",
+    "d": "2026-11-23",
+    "en": [
+      "Transfer functions panel: the formulas are always in one column, also in a wide panel (they were side by side from 720 px), so that their equals signs always line up",
+      "Development: browser test of one column in a wide panel"
+    ],
+    "ja": [
+      "伝達関数の区画：広い区画でも式を常に 1 列に並べるように変更（これまでは 720 px 以上で 2 列）。「=」の位置がいつもそろう",
+      "開発：広い区画でも 1 列になることのブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.58.3",
+    "d": "2026-11-23",
+    "en": [
+      "Transfer functions panel: the equals signs of P(s), C(s) and (with a 2-DOF PID) C_r(s) line up one below the other, and the formulas are equally spaced (the space grows with their size); C_r(s) is a formula of its own",
+      "Development: browser test of the aligned equals signs and the equal spacing (with and without a 2-DOF PID)"
+    ],
+    "ja": [
+      "伝達関数の区画：P(s)、C(s)、（2 自由度 PID のときは）C_r(s) の「=」の位置をそろえて縦に並べ、式と式の間隔を等しくした（間隔は式の大きさに比例）。C_r(s) は独立した式として表示",
+      "開発：「=」の位置と等しい間隔のブラウザのテストを追加（2 自由度 PID の有無）"
+    ]
+  },
+  {
+    "v": "1.58.2",
+    "d": "2026-11-23",
+    "en": [
+      "Transfer functions panel: P(s) first, then C(s), both at the left (they were C(s) first and centred)",
+      "Development: browser test of the order and the left alignment"
+    ],
+    "ja": [
+      "伝達関数の区画：P(s)、C(s) の順に左揃えで表示（これまでは C(s) が先で中央揃え）",
+      "開発：式の順番と左揃えのブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.58.1",
+    "d": "2026-11-23",
+    "en": [
+      "Layout \"Rows\": the panels of a row are as tall as the tallest one (the room is left below their content), and follow it when it changes; the handle at the bottom edge stays at the bottom of each panel",
+      "Development: browser test of the equal heights in a row"
+    ],
+    "ja": [
+      "並べ方「行」：同じ行の区画の高さを、その行で一番高い区画にそろえるように変更（中身の下に余白ができる）。一番高い区画の高さが変わるとほかも合わせて変わる。下端のつまみは各区画の下端のまま",
+      "開発：行の中で高さがそろうことのブラウザのテストを追加"
+    ]
+  },
+  {
+    "v": "1.58.0",
+    "d": "2026-11-23",
+    "en": [
+      "New layout \"Rows (drag ⠿)\": the panels sit in rows, each with its own number side by side (1 to 4), so one row can hold the block diagram alone, the next two plots and the next three. Drag a panel by ⠿ (or its title) into another row, between the panels of a row, or near the top or bottom edge of a row into a new row; the arrow keys on ⠿ move it one step. The boundary between two panels of a row changes their widths (arrow keys; double-click: equal widths). Kept in the browser and in scenarios with the layout",
+      "Chosen from another layout, the rows start from what it shows: the block diagram alone on top, then the panels as in that layout; the hidden plots together in a row at the bottom, so that \"All\" gives rows of one, two and three",
+      "The free arrangement in columns stays as \"Free (drag ⠿)\"; switching between the layouts keeps both arrangements",
+      "Development: unit tests of the arrangement in rows (stored data, start from a layout, moves, full rows, arrow keys, scenarios) and browser tests (rows of one, two and three, dragging, Escape, arrow keys, boundaries, hidden panels, other layouts, narrow screens, reset); the page code for rows is in src/ts/19-rows.ts"
+    ],
+    "ja": [
+      "並べ方に「行（⠿ をドラッグ）」を追加：区画を行に並べ、行ごとに横に並べる数（1〜4）を変えられる。たとえば 1 行目にブロック線図だけ、2 行目に 2 つ、3 行目に 3 つの図を並べられる。⠿（または見出し）をドラッグして別の行へ、行の中の区画のあいだへ、行の上端・下端の近くなら新しい行へ移動。⠿ で矢印キーを押すと 1 歩ずつ移動。行の中の区画の境界をドラッグすると幅が変わる（矢印キー、ダブルクリックで同じ幅）。ブラウザと、レイアウト付きの例題に保存",
+      "ほかの並べ方から切り替えたときは、その表示をもとに行を作る：ブロック線図を一番上に単独で置き、続いて元の並べ方どおりに区画を並べる。隠れている図はまとめて一番下の行に置くので、「すべて」を選ぶと 1・2・3 つの行になる",
+      "列の自由な配置は「自由（⠿ をドラッグ）」として残す。並べ方を切り替えても両方の配置を保持",
+      "開発：行の配置の単体テスト（保存データ、並べ方からの作成、移動、満杯の行、矢印キー、例題）とブラウザのテスト（1・2・3 つの行、ドラッグ、Esc、矢印キー、境界、隠した図、ほかの並べ方、狭い画面、リセット）を追加。行の配置の画面の処理は src/ts/19-rows.ts"
+    ]
+  },
+  {
+    "v": "1.57.0",
+    "d": "2026-11-23",
+    "en": [
+      "The plots to show are chosen in a drop-down list (\"Show\" in the plot selection bar) instead of a row of buttons: a check for each plot, several chosen one after another while the list stays open, \"All\" at the bottom; it closes with the button, a click outside or Escape (arrow keys move between the items). The button names the plots shown",
+      "With the shorter bar, the layout, metrics and \"Reset layout\" choices stay in the bar on most screens instead of the ⚙ menu",
+      "Development: browser test of the drop-down list (open, several choices, keys, closing, the last plot, reload, language); the other browser tests choose plots through the list"
+    ],
+    "ja": [
+      "表示する図の選択を、ボタンの列からプルダウンメニュー（図の選択バーの「表示」）に変更。各図にチェックが付き、メニューを開いたまま続けて複数選べる。一番下に「すべて」。ボタン・メニューの外のクリック・Esc で閉じる（矢印キーで項目を移動）。ボタンには表示中の図の名前を表示",
+      "バーが短くなったため、並べ方・指標・「レイアウトをリセット」は多くの画面で ⚙ メニューに入らずバーに表示",
+      "開発：プルダウンメニューのブラウザのテスト（開く、複数の選択、キー操作、閉じる、最後の図、再読み込み、言語）を追加。ほかのブラウザのテストはメニューから図を選ぶように変更"
+    ]
+  },
+  {
+    "v": "1.56.0",
+    "d": "2026-11-23",
+    "en": [
+      "The block diagram is a panel like the plots (\"Block diagram\" in the plot selection bar): on top across the whole width in the layouts 1 column, 2 columns and 1 row; in the free arrangement it can be moved into any column, so plots can sit to its left or right, and its width follows the column boundary",
+      "The bottom edge of the block diagram panel changes its height (the diagram follows it), as for the plots; the diagram is never wider than its area: it stops growing when it fills the width, and is made smaller when the area becomes narrower or the diagram longer, instead of a scroll bar",
+      "\"Reset layout\" moved into the plot selection bar (in the ⚙ menu when the bar is narrow)",
+      "A layout saved earlier (in the browser or in a scenario) shows the block diagram too; in a saved free arrangement it goes on top of the first column",
+      "Development: tests of the block diagram panel (place in the presets, bottom edge, columns, hiding, reset), of the panel lists and arrangements with it, and of the width limit; browser tests that click \"Reset layout\" open the ⚙ menu when needed"
+    ],
+    "ja": [
+      "ブロック線図を図の区画の 1 つに変更（図の選択バーの「ブロック線図」）。1 列・2 列・横一列では上段に全幅で表示。自由な配置ではどの列にも移動でき、左右にグラフを並べられる。幅は列の境界で変わる",
+      "ブロック線図の区画の下端で、ほかの図と同じように高さを変更できるように変更（図は高さに合わせて拡大縮小）。図は区画の幅を超えない：幅いっぱいで大きくなるのが止まり、区画が狭くなったり図が長くなったりしたときは、スクロールバーではなく縮めて表示",
+      "「レイアウトをリセット」を図の選択バーに移動（バーが狭いときは ⚙ メニューの中）",
+      "以前に保存したレイアウト（ブラウザ・例題）でもブロック線図を表示。保存されていた自由な配置では最初の列の一番上に置く",
+      "開発：ブロック線図の区画（並べ方ごとの位置、下端、列、非表示、リセット）、区画の一覧と配置、幅による上限のテストを追加。「レイアウトをリセット」を押すブラウザのテストは、必要なら ⚙ メニューを開いてから押すように変更"
+    ]
+  },
+  {
+    "v": "1.55.2",
+    "d": "2026-11-23",
+    "en": [
+      "The transfer functions are shown smaller by themselves while they do not fit the width of their panel: after the window or the columns become narrower, or a formula becomes longer (another controller or plant). The chosen size is kept, and they grow back to it when there is room again",
+      "Development: tests of the size the formulas are shown at, and of a narrower window and a longer formula in the browser",
+      "Development: fix for the browser test of the width limit, which failed in CI: the arrow keys may go half a pixel further with other fonts (the formulas still fit)"
+    ],
+    "ja": [
+      "伝達関数の式が区画の幅に収まらなくなったとき、自動で収まる大きさまで縮めて表示するように変更（ウィンドウや列が狭くなったとき、制御器・制御対象を変えて式が長くなったときなど）。選んだ大きさは記憶したままで、幅に余裕ができると元の大きさに戻る",
+      "開発：式を表示する大きさのテストと、ウィンドウを狭めたとき・式が長くなったときのブラウザのテストを追加",
+      "開発：CI で失敗した、幅で止まる大きさのブラウザのテストを修正（フォントによっては矢印キーで 0.5 px ほど先まで進む。式は幅に収まる）"
+    ]
+  },
+  {
+    "v": "1.55.1",
+    "d": "2026-11-23",
+    "en": [
+      "The bottom edge of the transfer functions panel enlarges the formulas only until they fill the width of the panel (they no longer run past it with a scroll bar); the arrow keys stop there too",
+      "Development: tests of the size limited by the width (the formulas fit after a long drag)"
+    ],
+    "ja": [
+      "伝達関数の区画の下端で式を大きくするとき、区画の幅いっぱいで止めるように変更（横にはみ出してスクロールバーが出ることがなくなった）。矢印キーでも同じ",
+      "開発：幅で止まる式の大きさのテストを追加（大きくドラッグしても式が幅に収まること）"
+    ]
+  },
+  {
+    "v": "1.55.0",
+    "d": "2026-11-23",
+    "en": [
+      "The height of the transfer functions panel can be changed: drag its bottom edge (as for the plots), and the formulas are enlarged or shrunk to fit the height. The arrow keys on the edge change it in steps; double-click restores the original size",
+      "The separate handle under the formulas is gone (the bottom edge of the panel does its work); the formulas are hidden with the \"Transfer functions\" button instead",
+      "Development: tests of the size of the formulas for a height and of the bottom edge of the panel (drag, reload, arrow keys, double-click)"
+    ],
+    "ja": [
+      "伝達関数の区画の高さを変更できるように変更：区画の下端をドラッグすると（図と同じつまみ）、高さに合わせて式が拡大・縮小される。下端で矢印キーを押すと少しずつ変わり、ダブルクリックで元の大きさに戻る",
+      "式の下にあった別のつまみを廃止（区画の下端に統一）。式を隠すときは「伝達関数」のボタンを使う",
+      "開発：高さに合わせた式の大きさと、区画の下端（ドラッグ・再読み込み・矢印キー・ダブルクリック）のテストを追加"
+    ]
+  },
+  {
+    "v": "1.54.0",
+    "d": "2026-11-22",
+    "en": [
+      "The transfer functions C(s) and P(s) are a panel of the plot area (\"Transfer functions\" in the plot selection bar): shown at first beside the time response, and shown, hidden and moved (2 columns, free arrangement) like the plots. The handle under the formulas still changes their size",
+      "The block diagram uses the whole width of its card and keeps its previous size on a wide screen (\"Fit to width\" or its handle makes it larger)",
+      "A layout saved earlier (in the browser or in a scenario) shows the transfer functions panel too, unless the formulas had been hidden",
+      "Development: tests of the new panel, of reading stored panel lists, and of moving the panel; browser tests that need the layout or metrics choice open the ⚙ menu when the bar is too narrow for them"
+    ],
+    "ja": [
+      "伝達関数 C(s)・P(s) を図の区画の 1 つに変更（図の選択バーの「伝達関数」）。最初は時間応答の横に表示し、ほかの図と同じように表示・非表示・移動（2 列、自由な配置）ができる。式の下のつまみで式の大きさを変えられるのはこれまでどおり",
+      "ブロック線図はカードの幅全体を使い、広い画面ではこれまでと同じ大きさで表示（「幅に合わせる」かつまみで拡大）",
+      "以前に保存したレイアウト（ブラウザ・例題）でも、式を隠していなければ伝達関数の区画を表示",
+      "開発：新しい区画、保存された区画の一覧の読み込み、区画の移動のテストを追加。並べ方・指標を選ぶブラウザのテストは、バーに収まらないときに ⚙ メニューを開いてから選ぶように変更"
+    ]
+  },
+  {
+    "v": "1.53.2",
+    "d": "2026-11-22",
+    "en": [
+      "Development: the browser tests run at least two at a time and load the simulator once per test instead of twice (a small start page first), which shortens them from about 200 s to about 120 s",
+      "Development: fix for browser tests that reload the page: what the first page of a new browser context saved was sometimes lost on the reload"
+    ],
+    "ja": [
+      "開発：ブラウザのテストを少なくとも 2 つずつ同時に動かし、テストごとのシミュレーターの読み込みを 2 回から 1 回に変更（先に小さな開始ページを開く）。所要時間が約 200 秒から約 120 秒に短縮",
+      "開発：ページを再読み込みするブラウザのテストで、新しいブラウザ環境の最初のページが保存した内容が、再読み込みで失われることがある問題を修正"
+    ]
+  },
+  {
+    "v": "1.53.1",
+    "d": "2026-11-22",
+    "en": [
+      "The title \"Feedback Control Simulator\" is shown all in black (the word \"Simulator\" was red), and is translated as a whole"
+    ],
+    "ja": [
+      "タイトル「フィードバック制御シミュレーター」をすべて黒で表示（これまでは「シミュレーター」が赤）。タイトル全体をまとめて翻訳するように変更"
+    ]
+  },
+  {
+    "v": "1.53.0",
+    "d": "2026-11-22",
+    "en": [
+      "The \"Fit to width\" button of the block diagram now enlarges or shrinks the diagram to the width of its area (it only shrank a diagram wider than the area before). It is shown whenever the diagram does not fit the width: narrower (for example without saturation, disturbance and noise) or wider than the area"
+    ],
+    "ja": [
+      "ブロック線図の「幅に合わせる」ボタン（旧「幅に合わせて縮小」）で、区画の幅に合わせて拡大も縮小もできるように変更（これまでは区画より広い図の縮小だけ）。区画の幅に合っていないとき（飽和・外乱・ノイズが無く図が短いときや、区画より広いとき）はいつも表示"
+    ]
+  },
+  {
+    "v": "1.52.1",
+    "d": "2026-11-22",
+    "en": [
+      "P control starts with the proportional gain K_P = 1 (the other PID-type controllers keep 2). When the kind of controller is switched, a gain still at the initial value of the previous kind takes that of the new one; a gain changed by hand is kept"
+    ],
+    "ja": [
+      "P制御の比例ゲイン K_P の初期値を 1 に変更（ほかの PID 系の制御器は 2 のまま）。制御器を切り替えたとき、前の制御器の初期値のままのゲインは新しい制御器の初期値になり、手で変えたゲインはそのまま引き継ぐ"
+    ]
+  },
+  {
+    "v": "1.52.0",
+    "d": "2026-11-22",
+    "en": [
+      "The block diagram shows the saturation only while it is enabled (it was shown faded before), and is drawn from the parts in use: without the saturation or the disturbance the blocks move closer together and the diagram gets shorter, at the same scale. The noise and the 2-DOF form are placed the same way"
+    ],
+    "ja": [
+      "ブロック線図の操作量の飽和を、有効のときだけ表示するように変更（これまでは薄く表示）。使っている要素だけでブロック線図を描き、飽和や外乱が無いときはブロックを詰めて、同じ縮尺のまま図を短くする。ノイズと 2自由度の形も同じように配置"
+    ]
+  },
+  {
+    "v": "1.51.1",
+    "d": "2026-11-22",
+    "en": [
+      "The block diagram shows the disturbance d (with its summing point) only while the step disturbance is added, and the measurement noise n only while its standard deviation is greater than 0; otherwise the signal line runs straight through (they were shown faded before)"
+    ],
+    "ja": [
+      "ブロック線図の外乱 d（加え合わせ点を含む）はステップ外乱を加えているときだけ、測定ノイズ n は標準偏差が 0 より大きいときだけ表示し、それ以外は信号線をまっすぐつなぐように変更（これまでは薄く表示していた）"
+    ]
+  },
+  {
+    "v": "1.51.0",
+    "d": "2026-11-22",
+    "en": [
+      "The sections under the Bode plot (Curves, Stability margins, Note), the Nyquist plot (Options, Note) and the pole-zero map (Display, Stability, Gain ranges, Pole list, Note, How to use) are in one area each, chosen with tabs like the time response. Each area has one handle: it scales what the selected tab shows (each section keeps its own size), hides the whole area with its tabs when dragged far up, and shows it again at the original sizes with a double-click. The selected tab of each area is remembered; changing how the metrics are shown brings the Response metrics and Stability margins tabs forward",
+      "Fix: after resetting the size of the stability margins and reloading, they took the size of the response metrics again"
+    ],
+    "ja": [
+      "ボード線図（曲線・安定余裕・注記）、ナイキスト線図（オプション・注記）、極・零点配置（表示・安定性・ゲインの範囲・極の一覧・注記・操作方法の説明）の下の区画も、時間応答と同じく 1 つの区画にまとめてタブで切り替えるように変更。区画ごとにつまみは 1 つで、選んでいるタブの内容を拡大縮小し（大きさはタブごとに記憶）、上へ大きくドラッグするとタブごと区画を非表示、ダブルクリックで元の大きさにして再表示。選んだタブは区画ごとに記憶し、指標の表示方法を変えると「応答指標」「安定余裕」のタブに切り替わる",
+      "修正：安定余裕の大きさを元に戻して再読み込みすると、応答指標の大きさに戻ってしまう問題"
+    ]
+  },
+  {
+    "v": "1.50.1",
+    "d": "2026-11-22",
+    "en": [
+      "The tabs \"Response metrics\" and \"Simulation time\" are inside their area, which has one handle: dragging it down enlarges what the selected tab shows (each tab keeps its own size), dragging it far up hides the whole area with its tabs, and double-click shows it with both tabs at their original size"
+    ],
+    "ja": [
+      "「応答指標」「シミュレーション時間」のタブを区画の中に入れ、区画のつまみを 1 つに変更。下へドラッグすると選んでいるタブの内容が大きくなり（タブごとに大きさを記憶）、上へ大きくドラッグするとタブごと区画が非表示になる。ダブルクリックで、両方のタブを元の大きさにして再表示"
+    ]
+  },
+  {
+    "v": "1.50.0",
+    "d": "2026-11-22",
+    "en": [
+      "The response metrics and the simulation time of the time response area are in one place, chosen with the tabs \"Response metrics\" and \"Simulation time\" (arrow keys, Home and End also move between them). The place keeps the height of the taller one, so switching does not move what is below; the chosen tab is remembered in the browser, and changing how the metrics are shown brings their tab forward"
+    ],
+    "ja": [
+      "時間応答の領域の応答指標とシミュレーション時間を 1 か所にまとめ、「応答指標」「シミュレーション時間」のタブで切り替えるように変更（矢印キー・Home・End でも移動）。高さは高い方に合わせるため、切り替えても下のものは動かない。選んだタブはブラウザに記憶し、指標の表示方法を変えると応答指標のタブに切り替わる"
+    ]
+  },
+  {
+    "v": "1.49.0",
+    "d": "2026-11-22",
+    "en": [
+      "The height of the time response, Bode plot, Nyquist plot and pole-zero map areas changes by dragging their bottom edge (in every layout): all the plots of the area grow or shrink by the same ratio, and stop together when one reaches its smallest or largest height. Arrow keys: ±10 %; double-click: original heights. A plot hidden with its own handle is left as it is; the handles under each plot still change one plot"
+    ],
+    "ja": [
+      "時間応答・ボード線図・ナイキスト線図・極・零点配置の領域の高さを、下端をドラッグして変えられるように変更（どの並べ方でも）。領域内のグラフはすべて同じ比率で拡大縮小し、どれかが最小・最大の高さに達するとそろって止まる。矢印キーで ±10 %、ダブルクリックで元の高さ。自分のつまみで隠したグラフはそのまま。各グラフの下のつまみでは、これまでどおり 1 つのグラフだけを変更"
+    ]
+  },
+  {
+    "v": "1.48.0",
+    "d": "2026-11-22",
+    "en": [
+      "New layout \"Free\" for the time response, Bode plot, Nyquist plot and pole-zero map: drag the ⠿ handle (or the title) of a plot to move it within a column, onto another column or into a new column at the left or right (up to four columns); the arrow keys on the handle move it one step. Drag the boundary between two columns to change their widths (double-click: equal widths; arrow keys). The heights stay adjustable with the handles under the plots",
+      "The free arrangement is remembered in the browser; a hidden plot comes back in its place, and choosing 1 column, 2 columns or 1 row keeps it for when \"Free\" is chosen again. Dragging a plot while a preset layout is shown switches to \"Free\" from what is shown. On a narrow screen the columns are shown one below the other"
+    ],
+    "ja": [
+      "時間応答・ボード線図・ナイキスト線図・極・零点配置の並べ方に「自由」を追加。図の ⠿（または見出し）をドラッグして、列の中・別の列・左右の新しい列（4 列まで）へ移動。⠿ にフォーカスして矢印キーでも 1 段ずつ移動できる。2 つの列の境界をドラッグすると幅が変わる（ダブルクリックで同じ幅、矢印キーでも変更）。高さはこれまでどおり図の下のつまみで変更",
+      "自由な配置はブラウザに記憶。隠した図は元の位置に戻り、1列・2列・横一列を選んでも、再び「自由」を選ぶと元の配置に戻る。並べ方の選択肢で表示しているときに図をドラッグすると、その配置から「自由」に切り替わる。狭い画面では列を縦に並べて表示"
+    ]
+  },
+  {
+    "v": "1.47.2",
+    "d": "2026-11-22",
+    "en": [
+      "The plot selection bar stays in one row at every window width: the plot buttons scroll sideways when they do not fit, and the Layout and Metrics choices move into a ⚙ menu when the row is too narrow for them (a label is no longer separated from its choice)",
+      "The metric cards keep their rows when the window width changes: the number of columns comes from the number of cards (4 cards in one row, 6 as 3 × 2, 8 as 4 × 2); only a very narrow panel uses two columns"
+    ],
+    "ja": [
+      "「表示する図」の帯を、ウィンドウの幅にかかわらず 1 行に表示。図のボタンが入りきらないときは横にスクロールし、「並べ方」「指標」は幅が足りないときに ⚙ のメニューに入る（文字と選択欄が別の行に分かれない）",
+      "指標のカードの行数が、ウィンドウの幅を変えても変わらないように変更。列数をカードの枚数から決める（4 枚は 1 行、6 枚は 3 × 2、8 枚は 4 × 2）。ごく狭いパネルでだけ 2 列にする"
+    ]
+  },
+  {
+    "v": "1.47.1",
+    "d": "2026-11-22",
+    "en": [
+      "Development: each tuning rule is one entry of TUNE_RULES (13-tuning.ts) with its menu name, the plant model it uses, what it needs and its gains, and each plot is one entry of PLOTS (03-definitions.ts) with its label, PNG file name and zoom settings; the zoom buttons and help of the plots are made from the table, so adding a rule or a plot takes one entry (see the README); tests check every entry"
+    ],
+    "ja": [
+      "開発：調整則を TUNE_RULES（13-tuning.ts）の 1 項目（メニューの名前・使うモデル・必要なもの・ゲイン）で、グラフを PLOTS（03-definitions.ts）の 1 項目（表示名・PNG のファイル名・拡大縮小の設定）で表すように変更。グラフの拡大縮小のボタンと説明は表から作るため、調整則やグラフの追加は 1 項目で済む（README を参照）。すべての項目を確かめるテストを追加"
+    ]
+  },
+  {
+    "v": "1.47.0",
+    "d": "2026-11-22",
+    "en": [
+      "Development: each kind of plant and controller is described by one entry of a table (PLANTS, CONTROLLERS in 03-definitions.ts) with its menu name, parameters, transfer function and formulas; the menus, inputs, formulas, root locus gain and the stability check follow from it, so adding a kind takes one entry (see \"Adding plants, controllers, tuning rules and plots\" in the README); a new test checks every entry and every combination",
+      "The note \"(with dead time)\" in the block diagram is shown only when the dead time is greater than zero, also for the first-order lag + dead time plant"
+    ],
+    "ja": [
+      "開発：制御対象と制御器の種類を、それぞれ表（03-definitions.ts の PLANTS、CONTROLLERS）の 1 項目で表すように変更。項目にはメニューの名前・パラメータ・伝達関数・式を書き、メニュー・入力欄・式・根軌跡のゲイン・安定判別はそこから決まるため、種類の追加は 1 項目で済む（README の「制御対象・制御器・調整則・グラフの追加」）。すべての項目と組み合わせを確かめるテストを追加",
+      "ブロック線図の「（むだ時間含む）」の表示を、1次遅れ＋むだ時間の制御対象でも、むだ時間が 0 より大きいときだけ出すように変更"
+    ]
+  },
+  {
+    "v": "1.46.16",
+    "d": "2026-11-22",
+    "en": [
+      "Development: new browser tests for what happens when saving, copying or loading fails (plot data copied to the clipboard when a file cannot be saved, errors when neither works or a plot image cannot be made, copying by hand, full or broken browser storage, unreadable scenario files, broken scenario links, the artifact viewer answering late), and for input checks (number boxes, plant transfer functions, dead time kept per plant, folded sections opened with the keyboard); unit tests for scenarios with unreadable transfer functions and for the tuning messages",
+      "Development: npm run coverage also lists the lines never run, per file, in coverage/uncovered-lines.txt"
+    ],
+    "ja": [
+      "開発：保存・コピー・読み込みに失敗したときのブラウザのテストを追加（ファイルを保存できないときにグラフのデータをクリップボードにコピー、どちらもできないときやグラフの画像を作れないときのエラー、手作業でのコピー、ブラウザの保存領域が一杯・壊れているとき、読めない例題ファイル、壊れた例題のリンク、アーティファクトのビューアーの応答が遅いとき）。入力の確認（数値の欄、制御対象の伝達関数、制御対象ごとのむだ時間の保持、折りたたんだ項目をキーボードで開く）のテストと、読めない伝達関数を含む例題・調整則のメッセージの単体テストも追加",
+      "開発：npm run coverage で、一度も実行されなかった行をファイルごとに coverage/uncovered-lines.txt に出力"
+    ]
+  },
+  {
+    "v": "1.46.15",
+    "d": "2026-11-22",
+    "en": [
+      "Development: each source file is an ES module that imports what it uses from the others, so its dependencies are explicit and a missing import is a type error; the build joins the modules into one script as before (no bundler), and variables are changed only by the file that declares them"
+    ],
+    "ja": [
+      "開発：各ソースファイルを、使うものを他のファイルから import する ES モジュールにした。依存関係が明示され、import の漏れは型エラーになる。ビルドはこれまでどおりモジュールを 1 つのスクリプトにつなげ（バンドラー不要）、変数を変更できるのは宣言したファイルだけにした"
+    ]
+  },
+  {
+    "v": "1.46.14",
+    "d": "2026-11-22",
+    "en": [
+      "Development: the calculations (simulation, frequency response, poles and zeros, tuning, specifications) take the settings as a parameter instead of reading the page state, so the parameter sweep no longer changes the settings while it runs; plot colours are named by role in one place; unused code is reported by the type check; the README describes the structure of the script"
+    ],
+    "ja": [
+      "開発：計算（シミュレーション、周波数応答、極・零点、自動調整、設計仕様）が、ページの状態を直接読まずに設定を引数で受け取るようにした。パラメータの掃引も計算中に設定を変えなくなった。グラフの色を役割の名前で1か所にまとめ、使われていないコードを型チェックで検出し、README にスクリプトの構成を追加"
+    ]
+  },
+  {
+    "v": "1.46.13",
+    "d": "2026-11-22",
+    "en": [
+      "Fix: hovering a pole or zero on the pole-zero map shows its values again (since 1.46.10 the tooltip appeared only near the root locus)",
+      "Development: the code is formatted with Prettier (checked by GitHub Actions), and long drawing and update functions are split into named steps; the plots are drawn exactly as before"
+    ],
+    "ja": [
+      "修正：極・零点配置図で極や零点にマウスを重ねると、再びその値が表示されるようにした（1.46.10 以降、根軌跡の近くでしか表示されなかった）",
+      "開発：コードを Prettier で整形し（GitHub Actions で確認）、長い描画・更新の関数を名前のある手順に分けた。グラフの描画は以前とまったく同じ"
+    ]
+  },
+  {
+    "v": "1.46.12",
+    "d": "2026-11-22",
+    "en": [
+      "Development: the build scripts, the unit tests and the browser tests are now TypeScript too (ES modules run directly by Node.js 22.18 or later and Playwright), type-checked with strict settings; the tests see the types of the page script"
+    ],
+    "ja": [
+      "開発：ビルド用のプログラム、単体テスト、ブラウザのテストも TypeScript に移行（Node.js 22.18 以上と Playwright が直接実行する ES モジュール）。厳密な設定で型をチェックし、テストからページのスクリプトの型が分かるようにした"
+    ]
+  },
+  {
+    "v": "1.46.11",
+    "d": "2026-11-22",
+    "en": [
+      "Development: all strict checks of TypeScript are on (\"strict\"), which completes the migration to TypeScript; errors caught in catch blocks are read safely"
+    ],
+    "ja": [
+      "開発：TypeScript のすべての厳密なチェックを有効にした（\"strict\"）。これで TypeScript への移行は完了。catch で受け取るエラーも安全に読み取る"
+    ]
+  },
+  {
+    "v": "1.46.10",
+    "d": "2026-11-22",
+    "en": [
+      "Development: the type check now also checks values that can be null or undefined (strictNullChecks); the tuning results are typed as either gains or an error, and a missing element of the page is reported by name"
+    ],
+    "ja": [
+      "開発：型チェックで null や undefined になり得る値も確認するようにした（strictNullChecks）。自動調整の結果は「ゲイン」か「エラー」のどちらかとして型を付け、ページの要素が見つからないときは、その名前を示すエラーを出す"
+    ]
+  },
+  {
+    "v": "1.46.9",
+    "d": "2026-11-21",
+    "en": [
+      "Development: every function and variable of the script has a type (transfer functions, simulation and frequency response results, pole-zero map, sweep, specifications, plots, scenarios, tuning, layout), and the type check now requires types (noImplicitAny)"
+    ],
+    "ja": [
+      "開発：スクリプトのすべての関数と変数に型を付けた（伝達関数、シミュレーションと周波数応答の結果、極・零点配置、掃引、設計仕様、グラフ、例題、自動調整、レイアウト）。型チェックでも型を必須にした（noImplicitAny）"
+    ]
+  },
+  {
+    "v": "1.46.8",
+    "d": "2026-11-21",
+    "en": [
+      "Development: elements taken by id have their types — $(id) accepts only ids that exist in the page and returns the element type (input, select, canvas, ...), from a map generated from the HTML by the build; byId(id) is used for ids known only at run time"
+    ],
+    "ja": [
+      "開発：id で取り出す要素に型を付けた。$(id) はページに実在する id だけを受け付け、要素の型（input、select、canvas など）を返す。対応表はビルドで HTML から生成。実行時にしか決まらない id には byId(id) を使う"
+    ]
+  },
+  {
+    "v": "1.46.7",
+    "d": "2026-11-21",
+    "en": [
+      "Development: the script is now written in TypeScript (src/ts) and type-checked by npm test and GitHub Actions; the state, layout, scenarios and main helpers have types, and the build removes the types so the page is unchanged"
+    ],
+    "ja": [
+      "開発：スクリプトを TypeScript で書くように変更（src/ts）。npm test と GitHub Actions で型をチェック。状態、レイアウト、例題、主な関数に型を付け、ビルドで型を取り除くため、ページの動作は変わらない"
+    ]
+  },
+  {
+    "v": "1.46.6",
+    "d": "2026-11-21",
+    "en": [
+      "Development: browser tests for the functions that were never run by the tests (sweeps in every plot, pole-zero map options, scenario details, file saving in the artifact viewer, area handles, card folding, change log, timed messages); the tests now run about 95% of the code and all but four error handlers"
+    ],
+    "ja": [
+      "開発：テストで一度も実行されていなかった関数のブラウザテストを追加（すべての図でのパラメータ掃引、極・零点配置図の表示項目、例題の細かな操作、アーティファクトのビューアーでのファイル保存、領域のつまみ、カードの折りたたみ、更新履歴、時間で消えるメッセージ）。テストで実行されるコードは約 95% で、実行されないのは 4 つのエラー処理だけ"
+    ]
+  },
+  {
+    "v": "1.46.5",
+    "d": "2026-11-21",
+    "en": [
+      "Development: npm run coverage shows the test coverage of each source file (unit tests, browser tests, both), and new browser tests cover zooming and panning plots, the pole-zero map, transfer function input, held responses, panel and formula sizes, and copying and deleting scenarios (about 91% of the code is now run by the tests)",
+      "Development: remove two unused functions"
+    ],
+    "ja": [
+      "開発：npm run coverage でソースファイルごとのテストのカバレッジ（単体テスト、ブラウザのテスト、両方）を表示。図の拡大縮小と移動、極・零点配置図、伝達関数の入力、保持した応答、パネルと式の大きさ、例題のコピーと削除のブラウザテストを追加（テストで実行されるコードは約 91%）",
+      "開発：使われていない 2 つの関数を削除"
+    ]
+  },
+  {
+    "v": "1.46.4",
+    "d": "2026-11-21",
+    "en": [
+      "Development: tests are easier to run — the unit tests load the script directly from src/ (no build needed, every top-level name available), the start-up code is in its own file, the browser tests build the page automatically and find an installed Chrome, and npm run test:all / test:watch were added"
+    ],
+    "ja": [
+      "開発：テストを実行しやすく変更。単体テストは src/ からスクリプトを直接読み込み（ビルド不要、最上位の名前をすべて利用可能）、起動処理を独立したファイルに分離、ブラウザのテストはページを自動でビルドしインストール済みの Chrome を自動で検出、npm run test:all と test:watch を追加"
+    ]
+  },
+  {
+    "v": "1.46.3",
+    "d": "2026-11-21",
+    "en": [
+      "Development: add browser tests with Playwright (npm run test:ui): layout at several widths, settings panel, plots and metrics, design aids, scenarios and files, and untranslated text in all five languages; they also run on GitHub Actions"
+    ],
+    "ja": [
+      "開発：Playwright によるブラウザでの操作テストを追加（npm run test:ui）。複数の画面幅でのレイアウト、設定パネル、図と指標、設計の補助機能、例題とファイル、5言語の訳し漏れを確認し、GitHub Actions でも実行"
+    ]
+  },
+  {
+    "v": "1.46.2",
+    "d": "2026-11-21",
+    "en": [
+      "Improve the accuracy of the simulation: the controller update interval is chosen so that the hold delay causes at most about 0.6° of phase error at the gain crossover and at the frequency of a sine or square reference (previously about 3°)",
+      "Tests: reorganized by topic and extended (analytical step responses, every reference type, every controller against its frequency response, every plant with every controller, all tuning tables, analytical disturbance metrics)"
+    ],
+    "ja": [
+      "シミュレーションの精度を改善：制御器の更新間隔を、出力の保持による遅れがゲイン交差周波数と正弦波・方形波目標値の周波数で位相誤差およそ 0.6° 以下となるように選ぶ（従来は約 3°）",
+      "テスト：内容ごとにファイルを整理し、項目を追加（ステップ応答の解析解、すべての目標値の種類、すべての制御器と周波数応答の一致、全制御対象と全制御器の組み合わせ、チューニング則の表すべて、外乱の指標の解析値）"
+    ]
+  },
+  {
+    "v": "1.46.1",
+    "d": "2026-11-21",
+    "en": [
+      "Development: the sources are split into src/ (page template, style sheet, translation dictionary, script files) and built into the single file index.html by npm run build; the app itself is unchanged"
+    ],
+    "ja": [
+      "開発：ソースを src/（ページのひな形、スタイルシート、翻訳辞書、スクリプトの各ファイル）に分割し、npm run build で1つの index.html にまとめる方式に変更。アプリの動作は変更なし"
+    ]
+  },
+  {
+    "v": "1.46.0",
+    "d": "2026-11-21",
+    "en": [
+      "Smartphones: a bottom bar switches between the settings and the plots (the plots are shown first)",
+      "Smartphones: the plot selection bar stays in one row and scrolls sideways; inputs use 16 px text so that the page does not zoom in",
+      "Touch screens: the plot buttons are always visible and the resize handles are larger"
+    ],
+    "ja": [
+      "スマートフォン：画面下のバーで設定と図を切り替え（最初は図を表示）",
+      "スマートフォン：図の選択バーを1行にして横にスクロール。入力欄の文字を 16 px にして、入力時に画面が拡大されないように変更",
+      "タッチ画面：グラフのボタンを常に表示し、大きさを変えるつまみを大きく"
+    ]
+  },
+  {
+    "v": "1.45.0",
+    "d": "2026-11-21",
+    "en": [
+      "Save the layout with a scenario (shown plots, arrangement, area sizes, curves and options of the plots, tabs and folded cards) and restore it when loading; both can be turned off",
+      "Mark saved scenarios that include a layout (▣)"
+    ],
+    "ja": [
+      "例題にレイアウト（表示する図、並べ方、領域の大きさ、図の線や表示項目、タブやカードの開閉）も保存し、読み込み時に再現。どちらもオフにできる",
+      "レイアウトを含む保存済みの例題に ▣ を表示"
+    ]
+  },
+  {
+    "v": "1.44.1",
+    "d": "2026-11-21",
+    "en": [
+      "Keep the header on one line: the description is shortened with an ellipsis (full text on hover) and hidden on narrow screens"
+    ],
+    "ja": [
+      "ヘッダーを1行に：説明文は幅に応じて「…」で省略し（マウスを重ねると全文を表示）、狭い画面では非表示"
+    ]
+  },
+  {
+    "v": "1.44.0",
+    "d": "2026-11-21",
+    "en": [
+      "When the enlarged block diagram does not fit and a scroll bar appears, show a \"Fit to width\" button that shrinks the diagram to the width of the area"
+    ],
+    "ja": [
+      "拡大したブロック線図が収まらずスクロールバーが出たとき、領域の幅に合わせて縮小する「幅に合わせて縮小」ボタンを表示"
+    ]
+  },
+  {
+    "v": "1.43.0",
+    "d": "2026-11-21",
+    "en": [
+      "Make the block diagram compact: when the right column is wide, the diagram and the formulas of C(s) and P(s) are placed side by side"
+    ],
+    "ja": [
+      "ブロック線図をコンパクトに：右側の列の幅が広いときは、ブロック線図と C(s)・P(s) の式を左右に並べて表示"
+    ]
+  },
+  {
+    "v": "1.42.1",
+    "d": "2026-11-21",
+    "en": [
+      "Fix: the response metrics (time response) and the stability margins (Bode plot) can now be resized and hidden independently"
+    ],
+    "ja": [
+      "修正：時間応答の指標とボード線図の安定余裕を、それぞれ独立して拡大縮小・非表示できるように変更"
+    ]
+  },
+  {
+    "v": "1.42.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add a table view of the response metrics and stability margins (selected with \"Metrics\" in the plot selection bar); it shows the values in compact rows, in two columns where the width allows"
+    ],
+    "ja": [
+      "応答の指標と安定余裕を表形式で表示できるように変更（図の選択バーの「指標」で切り替え）。値を行に並べ、幅があれば2列で表示"
+    ]
+  },
+  {
+    "v": "1.41.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add a button (≪) that folds the whole settings panel into a narrow strip so that the plots use the full width; click the strip to show the panel again"
+    ],
+    "ja": [
+      "設定パネル全体を細い帯に折りたたみ、グラフに画面の幅を使えるボタン（≪）を追加。帯をクリックすると再表示"
+    ]
+  },
+  {
+    "v": "1.40.0",
+    "d": "2026-11-21",
+    "en": [
+      "Keep the plot selection bar (plots to show, arrangement) at the top of the right column while scrolling"
+    ],
+    "ja": [
+      "図の選択バー（表示する図、並べ方）を、スクロールしても右側の列の上部に表示し続けるように変更"
+    ]
+  },
+  {
+    "v": "1.39.0",
+    "d": "2026-11-21",
+    "en": [
+      "Show the curve selection of the Bode plot as compact toggle buttons with line samples (L, P, C, S, T, Gyd, Gyr); the full description appears on hover and below the buttons"
+    ],
+    "ja": [
+      "ボード線図の線の選択を、線の見本付きのコンパクトな切り替えボタン（L、P、C、S、T、Gyd、Gyr）に変更。詳しい説明はマウスを重ねたときとボタンの下に表示"
+    ]
+  },
+  {
+    "v": "1.38.0",
+    "d": "2026-11-21",
+    "en": [
+      "Group the cards of the settings panel into three tabs: System setup (plant, controller, reference, saturation), Analysis & design (specifications, auto-tuning, sweep) and File (save and load, compare and reset)",
+      "Move auto-tuning from the controller card to its own card",
+      "\"Show all\" and \"Hide all\" act on the current tab"
+    ],
+    "ja": [
+      "設定パネルのカードを3つのタブにまとめる：系の設定（制御対象、制御器、目標値、飽和）、解析・設計（設計仕様、自動調整、掃引）、ファイル（保存と読み込み、比較・リセット）",
+      "自動調整を制御器のカードから独立したカードに移動",
+      "「すべて表示」「すべて非表示」は表示中のタブのカードに適用"
+    ]
+  },
+  {
+    "v": "1.37.1",
+    "d": "2026-11-21",
+    "en": [
+      "Rename the card \"Scenarios (save and load)\" to \"Save and load\""
+    ],
+    "ja": [
+      "カード名「例題（シナリオ）の保存と読み込み」を「保存と読み込み」に変更"
+    ]
+  },
+  {
+    "v": "1.37.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add \"Save data (CSV)\" to the time response (t, r, y, u, and the sweep), Bode plot (gains and phases of L, P, C, S, T, Gyd, Gyr), Nyquist plot and pole-zero map",
+      "Add a PNG button to each plot to save it as an image"
+    ],
+    "ja": [
+      "時間応答（t、r、y、u、掃引結果）、ボード線図（L、P、C、S、T、Gyd、Gyr のゲインと位相）、ナイキスト線図、極・零点配置に「データを保存（CSV）」を追加",
+      "各グラフに画像として保存する PNG ボタンを追加"
+    ]
+  },
+  {
+    "v": "1.36.7",
+    "d": "2026-11-21",
+    "en": [
+      "Left-align the formulas of C(s) and Cr(s)"
+    ],
+    "ja": [
+      "C(s) と Cr(s) の式を左揃えで表示"
+    ]
+  },
+  {
+    "v": "1.36.6",
+    "d": "2026-11-21",
+    "en": [
+      "For 2-DOF PID and PI-D, show the reference-side controller Cr(s) (with numbers) under C(s) instead of the control law u"
+    ],
+    "ja": [
+      "2自由度 PID と PI-D では、制御則 u の代わりに目標値側の制御器 Cr(s)（数値の式）を C(s) の下に表示"
+    ]
+  },
+  {
+    "v": "1.36.5",
+    "d": "2026-11-21",
+    "en": [
+      "Show the 2-DOF control law as u = (numbers) without the intermediate form Cr(s) r − C(s) y"
+    ],
+    "ja": [
+      "2自由度の制御則は、途中の式 Cr(s) r − C(s) y を省き u = （数値の式）で表示"
+    ]
+  },
+  {
+    "v": "1.36.4",
+    "d": "2026-11-21",
+    "en": [
+      "\"Show the specifications on the plots\" is now off by default"
+    ],
+    "ja": [
+      "「仕様をグラフに表示」のデフォルトをオフに変更"
+    ]
+  },
+  {
+    "v": "1.36.3",
+    "d": "2026-11-21",
+    "en": [
+      "Show P(s) with the numbers only as well (the symbolic form with K, T, ... is no longer shown)"
+    ],
+    "ja": [
+      "P(s) の式も数値の式のみを表示（K、T などの記号の式は表示しない）"
+    ]
+  },
+  {
+    "v": "1.36.2",
+    "d": "2026-11-21",
+    "en": [
+      "Show C(s) with the numbers only (the symbolic form with KP, KI, ... is no longer shown)"
+    ],
+    "ja": [
+      "C(s) の式は数値の式のみを表示（KP、KI などの記号の式は表示しない）"
+    ]
+  },
+  {
+    "v": "1.36.1",
+    "d": "2026-11-21",
+    "en": [
+      "Show C(s) on the left and P(s) on the right under the block diagram, in the same order as the blocks"
+    ],
+    "ja": [
+      "ブロック線図の下の式を、ブロックの並びに合わせて C(s) を左、P(s) を右に表示"
+    ]
+  },
+  {
+    "v": "1.36.0",
+    "d": "2026-11-21",
+    "en": [
+      "Draw the block diagram in the 2-DOF form u = Cr(s) r − C(s) y when 2-DOF PID or PI-D is selected, with a label showing b and c (or PI-D)",
+      "Show the PI-D control law under C(s) as well"
+    ],
+    "ja": [
+      "2自由度 PID または PI-D を選んだとき、ブロック線図を 2自由度の形 u = Cr(s) r − C(s) y で描き、b・c（または PI-D）を表示",
+      "PI-D の制御則も C(s) の下に表示"
+    ]
+  },
+  {
+    "v": "1.35.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add 2-DOF PID with set-point weights b and c (the control law is shown under C(s)); b and c can also be swept",
+      "Add the Bode plots of the disturbance-to-output Gyd = P/(1+L) and the reference-to-output Gyr = Cr P/(1+L), and the peak disturbance gain",
+      "Show the maximum deviation and the recovery time for the step disturbance",
+      "Add an example exercise on set-point weighting"
+    ],
+    "ja": [
+      "目標値の重み b、c をもつ 2自由度 PID を追加（制御則を C(s) の下に表示）。b、c は掃引にも使用可能",
+      "外乱から出力 Gyd = P/(1+L) と目標値から出力 Gyr = Cr P/(1+L) のボード線図、外乱ゲインの最大値を追加",
+      "ステップ外乱に対する最大変動と回復時間を表示",
+      "目標値の重み付けの演習例題を追加"
+    ]
+  },
+  {
+    "v": "1.34.3",
+    "d": "2026-11-21",
+    "en": [
+      "Make the area under the pole-zero map that shows the stable and specification-meeting gain ranges on the root locus resizable and hideable on its own"
+    ],
+    "ja": [
+      "極・零点配置図の下で、根軌跡上の安定なゲイン範囲と仕様を満たす範囲を表示する領域を、単独で拡大縮小・非表示できるように変更"
+    ]
+  },
+  {
+    "v": "1.34.2",
+    "d": "2026-11-21",
+    "en": [
+      "Make the option area of the Nyquist plot (circle of radius 1/Ms) resizable and hideable like the other areas"
+    ],
+    "ja": [
+      "ナイキスト線図の表示項目（半径 1/Ms の円）の領域を、他の領域と同様に拡大縮小・非表示できるように変更"
+    ]
+  },
+  {
+    "v": "1.34.1",
+    "d": "2026-11-21",
+    "en": [
+      "Keep the settings panel beside the plots down to a window width of 641 px (it used to move above the block diagram below 921 px, for example in the artifact viewer next to the chat); the panel narrows with the window",
+      "Stack the formulas of P(s) and C(s) when the right column is narrow"
+    ],
+    "ja": [
+      "ウィンドウ幅 641 px まで設定パネルをグラフの横に表示するよう修正（これまでは 921 px 未満でブロック線図の上に移動していました。たとえばチャットの横のアーティファクト表示）。パネルの幅はウィンドウに合わせて狭くなります",
+      "右側の列が狭いときは P(s) と C(s) の式を縦に並べて表示"
+    ]
+  },
+  {
+    "v": "1.34.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add \"Save to a file\" and \"Load from a file\" for scenarios (.json); a file with a list of scenarios is added to the list in the browser"
+    ],
+    "ja": [
+      "例題に「ファイルに書き出す」と「ファイルから読み込む」（.json）を追加。複数の例題を含むファイルは、ブラウザ内の一覧に追加"
+    ]
+  },
+  {
+    "v": "1.33.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add scenarios: save all settings with a name and a task note in the browser, copy them as text or as a link, and load them from pasted text or from the link",
+      "Show the task note of a loaded scenario above the block diagram",
+      "Add three example exercises (third-order PID, PI with dead time, stabilizing an unstable plant)"
+    ],
+    "ja": [
+      "例題（シナリオ）を追加：すべての設定を名前と課題文付きでブラウザに保存し、テキストやリンクとしてコピー、貼り付けたテキストやリンクから読み込み",
+      "読み込んだ例題の課題文をブロック線図の上に表示",
+      "演習の例題を3つ追加（3次系の PID、むだ時間系の PI、不安定系の安定化）"
+    ]
+  },
+  {
+    "v": "1.32.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add the sensitivity function S(jω) and the complementary sensitivity function T(jω) to the Bode plot",
+      "Show the peak sensitivity Ms, the peak of T (Mt) and the closed-loop bandwidth, and the circle of radius 1/Ms around −1 on the Nyquist plot",
+      "Add the peak sensitivity Ms to the design specifications"
+    ],
+    "ja": [
+      "ボード線図に感度関数 S(jω) と相補感度関数 T(jω) を追加",
+      "最大感度 Ms、相補感度の最大値 Mt、閉ループ帯域幅を表示し、ナイキスト線図に −1 を中心とする半径 1/Ms の円を表示",
+      "設計仕様に最大感度 Ms を追加"
+    ]
+  },
+  {
+    "v": "1.31.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add a parameter sweep: overlay the time response, Bode and Nyquist plots of L(jω) and closed-loop poles for up to 8 values of a plant or controller parameter",
+      "Show a table of overshoot, settling time, phase and gain margins, stability and specification checks for each value; click a row to apply the value"
+    ],
+    "ja": [
+      "パラメータの掃引を追加：制御対象または制御器のパラメータを最大8個の値に変え、時間応答、L(jω) のボード線図・ナイキスト線図、閉ループ極を重ねて表示",
+      "値ごとのオーバーシュート、整定時間、位相余裕・ゲイン余裕、安定性、仕様の判定を表で表示し、行をクリックでその値を適用"
+    ]
+  },
+  {
+    "v": "1.30.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add PID auto-tuning by tuning rules: Ziegler–Nichols (step response and ultimate sensitivity), CHR (set-point and disturbance, 0% and 20% overshoot) and IMC",
+      "Show the identified model (K, T, L or Ku, Pu) and the tuned gains, and apply them to the controller with one click"
+    ],
+    "ja": [
+      "チューニング則による PID の自動調整を追加：ジーグラ・ニコルス（ステップ応答法・限界感度法）、CHR（目標値追従・外乱抑制、オーバーシュート 0%・20%）、IMC",
+      "同定したモデル（K、T、L または Ku、Pu）と調整後のゲインを表示し、ボタン1つで制御器に適用"
+    ]
+  },
+  {
+    "v": "1.29.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add design specifications (overshoot, settling time, rise time, steady-state error, phase margin, gain margin, closed-loop damping ratio) with pass/fail checks",
+      "Show the specification limits on the time response and Bode plots and the design region on the pole-zero map (second-order approximations)",
+      "Show the gain factor k on the root locus for which all closed-loop poles meet the pole specifications"
+    ],
+    "ja": [
+      "設計仕様（オーバーシュート・整定時間・立ち上がり時間・定常偏差・位相余裕・ゲイン余裕・閉ループ極の減衰係数）を追加し、合否を判定",
+      "時間応答とボード線図に仕様の限界、極・零点配置図に設計領域（2次系近似）を表示",
+      "すべての閉ループ極が極の仕様を満たす、根軌跡上のゲイン倍率 k の範囲を表示"
+    ]
+  },
+  {
+    "v": "1.28.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add the root locus to the pole-zero map (loop gain multiplied by k from 0 to ∞; k = 1 is the current setting)",
+      "Hover over the root locus to see k, the pole, ζ, and ωn; click to apply that gain to the controller",
+      "Show the stable range of k on the root locus and the corresponding gain margin",
+      "Optional ζ and ωn grid"
+    ],
+    "ja": [
+      "極・零点配置図に根軌跡を追加（ループゲインを k 倍、k = 0→∞。k = 1 が現在の設定）",
+      "根軌跡にマウスを重ねると k・極・ζ・ωn を表示し、クリックでそのゲインを制御器に適用",
+      "根軌跡上で閉ループ系が安定となる k の範囲と、対応するゲイン余裕を表示",
+      "ζ・ωn の格子を表示可能に"
+    ]
+  },
+  {
+    "v": "1.27.0",
+    "d": "2026-11-21",
+    "en": [
+      "Zoom and pan the time response, Bode, and Nyquist plots like the pole-zero map (wheel to zoom, Shift/Alt for horizontal/vertical only, drag to pan, double-click to reset, buttons at the top left)",
+      "The time response plots and the Bode plots share their horizontal axes; the Nyquist plot keeps its aspect ratio"
+    ],
+    "ja": [
+      "時間応答・ボード線図・ナイキスト線図も、極・零点配置と同じく拡大縮小・表示域の移動ができるように（ホイールで拡大縮小、Shift／Alt で横／縦のみ、ドラッグで移動、ダブルクリックで元に戻す、左上にボタン）",
+      "時間応答の2つのグラフとボード線図の2つのグラフは横軸を連動、ナイキスト線図は縦横比を保つ"
+    ]
+  },
+  {
+    "v": "1.26.2",
+    "d": "2026-11-21",
+    "en": [
+      "The default language follows the browser language again (English if the browser language is not supported)"
+    ],
+    "ja": [
+      "初期表示の言語を、ブラウザの言語設定に合わせる方式に戻す（対応していない言語の場合は英語）"
+    ]
+  },
+  {
+    "v": "1.26.1",
+    "d": "2026-11-21",
+    "en": [
+      "Write code comments in English",
+      "Rename the artifact to \"Feedback Control Simulator\""
+    ],
+    "ja": [
+      "プログラム中のコメントを英語に",
+      "アーティファクトの名前を「Feedback Control Simulator」に変更"
+    ]
+  },
+  {
+    "v": "1.26.0",
+    "d": "2026-11-21",
+    "en": [
+      "UI strings in index.html are now written in English; Japanese is one of the translations",
+      "Japanese is the default display language (the selected language is saved in the browser)"
+    ],
+    "ja": [
+      "index.html の画面文字列を英語で記述し、日本語は翻訳の一つとして選択",
+      "初期表示の言語を日本語に（選んだ言語はブラウザに保存）"
+    ]
+  },
+  {
+    "v": "1.25.1",
+    "d": "2026-11-21",
+    "en": [
+      "Show the change log in English when a language other than Japanese is selected",
+      "Generate English and Japanese versions of README and CHANGELOG"
+    ],
+    "ja": [
+      "日本語以外の言語を選んだときは、更新履歴を英語で表示",
+      "README と CHANGELOG を英語版と日本語版の両方で生成"
+    ]
+  },
+  {
+    "v": "1.25.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add Thai"
+    ],
+    "ja": [
+      "タイ語の表示を追加"
+    ]
+  },
+  {
+    "v": "1.24.0",
+    "d": "2026-11-21",
+    "en": [
+      "Multilingual support: switch among Japanese, English, Chinese (Simplified), and Korean at the top right (follows the browser language on first visit)"
+    ],
+    "ja": [
+      "多言語に対応：日本語・英語・中国語（簡体字）・韓国語を画面右上で切り替え（初回はブラウザの言語設定に合わせる）"
+    ]
+  },
+  {
+    "v": "1.23.3",
+    "d": "2026-11-21",
+    "en": [
+      "Change the page heading to \"Feedback Control Simulator\""
+    ],
+    "ja": [
+      "ページ左上の見出しを「フィードバック制御シミュレーター」に変更"
+    ]
+  },
+  {
+    "v": "1.23.2",
+    "d": "2026-11-21",
+    "en": [
+      "Rename to \"Feedback Control Simulator\""
+    ],
+    "ja": [
+      "名称を「フィードバック制御シミュレーター」に変更"
+    ]
+  },
+  {
+    "v": "1.23.1",
+    "d": "2026-11-21",
+    "en": [
+      "Change the page subtitle to \"time response, frequency response, and pole-zero map\""
+    ],
+    "ja": [
+      "ページ上部の説明文を「時間応答・周波数応答・極零点配置」に変更"
+    ]
+  },
+  {
+    "v": "1.23.0",
+    "d": "2026-11-21",
+    "en": [
+      "Enter parameters of the plant, controller, reference, disturbance, saturation, etc. as numbers (values outside the slider range are allowed)"
+    ],
+    "ja": [
+      "制御対象・制御器・目標値・外乱・飽和などのパラメータを数値で直接入力（スライダーの範囲外も可）"
+    ]
+  },
+  {
+    "v": "1.22.1",
+    "d": "2026-11-21",
+    "en": [
+      "Move the pole-zero selection (plant, controller, closed loop) below the map"
+    ],
+    "ja": [
+      "極・零点配置の表示選択欄（制御対象・制御器・閉ループ系）を図の下へ移動"
+    ]
+  },
+  {
+    "v": "1.22.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing and hiding of the non-plot areas of the pole-zero map (selection, instructions, stability verdict, closed-loop pole list, note)"
+    ],
+    "ja": [
+      "極・零点配置のグラフ以外の欄（表示選択・操作説明・安定判別・閉ループ極の一覧・注記）を拡大縮小・非表示にできるように"
+    ]
+  },
+  {
+    "v": "1.21.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing and hiding of the Nyquist plot note (solid/dashed lines)"
+    ],
+    "ja": [
+      "ナイキスト線図の注記（実線・破線の説明）を拡大縮小・非表示にできるように"
+    ]
+  },
+  {
+    "v": "1.20.1",
+    "d": "2026-11-21",
+    "en": [
+      "Show the area name on the handle of a hidden area (e.g. \"Output y(t) plot\" is hidden)"
+    ],
+    "ja": [
+      "非表示にした領域のつまみに領域名を表示（例：「出力 y(t) のグラフ」は非表示中）"
+    ]
+  },
+  {
+    "v": "1.20.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing and hiding of the Bode plot note (how gain and phase margins are found)"
+    ],
+    "ja": [
+      "ボード線図の注記（ゲイン余裕・位相余裕の求め方）を拡大縮小・非表示にできるように"
+    ]
+  },
+  {
+    "v": "1.19.1",
+    "d": "2026-11-21",
+    "en": [
+      "Move the Bode plot curve selection (open loop, plant, controller) below the plots"
+    ],
+    "ja": [
+      "ボード線図の表示選択欄（開ループ・制御対象・制御器）をグラフの下へ移動"
+    ]
+  },
+  {
+    "v": "1.19.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing and hiding of the Bode plot curve selection (open loop, plant, controller)"
+    ],
+    "ja": [
+      "ボード線図の表示選択欄（開ループ・制御対象・制御器）を拡大縮小・非表示にできるように"
+    ]
+  },
+  {
+    "v": "1.18.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing and hiding of the simulation time setting"
+    ],
+    "ja": [
+      "シミュレーション時間の設定欄を拡大縮小・非表示にできるように"
+    ]
+  },
+  {
+    "v": "1.17.0",
+    "d": "2026-11-21",
+    "en": [
+      "Show several of time response, Bode plot, Nyquist plot, and pole-zero map at the same time",
+      "Choose the layout (1 column, 2 columns, 1 row); saved in the browser"
+    ],
+    "ja": [
+      "時間応答・ボード線図・ナイキスト線図・極・零点配置を複数選んで同時に表示",
+      "並べ方（縦に1列・2列・横に1行）を選択（ブラウザに保存）"
+    ]
+  },
+  {
+    "v": "1.16.0",
+    "d": "2026-11-21",
+    "en": [
+      "Overlay the open loop L(jω), plant P(jω), and controller C(jω) in the Bode plot by selection"
+    ],
+    "ja": [
+      "ボード線図で開ループ L(jω)・制御対象 P(jω)・制御器 C(jω) を選んで重ねて表示"
+    ]
+  },
+  {
+    "v": "1.15.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add lead, lag, and lead-lag compensators",
+      "Show the maximum phase lead (lag), its frequency, and the low- and high-frequency gains"
+    ],
+    "ja": [
+      "制御器に位相進み補償・位相遅れ補償・位相進み遅れ補償を追加",
+      "最大位相進み（遅れ）とその角周波数、低周波・高周波ゲインを表示"
+    ]
+  },
+  {
+    "v": "1.14.2",
+    "d": "2026-11-21",
+    "en": [
+      "Shorten the output line of P(s) in the block diagram to reduce the overall width (fits better when enlarged)"
+    ],
+    "ja": [
+      "ブロック線図の P(s) の出力線を短くし、図全体の幅を縮小（拡大時に全体が収まりやすく）"
+    ]
+  },
+  {
+    "v": "1.14.1",
+    "d": "2026-11-21",
+    "en": [
+      "Make the P(s) block in the block diagram as narrow as C(s) (the dead-time note is shown below the block)"
+    ],
+    "ja": [
+      "ブロック線図の P(s) のブロックの幅を C(s) と同じに縮小（むだ時間の注記はブロックの下に表示）"
+    ]
+  },
+  {
+    "v": "1.14.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add version number and change log display (click the version at the top right)"
+    ],
+    "ja": [
+      "版番号と更新履歴の表示を追加（右上の版番号をクリック）"
+    ]
+  },
+  {
+    "v": "1.13.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add the \"Pole-zero map\" tab: poles and zeros of the plant, controller, and closed loop in the complex plane",
+      "Show the closed-loop pole list (damping ratio, natural frequency, time constant) and stability verdict",
+      "Handle dead time with a third-order Padé approximation"
+    ],
+    "ja": [
+      "「極・零点配置」タブを追加：制御対象・制御器・閉ループ系の極と零点を複素平面に表示",
+      "閉ループ極の一覧（減衰係数・固有角周波数・時定数）と安定判別を表示",
+      "むだ時間は 3 次のパデ近似で扱う"
+    ]
+  },
+  {
+    "v": "1.12.0",
+    "d": "2026-11-21",
+    "en": [
+      "Extend the simulation time to 0.01–10000 s (log-scale slider and numeric input)",
+      "Compute the state equations with exact discretization by the matrix exponential",
+      "Update the controller between recorded points when the closed loop is fast",
+      "Choose the frequency range of the Bode and Nyquist plots automatically"
+    ],
+    "ja": [
+      "シミュレーション時間を 0.01〜10000 s に拡大（対数目盛りのスライダーと数値入力）",
+      "状態方程式の計算を行列指数関数による厳密な離散化に変更",
+      "閉ループが速い場合は制御器を記録点の間でも細かく更新",
+      "ボード線図・ナイキスト線図の周波数範囲を自動で決めるように変更"
+    ]
+  },
+  {
+    "v": "1.11.0",
+    "d": "2026-11-21",
+    "en": [
+      "Show P(s) and C(s) in two lines: symbolic form and with numbers substituted"
+    ],
+    "ja": [
+      "P(s)・C(s) を記号の式と数値を代入した式の 2 行で表示"
+    ]
+  },
+  {
+    "v": "1.10.0",
+    "d": "2026-11-21",
+    "en": [
+      "Add reference types: step, ramp, parabola, trapezoid, pulse, square wave, sine wave",
+      "Show response metrics according to the reference type (amplitude ratio, phase difference, and theory for sine waves)"
+    ],
+    "ja": [
+      "目標値の種類を追加：ステップ・ランプ・放物線・台形・パルス・矩形波・正弦波",
+      "目標値の種類に応じた応答指標を表示（正弦波では振幅比・位相差と理論値）"
+    ]
+  },
+  {
+    "v": "1.9.4",
+    "d": "2026-11-21",
+    "en": [
+      "Rename to \"Control System Simulator (analysis and design of feedback control systems)\""
+    ],
+    "ja": [
+      "名称を「制御システム・シミュレーター（フィードバック制御系の解析・設計）」に変更"
+    ]
+  },
+  {
+    "v": "1.9.3",
+    "d": "2026-11-21",
+    "en": [
+      "Revise the page subtitle"
+    ],
+    "ja": [
+      "ページ上部の説明文を修正"
+    ]
+  },
+  {
+    "v": "1.9.2",
+    "d": "2026-11-21",
+    "en": [
+      "Remove \"PID\" from the name"
+    ],
+    "ja": [
+      "名称から「PID」を外す"
+    ]
+  },
+  {
+    "v": "1.9.1",
+    "d": "2026-11-21",
+    "en": [
+      "Hide \"Examples, Properties, Syntax, Dead time\" of the transfer function input by default"
+    ],
+    "ja": [
+      "伝達関数入力の「例・特性・書式・むだ時間」を初期状態で非表示に"
+    ]
+  },
+  {
+    "v": "1.9.0",
+    "d": "2026-11-21",
+    "en": [
+      "Show/hide \"Examples, Properties, Syntax, Dead time\" of the transfer function input individually"
+    ],
+    "ja": [
+      "伝達関数入力の「例・特性・書式・むだ時間」を個別に表示／非表示"
+    ]
+  },
+  {
+    "v": "1.8.0",
+    "d": "2026-11-21",
+    "en": [
+      "Show/hide each card on the left by clicking its heading; add \"Show all / Hide all\""
+    ],
+    "ja": [
+      "左側の各カードを見出しクリックで表示／非表示、「すべて表示／すべて非表示」を追加"
+    ]
+  },
+  {
+    "v": "1.7.2",
+    "d": "2026-11-21",
+    "en": [
+      "Fix resizing of the formulas (P(s), C(s)) having no effect"
+    ],
+    "ja": [
+      "数式（P(s)・C(s)）の拡大縮小が効かない不具合を修正"
+    ]
+  },
+  {
+    "v": "1.7.1",
+    "d": "2026-11-21",
+    "en": [
+      "Reduce the minimum font size of the formulas to 4 px"
+    ],
+    "ja": [
+      "数式表示の最小文字サイズを 4px に縮小"
+    ]
+  },
+  {
+    "v": "1.7.0",
+    "d": "2026-11-21",
+    "en": [
+      "Hide an area by shrinking it below its minimum size"
+    ],
+    "ja": [
+      "最小サイズより小さくすると各領域を非表示にできるように"
+    ]
+  },
+  {
+    "v": "1.6.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing of the response metrics and stability margins"
+    ],
+    "ja": [
+      "応答指標・安定余裕の表示を拡大縮小"
+    ]
+  },
+  {
+    "v": "1.5.0",
+    "d": "2026-11-21",
+    "en": [
+      "Allow resizing of the transfer function (formula) display"
+    ],
+    "ja": [
+      "伝達関数（数式）表示を拡大縮小"
+    ]
+  },
+  {
+    "v": "1.4.0",
+    "d": "2026-11-21",
+    "en": [
+      "Change the heights of the block diagram and plots and the column widths by dragging (saved in the browser)"
+    ],
+    "ja": [
+      "ブロック線図・各グラフの高さと左右の列幅をドラッグで変更（ブラウザに保存）"
+    ]
+  },
+  {
+    "v": "1.3.0",
+    "d": "2026-11-21",
+    "en": [
+      "Scroll the left and right columns independently"
+    ],
+    "ja": [
+      "左右の列を独立してスクロール"
+    ]
+  },
+  {
+    "v": "1.2.0",
+    "d": "2026-11-21",
+    "en": [
+      "Enter the controller as a transfer function (can be converted from the PID settings)"
+    ],
+    "ja": [
+      "制御器を伝達関数で入力（PID の設定から変換も可）"
+    ]
+  },
+  {
+    "v": "1.1.0",
+    "d": "2026-11-21",
+    "en": [
+      "Enter the plant as a transfer function (poles/zeros display, dead time)"
+    ],
+    "ja": [
+      "制御対象を伝達関数で入力（極・零点の表示、むだ時間）"
+    ]
+  },
+  {
+    "v": "1.0.0",
+    "d": "2026-11-21",
+    "en": [
+      "First release: PID feedback control system (6 plants, disturbance, noise, saturation)",
+      "Time response, Bode plot, Nyquist plot; hold and compare responses"
+    ],
+    "ja": [
+      "初版：PID フィードバック制御系（6 種類の制御対象、外乱・ノイズ・飽和）",
+      "時間応答・ボード線図・ナイキスト線図、応答の保持と比較"
+    ]
+  }
+]
