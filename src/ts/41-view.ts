@@ -265,47 +265,54 @@ export function setLayout(l: Layout) {
 /* Areas under the plots: their sections are shown one at a time with tabs, and one handle below the area
    scales the shown section and hides the whole area with its tabs. tabs: [section, tab name]
    (defined before the layout is read: infoTabs checks the stored tabs against it) */
-export const INFO_AREAS: Record<string, { label: string; tabs: [string, string][] }> = {
+/** A tab of an area under a plot: its key (data-sec of its section in index.html), its name (English; translated),
+ *  and the element its handle scales with CSS zoom (none: the metrics, the stability margins and the simulation
+ *  time, scaled by their own setting in secScale, 79-layout.ts) */
+type InfoTab = [key: string, label: string, zoom?: string];
+/* ---- The areas under the plots and their tabs ----
+   To add a tab, add it here and its section <div class="tsec" data-sec="key"> to the area in index.html (class
+   "tsec tall" for one that needs height); its button, its handle, hiding and the saved choice follow. */
+export const INFO_AREAS: Record<string, { label: string; tabs: InfoTab[] }> = {
   tinfo: {
     label: 'Response metrics and simulation time',
     tabs: [
       ['metrics', 'Response metrics'],
-      ['so2', 'Second-order approximation'],
-      ['modes', 'Modes'],
+      ['so2', 'Second-order approximation', 'so2Wrap'],
+      ['modes', 'Modes', 'modesWrap'],
       ['tsim', 'Simulation time'],
-      ['tdisp', 'Display'],
+      ['tdisp', 'Display', 'timeOpts'],
     ],
   },
   binfo: {
     label: 'Bode plot details',
     tabs: [
-      ['bodeopts', 'Curves'],
+      ['bodeopts', 'Curves', 'bodeOpts'],
       ['margins', 'Stability margins'],
-      ['sinein', 'Sine input'],
-      ['freqtime', 'Frequency and time response'],
-      ['bodeasym', 'Break frequencies'],
-      ['bodenote', 'Note'],
+      ['sinein', 'Sine input', 'sineWrap'],
+      ['freqtime', 'Frequency and time response', 'ftWrap'],
+      ['bodeasym', 'Break frequencies', 'bodeAsym'],
+      ['bodenote', 'Note', 'bodeNote'],
     ],
   },
   ninfo: {
     label: 'Nyquist plot details',
     tabs: [
-      ['nyqopts', 'Options'],
-      ['nyqcrit', 'Nyquist criterion'],
-      ['nyqmap', 'Contour mapping'],
-      ['nyqnote', 'Note'],
+      ['nyqopts', 'Options', 'nyqOpts'],
+      ['nyqcrit', 'Nyquist criterion', 'nyqCrit'],
+      ['nyqmap', 'Contour mapping', 'nyqMapWrap'],
+      ['nyqnote', 'Note', 'nyqNote'],
     ],
   },
   pinfo: {
     label: 'Pole-zero map details',
     tabs: [
-      ['pzopts', 'Display'],
-      ['pzbanner', 'Stability'],
-      ['pzrange', 'Gain ranges'],
-      ['pzrules', 'Locus rules'],
-      ['pztable', 'Pole list'],
-      ['pznote', 'Note'],
-      ['pzhelp', 'How to use'],
+      ['pzopts', 'Display', 'pzOpts'],
+      ['pzbanner', 'Stability', 'pzBanner'],
+      ['pzrange', 'Gain ranges', 'pzRange'],
+      ['pzrules', 'Locus rules', 'pzRulesBox'],
+      ['pztable', 'Pole list', 'pzTable'],
+      ['pznote', 'Note', 'pzNote'],
+      ['pzhelp', 'How to use', 'pzHelp'],
     ],
   },
 };

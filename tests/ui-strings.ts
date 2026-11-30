@@ -24,6 +24,7 @@ export function uiStrings(api: ReturnType<typeof load>['api'], html: string): st
     if (v.model) keys.add(v.model); // the description of a physical model
   });
   Object.values(api.TUNE_RULES).forEach(v => keys.add(v.label));
+  Object.values(api.QUIZ_DEFS).forEach(v => keys.add(v.title));
   keys.add(api.ZOOM_HELP);
   keys.add(api.DIAG_ZOOM_HELP);
   api.ZOOM_BUTTONS.forEach(([z, tip, text]) => {

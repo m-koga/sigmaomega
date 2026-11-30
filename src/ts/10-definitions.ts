@@ -8,7 +8,7 @@ import { PHYSICAL_PARAMS, PHYSICAL_PLANTS } from './09-physical-models.ts';
 export const entriesOf = (defs: ParamDefs) => Object.entries(defs) as [NumKey, ParamDef][];
 // Typed values may go beyond the slider range up to the limits hard of each parameter (physically meaningful limits)
 export const BIG = 1e6;
-export const PARAMS: ParamDefs = {
+export const PARAMS = {
   K: { label: 'Gain \\(K\\)', min: 0.1, max: 5, step: 0.1, val: 1, hard: [-BIG, BIG] },
   T: { label: 'Time constant \\(T\\) [s]', min: 0.1, max: 10, step: 0.1, val: 1, hard: [1e-6, BIG] },
   zeta: {
@@ -32,8 +32,8 @@ export const PARAMS: ParamDefs = {
   },
   L: { label: 'Dead time \\(L\\) [s]', min: 0, max: 5, step: 0.05, val: 0.5, hard: [0, 1e4] },
   ...PHYSICAL_PARAMS,
-};
-export const CTRL: ParamDefs = {
+} satisfies ParamDefs;
+export const CTRL = {
   Kp: { label: 'Proportional gain \\(K_P\\)', min: 0, max: 20, step: 0.05, val: 2, hard: [-BIG, BIG], sym: 'KP' },
   Ki: { label: 'Integral gain \\(K_I\\)', min: 0, max: 10, step: 0.05, val: 1, hard: [-BIG, BIG], sym: 'KI' },
   Kd: { label: 'Derivative gain \\(K_D\\)', min: 0, max: 5, step: 0.01, val: 0.2, hard: [-BIG, BIG], sym: 'KD' },
@@ -61,7 +61,7 @@ export const CTRL: ParamDefs = {
     sym: 'β',
     sweep: [2, 5, 10, 20],
   },
-};
+} satisfies ParamDefs;
 /* ---- Kinds of controller ----
    To add a kind of controller, add an entry to CONTROLLERS (and its new parameters to CTRL, with their limits hard).
    The menu, the parameter inputs, simulation, frequency response, pole-zero map, root locus and scenario
@@ -187,13 +187,14 @@ const TERM_GAIN = { P: 'Kp', I: 'Ki', D: 'Kd' } as const;
 export const hasTerm = (st: State, t: 'P' | 'I' | 'D') =>
   CONTROLLERS[st.mode].kind === 'pid' && CONTROLLERS[st.mode].p.includes(TERM_GAIN[t]);
 // Initial value of parameter k for controller kind m
-export const ctrlDefault = (m: string, k: NumKey): number => CONTROLLERS[m]?.defaults?.[k] ?? CTRL[k].val;
-export const REFP: ParamDefs = {
+export const ctrlDefault = (m: string, k: NumKey): number =>
+  CONTROLLERS[m]?.defaults?.[k] ?? (CTRL as ParamDefs)[k].val;
+export const REFP = {
   R: { label: '', min: -2, max: 2, step: 0.1, val: 1, hard: [-BIG, BIG] },
   rT0: { label: 'Start time \\(t_0\\) [s]', min: 0, max: 100, step: 0.5, val: 0, hard: [0, 1e5] },
   rPer: { label: 'Period \\(T_p\\) [s]', min: 0.2, max: 50, step: 0.1, val: 5, hard: [1e-6, 1e5] },
   rW: { label: '', min: 0.1, max: 50, step: 0.1, val: 2, hard: [1e-6, 1e5] },
-};
+} satisfies ParamDefs;
 /** Kind of reference: name, label of its amplitude R, label of its width W, extra parameters, formula */
 interface RefType {
   name: string;
@@ -249,7 +250,7 @@ export const REF_TYPES: Record<string, RefType> = {
     tex: 'r(t)=A\\sin\\dfrac{2\\pi(t-t_0)}{T_p}\\quad(t\\ge t_0)',
   },
 };
-export const INPUTS: ParamDefs = {
+export const INPUTS = {
   noise: {
     label: 'Measurement noise std. dev. \\(\\sigma_n\\)',
     min: 0,
@@ -258,12 +259,12 @@ export const INPUTS: ParamDefs = {
     val: 0,
     hard: [0, 1e3],
   },
-};
-export const DIST: ParamDefs = {
+} satisfies ParamDefs;
+export const DIST = {
   d: { label: 'Disturbance magnitude \\(d\\)', min: -2, max: 2, step: 0.05, val: 0.5, hard: [-BIG, BIG] },
   td: { label: 'Disturbance time [s]', min: 0, max: 100, step: 0.5, val: 10, hard: [0, 1e5] },
-};
-export const TDOF: ParamDefs = {
+} satisfies ParamDefs;
+export const TDOF = {
   bw: {
     label: 'Set-point weight on P \\(b\\)',
     min: 0,
@@ -284,19 +285,22 @@ export const TDOF: ParamDefs = {
     sym: 'c',
     sweep: [0, 0.25, 0.5, 1],
   },
-};
-export const SAT: ParamDefs = {
+} satisfies ParamDefs;
+export const SAT = {
   umax: { label: 'Saturation limit \\(|u|\\le u_{\\max}\\)', min: 0.2, max: 20, step: 0.1, val: 3, hard: [1e-6, BIG] },
-};
+} satisfies ParamDefs;
 // Every numeric setting with an input, by key: a new parameter goes into one of the tables above, with its label,
 // slider range (min, max, step), initial value val, typed-value limits hard, and optionally its short symbol sym and
 // the values the parameter sweep offers (sweep)
-export const ALL_PARAMS: ParamDefs = { ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...TDOF, ...SAT };
-export const paramDef = (k: string): ParamDef => ALL_PARAMS[k];
-export const paramSym = (k: string): string => ALL_PARAMS[k]?.sym ?? k;
+/** Every parameter with a slider: its keys are the numeric parameters of State (ParamValues in types.d.ts) */
+export const ALL_PARAMS = { ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...TDOF, ...SAT } satisfies ParamDefs;
+// the same, looked up by any name
+const PARAM_TABLE: ParamDefs = ALL_PARAMS;
+export const paramDef = (k: string): ParamDef => PARAM_TABLE[k];
+export const paramSym = (k: string): string => PARAM_TABLE[k]?.sym ?? k;
 // Limits of a typed value of setting k (other numeric settings, such as the simulation time: [-fallback, fallback])
 export function hardRange(k: string, fallback = BIG): readonly [number, number] {
-  return ALL_PARAMS[k]?.hard ?? [-fallback, fallback];
+  return PARAM_TABLE[k]?.hard ?? [-fallback, fallback];
 }
 
 /* ---- Design specifications ----

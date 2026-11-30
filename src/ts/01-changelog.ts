@@ -17,6 +17,22 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.121.3',
+    d: '2026-11-30',
+    en: [
+      'Development: a kind of self-check exercise is one entry of QUIZ_DEFS (its name, seed, problem and answers); the menu, the title of the card and its type follow, and the compiler asks for its texts, steps and plots.',
+      'Development: the numeric parameters of the settings (State) are made from the keys of the parameter tables, so a parameter is added in its table only; a test checks that each one is a setting starting at its initial value.',
+      'Development: a tab under a plot is one item of INFO_AREAS with the element its handle scales (ZOOM_AREAS is made from it); a test checks its section and element in the page.',
+      'Development: the guide to extending (README, CONTRIBUTING) covers physical models, self-check exercises and tabs, and a test asks for every self-check exercise, panel and physical model to be named in the manual of each language.',
+    ],
+    ja: [
+      '開発：自己採点の演習の種類を QUIZ_DEFS の 1 項目（名前・seed・問題・答え）で足せるようにした。メニュー・カードの見出し・型はそこから決まり、説明文・手順・図はコンパイラが求める。',
+      '開発：設定（State）の数値パラメータをパラメータの表のキーから作り、パラメータは表に足すだけでよいようにした。各パラメータが初期値から始まる設定であることをテストで確かめる。',
+      '開発：図の下のタブを、つまみで拡大する要素とともに INFO_AREAS の 1 項目で足せるようにした（ZOOM_AREAS はそこから作る）。ページにその部分と要素があることをテストで確かめる。',
+      '開発：拡張の手引き（README・CONTRIBUTING）に物理モデル・自己採点の演習・タブを加え、演習・パネル・物理モデルのすべてが各言語のマニュアルに書かれていることをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.121.2',
     d: '2026-11-30',
     en: [

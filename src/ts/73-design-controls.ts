@@ -3,7 +3,7 @@
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
 import { T } from './02-i18n.ts';
 import { numStr, pScale } from './03-math.ts';
-import { CONTROLLERS, CTRL, PLANTS, SPECS, SPEC_KEYS, paramDef } from './10-definitions.ts';
+import { CONTROLLERS, PLANTS, SPECS, SPEC_KEYS, paramDef } from './10-definitions.ts';
 import { S, ghosts, isTFMode, lastSim, lastSweep, switchDefaults } from './11-state.ts';
 import { resetLocus } from './23-loop-analysis.ts';
 import { TUNE_METHODS, TUNE_TYPES, tuneGains, tuneLabel } from './24-tuning.ts';
@@ -248,7 +248,7 @@ export function applyLoopGain(k: number) {
       nm = $(`v-${p}`);
     if (el) {
       el.value = String(S[p]);
-      nm.value = fmtVal(p, S[p], CTRL[p]);
+      nm.value = fmtVal(p, S[p], paramDef(p));
     }
   });
   update();

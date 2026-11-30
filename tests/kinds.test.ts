@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fresh, near } from './harness.ts';
+import { fresh, load, near } from './harness.ts';
 
 const a = fresh();
 const plants = Object.keys(a.PLANTS),
@@ -18,7 +18,7 @@ test('kinds of plant: parameters are defined, with ranges for typed values; form
     const pl = a.PLANTS[k];
     assert.ok(pl.name, `${k}: name`);
     for (const p of pl.p) {
-      assert.ok(a.PARAMS[p], `${k}: parameter ${p} is in PARAMS`);
+      assert.ok(p in a.PARAMS, `${k}: parameter ${p} is in PARAMS`);
       assert.ok(a.paramDef(p)?.hard, `${k}: parameter ${p} has a definition with its limits hard`);
     }
     const b = fresh();
@@ -36,7 +36,7 @@ test('kinds of controller: parameters, gains and formulas are complete', () => {
     assert.ok(c.label && c.name, `${k}: label and name`);
     assert.ok(c.kind === 'pid' || c.texNum, `${k}: a transfer-function kind has a formula`);
     for (const p of c.p) {
-      assert.ok(a.CTRL[p], `${k}: parameter ${p} is in CTRL`);
+      assert.ok(p in a.CTRL, `${k}: parameter ${p} is in CTRL`);
       assert.ok(a.paramDef(p)?.hard, `${k}: parameter ${p} has a definition with its limits hard`);
     }
     for (const p of c.gain) assert.ok(c.p.includes(p), `${k}: gain ${p} is one of its parameters`);
@@ -128,7 +128,7 @@ test('kinds of controller: their own initial values are among their parameters a
   for (const [k, c] of Object.entries(a.CONTROLLERS))
     for (const [p, v] of Object.entries(c.defaults ?? {})) {
       assert.ok(c.p.includes(p as NumKey), `${k}: ${p} is one of its parameters`);
-      const d = a.CTRL[p];
+      const d = a.paramDef(p);
       assert.ok(v >= d.min && v <= d.max, `${k}: ${p} = ${v} within the slider`);
     }
   assert.equal(a.ctrlDefault('P', 'Kp'), 1);
@@ -150,7 +150,7 @@ test('switching the kind of controller: a value at its initial value follows, a 
 });
 
 test('parameters: every one has limits for typed values around its slider, and its sweep values within them', () => {
-  for (const [k, d] of Object.entries(a.ALL_PARAMS)) {
+  for (const [k, d] of Object.entries(a.ALL_PARAMS as ParamDefs)) {
     const [lo, hi] = d.hard;
     assert.ok(lo < hi, `${k}: limits in order`);
     assert.ok(
@@ -234,4 +234,26 @@ test('compensator designs: each sets its kind of controller, with parameters it 
     }
     assert.ok(d.pm !== null && d.pm0 !== null && d.pm > d.pm0, `${m}: phase margin ${d.pm0} → ${d.pm}`);
   }
+});
+
+test('parameters: every one of the tables is a number of the settings, starting at its initial value', () => {
+  a.defaults();
+  for (const [k, d] of Object.entries(a.ALL_PARAMS as ParamDefs)) {
+    const v = a.S[k as NumKey];
+    assert.equal(typeof v, 'number', `${k} is a setting`);
+    if (!['Kp', 'Ki', 'Kd', 'R'].includes(k)) assert.equal(v, d.val, `${k} starts at its initial value`);
+  }
+});
+
+test('areas under the plots: every tab has its section in the page, and its handle scales an element that exists', () => {
+  const { html } = load();
+  // scaled by their own setting (secScale in 79-layout.ts) instead of CSS zoom
+  const own = ['metrics', 'margins', 'tsim'];
+  for (const [area, d] of Object.entries(a.INFO_AREAS))
+    for (const [k, , zoom] of d.tabs) {
+      assert.ok(html.includes(`data-sec="${k}"`), `${area}: the section of ${k}`);
+      if (zoom) assert.ok(html.includes(`id="${zoom}"`), `${area}: ${k} scales #${zoom}`);
+      else assert.ok(own.includes(k), `${area}: ${k} has an element to scale`);
+      assert.equal(a.ZOOM_AREAS[k], zoom, `${k}: ZOOM_AREAS follows the tabs`);
+    }
 });

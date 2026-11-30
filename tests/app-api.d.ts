@@ -77,6 +77,7 @@ interface AppApi {
   PZC: typeof import('../src/ts/50-pole-zero-map.ts').PZC;
   PZM: typeof import('../src/ts/50-pole-zero-map.ts').PZM;
   PZ_RULES: typeof import('../src/ts/50-pole-zero-map.ts').PZ_RULES;
+  QUIZ_DEFS: typeof import('../src/ts/32-quiz.ts').QUIZ_DEFS;
   QUIZ_KINDS: typeof import('../src/ts/32-quiz.ts').QUIZ_KINDS;
   REFP: typeof import('../src/ts/10-definitions.ts').REFP;
   REF_TYPES: typeof import('../src/ts/10-definitions.ts').REF_TYPES;
@@ -723,6 +724,7 @@ declare var POLE_TFS: AppApi['POLE_TFS'];
 declare var PZC: AppApi['PZC'];
 declare var PZM: AppApi['PZM'];
 declare var PZ_RULES: AppApi['PZ_RULES'];
+declare var QUIZ_DEFS: AppApi['QUIZ_DEFS'];
 declare var QUIZ_KINDS: AppApi['QUIZ_KINDS'];
 declare var REFP: AppApi['REFP'];
 declare var REF_TYPES: AppApi['REF_TYPES'];

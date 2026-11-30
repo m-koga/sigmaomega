@@ -14,12 +14,18 @@ const lines = page.split('\n');
 const changed = (ch: Record<number, string | null>) =>
   lines.flatMap((l, i) => (i in ch ? (ch[i] === null ? [] : [ch[i] as string]) : [l])).join('\n');
 
+// a line after line `from` among short lines (not in the dictionary, whose entries are long lines)
+const shortAt = (from: number) =>
+  lines.findIndex((_, i) => i > from && [-2, -1, 0, 1, 2].every(d => lines[i + d].length < 200));
 test('the edits turn the published page into the new one, each old text unique when it is applied', () => {
   const brace = lines.findIndex((l, i) => i > 6000 && l === '  }'); // a line that occurs many times
   const cases: [string, string][] = [
     ['one line', changed({ 5: '<meta name="version" content="9.9.9">' })],
     ['a repeated line', changed({ [brace]: '  } // changed' })],
-    ['insert and delete', changed({ 100: lines[100] + '\n/* new */', 4000: null, 9000: 'x = 1;\n' + lines[9000] })],
+    [
+      'insert and delete',
+      changed({ 100: lines[100] + '\n/* new */', [shortAt(4000)]: null, 9000: 'x = 1;\n' + lines[9000] }),
+    ],
     ['first and last lines', changed({ 0: '<!doctype html>', [lines.length - 2]: lines[lines.length - 2] + ' ' })],
   ];
   for (const [name, next] of cases) {

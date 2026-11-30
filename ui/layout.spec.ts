@@ -92,26 +92,10 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
   const list = page.locator('#smenuList-exer');
   await page.click('#smenuBtn-exer');
   // the names of the two cards, each followed by its kinds
+  // the self-check exercises: their kinds in the order of QUIZ_DEFS
+  const quiz = await page.evaluate(() => QUIZ_KINDS as string[]);
   expect(await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v || e.className))).toEqual(
-    [
-      'vb-ddhead',
-      'step',
-      'bode',
-      'vb-ddsep',
-      'vb-ddhead',
-      'margins',
-      'routh',
-      'locus',
-      'sse',
-      'second',
-      'nyquist',
-      'poles',
-      'blocks',
-      'vb-ddsep',
-      'vb-ddhead',
-      'time',
-      'margins',
-    ],
+    ['vb-ddhead', 'step', 'bode', 'vb-ddsep', 'vb-ddhead', ...quiz, 'vb-ddsep', 'vb-ddhead', 'time', 'margins'],
   );
   await expect(list.locator('.vb-ddhead').first()).toHaveText(await page.evaluate(() => T('Estimation exercise')));
   await expect(list.locator('.vb-opt[aria-checked=true]')).toHaveCount(0);

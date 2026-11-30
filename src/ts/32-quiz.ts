@@ -11,8 +11,9 @@ import { locusRules } from './21-root-locus-rules.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 
 /** The kinds of self-check exercise */
-export const QUIZ_KINDS = ['margins', 'routh', 'locus', 'sse', 'second', 'nyquist', 'poles', 'blocks'] as const;
-export type QuizKind = (typeof QUIZ_KINDS)[number];
+/** A kind of exercise (a key of QUIZ_DEFS) */
+export type QuizKind = keyof typeof QUIZ_DEFS;
+
 /** A loop L(s) = num/den (no dead time) as the problem of an exercise; k0: the gain of the Routh exercise */
 export interface QuizLoop {
   num: Poly;
@@ -79,20 +80,9 @@ export function quizState(q: QuizLoop, st: State = S): State {
 }
 /** The loop of exercise n of a kind (the same number always gives the same problem) */
 export function quizLoop(kind: QuizKind, n: number): QuizLoop {
-  const r = mulberry32(Math.floor(Math.abs(n)) * QUIZ_SEEDS[kind] + 7);
-  return QUIZ_MAKERS[kind](r);
+  const r = mulberry32(Math.floor(Math.abs(n)) * QUIZ_DEFS[kind].seed + 7);
+  return QUIZ_DEFS[kind].make(r);
 }
-// a multiplier of the exercise number for each kind, so that the kinds differ for the same number
-const QUIZ_SEEDS: Record<QuizKind, number> = {
-  margins: 3266489917,
-  routh: 668265263,
-  locus: 374761393,
-  sse: 2654435761,
-  second: 2246822519,
-  nyquist: 3266489909,
-  poles: 1597334677,
-  blocks: 2654435789,
-};
 // Stability margins: K/(s(T1 s + 1)(T2 s + 1)), K/(Ts + 1)³ or K/((T1 s + 1)(T2 s + 1)(T3 s + 1)), with K chosen for a
 // gain margin of 4 … 16 dB (from the ultimate gain: the Routh condition bc > a(1 + K) of as³ + bs² + cs + 1 + K)
 function marginsLoop(r: () => number): QuizLoop {
@@ -321,16 +311,6 @@ export function polyText(p: Poly): string {
   });
   return parts.join('') || '0';
 }
-const QUIZ_MAKERS: Record<QuizKind, (r: () => number) => QuizLoop> = {
-  margins: marginsLoop,
-  routh: routhLoop,
-  locus: locusLoop,
-  sse: sseLoop,
-  second: secondLoop,
-  nyquist: nyquistLoop,
-  poles: polesLoop,
-  blocks: blocksLoop,
-};
 // The largest K > 0 for which D(s) + K is stable (from the Hurwitz determinants), or Infinity
 function routhStableK(den: Poly): number {
   const N = den.map((_, i) => (i === den.length - 1 ? 1 : 0)),
@@ -345,58 +325,53 @@ export function routhAnswers(q: QuizLoop): { col: number[]; changes: number; kma
   return { col: t.rows.map(row => row[0]), changes: t.changes, kmax: routhStableK(q.den) };
 }
 /** The answers of an exercise, in the order of its inputs */
-export function quizAnswers(kind: QuizKind, q: QuizLoop, st: State = S): QuizAnswer[] {
-  if (kind === 'margins') {
-    const fr = freqResp(quizState(q, st));
-    return [
-      { key: 'gm', v: fr.gm, abs: 1 },
-      { key: 'wpc', v: fr.wpc, rel: 0.1 },
-      { key: 'pm', v: fr.pm, abs: 3 },
-      { key: 'wgc', v: fr.wgc, rel: 0.1 },
-    ];
-  }
-  if (kind === 'routh') {
-    const a = routhAnswers(q);
-    return [
-      ...a.col.map((v, i) => ({ key: `col${i}`, v, rel: 0.01, abs: 0.01 })),
-      { key: 'changes', v: a.changes, abs: 0 },
-      { key: 'kmax', v: a.kmax, rel: 0.02 },
-    ];
-  }
-  if (kind === 'sse') {
-    const qs = quizState(q, st),
-      e = steadyErrors(qs);
-    return [
-      { key: 'type', v: errorConstants(qs).type, abs: 0 },
-      ...(e?.ref ?? [NaN, NaN, NaN]).map((v, i) => ({ key: `e${i}`, v, rel: 0.02, abs: 0.002 })),
-    ];
-  }
-  if (kind === 'second' || kind === 'poles') {
-    const zeta = kind === 'second' ? q.zeta! : q.cands![q.target!].zeta,
-      wn = kind === 'second' ? q.wn! : q.cands![q.target!].wn,
-      b = Math.sqrt(1 - zeta * zeta);
-    if (kind === 'poles') return [{ key: 'match', v: q.target! + 1, abs: 0 }];
-    return [
-      { key: 'zeta', v: zeta, rel: 0.02, abs: 0.01 },
-      { key: 'wn', v: wn, rel: 0.02 },
-      { key: 'mp', v: 100 * Math.exp((-Math.PI * zeta) / b), abs: 0.5 },
-      { key: 'tp', v: Math.PI / (wn * b), rel: 0.02 },
-      { key: 'ts', v: 4 / (zeta * wn), rel: 0.02 },
-    ];
-  }
-  if (kind === 'blocks')
-    return [
-      { key: 'num', v: q.num },
-      { key: 'den', v: q.den },
-    ];
-  if (kind === 'nyquist') {
-    const c = nyquistCount(quizState(q, st));
-    return [
-      { key: 'P', v: c?.P ?? null, abs: 0 },
-      { key: 'N', v: c?.N ?? null, abs: 0 },
-      { key: 'Z', v: c?.Z ?? null, abs: 0 },
-    ];
-  }
+export const quizAnswers = (kind: QuizKind, q: QuizLoop, st: State = S): QuizAnswer[] => QUIZ_DEFS[kind].answers(q, st);
+const marginsAnswers = (q: QuizLoop, st: State): QuizAnswer[] => {
+  const fr = freqResp(quizState(q, st));
+  return [
+    { key: 'gm', v: fr.gm, abs: 1 },
+    { key: 'wpc', v: fr.wpc, rel: 0.1 },
+    { key: 'pm', v: fr.pm, abs: 3 },
+    { key: 'wgc', v: fr.wgc, rel: 0.1 },
+  ];
+};
+const routhQuizAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const a = routhAnswers(q);
+  return [
+    ...a.col.map((v, i) => ({ key: `col${i}`, v, rel: 0.01, abs: 0.01 })),
+    { key: 'changes', v: a.changes, abs: 0 },
+    { key: 'kmax', v: a.kmax, rel: 0.02 },
+  ];
+};
+const sseAnswers = (q: QuizLoop, st: State): QuizAnswer[] => {
+  const qs = quizState(q, st),
+    e = steadyErrors(qs);
+  return [
+    { key: 'type', v: errorConstants(qs).type, abs: 0 },
+    ...(e?.ref ?? [NaN, NaN, NaN]).map((v, i) => ({ key: `e${i}`, v, rel: 0.02, abs: 0.002 })),
+  ];
+};
+const secondAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const zeta = q.zeta!,
+    wn = q.wn!,
+    b = Math.sqrt(1 - zeta * zeta);
+  return [
+    { key: 'zeta', v: zeta, rel: 0.02, abs: 0.01 },
+    { key: 'wn', v: wn, rel: 0.02 },
+    { key: 'mp', v: 100 * Math.exp((-Math.PI * zeta) / b), abs: 0.5 },
+    { key: 'tp', v: Math.PI / (wn * b), rel: 0.02 },
+    { key: 'ts', v: 4 / (zeta * wn), rel: 0.02 },
+  ];
+};
+const nyquistAnswers = (q: QuizLoop, st: State): QuizAnswer[] => {
+  const c = nyquistCount(quizState(q, st));
+  return [
+    { key: 'P', v: c?.P ?? null, abs: 0 },
+    { key: 'N', v: c?.N ?? null, abs: 0 },
+    { key: 'Z', v: c?.Z ?? null, abs: 0 },
+  ];
+};
+const locusAnswers = (q: QuizLoop, st: State): QuizAnswer[] => {
   const rl = locusRules(quizState(q, st));
   const real = (rl?.breakaway ?? []).filter(b => Math.abs(b.s[1]) < 1e-9).map(b => b.s[0]),
     cross = (rl?.crossings ?? []).filter(c => c.w > 1e-9)[0];
@@ -407,7 +382,56 @@ export function quizAnswers(kind: QuizKind, q: QuizLoop, st: State = S): QuizAns
     { key: 'cw', v: cross ? cross.w : null, rel: 0.03 },
     { key: 'ck', v: cross ? cross.k : null, rel: 0.03 },
   ];
+};
+/** A kind of self-check exercise: its name in the menu (English; translated), a multiplier of the exercise number
+ *  (so that the kinds differ for the same number), the maker of its problem from a random source, and its answers in
+ *  the order of its inputs */
+interface QuizDef {
+  title: string;
+  seed: number;
+  make: (r: () => number) => QuizLoop;
+  answers: (q: QuizLoop, st: State) => QuizAnswer[];
 }
+/* ---- The kinds of self-check exercise ----
+   To add a kind, add an entry here; the menu "Exercises", the title of the card, the type QuizKind and the saved
+   scenarios follow. The compiler then asks for its texts (QZ_TEXT, 92-quiz-card.ts), its steps (STEPS,
+   33-quiz-steps.ts) and its plots (QUIZ_PLOTS, 87-quiz-plots.ts, null for none); the tests ask for the
+   translations of its texts and run every kind. */
+export const QUIZ_DEFS = {
+  margins: {
+    title: 'Stability margins from the Bode plot',
+    seed: 3266489917,
+    make: marginsLoop,
+    answers: marginsAnswers,
+  },
+  routh: { title: 'Routh table', seed: 668265263, make: routhLoop, answers: routhQuizAnswers },
+  locus: { title: 'Construction rules of the root locus', seed: 374761393, make: locusLoop, answers: locusAnswers },
+  sse: { title: 'Steady-state error', seed: 2654435761, make: sseLoop, answers: sseAnswers },
+  second: {
+    title: 'Transient response of a second-order system',
+    seed: 2246822519,
+    make: secondLoop,
+    answers: secondAnswers,
+  },
+  nyquist: { title: 'Nyquist stability criterion', seed: 3266489909, make: nyquistLoop, answers: nyquistAnswers },
+  poles: {
+    title: 'Poles and step responses',
+    seed: 1597334677,
+    make: polesLoop,
+    answers: (q: QuizLoop): QuizAnswer[] => [{ key: 'match', v: q.target! + 1, abs: 0 }],
+  },
+  blocks: {
+    title: 'Block diagram reduction',
+    seed: 2654435789,
+    make: blocksLoop,
+    answers: (q: QuizLoop): QuizAnswer[] => [
+      { key: 'num', v: q.num },
+      { key: 'den', v: q.den },
+    ],
+  },
+} satisfies Record<string, QuizDef>;
+/** The kinds of exercise, in the order of the menu */
+export const QUIZ_KINDS = Object.keys(QUIZ_DEFS) as QuizKind[];
 // An entry close to the true value
 const close = (e: number, v: number, a: QuizAnswer) =>
   Math.abs(e - v) <= Math.max(a.abs ?? 0, (a.rel ?? 0) * Math.abs(v)) + 1e-12;

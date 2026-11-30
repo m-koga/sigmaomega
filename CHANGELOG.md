@@ -6,6 +6,12 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.121.3 (2026-11-30)
+- Development: a kind of self-check exercise is one entry of QUIZ_DEFS (its name, seed, problem and answers); the menu, the title of the card and its type follow, and the compiler asks for its texts, steps and plots.
+- Development: the numeric parameters of the settings (State) are made from the keys of the parameter tables, so a parameter is added in its table only; a test checks that each one is a setting starting at its initial value.
+- Development: a tab under a plot is one item of INFO_AREAS with the element its handle scales (ZOOM_AREAS is made from it); a test checks its section and element in the page.
+- Development: the guide to extending (README, CONTRIBUTING) covers physical models, self-check exercises and tabs, and a test asks for every self-check exercise, panel and physical model to be named in the manual of each language.
+
 ## v1.121.2 (2026-11-30)
 - Development: the dictionary src/i18n.json has one entry a line, kept in that form (tests) and edited with npm run i18n (add, set, remove, unused, format).
 - Development: files near the length limit split by topic: the construction rules of the root locus drawn on the pole-zero map (67), the plots of the self-check exercises (87; the card is now 92), the change log dialog (43).

@@ -5,7 +5,7 @@ import { T } from './02-i18n.ts';
 import { polyval } from './03-math.ts';
 import { S } from './11-state.ts';
 import { quizAnswers, quizBode, quizLoop, secondPoles, secondStep } from './32-quiz.ts';
-import type { QuizLoop } from './32-quiz.ts';
+import type { QuizKind, QuizLoop } from './32-quiz.ts';
 import { $ } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
 import { plot } from './45-plot.ts';
@@ -19,17 +19,24 @@ function quizRange(q: QuizLoop): [number, number] {
     hi = Math.max(...a) * 30;
   return [10 ** Math.floor(Math.log10(lo)), 10 ** Math.ceil(Math.log10(hi))];
 }
-/** The plot of the exercise while its card is shown: the Bode plot of the hidden loop, or its poles and zeros */
+/** The plots of each kind of exercise (null: none): what draws them, and whether they use the second canvas too */
+const QUIZ_PLOTS: Record<QuizKind, { draw: (q: QuizLoop) => void; two: boolean } | null> = {
+  margins: { draw: q => drawQuizBode(q), two: true },
+  routh: null,
+  locus: { draw: q => drawQuizPZ(q), two: false },
+  sse: null,
+  second: null,
+  nyquist: { draw: q => drawQuizNyquist(q), two: false },
+  poles: { draw: q => drawQuizPoles(q), two: true },
+  blocks: null,
+};
+/** The plots of the exercise while its card is shown (the canvases of a kind without plots hidden) */
 export function drawQuiz() {
   if (layout.scard !== 'quiz') return;
-  const q = quizLoop(S.quiz.kind, S.quiz.n),
-    kind = S.quiz.kind;
-  $('cvQz').style.display = ['margins', 'locus', 'nyquist', 'poles'].includes(kind) ? '' : 'none';
-  $('cvQz2').style.display = kind === 'margins' || kind === 'poles' ? '' : 'none';
-  if (kind === 'margins') drawQuizBode(q);
-  if (kind === 'locus') drawQuizPZ(q);
-  if (kind === 'nyquist') drawQuizNyquist(q);
-  if (kind === 'poles') drawQuizPoles(q);
+  const p = QUIZ_PLOTS[S.quiz.kind];
+  $('cvQz').style.display = p ? '' : 'none';
+  $('cvQz2').style.display = p?.two ? '' : 'none';
+  p?.draw(quizLoop(S.quiz.kind, S.quiz.n));
 }
 // The Nyquist plot of the loop: ω > 0 solid with arrows, ω < 0 dashed, −1 marked
 function drawQuizNyquist(q: QuizLoop) {

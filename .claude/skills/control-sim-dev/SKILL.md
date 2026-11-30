@@ -42,10 +42,12 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
   - `PLANTS`、`CONTROLLERS`、`PLOTS`、パラメータ（`PARAMS`・`CTRL` ほか。入力範囲 `hard`、記号 `sym`、掃引の値 `sweep`）、設計仕様 `SPECS`：`10-definitions.ts`（設計仕様の測り方は `27-specs.ts` の `SPEC_MEASURES`）
   - 言語 `LANGUAGES`：`02-i18n.ts`
   - `TUNE_RULES`：`24-tuning.ts`
-  - `INFO_AREAS`：`41-view.ts`（図の下のタブ付き区画）
+  - `INFO_AREAS`：`41-view.ts`（図の下のタブ付き区画。タブは `[キー, 名前, つまみで拡大する要素]`。`ZOOM_AREAS` はここから作る。HTML に `data-sec` の部分を置く）
+  - 自己採点の演習 `QUIZ_DEFS`：`32-quiz.ts`（名前・seed・問題・答え。メニューとカードの見出しは `68-quiz-kinds-ui.ts` が作る。`QZ_TEXT`・`STEPS`・`QUIZ_PLOTS` は型が求める）
+  - パラメータを足しても `types.d.ts` の `State` は直さない（`ParamValues` が表のキーから作る）
   - パネル `PANEL_DEFS`：`41-view.ts`（メニューの項目はここから作る。HTML にタブを書かない）。描画は `62-update.ts` の `PANEL_DRAW`、CSV は `76-export.ts` の `CSV_EXPORTS`
   - 補償器の設計法 `COMP_METHODS`：`25-compensator.ts`（手順の表示は `60-design-cards.ts` の `COMP_STEPS`）
-  - `tests/kinds.test.ts` が全項目を確かめる。
+  - `tests/kinds.test.ts` が全項目を確かめる。演習・パネル・物理モデルの名前が各言語のマニュアルにあることは `tests/help.test.ts` が確かめる。
 - 関数は 80 行以内（`tests/modules.test.ts`）。長くなったら、何をするかをコメントに書いた名前付きの部分に分ける。数行を超えるイベント処理も名前付きの関数にして `build…()` で割り当てる。
 - 計算関数は設定を最後の引数 `st: State = S` で受け取る（グローバルを暗黙に読まない）。
 - 数値精度は `ACCURACY.md`（`npm run accuracy`、`tests/accuracy.test.ts`）、時間効率は `PERFORMANCE.md`（`npm run performance`、約 4 分、`tests/performance.test.ts`）。計算や描画を変えて結果や時間が変わったら、日英の表を更新する。

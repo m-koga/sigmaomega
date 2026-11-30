@@ -51,65 +51,18 @@ interface SpecDef {
 /** The design specifications (the keys of SPECS), and whether they are drawn on the plots */
 type Specs = Record<SpecKey, SpecItem> & { show: boolean };
 
-/** State of the simulator (the settings panel); saved in scenarios */
-interface State {
-  // plant parameters
-  K: number;
-  T: number;
-  zeta: number;
-  wn: number;
-  L: number;
-  // parameters of the physical models: mass–spring–damper, RLC circuit, DC motor, two water tanks
-  mass: number;
-  damp: number;
-  spring: number;
-  resR: number;
-  indL: number;
-  capC: number;
-  motJ: number;
-  motB: number;
-  motK: number;
-  motR: number;
-  motL: number;
-  tankA1: number;
-  tankA2: number;
-  tankR1: number;
-  tankR2: number;
-  cartM: number;
-  pendM: number;
-  pendL: number;
-  magY0: number;
-  magI0: number;
-  nmpTau: number;
-  nmpT1: number;
-  nmpT2: number;
-  // controller parameters
-  Kp: number;
-  Ki: number;
-  Kd: number;
-  N: number;
-  Kc: number;
-  T1: number;
-  alpha: number;
-  T2: number;
-  beta: number;
+/** The numeric parameters with sliders: one for each entry of the parameter tables (ALL_PARAMS of 10-definitions.ts,
+ *  with the physical models of 09-physical-models.ts), so that a parameter is added in its table only */
+type ParamValues = Record<keyof typeof import('./10-definitions.ts').ALL_PARAMS, number>;
+/** State of the simulator (the settings panel); saved in scenarios: the parameters, and the other settings */
+interface State extends ParamValues {
   // 2-DOF weights
   tdof: boolean;
-  bw: number;
-  cw: number;
   // reference, noise, disturbance, saturation
   refType: string;
-  R: number;
-  rT0: number;
-  rPer: number;
-  rW: number;
-  noise: number;
-  d: number;
-  td: number;
   dOn: boolean;
   dOnMeas: boolean;
   sat: boolean;
-  umax: number;
   aw: boolean;
   Tsim: number;
   /** plant kind ('first', 'second', ..., 'custom') */
@@ -151,11 +104,10 @@ interface State {
     d: number;
     td: number;
   };
-  /** estimation exercise: its number (the hidden plant follows from it) */
   /** estimation exercise: its number, and the response read (the step response or the Bode plot) */
   ex: { n: number; kind: 'step' | 'bode' };
   /** the self-check exercise: its kind and number */
-  quiz: { n: number; kind: 'margins' | 'routh' | 'locus' | 'sse' | 'second' | 'nyquist' | 'poles' | 'blocks' };
+  quiz: { n: number; kind: import('./32-quiz.ts').QuizKind };
   /** design task: its number and kind (specifications of the step response, or stability margins) */
   task: { n: number; kind: 'time' | 'margins' };
   sweep: { on: boolean; p: NumKey; vals: number[] };

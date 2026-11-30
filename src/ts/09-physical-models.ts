@@ -15,7 +15,7 @@ import {
 const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 10-definitions.ts)
 /** The parameters of the physical models, added to PARAMS (10-definitions.ts): the values give time scales of
  *  seconds, like the other plants */
-export const PHYSICAL_PARAMS: ParamDefs = {
+export const PHYSICAL_PARAMS = {
   mass: { label: 'Mass \\(m\\) [kg]', min: 0.1, max: 10, step: 0.1, val: 1, hard: [1e-6, PHYS_BIG], sym: 'm' },
   damp: {
     label: 'Damping coefficient \\(c\\) [N·s/m]',
@@ -175,7 +175,7 @@ export const PHYSICAL_PARAMS: ParamDefs = {
     hard: [1e-6, PHYS_BIG],
     sym: 'T2',
   },
-};
+} satisfies ParamDefs;
 export const GRAVITY = 9.81; // [m/s²]
 // Inverted pendulum 1/(M l s² − (M + m) g), magnetic levitation (2g/i0)/(s² − 2g/y0) and the inverse response
 // K(1 − τs)/((T1 s + 1)(T2 s + 1)) as [numerator, denominator]

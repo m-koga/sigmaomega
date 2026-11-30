@@ -58,3 +58,26 @@ for (const lang of LANGS) {
     });
   });
 }
+
+// The items added through a table that the manual describes by the name the page shows (in each language): the kinds
+// of self-check exercise, the panels of the menus and the physical models. A new entry of these tables needs its
+// description in every manual.
+test('the manual of each language names every self-check exercise, panel and physical model as the page shows it', () => {
+  const names = [
+    ...Object.values(api.QUIZ_DEFS).map(d => d.title),
+    ...Object.values(api.PANEL_DEFS).map(d => d.label),
+    ...Object.values(api.PLANTS)
+      .filter(p => p.model)
+      .map(p => p.name),
+  ];
+  for (const lang of LANGS) {
+    api.setLangCode(lang as 'en');
+    const text = HELP[lang]
+      .map(c => c.join(' '))
+      .join(' ')
+      .replace(/&amp;/g, '&');
+    const missing = names.filter(n => !text.includes(api.T(n)));
+    assert.deepEqual(missing, [], `${lang}: not in the manual`);
+  }
+  api.setLangCode('en');
+});

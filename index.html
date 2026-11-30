@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.121.2">
+<meta name="version" content="1.121.3">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -736,12 +736,12 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div class="poles" id="exOut"></div>
     </div>
 
-    <!-- Self-check exercises (92-quiz-card.ts, its plots 87-quiz-plots.ts): stability margins, Routh table, root-locus rules, steady-state error,
-         second-order transient response, Nyquist criterion, poles and step responses -->
+    <!-- Self-check exercises (92-quiz-card.ts, its plots 87-quiz-plots.ts): the kinds (the titles after the name of the card
+         and the options of #qzKind) are made from QUIZ_DEFS (32-quiz.ts) by 68-quiz-kinds-ui.ts -->
     <div class="card">
-      <h2 id="qzTitle"><span data-i18n>Self-check exercises</span><span class="card-sub" data-k="margins" data-i18n>Stability margins from the Bode plot</span><span class="card-sub" data-k="routh" data-i18n>Routh table</span><span class="card-sub" data-k="locus" data-i18n>Construction rules of the root locus</span><span class="card-sub" data-k="sse" data-i18n>Steady-state error</span><span class="card-sub" data-k="second" data-i18n>Transient response of a second-order system</span><span class="card-sub" data-k="nyquist" data-i18n>Nyquist stability criterion</span><span class="card-sub" data-k="poles" data-i18n>Poles and step responses</span><span class="card-sub" data-k="blocks" data-i18n>Block diagram reduction</span></h2>
+      <h2 id="qzTitle"><span data-i18n>Self-check exercises</span></h2>
       <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
-      <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="margins" data-i18n>Stability margins from the Bode plot</option><option value="routh" data-i18n>Routh table</option><option value="locus" data-i18n>Construction rules of the root locus</option><option value="sse" data-i18n>Steady-state error</option><option value="second" data-i18n>Transient response of a second-order system</option><option value="nyquist" data-i18n>Nyquist stability criterion</option><option value="poles" data-i18n>Poles and step responses</option><option value="blocks" data-i18n>Block diagram reduction</option></select>
+      <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"></select>
       <div class="tune-grid">
         <label for="qzN" data-i18n>Exercise number</label><input type="number" id="qzN" step="1" min="1">
       </div>
@@ -3304,6 +3304,22 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.121.3',
+    d: '2026-11-30',
+    en: [
+      'Development: a kind of self-check exercise is one entry of QUIZ_DEFS (its name, seed, problem and answers); the menu, the title of the card and its type follow, and the compiler asks for its texts, steps and plots.',
+      'Development: the numeric parameters of the settings (State) are made from the keys of the parameter tables, so a parameter is added in its table only; a test checks that each one is a setting starting at its initial value.',
+      'Development: a tab under a plot is one item of INFO_AREAS with the element its handle scales (ZOOM_AREAS is made from it); a test checks its section and element in the page.',
+      'Development: the guide to extending (README, CONTRIBUTING) covers physical models, self-check exercises and tabs, and a test asks for every self-check exercise, panel and physical model to be named in the manual of each language.',
+    ],
+    ja: [
+      '開発：自己採点の演習の種類を QUIZ_DEFS の 1 項目（名前・seed・問題・答え）で足せるようにした。メニュー・カードの見出し・型はそこから決まり、説明文・手順・図はコンパイラが求める。',
+      '開発：設定（State）の数値パラメータをパラメータの表のキーから作り、パラメータは表に足すだけでよいようにした。各パラメータが初期値から始まる設定であることをテストで確かめる。',
+      '開発：図の下のタブを、つまみで拡大する要素とともに INFO_AREAS の 1 項目で足せるようにした（ZOOM_AREAS はそこから作る）。ページにその部分と要素があることをテストで確かめる。',
+      '開発：拡張の手引き（README・CONTRIBUTING）に物理モデル・自己採点の演習・タブを加え、演習・パネル・物理モデルのすべてが各言語のマニュアルに書かれていることをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.121.2',
     d: '2026-11-30',
     en: [
@@ -5616,7 +5632,8 @@ const TERM_GAIN = { P: 'Kp', I: 'Ki', D: 'Kd' };
 const hasTerm = (st, t) =>
   CONTROLLERS[st.mode].kind === 'pid' && CONTROLLERS[st.mode].p.includes(TERM_GAIN[t]);
 // Initial value of parameter k for controller kind m
-const ctrlDefault = (m, k) => CONTROLLERS[m]?.defaults?.[k] ?? CTRL[k].val;
+const ctrlDefault = (m, k) =>
+  CONTROLLERS[m]?.defaults?.[k] ?? (CTRL)[k].val;
 const REFP = {
   R: { label: '', min: -2, max: 2, step: 0.1, val: 1, hard: [-BIG, BIG] },
   rT0: { label: 'Start time \\(t_0\\) [s]', min: 0, max: 100, step: 0.5, val: 0, hard: [0, 1e5] },
@@ -5720,12 +5737,15 @@ const SAT = {
 // Every numeric setting with an input, by key: a new parameter goes into one of the tables above, with its label,
 // slider range (min, max, step), initial value val, typed-value limits hard, and optionally its short symbol sym and
 // the values the parameter sweep offers (sweep)
+/** Every parameter with a slider: its keys are the numeric parameters of State (ParamValues in types.d.ts) */
 const ALL_PARAMS = { ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...TDOF, ...SAT };
-const paramDef = (k) => ALL_PARAMS[k];
-const paramSym = (k) => ALL_PARAMS[k]?.sym ?? k;
+// the same, looked up by any name
+const PARAM_TABLE = ALL_PARAMS;
+const paramDef = (k) => PARAM_TABLE[k];
+const paramSym = (k) => PARAM_TABLE[k]?.sym ?? k;
 // Limits of a typed value of setting k (other numeric settings, such as the simulation time: [-fallback, fallback])
 function hardRange(k, fallback = BIG) {
-  return ALL_PARAMS[k]?.hard ?? [-fallback, fallback];
+  return PARAM_TABLE[k]?.hard ?? [-fallback, fallback];
 }
 
 /* ---- Design specifications ----
@@ -9085,7 +9105,8 @@ function sortedModes(r) {
 
 
 /** The kinds of self-check exercise */
-const QUIZ_KINDS = ['margins', 'routh', 'locus', 'sse', 'second', 'nyquist', 'poles', 'blocks'];
+/** A kind of exercise (a key of QUIZ_DEFS) */
+
 
 /** A loop L(s) = num/den (no dead time) as the problem of an exercise; k0: the gain of the Routh exercise */
 
@@ -9153,20 +9174,9 @@ function quizState(q, st = S) {
 }
 /** The loop of exercise n of a kind (the same number always gives the same problem) */
 function quizLoop(kind, n) {
-  const r = mulberry32(Math.floor(Math.abs(n)) * QUIZ_SEEDS[kind] + 7);
-  return QUIZ_MAKERS[kind](r);
+  const r = mulberry32(Math.floor(Math.abs(n)) * QUIZ_DEFS[kind].seed + 7);
+  return QUIZ_DEFS[kind].make(r);
 }
-// a multiplier of the exercise number for each kind, so that the kinds differ for the same number
-const QUIZ_SEEDS = {
-  margins: 3266489917,
-  routh: 668265263,
-  locus: 374761393,
-  sse: 2654435761,
-  second: 2246822519,
-  nyquist: 3266489909,
-  poles: 1597334677,
-  blocks: 2654435789,
-};
 // Stability margins: K/(s(T1 s + 1)(T2 s + 1)), K/(Ts + 1)³ or K/((T1 s + 1)(T2 s + 1)(T3 s + 1)), with K chosen for a
 // gain margin of 4 … 16 dB (from the ultimate gain: the Routh condition bc > a(1 + K) of as³ + bs² + cs + 1 + K)
 function marginsLoop(r) {
@@ -9395,16 +9405,6 @@ function polyText(p) {
   });
   return parts.join('') || '0';
 }
-const QUIZ_MAKERS = {
-  margins: marginsLoop,
-  routh: routhLoop,
-  locus: locusLoop,
-  sse: sseLoop,
-  second: secondLoop,
-  nyquist: nyquistLoop,
-  poles: polesLoop,
-  blocks: blocksLoop,
-};
 // The largest K > 0 for which D(s) + K is stable (from the Hurwitz determinants), or Infinity
 function routhStableK(den) {
   const N = den.map((_, i) => (i === den.length - 1 ? 1 : 0)),
@@ -9419,58 +9419,53 @@ function routhAnswers(q) {
   return { col: t.rows.map(row => row[0]), changes: t.changes, kmax: routhStableK(q.den) };
 }
 /** The answers of an exercise, in the order of its inputs */
-function quizAnswers(kind, q, st = S) {
-  if (kind === 'margins') {
-    const fr = freqResp(quizState(q, st));
-    return [
-      { key: 'gm', v: fr.gm, abs: 1 },
-      { key: 'wpc', v: fr.wpc, rel: 0.1 },
-      { key: 'pm', v: fr.pm, abs: 3 },
-      { key: 'wgc', v: fr.wgc, rel: 0.1 },
-    ];
-  }
-  if (kind === 'routh') {
-    const a = routhAnswers(q);
-    return [
-      ...a.col.map((v, i) => ({ key: `col${i}`, v, rel: 0.01, abs: 0.01 })),
-      { key: 'changes', v: a.changes, abs: 0 },
-      { key: 'kmax', v: a.kmax, rel: 0.02 },
-    ];
-  }
-  if (kind === 'sse') {
-    const qs = quizState(q, st),
-      e = steadyErrors(qs);
-    return [
-      { key: 'type', v: errorConstants(qs).type, abs: 0 },
-      ...(e?.ref ?? [NaN, NaN, NaN]).map((v, i) => ({ key: `e${i}`, v, rel: 0.02, abs: 0.002 })),
-    ];
-  }
-  if (kind === 'second' || kind === 'poles') {
-    const zeta = kind === 'second' ? q.zeta : q.cands[q.target].zeta,
-      wn = kind === 'second' ? q.wn : q.cands[q.target].wn,
-      b = Math.sqrt(1 - zeta * zeta);
-    if (kind === 'poles') return [{ key: 'match', v: q.target + 1, abs: 0 }];
-    return [
-      { key: 'zeta', v: zeta, rel: 0.02, abs: 0.01 },
-      { key: 'wn', v: wn, rel: 0.02 },
-      { key: 'mp', v: 100 * Math.exp((-Math.PI * zeta) / b), abs: 0.5 },
-      { key: 'tp', v: Math.PI / (wn * b), rel: 0.02 },
-      { key: 'ts', v: 4 / (zeta * wn), rel: 0.02 },
-    ];
-  }
-  if (kind === 'blocks')
-    return [
-      { key: 'num', v: q.num },
-      { key: 'den', v: q.den },
-    ];
-  if (kind === 'nyquist') {
-    const c = nyquistCount(quizState(q, st));
-    return [
-      { key: 'P', v: c?.P ?? null, abs: 0 },
-      { key: 'N', v: c?.N ?? null, abs: 0 },
-      { key: 'Z', v: c?.Z ?? null, abs: 0 },
-    ];
-  }
+const quizAnswers = (kind, q, st = S) => QUIZ_DEFS[kind].answers(q, st);
+const marginsAnswers = (q, st) => {
+  const fr = freqResp(quizState(q, st));
+  return [
+    { key: 'gm', v: fr.gm, abs: 1 },
+    { key: 'wpc', v: fr.wpc, rel: 0.1 },
+    { key: 'pm', v: fr.pm, abs: 3 },
+    { key: 'wgc', v: fr.wgc, rel: 0.1 },
+  ];
+};
+const routhQuizAnswers = (q) => {
+  const a = routhAnswers(q);
+  return [
+    ...a.col.map((v, i) => ({ key: `col${i}`, v, rel: 0.01, abs: 0.01 })),
+    { key: 'changes', v: a.changes, abs: 0 },
+    { key: 'kmax', v: a.kmax, rel: 0.02 },
+  ];
+};
+const sseAnswers = (q, st) => {
+  const qs = quizState(q, st),
+    e = steadyErrors(qs);
+  return [
+    { key: 'type', v: errorConstants(qs).type, abs: 0 },
+    ...(e?.ref ?? [NaN, NaN, NaN]).map((v, i) => ({ key: `e${i}`, v, rel: 0.02, abs: 0.002 })),
+  ];
+};
+const secondAnswers = (q) => {
+  const zeta = q.zeta,
+    wn = q.wn,
+    b = Math.sqrt(1 - zeta * zeta);
+  return [
+    { key: 'zeta', v: zeta, rel: 0.02, abs: 0.01 },
+    { key: 'wn', v: wn, rel: 0.02 },
+    { key: 'mp', v: 100 * Math.exp((-Math.PI * zeta) / b), abs: 0.5 },
+    { key: 'tp', v: Math.PI / (wn * b), rel: 0.02 },
+    { key: 'ts', v: 4 / (zeta * wn), rel: 0.02 },
+  ];
+};
+const nyquistAnswers = (q, st) => {
+  const c = nyquistCount(quizState(q, st));
+  return [
+    { key: 'P', v: c?.P ?? null, abs: 0 },
+    { key: 'N', v: c?.N ?? null, abs: 0 },
+    { key: 'Z', v: c?.Z ?? null, abs: 0 },
+  ];
+};
+const locusAnswers = (q, st) => {
   const rl = locusRules(quizState(q, st));
   const real = (rl?.breakaway ?? []).filter(b => Math.abs(b.s[1]) < 1e-9).map(b => b.s[0]),
     cross = (rl?.crossings ?? []).filter(c => c.w > 1e-9)[0];
@@ -9481,7 +9476,56 @@ function quizAnswers(kind, q, st = S) {
     { key: 'cw', v: cross ? cross.w : null, rel: 0.03 },
     { key: 'ck', v: cross ? cross.k : null, rel: 0.03 },
   ];
-}
+};
+/** A kind of self-check exercise: its name in the menu (English; translated), a multiplier of the exercise number
+ *  (so that the kinds differ for the same number), the maker of its problem from a random source, and its answers in
+ *  the order of its inputs */
+
+
+
+
+
+
+/* ---- The kinds of self-check exercise ----
+   To add a kind, add an entry here; the menu "Exercises", the title of the card, the type QuizKind and the saved
+   scenarios follow. The compiler then asks for its texts (QZ_TEXT, 92-quiz-card.ts), its steps (STEPS,
+   33-quiz-steps.ts) and its plots (QUIZ_PLOTS, 87-quiz-plots.ts, null for none); the tests ask for the
+   translations of its texts and run every kind. */
+const QUIZ_DEFS = {
+  margins: {
+    title: 'Stability margins from the Bode plot',
+    seed: 3266489917,
+    make: marginsLoop,
+    answers: marginsAnswers,
+  },
+  routh: { title: 'Routh table', seed: 668265263, make: routhLoop, answers: routhQuizAnswers },
+  locus: { title: 'Construction rules of the root locus', seed: 374761393, make: locusLoop, answers: locusAnswers },
+  sse: { title: 'Steady-state error', seed: 2654435761, make: sseLoop, answers: sseAnswers },
+  second: {
+    title: 'Transient response of a second-order system',
+    seed: 2246822519,
+    make: secondLoop,
+    answers: secondAnswers,
+  },
+  nyquist: { title: 'Nyquist stability criterion', seed: 3266489909, make: nyquistLoop, answers: nyquistAnswers },
+  poles: {
+    title: 'Poles and step responses',
+    seed: 1597334677,
+    make: polesLoop,
+    answers: (q) => [{ key: 'match', v: q.target + 1, abs: 0 }],
+  },
+  blocks: {
+    title: 'Block diagram reduction',
+    seed: 2654435789,
+    make: blocksLoop,
+    answers: (q) => [
+      { key: 'num', v: q.num },
+      { key: 'den', v: q.den },
+    ],
+  },
+};
+/** The kinds of exercise, in the order of the menu */
+const QUIZ_KINDS = Object.keys(QUIZ_DEFS);
 // An entry close to the true value
 const close = (e, v, a) =>
   Math.abs(e - v) <= Math.max(a.abs ?? 0, (a.rel ?? 0) * Math.abs(v)) + 1e-12;
@@ -10781,47 +10825,54 @@ function setLayout(l) {
 /* Areas under the plots: their sections are shown one at a time with tabs, and one handle below the area
    scales the shown section and hides the whole area with its tabs. tabs: [section, tab name]
    (defined before the layout is read: infoTabs checks the stored tabs against it) */
+/** A tab of an area under a plot: its key (data-sec of its section in index.html), its name (English; translated),
+ *  and the element its handle scales with CSS zoom (none: the metrics, the stability margins and the simulation
+ *  time, scaled by their own setting in secScale, 79-layout.ts) */
+
+/* ---- The areas under the plots and their tabs ----
+   To add a tab, add it here and its section <div class="tsec" data-sec="key"> to the area in index.html (class
+   "tsec tall" for one that needs height); its button, its handle, hiding and the saved choice follow. */
 const INFO_AREAS = {
   tinfo: {
     label: 'Response metrics and simulation time',
     tabs: [
       ['metrics', 'Response metrics'],
-      ['so2', 'Second-order approximation'],
-      ['modes', 'Modes'],
+      ['so2', 'Second-order approximation', 'so2Wrap'],
+      ['modes', 'Modes', 'modesWrap'],
       ['tsim', 'Simulation time'],
-      ['tdisp', 'Display'],
+      ['tdisp', 'Display', 'timeOpts'],
     ],
   },
   binfo: {
     label: 'Bode plot details',
     tabs: [
-      ['bodeopts', 'Curves'],
+      ['bodeopts', 'Curves', 'bodeOpts'],
       ['margins', 'Stability margins'],
-      ['sinein', 'Sine input'],
-      ['freqtime', 'Frequency and time response'],
-      ['bodeasym', 'Break frequencies'],
-      ['bodenote', 'Note'],
+      ['sinein', 'Sine input', 'sineWrap'],
+      ['freqtime', 'Frequency and time response', 'ftWrap'],
+      ['bodeasym', 'Break frequencies', 'bodeAsym'],
+      ['bodenote', 'Note', 'bodeNote'],
     ],
   },
   ninfo: {
     label: 'Nyquist plot details',
     tabs: [
-      ['nyqopts', 'Options'],
-      ['nyqcrit', 'Nyquist criterion'],
-      ['nyqmap', 'Contour mapping'],
-      ['nyqnote', 'Note'],
+      ['nyqopts', 'Options', 'nyqOpts'],
+      ['nyqcrit', 'Nyquist criterion', 'nyqCrit'],
+      ['nyqmap', 'Contour mapping', 'nyqMapWrap'],
+      ['nyqnote', 'Note', 'nyqNote'],
     ],
   },
   pinfo: {
     label: 'Pole-zero map details',
     tabs: [
-      ['pzopts', 'Display'],
-      ['pzbanner', 'Stability'],
-      ['pzrange', 'Gain ranges'],
-      ['pzrules', 'Locus rules'],
-      ['pztable', 'Pole list'],
-      ['pznote', 'Note'],
-      ['pzhelp', 'How to use'],
+      ['pzopts', 'Display', 'pzOpts'],
+      ['pzbanner', 'Stability', 'pzBanner'],
+      ['pzrange', 'Gain ranges', 'pzRange'],
+      ['pzrules', 'Locus rules', 'pzRulesBox'],
+      ['pztable', 'Pole list', 'pzTable'],
+      ['pznote', 'Note', 'pzNote'],
+      ['pzhelp', 'How to use', 'pzHelp'],
     ],
   },
 };
@@ -15229,7 +15280,35 @@ PZ_RULES.draw = drawLocusRules;
 PZ_RULES.angles = drawRuleAngles;
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
+/* ================= Self-check exercises: the kinds in the card (its title and its hidden menu), made from QUIZ_DEFS ================= */
+// (before the menu bar, 82-menubar.ts, which lists the options of #qzKind under "Exercises")
+
+
+
+QUIZ_KINDS.forEach(k => {
+  const o = document.createElement('option'),
+    sub = document.createElement('span');
+  o.value = k;
+  i18nText(o, QUIZ_DEFS[k].title);
+  $('qzKind').append(o);
+  sub.className = 'card-sub';
+  sub.dataset.k = k;
+  i18nText(sub, QUIZ_DEFS[k].title);
+  $('qzTitle').append(sub);
+});
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building it and its events ================= */
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -15316,7 +15395,8 @@ document.addEventListener('keydown', e => {
 function buildRef() {
   const ty = REF_TYPES[S.refType];
   const defs = { R: { ...REFP.R, label: T('Reference {x}', { x: T(ty.R) }) } };
-  ty.p.forEach(k => (defs[k] = { ...REFP[k], label: k === 'rW' ? (ty.W ?? REFP[k].label) : REFP[k].label }));
+  const refp = REFP;
+  ty.p.forEach(k => (defs[k] = { ...refp[k], label: k === 'rW' ? (ty.W ?? refp[k].label) : refp[k].label }));
   $('ref-params').innerHTML =
     `<label class="reflbl" for="refType">${T('Reference \\(r(t)\\) type')}</label>
     <select id="refType">${Object.entries(REF_TYPES)
@@ -15401,10 +15481,10 @@ function buildPlant() {
     const tfTeX = PLANTS[S.plant].tfTeX;
     if (tfTeX)
       html += `<div class="hint plant-tf">${T('Transfer function from the equations (Laplace transform with zero initial values):')}${tfTeX.map(l => `\\[${l}\\]`).join('')}</div>`;
-    html += keys.map(k => slider(k, PARAMS[k])).join('');
+    html += keys.map(k => slider(k, paramDef(k))).join('');
   }
   $('plant-params').innerHTML = html;
-  bindSliders(Object.fromEntries(keys.map(k => [k, PARAMS[k]])));
+  bindSliders(Object.fromEntries(keys.map(k => [k, paramDef(k)])));
   if (S.plant === 'custom') {
     let tmr;
     (['cNum', 'cDen']).forEach(id => {
@@ -15657,7 +15737,7 @@ function showCtrlParam(k) {
     nm = document.getElementById(`v-${k}`);
   if (!el || !nm) return; // its row is built with the controller inputs
   el.value = String(S[k]);
-  nm.value = fmtVal(k, S[k], CTRL[k]);
+  nm.value = fmtVal(k, S[k], paramDef(k));
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
@@ -16184,7 +16264,7 @@ function applyLoopGain(k) {
       nm = $(`v-${p}`);
     if (el) {
       el.value = String(S[p]);
-      nm.value = fmtVal(p, S[p], CTRL[p]);
+      nm.value = fmtVal(p, S[p], paramDef(p));
     }
   });
   update();
@@ -17621,28 +17701,10 @@ const METRIC_SCALE = { metrics: 'ms', margins: 'msb' };
 Object.keys(INFO_AREAS).forEach(a =>
   document.querySelectorAll(`.hgrip[data-scale="${a}"]`).forEach(g => (g.dataset.key = a)),
 );
-// Areas scaled as a whole with CSS zoom: data-scale of the handle -> target element
-const ZOOM_AREAS = {
-  bodeopts: 'bodeOpts',
-  bodenote: 'bodeNote',
-  bodeasym: 'bodeAsym',
-  sinein: 'sineWrap',
-  freqtime: 'ftWrap',
-  nyqopts: 'nyqOpts',
-  nyqcrit: 'nyqCrit',
-  nyqmap: 'nyqMapWrap',
-  nyqnote: 'nyqNote',
-  pzopts: 'pzOpts',
-  tdisp: 'timeOpts',
-  so2: 'so2Wrap',
-  modes: 'modesWrap',
-  pzhelp: 'pzHelp',
-  pzbanner: 'pzBanner',
-  pzrange: 'pzRange',
-  pzrules: 'pzRulesBox',
-  pztable: 'pzTable',
-  pznote: 'pzNote',
-};
+// Areas scaled as a whole with CSS zoom: the key of the tab -> its element (the third item of the tabs of INFO_AREAS)
+const ZOOM_AREAS = Object.fromEntries(
+  Object.values(INFO_AREAS).flatMap(d => d.tabs.filter(t => t[2]).map(([k, , el]) => [k, el])),
+);
 // Area names shown on the handle while the area is hidden
 const AREA_LABELS = {
   ...Object.fromEntries(Object.entries(PLOTS).map(([k, v]) => [k, v.label])),
@@ -19505,17 +19567,24 @@ function quizRange(q) {
     hi = Math.max(...a) * 30;
   return [10 ** Math.floor(Math.log10(lo)), 10 ** Math.ceil(Math.log10(hi))];
 }
-/** The plot of the exercise while its card is shown: the Bode plot of the hidden loop, or its poles and zeros */
+/** The plots of each kind of exercise (null: none): what draws them, and whether they use the second canvas too */
+const QUIZ_PLOTS = {
+  margins: { draw: q => drawQuizBode(q), two: true },
+  routh: null,
+  locus: { draw: q => drawQuizPZ(q), two: false },
+  sse: null,
+  second: null,
+  nyquist: { draw: q => drawQuizNyquist(q), two: false },
+  poles: { draw: q => drawQuizPoles(q), two: true },
+  blocks: null,
+};
+/** The plots of the exercise while its card is shown (the canvases of a kind without plots hidden) */
 function drawQuiz() {
   if (layout.scard !== 'quiz') return;
-  const q = quizLoop(S.quiz.kind, S.quiz.n),
-    kind = S.quiz.kind;
-  $('cvQz').style.display = ['margins', 'locus', 'nyquist', 'poles'].includes(kind) ? '' : 'none';
-  $('cvQz2').style.display = kind === 'margins' || kind === 'poles' ? '' : 'none';
-  if (kind === 'margins') drawQuizBode(q);
-  if (kind === 'locus') drawQuizPZ(q);
-  if (kind === 'nyquist') drawQuizNyquist(q);
-  if (kind === 'poles') drawQuizPoles(q);
+  const p = QUIZ_PLOTS[S.quiz.kind];
+  $('cvQz').style.display = p ? '' : 'none';
+  $('cvQz2').style.display = p?.two ? '' : 'none';
+  p?.draw(quizLoop(S.quiz.kind, S.quiz.n));
 }
 // The Nyquist plot of the loop: ω > 0 solid with arrows, ω < 0 dashed, −1 marked
 function drawQuizNyquist(q) {

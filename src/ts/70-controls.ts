@@ -4,7 +4,17 @@
 import { PLANT_FMT, T } from './02-i18n.ts';
 import { lastOf, numStr, polyRoots, rootList } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
-import { CONTROLLERS, EXAMPLES, PARAMS, PLANTS, REFP, REF_TYPES, entriesOf, hardRange } from './10-definitions.ts';
+import {
+  CONTROLLERS,
+  EXAMPLES,
+  PARAMS,
+  PLANTS,
+  REFP,
+  REF_TYPES,
+  entriesOf,
+  hardRange,
+  paramDef,
+} from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './41-view.ts';
@@ -87,7 +97,8 @@ document.addEventListener('keydown', e => {
 export function buildRef() {
   const ty = REF_TYPES[S.refType];
   const defs: ParamDefs = { R: { ...REFP.R, label: T('Reference {x}', { x: T(ty.R) }) } };
-  ty.p.forEach(k => (defs[k] = { ...REFP[k], label: k === 'rW' ? (ty.W ?? REFP[k].label) : REFP[k].label }));
+  const refp: ParamDefs = REFP;
+  ty.p.forEach(k => (defs[k] = { ...refp[k], label: k === 'rW' ? (ty.W ?? refp[k].label) : refp[k].label }));
   $('ref-params').innerHTML =
     `<label class="reflbl" for="refType">${T('Reference \\(r(t)\\) type')}</label>
     <select id="refType">${Object.entries(REF_TYPES)
@@ -172,10 +183,10 @@ export function buildPlant() {
     const tfTeX = PLANTS[S.plant].tfTeX;
     if (tfTeX)
       html += `<div class="hint plant-tf">${T('Transfer function from the equations (Laplace transform with zero initial values):')}${tfTeX.map(l => `\\[${l}\\]`).join('')}</div>`;
-    html += keys.map(k => slider(k, PARAMS[k])).join('');
+    html += keys.map(k => slider(k, paramDef(k))).join('');
   }
   $('plant-params').innerHTML = html;
-  bindSliders(Object.fromEntries(keys.map(k => [k, PARAMS[k]])));
+  bindSliders(Object.fromEntries(keys.map(k => [k, paramDef(k)])));
   if (S.plant === 'custom') {
     let tmr: Timer | undefined;
     (['cNum', 'cDen'] as const).forEach(id => {

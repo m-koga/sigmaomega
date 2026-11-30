@@ -36,28 +36,10 @@ export const METRIC_SCALE: Record<string, 'ms' | 'msb'> = { metrics: 'ms', margi
 Object.keys(INFO_AREAS).forEach(a =>
   document.querySelectorAll<HTMLElement>(`.hgrip[data-scale="${a}"]`).forEach(g => (g.dataset.key = a)),
 );
-// Areas scaled as a whole with CSS zoom: data-scale of the handle -> target element
-export const ZOOM_AREAS: Record<string, string> = {
-  bodeopts: 'bodeOpts',
-  bodenote: 'bodeNote',
-  bodeasym: 'bodeAsym',
-  sinein: 'sineWrap',
-  freqtime: 'ftWrap',
-  nyqopts: 'nyqOpts',
-  nyqcrit: 'nyqCrit',
-  nyqmap: 'nyqMapWrap',
-  nyqnote: 'nyqNote',
-  pzopts: 'pzOpts',
-  tdisp: 'timeOpts',
-  so2: 'so2Wrap',
-  modes: 'modesWrap',
-  pzhelp: 'pzHelp',
-  pzbanner: 'pzBanner',
-  pzrange: 'pzRange',
-  pzrules: 'pzRulesBox',
-  pztable: 'pzTable',
-  pznote: 'pzNote',
-};
+// Areas scaled as a whole with CSS zoom: the key of the tab -> its element (the third item of the tabs of INFO_AREAS)
+export const ZOOM_AREAS: Record<string, string> = Object.fromEntries(
+  Object.values(INFO_AREAS).flatMap(d => d.tabs.filter(t => t[2]).map(([k, , el]) => [k, el!])),
+);
 // Area names shown on the handle while the area is hidden
 export const AREA_LABELS: Record<string, string> = {
   ...Object.fromEntries(Object.entries(PLOTS).map(([k, v]) => [k, v.label])),

@@ -3,7 +3,7 @@
 /* ================= Controller transfer function input ================= */
 import { CTRL_FMT, T } from './02-i18n.ts';
 import { parsePoly } from './04-parser.ts';
-import { CONTROLLERS, CTRL, MODE_NAMES } from './10-definitions.ts';
+import { CONTROLLERS, MODE_NAMES, paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { $, errMessage, fmtVal } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
@@ -136,5 +136,5 @@ export function showCtrlParam(k: NumKey) {
     nm = document.getElementById(`v-${k}`) as HTMLInputElement | null;
   if (!el || !nm) return; // its row is built with the controller inputs
   el.value = String(S[k]);
-  nm.value = fmtVal(k, S[k], CTRL[k]);
+  nm.value = fmtVal(k, S[k], paramDef(k));
 }
