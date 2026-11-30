@@ -17,6 +17,20 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.10',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): every step of chapter 10 that reads a plot now shows it, 14 new screenshots with numbered marks: the margins on the Bode plot (exercise 1), held responses against the changed ones (exercises 2, 4 to 9: the final values of P control, the overshoot of PI control, the inverse response, the gain of the DC motor, its moment of inertia, the ramp error zoomed in, the derivative filter and the integral of the magnetic levitation, the undamped pendulum, the offset of the tanks), the tab Gain and phase (exercise 5) and the cancellation of a pole by the PI zero on the pole-zero map (exercise 9); the figures of chapter 10 are renumbered.',
+      'Fix: in the PDF of the manual, pictures higher than 120 mm were squeezed vertically; they are now made narrower, keeping their proportions.',
+      'Development: a numbered mark of a manual screenshot can point to a point of a plot in the units of its axes (data), so that it stays on the curve.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：10 章で図を読む手順すべてに図を加えた（番号付きのスクリーンショット 14 枚）。ボード線図の安定余裕（演習 1）、保持した応答と変更後の応答の比較（演習 2、4〜9：P 制御の最終値、PI 制御の行き過ぎ、逆応答、直流モータのゲインと慣性モーメント、拡大したランプの偏差、磁気浮上の微分フィルタと積分、減衰しない振子、水槽の定常偏差）、タブ「ゲインと位相」（演習 5）、極・零点配置での PI の零点による極の打ち消し（演習 9）。10 章の図の番号を振り直した。',
+      '修正：PDF のマニュアルで、高さ 120 mm を超える画像が縦につぶれていた。縦横比を保ったまま幅を狭めるようにした。',
+      '開発：マニュアルのスクリーンショットの番号の印で、図の点を軸の単位で指定できるようにした（data。印が曲線の上に来る）。',
+    ],
+  },
+  {
     v: '1.122.9',
     d: '2026-12-01',
     en: [

@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.10 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual): every step of chapter 10 that reads a plot now shows it, 14 new screenshots with numbered marks: the margins on the Bode plot (exercise 1), held responses against the changed ones (exercises 2, 4 to 9: the final values of P control, the overshoot of PI control, the inverse response, the gain of the DC motor, its moment of inertia, the ramp error zoomed in, the derivative filter and the integral of the magnetic levitation, the undamped pendulum, the offset of the tanks), the tab Gain and phase (exercise 5) and the cancellation of a pole by the PI zero on the pole-zero map (exercise 9); the figures of chapter 10 are renumbered.
+- Fix: in the PDF of the manual, pictures higher than 120 mm were squeezed vertically; they are now made narrower, keeping their proportions.
+- Development: a numbered mark of a manual screenshot can point to a point of a plot in the units of its axes (data), so that it stays on the curve.
+
 ## v1.122.9 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): each exercise of chapter 10 gives the formula of its controller C(s) with the values used (PID with its derivative filter, PI, the 2-DOF PID split into C_r(s) and C(s), PD, PI-D), what follows from it (the zero of the PI, the corner of the derivative filter, the disturbance transfer function G_yd), and the block diagram of the exercise as drawn in the panel Block diagram; the figures of chapter 10 are renumbered.
 

@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.9** (2026-12-01)
+**Version 1.122.10** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -669,12 +669,17 @@ With the first settings, *C*(*s*) = 1 + 0.3/*s* + 10*s*/(*s* + 20) = (11*s*<sup>
 
 **Figure 10.1** The block diagram of exercise 1 (panel **Block diagram**). The error *e* = *r* − *y* goes into *C*(*s*), whose output *u* drives *P*(*s*).
 
-1. Add the **Bode plot**. At first the overshoot is 0 % and the phase margin about 88°, but the settling time is about 15 s (✗): stable but slow.
-2. Raise *K*<sub>I</sub> from 0.3 to 0.4. The settling time becomes about 8.4 s and every specification is ✓ (phase margin about 76°, Figure 10.2).
+1. Add the **Bode plot**. At first the overshoot is 0 % and the phase margin about 88°, but the settling time is about 15 s (✗): stable but slow. Figure 10.2 shows the Bode plot and the margins.
+
+![A figure of exercise 1](img/ex1-bode.en.webp)
+
+**Figure 10.2** The Bode plot of *L*(*j*ω) with the first setting (*K*<sub>I</sub> = 0.3) and the tab **Stability margins**. Numbers: ① gain crossover frequency ω<sub>gc</sub> ≈ 0.36 rad/s (gain 0 dB), ② the phase there, about −92° (phase margin about 88° = 180° − 92°), ③ phase crossover frequency ω<sub>pc</sub> ≈ 4.9 rad/s (phase −180°), ④ the gain there, about −33 dB (gain margin about 33 dB), ⑤ list of the margins.
+
+2. Raise *K*<sub>I</sub> from 0.3 to 0.4. The settling time becomes about 8.4 s and every specification is ✓ (phase margin about 76°, Figure 10.3).
 
 ![Time response of exercise 1](../../src/help-img/ex1-time.en.webp)
 
-**Figure 10.2** *K*<sub>I</sub> = 0.4 (blue) against the first setting *K*<sub>I</sub> = 0.3 (gray, held). The red dashed line is the overshoot limit, the green dotted lines the settling band. The metrics under the plot get ✓.
+**Figure 10.3** *K*<sub>I</sub> = 0.4 (blue) against the first setting *K*<sub>I</sub> = 0.3 (gray, held). The red dashed line is the overshoot limit, the green dotted lines the settling band. The metrics under the plot get ✓.
 
 3. Compare with the tuning rules (**Analysis & design › Auto-tuning**, controller type PID, **Apply to the controller**). Table 10.1 gives the results.
 
@@ -698,24 +703,29 @@ $$
 C(s)=K_P+\frac{K_I}{s}=\frac{K_Ps+K_I}{s}
 $$
 
-With the first settings *C*(*s*) = (0.5*s* + 0.2)/*s*, and with the setting chosen in step 2 (0.7*s* + 0.4)/*s*. The plant has a dead time: *P*(*s*) = e<sup>−*s*</sup>/(2*s* + 1) (Figure 10.3).
+With the first settings *C*(*s*) = (0.5*s* + 0.2)/*s*, and with the setting chosen in step 2 (0.7*s* + 0.4)/*s*. The plant has a dead time: *P*(*s*) = e<sup>−*s*</sup>/(2*s* + 1) (Figure 10.4).
 
 ![The block diagram of exercise 2](img/diag-ex2.en.webp)
 
-**Figure 10.3** The block diagram of exercise 2: the same structure as exercise 1, with a dead time in *P*(*s*).
+**Figure 10.4** The block diagram of exercise 2: the same structure as exercise 1, with a dead time in *P*(*s*).
 
 1. Add the **Bode plot** and the **Nyquist plot** (with the 1/Ms circle). The margins are large (phase margin about 83°, Ms about 1.22) but the response is slow (settling time about 19 s).
-2. Set *K*<sub>P</sub> = 0.7, then check **Analysis & design › Parameter sweep**, choose *K*<sub>I</sub> and enter the values `0.2, 0.3, 0.4, 0.5, 0.6`. A line of its own color is overlaid for each value, and the sweep table compares them (Figure 10.4).
+2. Set *K*<sub>P</sub> = 0.7, then check **Analysis & design › Parameter sweep**, choose *K*<sub>I</sub> and enter the values `0.2, 0.3, 0.4, 0.5, 0.6`. A line of its own color is overlaid for each value, and the sweep table compares them (Figure 10.6). Figure 10.5 compares the time response with *K*<sub>I</sub> = 0.4 and the first setting.
+
+![A figure of exercise 2](img/ex2-time.en.webp)
+
+**Figure 10.5** *K*<sub>P</sub> = 0.7, *K*<sub>I</sub> = 0.4 (blue) against the first setting *K*<sub>P</sub> = 0.5, *K*<sub>I</sub> = 0.2 (grey, held). Numbers: ① the slow response of the first setting (settling time about 19 s), ② the faster response (overshoot about 2.5 %), ③ settling time (about 8.8 s).
+
 
 ![The sweep table](../../src/help-img/ex2-table.en.webp)
 
-**Figure 10.4** The sweep table (*K*<sub>P</sub> = 0.7). PM is the phase margin, GM the gain margin; the last column tells whether every specification is met.
+**Figure 10.6** The sweep table (*K*<sub>P</sub> = 0.7). PM is the phase margin, GM the gain margin; the last column tells whether every specification is met.
 
-With *K*<sub>I</sub> = 0.4 the settling time is about 8.8 s, the phase margin about 64° and Ms 1.41. From 0.5 the phase margin falls below 60° (about 55°), and at 0.6 Ms also exceeds 1.6 (1.70). 0.2 meets every specification but is slow (about 22 s). The larger *K*<sub>I</sub>, the closer the Nyquist curve comes to −1 (Figure 10.5). Click the row of 0.4 to use it: the fastest setting that meets every specification.
+With *K*<sub>I</sub> = 0.4 the settling time is about 8.8 s, the phase margin about 64° and Ms 1.41. From 0.5 the phase margin falls below 60° (about 55°), and at 0.6 Ms also exceeds 1.6 (1.70). 0.2 meets every specification but is slow (about 22 s). The larger *K*<sub>I</sub>, the closer the Nyquist curve comes to −1 (Figure 10.7). Click the row of 0.4 to use it: the fastest setting that meets every specification.
 
 ![The swept Nyquist plot](../../src/help-img/ex2-nyq.en.webp)
 
-**Figure 10.5** The Nyquist plot near −1 (zoomed with the wheel). The purple circle has the radius 1/Ms of the current setting, the green dotted circle that of the specification Ms = 1.6.
+**Figure 10.7** The Nyquist plot near −1 (zoomed with the wheel). The purple circle has the radius 1/Ms of the current setting, the green dotted circle that of the specification Ms = 1.6.
 
 3. For comparison, among the PI tuning rules Ziegler–Nichols (step response) gives Ms about 2.3 and a gain margin of about 5.7 dB (✗), CHR (set-point, 0% overshoot) meets everything but is slower (about 12 s), and IMC gives Ms about 2.0 (✗).
 
@@ -735,19 +745,19 @@ $$
 C_r(s)=bK_P+\frac{K_I}{s}+c\,\frac{K_DNs}{s+N},\qquad C(s)=K_P+\frac{K_I}{s}+\frac{K_DNs}{s+N}
 $$
 
-With *b* = *c* = 1, *C*<sub>r</sub> = *C*: the usual PID. With *b* = 0.7 and *c* = 0 (step 2), *C*<sub>r</sub>(*s*) = 1.33 + 1.583/*s*, while *C*(*s*) = 1.9 + 1.583/*s* + 7.98*s*/(*s* + 20) does not change. The disturbance *d* enters at the input of the plant (Figure 10.6). The stability margins and the response to the disturbance depend only on the feedback path *C*(*s*), so the weights do not change them (steps 3 and 4).
+With *b* = *c* = 1, *C*<sub>r</sub> = *C*: the usual PID. With *b* = 0.7 and *c* = 0 (step 2), *C*<sub>r</sub>(*s*) = 1.33 + 1.583/*s*, while *C*(*s*) = 1.9 + 1.583/*s* + 7.98*s*/(*s* + 20) does not change. The disturbance *d* enters at the input of the plant (Figure 10.8). The stability margins and the response to the disturbance depend only on the feedback path *C*(*s*), so the weights do not change them (steps 3 and 4).
 
 ![The block diagram of exercise 3](img/diag-ex3.en.webp)
 
-**Figure 10.6** The block diagram of exercise 3: the reference passes through *C*<sub>r</sub>(*s*) and the output through *C*(*s*) before they are added, and the disturbance *d* enters at the input of *P*(*s*).
+**Figure 10.8** The block diagram of exercise 3: the reference passes through *C*<sub>r</sub>(*s*) and the output through *C*(*s*) before they are added, and the disturbance *d* enters at the input of *P*(*s*).
 
-1. The step response overshoots by about 19 % (✗, gray line in Figure 10.7). After *t* = 15 s, the disturbance causes a largest deviation of about 0.21 with a recovery time of about 3.2 s.
-2. In **System setup › Controller C(s)**, set *b* = 0.7 and *c* = 0. The overshoot falls to about 0.3 % (✓, blue line in Figure 10.7). With *b* = 0.5 it is almost 0 %, but the response is slower (settling time about 2.4 s → about 3.6 s).
+1. The step response overshoots by about 19 % (✗, gray line in Figure 10.9). After *t* = 15 s, the disturbance causes a largest deviation of about 0.21 with a recovery time of about 3.2 s.
+2. In **System setup › Controller C(s)**, set *b* = 0.7 and *c* = 0. The overshoot falls to about 0.3 % (✓, blue line in Figure 10.9). With *b* = 0.5 it is almost 0 %, but the response is slower (settling time about 2.4 s → about 3.6 s).
 3. Look at the disturbance response after *t* = 15 s: the largest deviation, the recovery time and the stability margins do not change. The weights act only on the path from the reference (*C*<sub>r</sub>), not on the feedback. In the Bode plot too, *G*<sub>yr</sub> changes and *G*<sub>yd</sub> does not.
 
 ![Time response of exercise 3](../../src/help-img/ex3-time.en.webp)
 
-**Figure 10.7** *b* = 0.7, *c* = 0 (blue) against *b* = *c* = 1 (gray, held). The overshoot to the reference is gone, and the two responses to the disturbance after *t* = 15 s coincide.
+**Figure 10.9** *b* = 0.7, *c* = 0 (blue) against *b* = *c* = 1 (gray, held). The overshoot to the reference is gone, and the two responses to the disturbance after *t* = 15 s coincide.
 
 4. No choice of *b* and *c* brings the gain margin (about 4.9 dB) to 6 dB: it is set by the feedback gains.
 
@@ -761,26 +771,36 @@ $$
 C(s)=K_P+\frac{K_I}{s}=\frac{K_P(s+K_I/K_P)}{s}
 $$
 
-With *K*<sub>P</sub> = 3 and *K*<sub>I</sub> = 2, *C*(*s*) = (3*s* + 2)/*s*. The PI controller has a pole at the origin and the zero −*K*<sub>I</sub>/*K*<sub>P</sub> (the cause of the overshoot in step 4). The structure is that of exercise 1 (Figure 10.8).
+With *K*<sub>P</sub> = 3 and *K*<sub>I</sub> = 2, *C*(*s*) = (3*s* + 2)/*s*. The PI controller has a pole at the origin and the zero −*K*<sub>I</sub>/*K*<sub>P</sub> (the cause of the overshoot in step 4). The structure is that of exercise 1 (Figure 10.10).
 
 ![The block diagram of exercise 4](img/diag-ex4.en.webp)
 
-**Figure 10.8** The block diagram of exercise 4, with the unstable plant *P*(*s*) = 1/(*s* − 1).
+**Figure 10.10** The block diagram of exercise 4, with the unstable plant *P*(*s*) = 1/(*s* − 1).
 
-1. The output grows without bound: the closed loop is unstable. Add the **Pole-zero map**: the closed-loop pole is in the right half-plane (Figure 10.9), and the note gives the stable range of the gain factor, *k* > 2, that is *K*<sub>P</sub> > 1.
+1. The output grows without bound: the closed loop is unstable. Add the **Pole-zero map**: the closed-loop pole is in the right half-plane (Figure 10.11), and the note gives the stable range of the gain factor, *k* > 2, that is *K*<sub>P</sub> > 1.
 
 ![Pole-zero map of exercise 4](../../src/help-img/ex4-pz.en.webp)
 
-**Figure 10.9** P control (*K*<sub>P</sub> = 0.5): the closed-loop pole (●) at +0.5 lies in the right half-plane (shaded). The tab **Gain ranges** shows the stable range *k* > 2.
+**Figure 10.11** P control (*K*<sub>P</sub> = 0.5): the closed-loop pole (●) at +0.5 lies in the right half-plane (shaded). The tab **Gain ranges** shows the stable range *k* > 2.
 
-2. Click a point of the root locus left of the origin, or set *K*<sub>P</sub> = 2: the loop is stable, but the output settles at 2, not 1; with *K*<sub>P</sub> = 5 at 1.25. Under P control the final value is *K*<sub>P</sub>/(*K*<sub>P</sub> − 1), never 1.
-3. Change the controller to **PI** with *K*<sub>P</sub> = 3 and *K*<sub>I</sub> = 2. The closed-loop poles are −1 ± *j* (ζ ≈ 0.71, ✓), the steady-state error is 0 and the settling time about 3.3 s (Figure 10.10).
+2. Click a point of the root locus left of the origin, or set *K*<sub>P</sub> = 2: the loop is stable, but the output settles at 2, not 1; with *K*<sub>P</sub> = 5 at 1.25. Under P control the final value is *K*<sub>P</sub>/(*K*<sub>P</sub> − 1), never 1. Figure 10.12 shows the responses with *K*<sub>P</sub> = 2 and 5.
+
+![A figure of exercise 4](img/ex4-time-p.en.webp)
+
+**Figure 10.12** P control with *K*<sub>P</sub> = 2 (blue) and *K*<sub>P</sub> = 5 (grey, held). Numbers: ① final value 2 with *K*<sub>P</sub> = 2, ② final value 1.25 with *K*<sub>P</sub> = 5, ③ the reference 1. The final value *K*<sub>P</sub>/(*K*<sub>P</sub> − 1) never reaches 1.
+
+3. Change the controller to **PI** with *K*<sub>P</sub> = 3 and *K*<sub>I</sub> = 2. The closed-loop poles are −1 ± *j* (ζ ≈ 0.71, ✓), the steady-state error is 0 and the settling time about 3.3 s (Figure 10.13).
 
 ![Time response of exercise 4 with PI control](../../src/help-img/ex4-time.en.webp)
 
-**Figure 10.10** PI (*K*<sub>P</sub> = 3, *K*<sub>I</sub> = 2): the output settles at 1. The large overshoot comes from the zero of the controller (next step).
+**Figure 10.13** PI (*K*<sub>P</sub> = 3, *K*<sub>I</sub> = 2): the output settles at 1. The large overshoot comes from the zero of the controller (next step).
 
-4. Try *K*<sub>I</sub> = 1 as well: the poles meet at −1 (ζ = 1), yet the overshoot stays at about 45 %. It comes not from the poles but from the controller zero −*K*<sub>I</sub>/*K*<sub>P</sub>.
+4. Try *K*<sub>I</sub> = 1 as well: the poles meet at −1 (ζ = 1), yet the overshoot stays at about 45 %. It comes not from the poles but from the controller zero −*K*<sub>I</sub>/*K*<sub>P</sub>. Figure 10.14 overlays it on the response with *K*<sub>I</sub> = 2.
+
+![A figure of exercise 4](img/ex4-time-ki.en.webp)
+
+**Figure 10.14** PI control (*K*<sub>P</sub> = 3) with *K*<sub>I</sub> = 1 (blue) and *K*<sub>I</sub> = 2 (grey, held). Numbers: ① overshoot with *K*<sub>I</sub> = 2, ② overshoot with *K*<sub>I</sub> = 1 (about as high, although the poles coincide at −1 with ζ = 1), ③ overshoot (about 45 %).
+
 
 ### 10.5 Exercise 5: a non-minimum-phase plant and the limit of speed
 
@@ -788,7 +808,7 @@ Plant **Physical models › Non-minimum phase (inverse response)** $P(s)=K(1-\ta
 
 ![The figure of the physical model](img/model-nmp.en.webp)
 
-**Figure 10.11** The figure of the physical model "Non-minimum phase (inverse response)": after a step of the input *u*, the output *y* first moves the wrong way, then heads to its final value.
+**Figure 10.15** The figure of the physical model "Non-minimum phase (inverse response)": after a step of the input *u*, the output *y* first moves the wrong way, then heads to its final value.
 
 **Derivation of the transfer function**: in this model the input acts on the output through two paths with opposite signs. A small, fast negative effect (gain *K*<sub>b</sub>, time constant *T*<sub>2</sub>) is subtracted from a large, slow positive one (gain *K*<sub>a</sub>, time constant *T*<sub>1</sub>):
 
@@ -814,15 +834,25 @@ $$
 L(s)=C(s)P(s)=\frac{K_P(s+K_I/K_P)}{s}\cdot\frac{K(1-\tau s)}{(T_1s+1)(T_2s+1)}
 $$
 
-In step 1, *C*(*s*) = (0.5*s* + 0.3)/*s*. Step 3 keeps the ratio *K*<sub>I</sub>/*K*<sub>P</sub> = 0.5, so the zero stays at −0.5 and only the gain *K*<sub>P</sub> changes. The structure is that of exercise 1 (Figure 10.12).
+In step 1, *C*(*s*) = (0.5*s* + 0.3)/*s*. Step 3 keeps the ratio *K*<sub>I</sub>/*K*<sub>P</sub> = 0.5, so the zero stays at −0.5 and only the gain *K*<sub>P</sub> changes. The structure is that of exercise 1 (Figure 10.16).
 
 ![The block diagram of exercise 5](img/diag-ex5.en.webp)
 
-**Figure 10.12** The block diagram of exercise 5, with a right half-plane zero in *P*(*s*).
+**Figure 10.16** The block diagram of exercise 5, with a right half-plane zero in *P*(*s*).
 
 1. Choose the plant, then **PI control** with *K*<sub>P</sub> = 0.5 and *K*<sub>I</sub> = 0.3. The step response first moves the wrong way (down to about −0.13) before heading to 1. The phase margin is about 61° and the settling time about 11.7 s.
-2. Add the **Bode plot** and choose **Open loop L(s)** in the tab **Gain and phase** under it. At the gain crossover ω<sub>gc</sub> ≈ 0.30 rad/s, the extra lag of the right half-plane zero is about 33° (2·arctan(0.30·τ) ≈ 33°).
-3. To make the loop faster, raise the gains keeping the ratio *K*<sub>I</sub>/*K*<sub>P</sub> (Table 10.2). The higher ω<sub>gc</sub>, the larger the extra lag, and the phase margin drops quickly. With *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 1 the loop is at the stability limit (extra lag 109.5° at ω<sub>gc</sub> = 1.414 rad/s).
+2. Add the **Bode plot** and choose **Open loop L(s)** in the tab **Gain and phase** under it. At the gain crossover ω<sub>gc</sub> ≈ 0.30 rad/s, the extra lag of the right half-plane zero is about 33° (2·arctan(0.30·τ) ≈ 33°). Figure 10.17 shows the tab.
+
+![A figure of exercise 5](img/ex5-gainphase.en.webp)
+
+**Figure 10.17** The tab **Gain and phase** (open loop *L*(*s*)) for PI control (*K*<sub>P</sub> = 0.5, *K*<sub>I</sub> = 0.3) of the non-minimum-phase plant. Numbers: ① choice of the system, ② phase of *L* at ω<sub>gc</sub> ≈ 0.30 rad/s (about −119°, phase margin about 61°), ③ phase of the minimum-phase system with the same gain (about −86°), ④ explanation of the extra lag (about 33°).
+
+3. To make the loop faster, raise the gains keeping the ratio *K*<sub>I</sub>/*K*<sub>P</sub> (Table 10.2). The higher ω<sub>gc</sub>, the larger the extra lag, and the phase margin drops quickly. With *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 1 the loop is at the stability limit (extra lag 109.5° at ω<sub>gc</sub> = 1.414 rad/s). Figure 10.18 compares the response with *K*<sub>P</sub> = 1.5, *K*<sub>I</sub> = 0.75 and the first setting.
+
+![A figure of exercise 5](img/ex5-time.en.webp)
+
+**Figure 10.18** *K*<sub>P</sub> = 1.5, *K*<sub>I</sub> = 0.75 (blue) against the first setting *K*<sub>P</sub> = 0.5, *K*<sub>I</sub> = 0.3 (grey, held). Numbers: ① inverse response of the first setting (lowest point about −0.13), ② inverse response with the higher gains (about −0.48), ③ overshoot (about 77 %). The harder the loop is pushed, the larger both the wrong-way move and the overshoot.
+
 
 | *K*<sub>P</sub>, *K*<sub>I</sub> | ω<sub>gc</sub> [rad/s] | Extra lag | Phase margin | Overshoot | Lowest point of the inverse response |
 |---|---|---|---|---|---|
@@ -842,7 +872,7 @@ Plant **Physical models › DC motor (angle)** (defaults *J* = 0.1 kg·m², *b* 
 
 ![The figure of the physical model](img/model-motorA.en.webp)
 
-**Figure 10.13** The figure of the physical model "DC motor (angle)": the armature circuit (voltage *u*, resistance *R*<sub>a</sub>, inductance *L*<sub>a</sub>, current *i*) drives the motor (motor constant *K*<sub>m</sub>), and the angle θ of the rotor with moment of inertia *J* and viscous friction *b* is the output *y*.
+**Figure 10.19** The figure of the physical model "DC motor (angle)": the armature circuit (voltage *u*, resistance *R*<sub>a</sub>, inductance *L*<sub>a</sub>, current *i*) drives the motor (motor constant *K*<sub>m</sub>), and the angle θ of the rotor with moment of inertia *J* and viscous friction *b* is the output *y*.
 
 **Derivation of the transfer function**: in the armature circuit, the voltage *u* equals the drops across the resistance and the inductance plus the back emf *K*<sub>m</sub>ω (Kirchhoff's voltage law). On the rotor, the motor torque *K*<sub>m</sub>*i* balances the inertia and the viscous friction (in SI units the back emf constant equals the torque constant). The angle θ is the integral of the speed ω:
 
@@ -864,22 +894,32 @@ $$
 C(s)=K_P+\frac{K_DNs}{s+N}=\frac{(K_P+K_DN)s+K_PN}{s+N}
 $$
 
-With *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2 and *N* = 20, *C*(*s*) = (45*s* + 100)/(*s* + 20). The PI-D of step 4 applies the derivative term to the output *y* only: the path of the reference is *C*<sub>r</sub>(*s*) = *K*<sub>P</sub> and the feedback path is the *C*(*s*) above, *U*(*s*) = *C*<sub>r</sub>(*s*)*R*(*s*) − *C*(*s*)*Y*(*s*) (Figure 10.14). With the same *C*(*s*), the loop *L* = *CP* and the stability margins are those of the PD, and only the transfer function from the reference to *y*, *C*<sub>r</sub>*P*/(1 + *CP*), changes. The step of the reference is not differentiated, so there is no derivative kick.
+With *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2 and *N* = 20, *C*(*s*) = (45*s* + 100)/(*s* + 20). The PI-D of step 4 applies the derivative term to the output *y* only: the path of the reference is *C*<sub>r</sub>(*s*) = *K*<sub>P</sub> and the feedback path is the *C*(*s*) above, *U*(*s*) = *C*<sub>r</sub>(*s*)*R*(*s*) − *C*(*s*)*Y*(*s*) (Figure 10.20). With the same *C*(*s*), the loop *L* = *CP* and the stability margins are those of the PD, and only the transfer function from the reference to *y*, *C*<sub>r</sub>*P*/(1 + *CP*), changes. The step of the reference is not differentiated, so there is no derivative kick.
 
 ![The block diagram of exercise 6](img/diag-ex6.en.webp)
 
-**Figure 10.14** The block diagram of exercise 6 (PI-D): the reference passes through *C*<sub>r</sub>(*s*) = *K*<sub>P</sub> and the output through the PD *C*(*s*).
+**Figure 10.20** The block diagram of exercise 6 (PI-D): the reference passes through *C*<sub>r</sub>(*s*) = *K*<sub>P</sub> and the output through the PD *C*(*s*).
 
 1. Choose the plant, then **P control** with *K*<sub>P</sub> = 1. The overshoot is about 14 % and the settling time about 4.7 s, both ✗. The steady-state error, however, is 0: the plant integrates (the angle is the integral of the speed), so even P control follows a step reference without error. The phase margin is about 54° and the gain margin about 23 dB.
-2. Raise *K*<sub>P</sub> to 5. The rise time drops from about 1.0 s to about 0.33 s, but the overshoot becomes about 60 % and the phase margin about 19°. From the gain margin of about 23 dB (about 14 times), the stability limit is *K*<sub>P</sub> ≈ 14.3 (the Routh–Hurwitz test gives 0.205 × 0.35/(0.01 × 0.5) = 14.35).
+2. Raise *K*<sub>P</sub> to 5. The rise time drops from about 1.0 s to about 0.33 s, but the overshoot becomes about 60 % and the phase margin about 19°. From the gain margin of about 23 dB (about 14 times), the stability limit is *K*<sub>P</sub> ≈ 14.3 (the Routh–Hurwitz test gives 0.205 × 0.35/(0.01 × 0.5) = 14.35). Figure 10.21 compares it with *K*<sub>P</sub> = 1.
+
+![A figure of exercise 6](img/ex6-time-p.en.webp)
+
+**Figure 10.21** P control of the DC motor (angle), *K*<sub>P</sub> = 5 (blue) and *K*<sub>P</sub> = 1 (grey, held). Numbers: ① overshoot with *K*<sub>P</sub> = 5 (about 60 %), ② overshoot with *K*<sub>P</sub> = 1 (about 14 %), ③ overshoot. Both end at 1, without a steady-state error.
+
 3. Choose **PD control** with *K*<sub>P</sub> = 5 and *K*<sub>D</sub> = 2 (derivative filter coefficient *N* = 20). The phase margin is back to about 54° and the settling time is about 0.77 s, but the overshoot is about 15 % (✗) and the input peaks at about 45 V: the derivative of the step reference makes the voltage jump at *t* = 0 (derivative kick). Now press **File › Compare & reset › Hold current response**.
-4. In **System setup › Controller C(s)**, choose **PI-D (derivative acts on output y only)**. The overshoot is 0 % and the settling time about 1.75 s, so all the specifications are met, and the largest input drops to 5 V (*K*<sub>P</sub> × the reference) (Figure 10.15; a simulation time of 5 s makes it easier to see). The feedback path is unchanged, so the phase margin and the closed-loop poles are those of step 3.
+4. In **System setup › Controller C(s)**, choose **PI-D (derivative acts on output y only)**. The overshoot is 0 % and the settling time about 1.75 s, so all the specifications are met, and the largest input drops to 5 V (*K*<sub>P</sub> × the reference) (Figure 10.22; a simulation time of 5 s makes it easier to see). The feedback path is unchanged, so the phase margin and the closed-loop poles are those of step 3.
 
 ![The time response of exercise 6](img/ex6-motor.en.webp)
 
-**Figure 10.15** PD control (*K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2) of the angle of the DC motor: the PD of step 3 in grey (held) and the PI-D in blue. Numbers: ① overshoot of the PD (about 15 %), ② response of the PI-D (overshoot 0 %), ③ input of the PI-D (5 V at *t* = 0), ④ largest input (about 45 V with the PD).
+**Figure 10.22** PD control (*K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2) of the angle of the DC motor: the PD of step 3 in grey (held) and the PI-D in blue. Numbers: ① overshoot of the PD (about 15 %), ② response of the PI-D (overshoot 0 %), ③ input of the PI-D (5 V at *t* = 0), ④ largest input (about 45 V with the PD).
 
-5. Check what happens when the load changes. With the controller of step 4, changing the **Moment of inertia *J*** gives Table 10.3. The larger *J*, the slower the loop (lower ω<sub>gc</sub>); with *J* = 0.5 the phase margin falls to about 40° and the overshoot exceeds the specification.
+5. Check what happens when the load changes. With the controller of step 4, changing the **Moment of inertia *J*** gives Table 10.3. The larger *J*, the slower the loop (lower ω<sub>gc</sub>); with *J* = 0.5 the phase margin falls to about 40° and the overshoot exceeds the specification. Figure 10.23 compares the response with *J* = 0.5 and the default.
+
+![A figure of exercise 6](img/ex6-time-j.en.webp)
+
+**Figure 10.23** PI-D (*K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2) with *J* = 0.5 (blue) and *J* = 0.1 (grey, held). Numbers: ① overshoot with *J* = 0.5 (about 25 %), ② response with *J* = 0.1 (no overshoot), ③ overshoot.
+
 
 | *J* [kg·m²] | ω<sub>gc</sub> [rad/s] | Phase margin | Overshoot | Settling time |
 |---|---|---|---|---|
@@ -890,7 +930,12 @@ With *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2 and *N* = 20, *C*(*s*) = (45*s* + 
 
 **Table 10.3** Exercise 6: the response for other moments of inertia *J* (PI-D, *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2)
 
-6. Set *J* back to 0.1 and choose the reference **Ramp (constant velocity)** in **System setup › Reference, disturbance & noise**. The steady-state velocity error is 0.54. In a type 1 loop the velocity error is 1/*K*<sub>v</sub> (*K*<sub>v</sub> = 5 × 0.5/0.35 ≈ 7.14, hence 0.14), but the PI-D does not differentiate the reference, which adds *K*<sub>D</sub>/*K*<sub>P</sub> = 0.4. Without the PI-D it is 0.14 again: a trade-off between the overshoot to a step and following a ramp.
+6. Set *J* back to 0.1 and choose the reference **Ramp (constant velocity)** in **System setup › Reference, disturbance & noise**. The steady-state velocity error is 0.54. In a type 1 loop the velocity error is 1/*K*<sub>v</sub> (*K*<sub>v</sub> = 5 × 0.5/0.35 ≈ 7.14, hence 0.14), but the PI-D does not differentiate the reference, which adds *K*<sub>D</sub>/*K*<sub>P</sub> = 0.4. Without the PI-D it is 0.14 again: a trade-off between the overshoot to a step and following a ramp. Holding the response of the PD before choosing the PI-D shows the difference (Figure 10.24).
+
+![A figure of exercise 6](img/ex6-ramp.en.webp)
+
+**Figure 10.24** The end of the response to the ramp reference (zoomed to *t* = 8.5 to 10 s): PI-D in blue, PD in grey (held). Numbers: ① output of the PI-D (0.54 behind the reference), ② output of the PD (0.14 behind), ③ the reference *r* = *t*, ④ steady-state velocity error.
+
 
 ### 10.7 Exercise 7: stabilizing a magnetic levitation
 
@@ -898,7 +943,7 @@ Plant **Physical models › Magnetic levitation (ball height)** (defaults *y*<su
 
 ![The figure of the physical model](img/model-maglev.en.webp)
 
-**Figure 10.16** The figure of the physical model "Magnetic levitation (ball height)": the change *u* of the current of the electromagnet moves the height *y* of the ball (mass *m*) from the operating point (gap *y*<sub>0</sub>).
+**Figure 10.25** The figure of the physical model "Magnetic levitation (ball height)": the change *u* of the current of the electromagnet moves the height *y* of the ball (mass *m*) from the operating point (gap *y*<sub>0</sub>).
 
 **Derivation of the transfer function**: the steel ball of mass *m* at the gap *z* below the electromagnet (positive downward) feels its weight *mg* and the attraction *k i*<sup>2</sup>/*z*<sup>2</sup>, proportional to the square of the current *i* and inversely to the square of the gap:
 
@@ -920,19 +965,24 @@ $$
 C(s)=K_P+\frac{K_I}{s}+\frac{K_DNs}{s+N}=180+\frac{1000}{s}+\frac{1800s}{s+500}
 $$
 
-Here *K*<sub>P</sub> = 180, *K*<sub>I</sub> = 1000, *K*<sub>D</sub> = 3.6 and *N* = 500. The derivative term *K*<sub>D</sub>*Ns*/(*s* + *N*) acts as the derivative *K*<sub>D</sub>*s*, and leads the phase, only below its corner *s* = *N*. That corner must lie well above the unstable pole at 31.3 rad/s, which is why Table 10.4 of step 2 looks as it does. With the PI-D of step 4, the path of the reference becomes *C*<sub>r</sub>(*s*) = *K*<sub>P</sub> + *K*<sub>I</sub>/*s*. The structure is shown in Figure 10.17.
+Here *K*<sub>P</sub> = 180, *K*<sub>I</sub> = 1000, *K*<sub>D</sub> = 3.6 and *N* = 500. The derivative term *K*<sub>D</sub>*Ns*/(*s* + *N*) acts as the derivative *K*<sub>D</sub>*s*, and leads the phase, only below its corner *s* = *N*. That corner must lie well above the unstable pole at 31.3 rad/s, which is why Table 10.4 of step 2 looks as it does. With the PI-D of step 4, the path of the reference becomes *C*<sub>r</sub>(*s*) = *K*<sub>P</sub> + *K*<sub>I</sub>/*s*. The structure is shown in Figure 10.26.
 
 ![The block diagram of exercise 7](img/diag-ex7.en.webp)
 
-**Figure 10.17** The block diagram of exercise 7 (PID), with the unstable plant *P*(*s*) = 19.62/(*s*<sup>2</sup> − 981).
+**Figure 10.26** The block diagram of exercise 7 (PID), with the unstable plant *P*(*s*) = 19.62/(*s*<sup>2</sup> − 981).
 
-1. Choose **P control** with *K*<sub>P</sub> = 40. The closed-loop poles are at ±14.0, and the ball drifts away (the response diverges). With *K*<sub>P</sub> = 60 the poles move onto the imaginary axis at ±14.0*j*, and the oscillation does not die out (Figure 10.18). The characteristic equation *s*<sup>2</sup> − 981 + 19.62*K*<sub>P</sub> = 0 has no term in *s*, so no *K*<sub>P</sub> makes the loop asymptotically stable; the tab **Gain ranges** says "none". Damping the oscillation needs feedback of the velocity (a derivative).
+1. Choose **P control** with *K*<sub>P</sub> = 40. The closed-loop poles are at ±14.0, and the ball drifts away (the response diverges). With *K*<sub>P</sub> = 60 the poles move onto the imaginary axis at ±14.0*j*, and the oscillation does not die out (Figure 10.27). The characteristic equation *s*<sup>2</sup> − 981 + 19.62*K*<sub>P</sub> = 0 has no term in *s*, so no *K*<sub>P</sub> makes the loop asymptotically stable; the tab **Gain ranges** says "none". Damping the oscillation needs feedback of the velocity (a derivative).
 
 ![The pole-zero map of exercise 7](img/ex7-maglev.en.webp)
 
-**Figure 10.18** P control (*K*<sub>P</sub> = 60) of the magnetic levitation. The root locus lies only on the real and imaginary axes and never enters the left half-plane. Numbers: ① unstable pole of the plant (+31.3), ② closed-loop poles (±14.0*j*, on the imaginary axis), ③ range of the gain factor for stability (none).
+**Figure 10.27** P control (*K*<sub>P</sub> = 60) of the magnetic levitation. The root locus lies only on the real and imaginary axes and never enters the left half-plane. Numbers: ① unstable pole of the plant (+31.3), ② closed-loop poles (±14.0*j*, on the imaginary axis), ③ range of the gain factor for stability (none).
 
-2. Choose **PD control** with *K*<sub>P</sub> = 180 and *K*<sub>D</sub> = 3.6. With the default derivative filter coefficient *N* = 20, the phase margin is only about 4.9°, and the closed-loop poles −3.4 ± 62.1*j* give a violent oscillation: the corner *N* = 20 rad/s of the derivative filter lies below the unstable pole at 31.3 rad/s, so the derivative adds too little phase lead. Entering a larger value in **Derivative filter coefficient *N*** of **System setup › Controller C(s)** improves the loop as in Table 10.4.
+2. Choose **PD control** with *K*<sub>P</sub> = 180 and *K*<sub>D</sub> = 3.6. With the default derivative filter coefficient *N* = 20, the phase margin is only about 4.9°, and the closed-loop poles −3.4 ± 62.1*j* give a violent oscillation: the corner *N* = 20 rad/s of the derivative filter lies below the unstable pole at 31.3 rad/s, so the derivative adds too little phase lead. Entering a larger value in **Derivative filter coefficient *N*** of **System setup › Controller C(s)** improves the loop as in Table 10.4. Figure 10.28 shows the responses with *N* = 20 and 500.
+
+![A figure of exercise 7](img/ex7-time-n.en.webp)
+
+**Figure 10.28** PD control (*K*<sub>P</sub> = 180, *K*<sub>D</sub> = 3.6) of the magnetic levitation, *N* = 500 (blue) and *N* = 20 (grey, held). Numbers: ① the slowly decaying oscillation with *N* = 20, ② response with *N* = 500 (settling at 1.38 mm), ③ the reference 1 mm.
+
 
 | *N* | Phase margin | Dominant closed-loop poles | Largest current |
 |---|---|---|---|
@@ -943,7 +993,12 @@ Here *K*<sub>P</sub> = 180, *K*<sub>I</sub> = 1000, *K*<sub>D</sub> = 3.6 and *N
 
 **Table 10.4** Exercise 7: the derivative filter coefficient *N* and the stability margin of PD control (*K*<sub>P</sub> = 180, *K*<sub>D</sub> = 3.6, reference 1 mm)
 
-3. With the PD and *N* = 500, the ball settles at 1.38 mm: the steady-state error is about −0.38 mm (shown as −0.0004). With the unstable plant the DC gain of the loop is negative, *L*(0) = 180 × 19.62/(−981) = −3.6, and the final value *L*(0)/(1 + *L*(0)) ≈ 1.38 times the reference overshoots it. Choose **PID control** and add *K*<sub>I</sub> = 1000: the steady-state error becomes 0, with a settling time of about 0.34 s and a phase margin of about 49°.
+3. With the PD and *N* = 500, the ball settles at 1.38 mm: the steady-state error is about −0.38 mm (shown as −0.0004). With the unstable plant the DC gain of the loop is negative, *L*(0) = 180 × 19.62/(−981) = −3.6, and the final value *L*(0)/(1 + *L*(0)) ≈ 1.38 times the reference overshoots it. Choose **PID control** and add *K*<sub>I</sub> = 1000: the steady-state error becomes 0, with a settling time of about 0.34 s and a phase margin of about 49°. Figure 10.29 compares it with the PD.
+
+![A figure of exercise 7](img/ex7-time-pid.en.webp)
+
+**Figure 10.29** PID (*K*<sub>I</sub> = 1000, blue) and PD (grey, held), *N* = 500. Numbers: ① final value 1.38 mm of the PD, ② final value 1 mm of the PID (no steady-state error), ③ the overshoot that remains with the PID (about 58 %).
+
 4. The overshoot is large, about 58 %, and the **PI-D** brings it down only to about 54 % (while the largest current drops from about 1.97 A to about 0.18 A). With a real pole *p* in the right half-plane, no controller can avoid an overshoot of the step response: the error *e*(*t*) must satisfy ∫*e*(*t*)e<sup>−*pt*</sup>d*t* = 0, so it changes sign on the way.
 
 ### 10.8 Exercise 8: stabilizing an inverted pendulum
@@ -952,7 +1007,7 @@ Plant **Physical models › Inverted pendulum on a cart (angle)** (defaults *M* 
 
 ![The figure of the physical model](img/model-pendulum.en.webp)
 
-**Figure 10.19** The figure of the physical model "Inverted pendulum on a cart (angle)": the force *u* pushes the cart (mass *M*), and the output *y* is the angle from upright of the pendulum with the mass *m* at the length *l* (positive against the direction of *u*).
+**Figure 10.30** The figure of the physical model "Inverted pendulum on a cart (angle)": the force *u* pushes the cart (mass *M*), and the output *y* is the angle from upright of the pendulum with the mass *m* at the length *l* (positive against the direction of *u*).
 
 **Derivation of the transfer function**: let *x* be the position of the cart and θ the angle of the pendulum from upright (positive in the direction of *u*), with the mass *m* of the pendulum at its tip. The horizontal motion of the cart and the pendulum together, and the rotation of the pendulum about its pivot, give:
 
@@ -980,7 +1035,7 @@ $$
 C(s)=K_P+\frac{K_I}{s}+\frac{K_DNs}{s+N}=30+\frac{30}{s}+\frac{80s}{s+20}
 $$
 
-The reference is 0, and the push on the cart enters at the input of the plant as the disturbance *d* (Figure 10.20). The transfer function from the disturbance to the output is
+The reference is 0, and the push on the cart enters at the input of the plant as the disturbance *d* (Figure 10.31). The transfer function from the disturbance to the output is
 
 $$
 G_{yd}(s)=\frac{P(s)}{1+C(s)P(s)}
@@ -990,15 +1045,20 @@ and the final tilt under the steady push *d* = 0.5 is *G*<sub>yd</sub>(0)·0.5. 
 
 ![The block diagram of exercise 8](img/diag-ex8.en.webp)
 
-**Figure 10.20** The block diagram of exercise 8 (PID): the push *d* on the cart enters at the input of *P*(*s*).
+**Figure 10.31** The block diagram of exercise 8 (PID): the push *d* on the cart enters at the input of *P*(*s*).
 
-1. With **P control** and *K*<sub>P</sub> = 5, the closed-loop poles are at ±3.40 and the pendulum falls over. With *K*<sub>P</sub> = 15 they move to ±2.90*j*, and the pendulum keeps swinging. As with the magnetic levitation (section 10.7), damping needs a derivative term.
-2. Choose **PD control** with *K*<sub>P</sub> = 30 and *K*<sub>D</sub> = 4. The closed-loop poles are −6.38 ± 8.08*j* and −7.25, and the phase margin is about 35°. The push does not make the pendulum fall: it tilts by at most about 0.026 rad (about 1.5°), but stays tilted while it is pushed (grey in Figure 10.21). With *K*<sub>D</sub> = 2 the phase margin drops to about 20° and the swinging lasts longer. Now press **Hold current response**.
-3. Choose **PID control** and add *K*<sub>I</sub> = 30. The pendulum is upright again after about 1.4 s (largest deviation about 0.023 rad, blue in Figure 10.21). The input settles at −0.5 N, which cancels the push exactly.
+1. With **P control** and *K*<sub>P</sub> = 5, the closed-loop poles are at ±3.40 and the pendulum falls over. With *K*<sub>P</sub> = 15 they move to ±2.90*j*, and the pendulum keeps swinging. As with the magnetic levitation (section 10.7), damping needs a derivative term. Figure 10.32 shows the response with *K*<sub>P</sub> = 15.
+
+![A figure of exercise 8](img/ex8-time-p.en.webp)
+
+**Figure 10.32** P control (*K*<sub>P</sub> = 15) of the inverted pendulum, pushed with 0.5 N from *t* = 1 s. Numbers: ① largest swing (about 0.24 rad), ② smallest (about 0). With the poles on the imaginary axis (±2.90*j*), the oscillation with a period of about 2.2 s does not decay.
+
+2. Choose **PD control** with *K*<sub>P</sub> = 30 and *K*<sub>D</sub> = 4. The closed-loop poles are −6.38 ± 8.08*j* and −7.25, and the phase margin is about 35°. The push does not make the pendulum fall: it tilts by at most about 0.026 rad (about 1.5°), but stays tilted while it is pushed (grey in Figure 10.33). With *K*<sub>D</sub> = 2 the phase margin drops to about 20° and the swinging lasts longer. Now press **Hold current response**.
+3. Choose **PID control** and add *K*<sub>I</sub> = 30. The pendulum is upright again after about 1.4 s (largest deviation about 0.023 rad, blue in Figure 10.33). The input settles at −0.5 N, which cancels the push exactly.
 
 ![The time response of exercise 8](img/ex8-pendulum.en.webp)
 
-**Figure 10.21** The inverted pendulum pushed with 0.5 N from *t* = 1 s on: PD (*K*<sub>P</sub> = 30, *K*<sub>D</sub> = 4, held) in grey and PID (with *K*<sub>I</sub> = 30 added) in blue. Numbers: ① time of the disturbance, ② the PD leaves the pendulum tilted (about 0.026 rad), ③ the PID brings it back upright, ④ the input settles at −0.5 N and cancels the push, ⑤ recovery time after the disturbance (about 1.42 s).
+**Figure 10.33** The inverted pendulum pushed with 0.5 N from *t* = 1 s on: PD (*K*<sub>P</sub> = 30, *K*<sub>D</sub> = 4, held) in grey and PID (with *K*<sub>I</sub> = 30 added) in blue. Numbers: ① time of the disturbance, ② the PD leaves the pendulum tilted (about 0.026 rad), ③ the PID brings it back upright, ④ the input settles at −0.5 N and cancels the push, ⑤ recovery time after the disturbance (about 1.42 s).
 
 4. Go back to the PD (*K*<sub>P</sub> = 30, *K*<sub>D</sub> = 4) and shorten the **Pendulum length *l*** (Table 10.5). The shorter the pendulum, the farther right its unstable pole (it falls faster), and the smaller the phase margin with the same controller: balancing a short pencil on your hand is harder than balancing a long stick.
 
@@ -1018,7 +1078,7 @@ Plant **Physical models › Two water tanks in series** (defaults *A*<sub>1</sub
 
 ![The figure of the physical model](img/model-tanks.en.webp)
 
-**Figure 10.22** The figure of the physical model "Two water tanks in series": the inflow *u* enters tank 1 (cross-section *A*<sub>1</sub>), flows through the outflow resistance *R*<sub>1</sub> into tank 2 (cross-section *A*<sub>2</sub>), and leaves through *R*<sub>2</sub>. The output is the level *y* = *h*<sub>2</sub> of tank 2.
+**Figure 10.34** The figure of the physical model "Two water tanks in series": the inflow *u* enters tank 1 (cross-section *A*<sub>1</sub>), flows through the outflow resistance *R*<sub>1</sub> into tank 2 (cross-section *A*<sub>2</sub>), and leaves through *R*<sub>2</sub>. The output is the level *y* = *h*<sub>2</sub> of tank 2.
 
 **Derivation of the transfer function**: the volume of water in a tank changes by the inflow minus the outflow. The outflow is taken as proportional to the level (linearized), with the outflow resistance *R* as the inverse of the factor: *h*<sub>1</sub>/*R*<sub>1</sub> flows from tank 1 into tank 2, and *h*<sub>2</sub>/*R*<sub>2</sub> out of tank 2:
 
@@ -1040,20 +1100,30 @@ $$
 C(s)=K_P+\frac{K_I}{s}=\frac{K_P(s+K_I/K_P)}{s}
 $$
 
-In step 2, *C*(*s*) = (*s* + 0.5)/*s*, and in step 4, *C*(*s*) = 2(*s* + 0.25)/*s*. The structure is that of exercise 1 (Figure 10.23).
+In step 2, *C*(*s*) = (*s* + 0.5)/*s*, and in step 4, *C*(*s*) = 2(*s* + 0.25)/*s*. The structure is that of exercise 1 (Figure 10.35).
 
 ![The block diagram of exercise 9](img/diag-ex9.en.webp)
 
-**Figure 10.23** The block diagram of exercise 9: *u* is the inflow into tank 1 and *y* the level of tank 2.
+**Figure 10.35** The block diagram of exercise 9: *u* is the inflow into tank 1 and *y* the level of tank 2.
 
 1. Choose **P control** with *K*<sub>P</sub> = 2. The level stops at 2/3: the steady-state error is 1/3 = 1/(1 + *K*<sub>P</sub>*R*<sub>2</sub>). Holding a level needs a steady inflow, and with P control that inflow needs an error.
-2. Choose **PI control** and place the zero −*K*<sub>I</sub>/*K*<sub>P</sub> of the integral action on the slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.5 (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5). The zero cancels the pole, and the loop becomes *L*(*s*) = 1/(2*s*(*s* + 1)). The closed-loop poles are −0.5 ± 0.5*j* (ζ ≈ 0.71), the overshoot is about 4.4 %, the settling time about 8.4 s and the phase margin about 66°, with no steady-state error. For comparison, *K*<sub>I</sub> = 0.3 is slow (settling time about 15 s) and *K*<sub>I</sub> = 1 oscillates (overshoot about 31 %).
+2. Choose **PI control** and place the zero −*K*<sub>I</sub>/*K*<sub>P</sub> of the integral action on the slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.5 (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5). The zero cancels the pole, and the loop becomes *L*(*s*) = 1/(2*s*(*s* + 1)). The closed-loop poles are −0.5 ± 0.5*j* (ζ ≈ 0.71), the overshoot is about 4.4 %, the settling time about 8.4 s and the phase margin about 66°, with no steady-state error. For comparison, *K*<sub>I</sub> = 0.3 is slow (settling time about 15 s) and *K*<sub>I</sub> = 1 oscillates (overshoot about 31 %). Holding the response of the P control before choosing the PI control gives Figure 10.36. Showing **Controller poles (×) and zeros (○)** on the **Pole-zero map** shows the cancellation (Figure 10.37).
+
+![A figure of exercise 9](img/ex9-time-p.en.webp)
+
+**Figure 10.36** PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5, blue) and P control (*K*<sub>P</sub> = 2, grey, held) of the tanks. Numbers: ① level 2/3 with P control (steady-state error 1/3), ② level 1 with PI control (no steady-state error), ③ steady-state error.
+
+
+![A figure of exercise 9](img/ex9-pz.en.webp)
+
+**Figure 10.37** The pole-zero map (zoomed) and the tab **Pole list** for PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5). Numbers: ① the zero −0.5 of the controller lies on the pole −0.5 of the plant and cancels it (that pole stays among the closed-loop poles), ② closed-loop poles −0.5 ± 0.5*j* (ζ ≈ 0.71), ③ the other pole of the plant, −1, ④ the pole of the controller at 0 (the integral).
+
 3. Make the **Cross-section of tank 2 *A*<sub>2</sub>** 4 m². The time constant grows to 4 s, the cancellation no longer holds, and the overshoot becomes about 17 % and the settling time about 19.5 s, both ✗. Now press **Hold current response**.
-4. Place the zero again on the new slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.25, and keep the gain of the loop: *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5. Then *L*(*s*) = 2(*s* + 0.25)/*s* · 1/((*s* + 1)(4*s* + 1)) = 1/(2*s*(*s* + 1)), and the response is that of step 2 again (overshoot about 4.4 %, settling time about 8.4 s; Figure 10.24). The largest input (inflow), however, grows from about 1.32 m³/s to about 2.15 m³/s: filling a larger tank as fast takes more water.
+4. Place the zero again on the new slow pole −1/(*A*<sub>2</sub>*R*<sub>2</sub>) = −0.25, and keep the gain of the loop: *K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5. Then *L*(*s*) = 2(*s* + 0.25)/*s* · 1/((*s* + 1)(4*s* + 1)) = 1/(2*s*(*s* + 1)), and the response is that of step 2 again (overshoot about 4.4 %, settling time about 8.4 s; Figure 10.38). The largest input (inflow), however, grows from about 1.32 m³/s to about 2.15 m³/s: filling a larger tank as fast takes more water.
 
 ![The time response of exercise 9](img/ex9-tanks.en.webp)
 
-**Figure 10.24** PI control of the tanks with *A*<sub>2</sub> = 4 m²: the first PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5, held) in grey and the redesigned PI (*K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5) in blue. Numbers: ① overshoot of the first PI (about 17 %), ② response of the redesigned PI, ③ overshoot (about 4.4 %).
+**Figure 10.38** PI control of the tanks with *A*<sub>2</sub> = 4 m²: the first PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5, held) in grey and the redesigned PI (*K*<sub>P</sub> = 2, *K*<sub>I</sub> = 0.5) in blue. Numbers: ① overshoot of the first PI (about 17 %), ② response of the redesigned PI, ③ overshoot (about 4.4 %).
 
 5. In short: the physical parameters set the time constants, and cancelling a pole with the zero is possible only when that time constant is known. When the parameters change, the cancellation no longer holds: redesign, or choose a design that tolerates the change (with larger margins).
 

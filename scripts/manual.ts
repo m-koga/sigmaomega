@@ -315,7 +315,10 @@ async function writePdfs() {
       await page.evaluate(() =>
         document
           .querySelectorAll<HTMLImageElement>('img[data-half]')
-          .forEach(im => (im.style.width = `${im.naturalWidth / 2}px`)),
+          // at their size on the screen, but no higher than 120 mm (453 px), keeping the ratio of width to height
+          .forEach(
+            im => (im.style.width = `${Math.min(im.naturalWidth / 2, (453 * im.naturalWidth) / im.naturalHeight)}px`),
+          ),
       );
       await page.pdf({
         path: pdfPath(l),
@@ -355,10 +358,12 @@ interface ManualShot {
 /** A numbered mark: the element it points to (a Playwright selector, the first visible match); a point in it as
  *  fractions of its width and height (an arrow to that point), or none (a frame around the element and an arrow to the
  *  middle of its side); the side of the point or frame where the number goes (default left); the length of the arrow
- *  (in pixels of the page, default 34) */
+ *  (in pixels of the page, default 34); or a point of a plot in its own units (data) */
 interface Mark {
   sel: string;
   at?: [number, number];
+  /** a point of a plot in the units of its axes (x, y), for a canvas drawn by plot() (45-plot.ts): an arrow to it */
+  data?: [number, number];
   side?: 'left' | 'right' | 'top' | 'bottom';
   len?: number;
 }
@@ -398,6 +403,27 @@ for m in marks:
     d.text((cx, cy), str(m['n']), fill=(255, 255, 255), font=font, anchor='mm')
 im.save(sys.argv[2])`;
 /** The places of the marks in the screenshot of the element at box (scale: pixels of the picture per pixel of the page) */
+// A point of a plot (in the units of its axes) as fractions of the width and height of its canvas
+function plotPoint(page: import('@playwright/test').Page, sel: string, [x, y]: [number, number]) {
+  return page
+    .locator(sel)
+    .first()
+    .evaluate(
+      (cv: any, [x, y]) => {
+        const t = cv._tf,
+          r = cv.getBoundingClientRect();
+        if (!t) throw new Error('no plot transform');
+        const fx = t.lx
+          ? (Math.log10(x) - Math.log10(t.xmin)) / (Math.log10(t.xmax) - Math.log10(t.xmin))
+          : (x - t.xmin) / (t.xmax - t.xmin);
+        return [(t.m.l + fx * t.pw) / r.width, (t.m.t + (1 - (y - t.ymin) / (t.ymax - t.ymin)) * t.ph) / r.height] as [
+          number,
+          number,
+        ];
+      },
+      [x, y],
+    );
+}
 async function markPlaces(
   page: import('@playwright/test').Page,
   s: ManualShot,
@@ -414,8 +440,9 @@ async function markPlaces(
       h = b.height * scale,
       side = m.side ?? 'left';
     const edge = { left: [0, 0.5], right: [1, 0.5], top: [0.5, 0], bottom: [0.5, 1] }[side];
-    const [fx, fy] = m.at ?? edge;
-    out.push({ n: i + 1, x, y, w, h, box: !m.at, side, ax: x + w * fx, ay: y + h * fy, len: (m.len ?? 34) * scale });
+    const at = m.data ? await plotPoint(page, m.sel, m.data) : m.at;
+    const [fx, fy] = at ?? edge;
+    out.push({ n: i + 1, x, y, w, h, box: !at, side, ax: x + w * fx, ay: y + h * fy, len: (m.len ?? 34) * scale });
   }
   return out;
 }
@@ -758,6 +785,180 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#viewList .vb-opt >> nth=3', side: 'right', len: 14 },
       { sel: '#viewList .vb-opt >> nth=4', side: 'right', len: 14 },
       { sel: '#viewList .vb-ddhead >> nth=1', side: 'right', len: 14 },
+    ],
+  },
+  // the plots of chapter 10: a response held (grey) and the one after a change (blue), with the points to compare
+  ...(
+    [
+      [
+        'ex1-bode',
+        `S.plant = 'third'; S.mode = 'PID'; S.Kp = 1; S.Ki = 0.3; S.Kd = 0.5;`,
+        '',
+        'bode',
+        [
+          { sel: '#cvG', data: [0.359, 0], side: 'top', len: 40 },
+          { sel: '#cvPh', data: [0.359, -92.4], side: 'bottom', len: 40 },
+          { sel: '#cvPh', data: [4.857, -180], side: 'top', len: 40 },
+          { sel: '#cvG', data: [4.857, -33], side: 'top', len: 40 },
+          { sel: '#margins', side: 'left', len: 10 },
+        ],
+      ],
+      [
+        'ex2-time',
+        `S.plant = 'dead'; S.K = 1; S.T = 2; S.L = 1; S.mode = 'PI'; S.Kp = 0.5; S.Ki = 0.2; S.Tsim = 40;`,
+        `S.Kp = 0.7; S.Ki = 0.4;`,
+        'time',
+        [
+          { sel: '#cvY', data: [8, 0.826], side: 'right', len: 50 },
+          { sel: '#cvY', data: [4, 0.867], side: 'left', len: 50 },
+          { sel: '#metrics .m >> nth=2', side: 'left', len: 14 },
+        ],
+      ],
+      [
+        'ex4-time-p',
+        `S.plant = 'unstable'; S.K = 1; S.T = 1; S.mode = 'P'; S.Kp = 5; S.Tsim = 10;`,
+        `S.Kp = 2;`,
+        'time',
+        [
+          { sel: '#cvY', data: [8, 2], side: 'bottom', len: 40 },
+          { sel: '#cvY', data: [7, 1.25], side: 'bottom', len: 40 },
+          { sel: '#cvY', data: [6, 1], side: 'bottom', len: 40 },
+        ],
+      ],
+      [
+        'ex4-time-ki',
+        `S.plant = 'unstable'; S.K = 1; S.T = 1; S.mode = 'PI'; S.Kp = 3; S.Ki = 2; S.Tsim = 10;`,
+        `S.Ki = 1;`,
+        'time',
+        [
+          { sel: '#cvY', data: [1, 1.422], side: 'left', len: 50 },
+          { sel: '#cvY', data: [2, 1.406], side: 'right', len: 50 },
+          { sel: '#metrics .m >> nth=1', side: 'left', len: 14 },
+        ],
+      ],
+      [
+        'ex5-time',
+        `S.plant = 'nmp'; S.mode = 'PI'; S.Kp = 0.5; S.Ki = 0.3; S.Tsim = 30;`,
+        `S.Kp = 1.5; S.Ki = 0.75;`,
+        'time',
+        [
+          { sel: '#cvY', data: [0.6, -0.13], side: 'top', len: 50 },
+          { sel: '#cvY', data: [0.64, -0.476], side: 'right', len: 50 },
+          { sel: '#cvY', data: [3.26, 1.77], side: 'right', len: 50 },
+        ],
+      ],
+      [
+        'ex6-time-p',
+        `S.plant = 'motorA'; S.mode = 'P'; S.Kp = 1; S.Tsim = 10;`,
+        `S.Kp = 5;`,
+        'time',
+        [
+          { sel: '#cvY', data: [0.94, 1.595], side: 'right', len: 50 },
+          { sel: '#cvY', data: [2.32, 1.142], side: 'right', len: 50 },
+          { sel: '#metrics .m >> nth=1', side: 'left', len: 14 },
+        ],
+      ],
+      [
+        'ex6-time-j',
+        `S.plant = 'motorA'; S.mode = 'PD'; S.Kp = 5; S.Kd = 2; S.dOnMeas = true; S.Tsim = 10;`,
+        `S.motJ = 0.5;`,
+        'time',
+        [
+          { sel: '#cvY', data: [2.1, 1.248], side: 'right', len: 50 },
+          { sel: '#cvY', data: [1, 0.88], side: 'left', len: 50 },
+          { sel: '#metrics .m >> nth=1', side: 'left', len: 14 },
+        ],
+      ],
+      [
+        'ex6-ramp',
+        `S.plant = 'motorA'; S.mode = 'PD'; S.Kp = 5; S.Kd = 2; S.refType = 'ramp'; S.Tsim = 10;`,
+        `S.dOnMeas = true; PLOT_VIEWS.cvY = { x: [8.5, 10], y: [7.8, 9.8] };`,
+        'time',
+        [
+          { sel: '#cvY', data: [9.2, 8.66], side: 'bottom', len: 40 },
+          { sel: '#cvY', data: [9.5, 9.36], side: 'right', len: 40 },
+          { sel: '#cvY', data: [8.8, 8.8], side: 'top', len: 40 },
+          { sel: '#metrics .m >> nth=0', side: 'left', len: 14 },
+        ],
+      ],
+      [
+        'ex7-time-n',
+        `S.plant = 'maglev'; S.mode = 'PD'; S.Kp = 180; S.Kd = 3.6; S.N = 20; S.R = 0.001; S.Tsim = 0.5;`,
+        `S.N = 500;`,
+        'time',
+        [
+          { sel: '#cvY', data: [0.051, 0.00241], side: 'right', len: 50 },
+          { sel: '#cvY', data: [0.25, 0.001385], side: 'top', len: 40 },
+          { sel: '#cvY', data: [0.4, 0.001], side: 'bottom', len: 40 },
+        ],
+      ],
+      [
+        'ex7-time-pid',
+        `S.plant = 'maglev'; S.mode = 'PD'; S.Kp = 180; S.Kd = 3.6; S.N = 500; S.R = 0.001; S.Tsim = 0.5;`,
+        `S.mode = 'PID'; S.Ki = 1000;`,
+        'time',
+        [
+          { sel: '#cvY', data: [0.4, 0.001385], side: 'top', len: 40 },
+          { sel: '#cvY', data: [0.4, 0.001], side: 'bottom', len: 40 },
+          { sel: '#cvY', data: [0.0474, 0.00158], side: 'right', len: 50 },
+        ],
+      ],
+      [
+        'ex8-time-p',
+        `S.plant = 'pendulum'; S.mode = 'P'; S.Kp = 15; S.R = 0; S.dOn = true; S.d = 0.5; S.td = 1; S.Tsim = 5;`,
+        '',
+        'time',
+        [
+          { sel: '#cvY', data: [4.25, 0.241], side: 'left', len: 50 },
+          { sel: '#cvY', data: [3.165, 0], side: 'bottom', len: 40 },
+        ],
+      ],
+      [
+        'ex9-time-p',
+        `S.plant = 'tanks'; S.mode = 'P'; S.Kp = 2; S.Tsim = 30;`,
+        `S.mode = 'PI'; S.Kp = 1; S.Ki = 0.5;`,
+        'time',
+        [
+          { sel: '#cvY', data: [25, 0.667], side: 'bottom', len: 40 },
+          { sel: '#cvY', data: [25, 1], side: 'top', len: 40 },
+          { sel: '#metrics .m >> nth=3', side: 'left', len: 14 },
+        ],
+      ],
+    ] as [string, string, string, string, Mark[]][]
+  ).map(([name, first, then, panel, marks]) => ({
+    name,
+    code: `${first} emit('settingsReplaced'); shownPanels = new Set(['${panel}']); panelsChanged(); update();
+      ${then ? `document.getElementById('hold').click(); ${then} emit('settingsReplaced'); update();` : ''}
+      document.getElementById('itab-${panel === 'bode' ? 'margins' : 'metrics'}').click();`,
+    target: `#panel-${panel}`,
+    marks,
+  })),
+  // exercise 5: the tab "Gain and phase" with the open loop L(s)
+  {
+    name: 'ex5-gainphase',
+    code: `S.plant = 'nmp'; S.mode = 'PI'; S.Kp = 0.5; S.Ki = 0.3; emit('settingsReplaced'); shownPanels = new Set(['bode']);
+      panelsChanged(); update(); document.getElementById('itab-gainphase').click();
+      document.querySelector('input[name=gpSys][value=L]').click();`,
+    target: '#panel-bode',
+    marks: [
+      { sel: '#gpWrap .sine-row', side: 'right', len: 20 },
+      { sel: '#cvGPp', data: [0.297, -119.4], side: 'bottom', len: 50 },
+      { sel: '#cvGPp', data: [0.297, -86.4], side: 'top', len: 50 },
+      { sel: '#gpInfo', side: 'left', len: 10 },
+    ],
+  },
+  // exercise 9: the zero of the PI on the slow pole of the tanks
+  {
+    name: 'ex9-pz',
+    code: `S.plant = 'tanks'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.5; emit('settingsReplaced'); shownPanels = new Set(['pz']);
+      panelsChanged(); const c = document.getElementById('pzCtrl'); c.checked = true; c.dispatchEvent(new Event('change'));
+      update(); pzView = { cx: -0.6, cy: 0, k: 220 }; update(); document.getElementById('itab-pztable').click();`,
+    target: '#panel-pz',
+    marks: [
+      { sel: '#cvPZ', at: [0.542, 0.474], side: 'bottom', len: 50 },
+      { sel: '#cvPZ', at: [0.542, 0.215], side: 'right', len: 50 },
+      { sel: '#cvPZ', at: [0.432, 0.474], side: 'bottom', len: 40 },
+      { sel: '#cvPZ', at: [0.653, 0.474], side: 'bottom', len: 40 },
     ],
   },
   // the block diagram of each exercise of chapter 10 (the settings of its scenario, or of its last controller)
