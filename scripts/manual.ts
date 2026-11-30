@@ -273,7 +273,8 @@ function pdfPictures(html: string): string {
   const out = html.replace(/<img src="([^"]+\.webp)"/g, (_, src: string) => {
     const jpg = path.join(PDF_IMG_DIR, src.replace(/[/.]+/g, '_') + '.jpg');
     pairs.push(path.join(MANUAL_DIR, src), jpg);
-    return `<img src="file://${jpg}"`;
+    // the screenshots of the manual are taken at twice the size of the page: shown at their size on the screen
+    return `<img src="file://${jpg}"${src.startsWith('img/') ? ' data-half' : ''}`;
   });
   execFileSync('python3', [
     '-c',
@@ -311,6 +312,11 @@ async function writePdfs() {
       await page.waitForFunction(() => (window as any).MathJax?.startup?.promise);
       await page.evaluate(() => (window as any).MathJax.startup.promise);
       await page.evaluate(() => Promise.all([...document.images].map(im => im.decode().catch(() => {}))));
+      await page.evaluate(() =>
+        document
+          .querySelectorAll<HTMLImageElement>('img[data-half]')
+          .forEach(im => (im.style.width = `${im.naturalWidth / 2}px`)),
+      );
       await page.pdf({
         path: pdfPath(l),
         format: 'A4',
@@ -339,6 +345,10 @@ interface ManualShot {
   target?: string;
   width?: number;
   height?: number;
+  /** a margin around the target [px], to capture it with what lies around it (a menu opened over the page) */
+  pad?: number;
+  /** an element the pointer rests on before the picture is taken (to show the buttons that appear on hovering) */
+  hover?: string;
   /** numbered marks ①②… drawn on the picture, in their order (the manual explains them under the figure) */
   marks?: Mark[];
 }
@@ -677,6 +687,93 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
     ],
   },
+  // chapter 17 (feature reference): one picture for each section, its numbers written in the rows of the table
+  {
+    name: 'ref-header',
+    code: `const e = SC_EXAMPLES[0]; applyScenario({ name: T(e.name), note: T(e.note), S: JSON.parse(JSON.stringify(e.S)) },
+      { layout: true });`,
+    width: 1400,
+    height: 760,
+    marks: [
+      { sel: '#langSel', side: 'left' },
+      { sel: '#verBtn', side: 'left', len: 16 },
+      { sel: '#helpBtn', side: 'left', len: 70 },
+      { sel: '.side .card:visible', side: 'right' },
+      { sel: '#taskBanner', side: 'bottom', len: 20 },
+    ],
+  },
+  {
+    name: 'ref-file',
+    code: `setSideCard('scen'); update(); emit('cardShown', 'scen');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#sc-name', side: 'right', len: 16 },
+      { sel: '#sc-save', side: 'left', len: 10 },
+      { sel: '#sc-copy', side: 'right', len: 16 },
+      { sel: '#sc-link', side: 'right', len: 16 },
+      { sel: '#sc-export', side: 'bottom', len: 16 },
+      { sel: '#sc-withLayout', side: 'left', len: 10 },
+      { sel: '#sc-list', side: 'right', len: 16 },
+    ],
+  },
+  {
+    name: 'ref-panels',
+    code: `document.getElementById('panelBtn').click();`,
+    target: '#panelList',
+    pad: 50,
+    marks: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+      .map(i => ({ sel: `#panelList .tab >> nth=${i}`, side: 'right' as const, len: 14 }))
+      .concat([{ sel: '#panelsAll', side: 'right', len: 14 }]),
+  },
+  {
+    name: 'ref-system',
+    code: `document.getElementById('smenuBtn-sys').click();`,
+    target: '#smenuList-sys',
+    pad: 50,
+    marks: [0, 1, 2, 3].map(i => ({ sel: `#smenuList-sys .vb-opt >> nth=${i}`, side: 'right' as const, len: 14 })),
+  },
+  {
+    name: 'ref-ana',
+    code: `document.getElementById('smenuBtn-ana').click();`,
+    target: '#smenuList-ana',
+    pad: 50,
+    marks: [0, 1, 2, 3, 4]
+      .map(i => ({ sel: `#smenuList-ana .vb-opt >> nth=${i}`, side: 'right' as const, len: 14 }))
+      .concat([0, 1].map(i => ({ sel: `#smenuList-ana .tab >> nth=${i}`, side: 'right' as const, len: 14 }))),
+  },
+  {
+    name: 'ref-exer',
+    code: `document.getElementById('smenuBtn-exer').click();`,
+    target: '#smenuList-exer',
+    pad: 50,
+    marks: [0, 1, 2].map(i => ({ sel: `#smenuList-exer .vb-ddhead >> nth=${i}`, side: 'right' as const, len: 14 })),
+  },
+  {
+    name: 'ref-view',
+    code: `document.getElementById('viewBtn').click();`,
+    target: '#viewList',
+    pad: 50,
+    marks: [
+      { sel: '#viewList .vb-opt >> nth=0', side: 'right', len: 14 },
+      { sel: '#viewList .vb-opt >> nth=3', side: 'right', len: 14 },
+      { sel: '#viewList .vb-opt >> nth=4', side: 'right', len: 14 },
+      { sel: '#viewList .vb-ddhead >> nth=1', side: 'right', len: 14 },
+    ],
+  },
+  {
+    name: 'ref-plot',
+    code: `S.plant = 'third'; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['pz']); panelsChanged();
+      update(); document.getElementById('itab-pzopts').click();`,
+    target: '#panel-pz',
+    hover: '#cvPZ',
+    marks: [
+      { sel: '#pzTools', side: 'left', len: 20 },
+      { sel: '#panel-pz .h2row button.tool', side: 'bottom', len: 16 },
+      { sel: '#panel-pz .pmove', side: 'bottom', len: 16 },
+      { sel: '#pinfo .ptabs', side: 'right', len: 16 },
+      { sel: '#pzOpts', side: 'left', len: 10 },
+    ],
+  },
 ];
 async function takeShots(only?: string[]) {
   const { chromium } = await import('@playwright/test');
@@ -708,7 +805,24 @@ async function takeShots(only?: string[]) {
       const png = path.join(os.tmpdir(), `${s.name}.${l}.png`),
         file = path.join(out, `${s.name}.${l}.webp`);
       let box = { x: 0, y: 0 };
-      if (s.target) {
+      if (s.hover) await page.hover(s.hover);
+      if (s.target && s.pad) {
+        const b = (await page.locator(s.target).first().boundingBox())!,
+          vp = page.viewportSize()!;
+        const x = Math.max(0, b.x - s.pad),
+          y = Math.max(0, b.y - s.pad);
+        box = { x, y };
+        await page.screenshot({
+          path: png,
+          animations: 'disabled',
+          clip: {
+            x,
+            y,
+            width: Math.min(vp.width - x, b.width + 2 * s.pad),
+            height: Math.min(vp.height - y, b.height + 2 * s.pad),
+          },
+        });
+      } else if (s.target) {
         const loc = page.locator(s.target).first();
         await loc.scrollIntoViewIfNeeded();
         box = (await loc.boundingBox())!;

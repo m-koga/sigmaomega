@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.5',
+    d: '2026-11-30',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): each section of chapter 17 (feature reference) starts with a screenshot with numbered marks (the header with a task loaded, the card of saving and loading, the opened menus, the pole-zero map panel), and the rows of its table carry the same numbers ①②…, so that each feature can be found on the screen.',
+      'Development: a screenshot of the manual can take a margin around its target (pad, for a menu opened over the page) and rest the pointer on an element first (hover).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：17 章（機能リファレンス）の各節の始めに、番号付きのスクリーンショットを置いた（課題を読み込んだ画面、保存と読み込みのカード、開いた各メニュー、極・零点配置の区画）。表の行にも同じ番号 ①②… を書き添え、機能を画面上で見つけやすくした。',
+      '開発：マニュアルのスクリーンショットで、対象の周りの余白（pad。ページの上に開いたメニュー用）と、撮る前にマウスを乗せる要素（hover）を指定できるようにした。',
+    ],
+  },
+  {
     v: '1.122.4',
     d: '2026-11-30',
     en: [

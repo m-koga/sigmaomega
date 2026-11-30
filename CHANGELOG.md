@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.122.5 (2026-11-30)
+- User manual as Markdown and PDF (docs/manual): each section of chapter 17 (feature reference) starts with a screenshot with numbered marks (the header with a task loaded, the card of saving and loading, the opened menus, the pole-zero map panel), and the rows of its table carry the same numbers ①②…, so that each feature can be found on the screen.
+- Development: a screenshot of the manual can take a margin around its target (pad, for a menu opened over the page) and rest the pointer on an element first (hover).
+
 ## v1.122.4 (2026-11-30)
 - User manual as Markdown and PDF (docs/manual): a new chapter 17, "Feature reference", describes every feature in tables of the same form (what it does, how to use it, what to look at), by place: the screen and header, each menu (File, Plots to show, System setup, Analysis & design, Exercises, View settings) and the operations, display items and tabs of the plot panels; a last table finds a feature from what you want to do.
 

@@ -167,7 +167,7 @@ test('the numbers of the examples solved by hand (section 11.9) and of the figur
 });
 
 test('the caption of every screenshot with numbered marks explains each number, in both manuals', () => {
-  const circled = '①②③④⑤⑥⑦⑧⑨';
+  const circled = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
   for (const s of MANUAL_SHOTS.filter(s => s.marks))
     for (const l of MANUAL_LANGS) {
       const lines = md[l].split('\n'),
