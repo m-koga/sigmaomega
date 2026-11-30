@@ -82,7 +82,7 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
    - テストの共通準備（`ui/fixtures.ts`）は、まず小さな `ui/start.html` を開いて保存領域が空であることを確かめ、その後シミュレーターを 1 回だけ読み込む。この開始ページを外さないこと（新しいブラウザ環境で最初に開いたローカルファイルのページが書いた保存内容は、再読み込みで失われることがある）。テストは少なくとも 2 つずつ同時に動く（`playwright.config.ts` の workers）。
    - 一部のテストだけが全件実行のときに失敗するときは、`--repeat-each=10 --workers=1` と `--workers=2` で繰り返して、並列実行のせいかどうかを切り分ける。
 8. 版番号を上げ、更新履歴を書く（下）。README（英語・日本語）の機能の説明、テストの表、ファイルの説明を更新する。書かれている動作が変わるときは仕様書（`SPEC.md`・`SPEC.ja.md`）も両方の言語で更新する。
-9. 利用者マニュアルの Markdown と PDF（`docs/manual/manual.ja.md`・`manual.en.md`、日英で同じ構成。`tests/manual.test.ts` が確かめる）：機能・画面・数値が変わる変更では本文を両方の言語で直し、`npm run manual` で生成部分（版・目次・一覧）と PDF を作り直す。スクリーンショット（`docs/manual/img`）の見た目が変わるときは `npm run manual -- --shots`。版番号だけの変更でも、版の行が変わるので `npm run manual` を実行する（PDF の版も合わせる）。
+9. 利用者マニュアルの Markdown と PDF（`docs/manual/manual.ja.md`・`manual.en.md`、日英で同じ構成。`tests/manual.test.ts` が確かめる）：機能・画面・数値が変わる変更では本文を両方の言語で直し、`npm run manual` で生成部分（版・目次・一覧）と PDF を作り直す。スクリーンショット（`docs/manual/img`）の見た目が変わるときは `npm run manual -- --shots`。説明の図（`docs/manual/fig/*.svg`）は `scripts/manual-figures.ts` で式から作る（`npm run manual` が書き出す）。図・表の番号は章ごとに手で振るので、図を足したら同じ章の後の番号と参照を日英とも直す。版番号だけの変更でも、版の行が変わるので `npm run manual` を実行する（PDF の版も合わせる）。
 
 ## 4. 版番号と更新履歴
 

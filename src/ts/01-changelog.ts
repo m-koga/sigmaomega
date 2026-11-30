@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.122.2',
+    d: '2026-11-30',
+    en: [
+      "User manual as Markdown and PDF (docs/manual): 19 more screenshots (the tabs of the time response, asymptotes, sine input, frequency and time response, Routh table, steady-state errors, loop transfer functions, Nichols chart, contour mapping, parameter root locus, sweep, and the cards of tuning, compensator design, feedforward, estimation, design tasks and saving), 9 explanatory figures drawn from their formulas (the feedback loop, the response metrics, damping ratio, poles and responses, margins on the Bode and Nyquist plots, asymptotes of a first-order lag, Bode's gain-phase relation, error to a ramp), key points for students, tables of poles and responses, ζ against overshoot and phase margin, and Bode plots of the factors, the maximum phase of a lead compensator, how to estimate a plant, and a section of examples solved by hand and checked in the simulator with common mistakes.",
+      'Development: scripts/manual-figures.ts draws the figures as SVG in Japanese and English; the PDF carries the screenshots as JPEG; tests/manual.test.ts also checks the figures and the numbers of the worked examples.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）を拡充した。スクリーンショットを 19 枚加えた（時間応答のタブ、折れ線近似、正弦波入力、周波数応答と時間応答、ラウス表、定常偏差、ループの伝達関数、ニコルス線図、経路の写像、パラメータ根軌跡、掃引、自動調整・補償器の設計・フィードフォワード・推定の演習・設計課題・保存のカード）。式から描いた説明の図を 9 枚加えた（フィードバック系、応答指標、減衰係数、極と応答、ボード線図とナイキスト線図上の安定余裕、1 次遅れ系の折れ線近似、ボードのゲインと位相の関係、ランプ入力の偏差）。学生向けのポイント、極と応答・ζ と行き過ぎ量と位相余裕・因子ごとのボード線図の表、位相進み補償器の最大位相、推定のコツ、手計算の例をシミュレーターで確かめる節とよくある間違いを加えた。',
+      '開発：scripts/manual-figures.ts が説明の図を日英の SVG で描く。PDF にはスクリーンショットを JPEG で入れる。tests/manual.test.ts が図と手計算の例の数値も確かめる。',
+    ],
+  },
+  {
     v: '1.122.1',
     d: '2026-11-30',
     en: [

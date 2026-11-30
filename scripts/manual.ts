@@ -15,6 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fresh } from '../tests/harness.ts';
+import { MANUAL_FIGURES, figureSvg } from './manual-figures.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 export const MANUAL_DIR = path.join(ROOT, 'docs', 'manual');
@@ -263,6 +264,30 @@ a { color: #1f5fbf; text-decoration: none; }
 mjx-container[display="true"] { margin: 4pt 0 !important; }
 #toc + ul, h2#目次 + ul { columns: 1; }
 `;
+/* The screenshots go into the PDF as JPEG at most 1400 pixels wide (Chrome would store the WebP pictures without loss,
+   which makes the file several times larger); the HTML refers to these copies in a temporary folder. */
+const PDF_IMG_DIR = path.join(os.tmpdir(), 'sigmaomega-manual-img');
+function pdfPictures(html: string): string {
+  fs.mkdirSync(PDF_IMG_DIR, { recursive: true });
+  const pairs: string[] = [];
+  const out = html.replace(/<img src="([^"]+\.webp)"/g, (_, src: string) => {
+    const jpg = path.join(PDF_IMG_DIR, src.replace(/[/.]+/g, '_') + '.jpg');
+    pairs.push(path.join(MANUAL_DIR, src), jpg);
+    return `<img src="file://${jpg}"`;
+  });
+  execFileSync('python3', [
+    '-c',
+    `import sys
+from PIL import Image
+a = sys.argv[1:]
+for i in range(0, len(a), 2):
+    im = Image.open(a[i]).convert('RGB')
+    w = min(im.width, 1400)
+    im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(a[i + 1], 'JPEG', quality=85, optimize=True)`,
+    ...pairs,
+  ]);
+  return out;
+}
 async function writePdfs() {
   const { chromium } = await import('@playwright/test');
   const chrome =
@@ -279,7 +304,7 @@ async function writePdfs() {
   svg: { fontCache: 'global' }, startup: { typeset: true } };</script>
 <script>${mathjax}</script></head><body>${mdToHtml(md)}</body></html>`;
     const tmp = path.join(MANUAL_DIR, `.manual.${l}.html`);
-    fs.writeFileSync(tmp, html);
+    fs.writeFileSync(tmp, pdfPictures(html));
     const page = await browser.newPage();
     try {
       await page.goto('file://' + tmp);
@@ -315,6 +340,9 @@ interface ManualShot {
   width?: number;
   height?: number;
 }
+// exercise 1 of the manual: the third-order plant with PID control and the specifications shown
+const EX1 = `S.plant = 'third'; S.mode = 'PID'; S.Kp = 1; S.Ki = 0.4; S.Kd = 0.5; S.spec.show = true;
+  S.spec.os = { on: true, v: 12 }; S.spec.ts = { on: true, v: 10 }; emit('settingsReplaced');`;
 export const MANUAL_SHOTS: ManualShot[] = [
   // the whole screen as it opens
   { name: 'overview', code: '', width: 1400, height: 860 },
@@ -346,6 +374,128 @@ export const MANUAL_SHOTS: ManualShot[] = [
     code: `S.plant = 'unstable'; S.mode = 'PI'; S.Kp = 3; S.Ki = 1; emit('settingsReplaced'); shownPanels = new Set(['nyq']);
       panelsChanged(); update(); document.getElementById('itab-nyqcrit').click();`,
     target: '#panel-nyq',
+  },
+  // exercise 1 (third-order plant, PID) with the specifications: the metrics, the second-order approximation, modes
+  {
+    name: 'time-metrics',
+    code: `${EX1} shownPanels = new Set(['time']); panelsChanged(); update(); document.getElementById('itab-metrics').click();`,
+    target: '#panel-time',
+  },
+  {
+    name: 'time-so2',
+    code: `${EX1} shownPanels = new Set(['time']); panelsChanged(); update(); document.getElementById('itab-so2').click();`,
+    target: '#panel-time',
+  },
+  {
+    name: 'time-modes',
+    code: `${EX1} shownPanels = new Set(['time']); panelsChanged(); update(); document.getElementById('itab-modes').click();`,
+    target: '#panel-time',
+  },
+  // the asymptotes of L = 10/((s + 1)(0.1s + 1)) with the factors and the table of break frequencies
+  {
+    name: 'bode-asym',
+    code: `S.plant = 'custom'; S.L = 0; S.cNumStr = '10'; S.cDenStr = '(s+1)(0.1s+1)'; S.cNum = parsePoly(S.cNumStr);
+      S.cDen = parsePoly(S.cDenStr); S.mode = 'P'; S.Kp = 1; emit('settingsReplaced'); shownPanels = new Set(['bode']);
+      panelsChanged(); for (const id of ['bodeA', 'bodeAc']) { const c = document.getElementById(id); c.checked = true;
+      c.dispatchEvent(new Event('change')); } update(); document.getElementById('itab-bodeasym').click();`,
+    target: '#panel-bode',
+  },
+  // a sine at ω = 1 into the feedback loop of a second-order plant
+  {
+    name: 'bode-sine',
+    code: `S.plant = 'second'; S.zeta = 0.3; S.mode = 'PI'; S.Kp = 0.5; S.Ki = 0.5; emit('settingsReplaced');
+      shownPanels = new Set(['time', 'bode']); panelsChanged(); update(); document.getElementById('itab-sinein').click();
+      const w = document.getElementById('sineW'); w.value = '1'; w.dispatchEvent(new Event('change'));
+      document.getElementById('sineUse').click();`,
+    target: '#panel-bode',
+  },
+  // the standard second-order loop 1/(s(s + 1)) with P control: frequency and time response
+  {
+    name: 'bode-freqtime',
+    code: `S.plant = 'integ'; S.K = 1; S.T = 1; S.mode = 'P'; S.Kp = 1; emit('settingsReplaced'); shownPanels = new Set(['bode']);
+      panelsChanged(); update(); document.getElementById('itab-freqtime').click();`,
+    target: '#panel-bode',
+  },
+  // the Routh table, the steady-state errors and the loop transfer functions
+  {
+    name: 'routh',
+    code: `S.plant = 'third'; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['routh']); panelsChanged(); update();`,
+    target: '#panel-routh',
+  },
+  {
+    name: 'sse',
+    code: `S.plant = 'integ'; S.K = 1; S.T = 1; S.mode = 'P'; S.Kp = 2; emit('settingsReplaced'); shownPanels = new Set(['sse']);
+      panelsChanged(); update();`,
+    target: '#panel-sse',
+  },
+  {
+    name: 'loop-tf',
+    code: `${EX1} shownPanels = new Set(['loop']); panelsChanged(); update();`,
+    target: '#panel-loop',
+  },
+  // the Nichols chart of exercise 1
+  {
+    name: 'nichols',
+    code: `${EX1} shownPanels = new Set(['nich']); panelsChanged(); update();`,
+    target: '#panel-nich',
+  },
+  // the Nyquist contour mapping, part of the way along the contour
+  {
+    name: 'nyq-map',
+    code: `S.plant = 'unstable'; S.mode = 'PI'; S.Kp = 3; S.Ki = 1; emit('settingsReplaced'); shownPanels = new Set(['nyq']);
+      panelsChanged(); update(); document.getElementById('itab-nyqmap').click(); const p = document.getElementById('nyqMapPos');
+      p.value = '380'; p.dispatchEvent(new Event('input'));`,
+    target: '#panel-nyq',
+  },
+  // the parameter root locus over K_I
+  {
+    name: 'pz-param',
+    code: `S.plant = 'third'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.3; emit('settingsReplaced'); shownPanels = new Set(['pz']);
+      panelsChanged(); update(); const q = document.getElementById('pzParam'); q.value = 'Ki'; q.dispatchEvent(new Event('change'));
+      update(); document.getElementById('itab-pzrange').click();`,
+    target: '#panel-pz',
+  },
+  // the sweep of K_P over exercise 1
+  {
+    name: 'sweep',
+    code: `${EX1} S.sweep = { on: true, p: 'Kp', vals: [0.5, 1, 2, 4] }; emit('settingsReplaced'); shownPanels = new Set(['time']);
+      panelsChanged(); update();`,
+    target: '#panel-time',
+  },
+  // the cards of design: auto-tuning, the lead compensator, disturbance feedforward
+  {
+    name: 'tune-card',
+    code: `${EX1} S.tune = { method: 'chr-sp0', type: 'PID', lam: null }; emit('settingsReplaced'); setSideCard('tune'); update();`,
+    target: '.side .card:visible',
+  },
+  {
+    name: 'comp-card',
+    code: `S.plant = 'integ'; S.K = 1; S.T = 1; S.comp = { method: 'lead', pm: 50, kc: 10, theta: 5, wc: null, zeta: 0.5, wn: 2 };
+      emit('settingsReplaced'); setSideCard('comp'); update();`,
+    target: '.side .card:visible',
+  },
+  {
+    name: 'ff-card',
+    code: `S.plant = 'third'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.4; S.ffc.kind = 'dist'; emit('settingsReplaced'); setSideCard('ff');
+      update(); emit('cardShown', 'ff');`,
+    target: '.side .card:visible',
+  },
+  // the cards of the exercises: estimation (step response) and the design task
+  {
+    name: 'ex-step',
+    code: `S.ex = { n: 5, kind: 'step' }; setSideCard('ex'); update(); emit('cardShown', 'ex');`,
+    target: '.side .card:visible',
+  },
+  {
+    name: 'task-card',
+    code: `S.task = { n: 2, kind: 'time' }; setSideCard('task'); update(); emit('cardShown', 'task');`,
+    target: '.side .card:visible',
+  },
+  // the card of saving and loading
+  {
+    name: 'scen-card',
+    code: `setSideCard('scen'); update(); emit('cardShown', 'scen');`,
+    target: '.side .card:visible',
   },
   // the block diagram exercise
   {
@@ -410,6 +560,19 @@ if (process.argv[1] === import.meta.filename) {
   const check = process.argv.includes('--check');
   let stale = false;
   if (process.argv.includes('--shots')) await takeShots();
+  // the explanatory figures (docs/manual/fig)
+  const figDir = path.join(MANUAL_DIR, 'fig');
+  fs.mkdirSync(figDir, { recursive: true });
+  for (const name of Object.keys(MANUAL_FIGURES))
+    for (const l of MANUAL_LANGS) {
+      const file = path.join(figDir, `${name}.${l}.svg`),
+        svg = figureSvg(name, l);
+      if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === svg) continue;
+      if (check) {
+        console.error(`${path.relative(ROOT, file)}: out of date (npm run manual)`);
+        stale = true;
+      } else fs.writeFileSync(file, svg);
+    }
   for (const l of MANUAL_LANGS) {
     const md = fs.readFileSync(manualPath(l), 'utf8'),
       filled = fillBlocks(md, l, appIn(l));

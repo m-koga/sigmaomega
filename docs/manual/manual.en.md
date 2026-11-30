@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.122.1** (2026-11-30)
+**Version 1.122.2** (2026-11-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -77,6 +77,7 @@ English | [日本語](manual.ja.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmeg
   - [11.6 The Nyquist stability criterion](#116-the-nyquist-stability-criterion)
   - [11.7 The root locus](#117-the-root-locus)
   - [11.8 Minimum-phase systems and Bode's gain-phase relation](#118-minimum-phase-systems-and-bodes-gain-phase-relation)
+  - [11.9 Examples solved by hand and checked in the simulator](#119-examples-solved-by-hand-and-checked-in-the-simulator)
 - [12. Using the simulator in class](#12-using-the-simulator-in-class)
   - [12.1 In lectures](#121-in-lectures)
   - [12.2 Giving exercises and tasks](#122-giving-exercises-and-tasks)
@@ -106,6 +107,11 @@ L(s)=C(s)P(s),\qquad S(s)=\frac{1}{1+L(s)},\qquad T(s)=\frac{L(s)}{1+L(s)}
 $$
 
 *L* is the open-loop (loop) transfer function, *S* the sensitivity function and *T* the complementary sensitivity function. The transfer function from the reference to the output is *G*<sub>yr</sub> = *T* (with set-point weights, $C_r P/(1+L)$), and from the disturbance to the output *G*<sub>yd</sub> = *P*/(1+*L*).
+
+![The feedback control system](fig/loop.en.svg)
+
+**Figure 1.1** The feedback control system of the simulator. The controller computes the control input *u* from the error *e* = *r* − *y* (measured); a disturbance *d* is added at the plant input and noise *n* to the measurement.
+
 
 ### 1.2 How to read this manual
 
@@ -263,15 +269,17 @@ In the **Pole-zero map**, drag a pole (×) or zero (○) of the plant; a complex
 
 ## 5. Reading the plots
 
-There are 11 panels. This chapter describes each panel and the tabs under it.
+There are 11 panels. This chapter describes each panel and the tabs under it, with screenshots.
+
+> **Tip**: watch one change in several plots at once. When *K*<sub>P</sub> is raised, for instance, the overshoot of the time response, the phase margin of the Bode plot, the distance of the Nyquist plot from −1 and the place of the closed-loop poles on the pole-zero map all change together. Show 2 to 4 panels side by side with **Plots to show** and try it.
 
 ### 5.1 Block diagram
 
-The structure of the current loop; saturation, disturbance and noise are drawn only when used. At the top right, switch between **Feedback system** (default) and **Plant alone**. With the plant alone, the time response shows the response of *P*(*s*) to the input set as the reference (*u* → *P*(*s*) → *y*), with the metrics of that response. The block diagram can be zoomed and moved, and saved as PNG.
+The structure of the current loop (the signals are named in Figure 1.1); saturation, disturbance and noise are drawn only when used. At the top right, switch between **Feedback system** (default) and **Plant alone**. With the plant alone, the time response shows the response of *P*(*s*) to the input set as the reference (*u* → *P*(*s*) → *y*), with the metrics of that response. The block diagram can be zoomed and moved, and saved as PNG.
 
 ### 5.2 Time response
 
-Draws *r*, *y* and *u*, with the response metrics under the plot. Table 5.1 defines them.
+Draws *r*, *y* and *u*, with the response metrics under the plot. Table 5.1 and Figure 5.1 define them.
 
 | Metric | Definition |
 |---|---|
@@ -284,76 +292,144 @@ Draws *r*, *y* and *u*, with the response metrics under the plot. Table 5.1 defi
 
 **Table 5.1** Response metrics
 
+![Definitions of the response metrics](fig/step-metrics.en.svg)
+
+**Figure 5.1** The response metrics on the step response of a second-order system (ζ = 0.4, ω<sub>n</sub> = 1 rad/s): rise time *t*<sub>r</sub>, overshoot *M*<sub>p</sub> with the peak time *t*<sub>p</sub>, the ±2 % band and the settling time *t*<sub>s</sub>.
+
+![The time response and its metrics](img/time-metrics.en.webp)
+
+**Figure 5.2** The settings of exercise 1 (third-order lag, PID: *K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4, *K*<sub>D</sub> = 0.5). Top: output *y* and reference *r*; bottom: control input *u*. The red dashed line is the overshoot limit of 12 %, the green dotted lines the settling band. The settling time of 8.44 s gets ✓.
+
 When the response diverges, no metrics are shown and the panel says so. The tabs under the plot:
 
 - **Response metrics**: the values of Table 5.1, with ✓ or ✗ when design specifications are used.
-- **Second-order approximation**: the overshoot, peak time, settling time and rise time from the textbook formulas for the dominant closed-loop poles (ζ, ω<sub>n</sub>), beside the simulated values (relative to the final value), and whether the approximation holds (the next pole far enough, no zero nearby). The approximate response can be drawn too.
-- **Modes**: for a step, ramp, constant-acceleration, impulse or sine reference, *y*(*t*) as the sum of the terms of $Y(s)=G_{yr}(s)R(s)$ for each pole (partial fractions) with their time constants; each term can be drawn.
+- **Second-order approximation**: the overshoot, peak time, settling time and rise time from the textbook formulas for the dominant closed-loop poles (ζ, ω<sub>n</sub>), beside the simulated values (relative to the final value), and whether the approximation holds (the next pole far enough, no zero nearby) (Figure 5.3). The approximate response can be drawn too.
+- **Modes**: for a step, ramp, constant-acceleration, impulse or sine reference, *y*(*t*) as the sum of the terms of $Y(s)=G_{yr}(s)R(s)$ for each pole (partial fractions) with their time constants; each term can be drawn (Figure 5.4).
 - **Simulation time**: section 4.5.
 - **Display**: overlays the response of the plant alone to *r*(*t*) (open loop: no controller and no feedback; the reference goes straight into *P*(*s*)) to compare with the closed loop.
+
+![Tab "Second-order approximation"](img/time-so2.en.webp)
+
+**Figure 5.3** The tab "Second-order approximation" for the system of Figure 5.2. The dominant pole is real (−0.3876), so it is approximated as a first-order system (time constant τ = 2.58 s): the settling time 4τ = 10.3 s and rise time 2.2τ = 5.68 s are compared with the simulation (8.44 s, 3.75 s). The next pole is close and there are zeros nearby, so a note warns that the approximation is rough.
+
+![Tab "Modes"](img/time-modes.en.webp)
+
+**Figure 5.4** The tab "Modes" for the system of Figure 5.2: *y*(*t*) split into a term for each pole, as a formula and a table. The term with the time constant 2.58 s (pole −0.3876) is the slowest and mostly sets the settling time.
+
+> **Key point**: a response is a sum of terms, one for each pole. The term of a pole *p* = σ + *j*ω dies out as $e^{\sigma t}$, so the pole nearest the imaginary axis (the dominant pole) lasts longest, and the settling time is about $4/\lvert\sigma\rvert$. A term with a small coefficient matters less, though (see the coefficients in the table of Figure 5.4).
 
 ### 5.3 Transfer functions and loop transfer functions
 
 - **Transfer functions P(s), C(s)**: the formulas of *P*(*s*), *C*(*s*) (and *C*<sub>r</sub>(*s*)).
-- **Loop transfer functions**: those of *L*(*s*), *S*(*s*), *T*(*s*), *G*<sub>yr</sub>(*s*), *G*<sub>yd</sub>(*s*) chosen with the buttons of the panel: each definition and the rational function with numbers (dead time kept as e<sup>−*Ls*</sup>; common factors kept, and the reduced form on the next line when they cancel).
+- **Loop transfer functions**: those of *L*(*s*), *S*(*s*), *T*(*s*), *G*<sub>yr</sub>(*s*), *G*<sub>yd</sub>(*s*) chosen with the buttons of the panel (Figure 5.5): each definition and the rational function with numbers (dead time kept as e<sup>−*Ls*</sup>; common factors kept, and the reduced form on the next line when they cancel).
+
+With *P* = *N*<sub>p</sub>/*D*<sub>p</sub> and *C* = *N*<sub>c</sub>/*D*<sub>c</sub>,
+
+$$
+L=\frac{N_pN_c}{D_pD_c},\qquad G_{yr}=\frac{N_pN_c}{D_pD_c+N_pN_c},\qquad G_{yd}=\frac{N_pD_c}{D_pD_c+N_pN_c}
+$$
+
+The closed-loop denominator $D_pD_c+N_pN_c$ is the characteristic polynomial; its roots are the closed-loop poles.
+
+![Loop transfer functions](img/loop-tf.en.webp)
+
+**Figure 5.5** *L*(*s*) and *G*<sub>yr</sub>(*s*) of exercise 1. The fifth-degree denominator *s*<sup>5</sup> + 23*s*<sup>4</sup> + … is the characteristic polynomial.
+
+> **Key point**: common factors are not cancelled so that pole-zero cancellations stay visible. An unstable pole cancelled by a zero of the controller disappears from *G*<sub>yr</sub> but stays in *G*<sub>yd</sub>, and the loop is unstable to disturbances.
 
 ### 5.4 Poles and zeros
 
-A table of the poles and zeros of those of *P*(*s*), *C*(*s*), *L*(*s*), *S*(*s*), *T*(*s*), *G*<sub>yr</sub>(*s*), *G*<sub>yd</sub>(*s*) chosen with the buttons (common factors not cancelled). Right half-plane poles are red. With a dead time, the closed-loop poles are those of the third-order Padé approximation.
+A table of the poles and zeros of those of *P*(*s*), *C*(*s*), *L*(*s*), *S*(*s*), *T*(*s*), *G*<sub>yr</sub>(*s*), *G*<sub>yd</sub>(*s*) chosen with the buttons (common factors not cancelled). Right half-plane poles are red. With a dead time, the closed-loop poles are those of the third-order Padé approximation. Section 11.1 relates the place of a pole to the response.
 
 ### 5.5 Routh–Hurwitz test
 
-The characteristic equation 1 + *L*(*s*) = 0 and its Routh table for the current settings: the first column in bold, negative values in red; the number of sign changes is the number of closed-loop poles in the right half-plane. A zero in the first column is replaced by ε, and a row of zeros by the derivative of the auxiliary polynomial. Below, the first column with the controller scaled by a gain factor *k* is given as expressions in *k*, and the range of *k* where all are positive (for P control also the range of *K*<sub>P</sub>) is compared with the range from the root locus (by the third-order Padé approximation with a dead time).
+The characteristic equation 1 + *L*(*s*) = 0 and its Routh table for the current settings (Figure 5.6): the first column in bold, negative values in red; the number of sign changes is the number of closed-loop poles in the right half-plane. A zero in the first column is replaced by ε, and a row of zeros by the derivative of the auxiliary polynomial. Below, the first column with the controller scaled by a gain factor *k* is given as expressions in *k*, and the range of *k* where all are positive (for P control also the range of *K*<sub>P</sub>) is compared with the range from the root locus (by the third-order Padé approximation with a dead time).
+
+![The Routh table](img/routh.en.webp)
+
+**Figure 5.6** P control (*K*<sub>P</sub> = 2) of the third-order lag 1/(*s*+1)<sup>3</sup>. The characteristic equation is *s*<sup>3</sup> + 3*s*<sup>2</sup> + 3*s* + 3 = 0; the first column 1, 3, 2, 3 is all positive, so the loop is stable. Section 11.9 works this out by hand.
 
 ### 5.6 Steady-state error
 
-The type of *L*(*s*) (number of poles at the origin) and the position, velocity and acceleration error constants *K*<sub>p</sub>, *K*<sub>v</sub>, *K*<sub>a</sub>. The steady-state errors for a step, ramp and parabola reference (unit and as set) and for a step disturbance at the plant input, beside the error at the end of the simulation. With set-point weights they are computed from 1 − *G*<sub>yr</sub>(*s*), with the textbook values in small type. The values hold only when the closed loop is stable (section 11.3).
+The type of *L*(*s*) (number of poles at the origin) and the position, velocity and acceleration error constants *K*<sub>p</sub>, *K*<sub>v</sub>, *K*<sub>a</sub> (Figure 5.7). The steady-state errors for a step, ramp and parabola reference (unit and as set) and for a step disturbance at the plant input, beside the error at the end of the simulation. With set-point weights they are computed from 1 − *G*<sub>yr</sub>(*s*), with the textbook values in small type. The values hold only when the closed loop is stable (section 11.3).
+
+![The steady-state error panel](img/sse.en.webp)
+
+**Figure 5.7** P control (*K*<sub>P</sub> = 2) of the integrator + first-order lag 1/(*s*(*s*+1)). *L*(*s*) = 2/(*s*(*s*+1)) is of type 1 with *K*<sub>v</sub> = 2: the steady-state error is 0 for a step and 1/*K*<sub>v</sub> = 0.5 for a unit ramp.
 
 ### 5.7 Bode plot
 
 Gain and phase of *L*, *P*, *C*, *S*, *T*, *G*<sub>yd</sub> and *G*<sub>yr</sub>. The tabs under the plot:
 
-- **Curves**: buttons for the transfer functions drawn. **L asymptotes** adds the straight-line approximations of the gain and phase of *L* with the break frequencies (○); **Factors of the asymptotes** draws the line of each factor (*K*/*s*<sup>*q*</sup>, each pole and zero, the dead time), whose sum is the asymptote.
+- **Curves**: buttons for the transfer functions drawn. **L asymptotes** adds the straight-line approximations of the gain and phase of *L* with the break frequencies (○); **Factors of the asymptotes** draws the line of each factor (*K*/*s*<sup>*q*</sup>, each pole and zero, the dead time), whose sum is the asymptote (Figure 5.8).
 - **Stability margins**: gain margin, phase margin, Ms, Mt, bandwidth and peak disturbance gain (section 11.5).
-- **Sine input**: applies a sine at a chosen ω to the system chosen in the block diagram panel. Choose ω within the frequency range of the plot with the slider or the buttons − and + (by 0.1 below 1 and 0.01 below 0.1). **Input a sine at this ω** makes the reference that sine; the amplitude ratio, time delay and phase shift of the simulated steady state are compared with *P*(*j*ω) for the plant alone or *G*<sub>yr</sub>(*j*ω) for the feedback system, and marked at ω on the plot (× simulation, ○ *P* or *G*<sub>yr</sub>).
-- **Frequency and time response**: places the loop on the overshoot–phase-margin curve of the second-order loop $\omega_n^2/(s(s+2\zeta\omega_n))$ and compares the overshoot, settling time and rise time predicted from the phase margin, ω<sub>gc</sub> and ω<sub>BW</sub> with the simulation.
-- **Gain and phase**: for the plant *P* or the open loop *L*, draws the phase beside that of the minimum-phase system with the same gain (every zero and pole reflected into the left half-plane, no dead time) and the phase 90° × slope/(20 dB/dec) of Bode's gain-phase relation; lists what makes the system non-minimum-phase (right half-plane zeros and poles, dead time, a negative static gain) and gives the extra lag at ω<sub>gc</sub> (Figure 5.1, section 11.8).
+- **Sine input**: applies a sine at a chosen ω to the system chosen in the block diagram panel (Figure 5.9). Choose ω within the frequency range of the plot with the slider or the buttons − and + (by 0.1 below 1 and 0.01 below 0.1). **Input a sine at this ω** makes the reference that sine; the amplitude ratio, time delay and phase shift of the simulated steady state are compared with *P*(*j*ω) for the plant alone or *G*<sub>yr</sub>(*j*ω) for the feedback system, and marked at ω on the plot (× simulation, ○ *P* or *G*<sub>yr</sub>).
+- **Frequency and time response**: places the loop on the overshoot–phase-margin curve of the second-order loop $\omega_n^2/(s(s+2\zeta\omega_n))$ and compares the overshoot, settling time and rise time predicted from the phase margin, ω<sub>gc</sub> and ω<sub>BW</sub> with the simulation (Figure 5.10).
+- **Gain and phase**: for the plant *P* or the open loop *L*, draws the phase beside that of the minimum-phase system with the same gain (every zero and pole reflected into the left half-plane, no dead time) and the phase 90° × slope/(20 dB/dec) of Bode's gain-phase relation; lists what makes the system non-minimum-phase (right half-plane zeros and poles, dead time, a negative static gain) and gives the extra lag at ω<sub>gc</sub> (Figure 5.11, section 11.8).
 - **Break frequencies**: each break frequency with its poles and zeros, the slope, the gap to the true gain and the change of phase.
 - **Note**: the frequency range of the margins and how the straight-line approximation is made (for checking a Bode plot drawn by hand).
 
+![Asymptotes and their factors](img/bode-asym.en.webp)
+
+**Figure 5.8** The asymptotes (red dashed) and their factors for *L*(*s*) = 10/((*s*+1)(0.1*s*+1)) (entered transfer function, P control *K*<sub>P</sub> = 1). The gain is 20 dB at low frequencies and its slope changes by −20 dB/dec at the breaks 1 rad/s and 10 rad/s. The table below is the tab "Break frequencies". Section 11.9 works this out by hand.
+
+![Sine input](img/bode-sine.en.webp)
+
+**Figure 5.9** A sine at ω = 1 rad/s into PI control (*K*<sub>P</sub> = 0.5, *K*<sub>I</sub> = 0.5) of a second-order lag (ζ = 0.3). The simulated amplitude ratio 1.389 (2.85 dB) and phase shift −56.3° agree with \|*G*<sub>yr</sub>(*j*1)\| = 2.84 dB and ∠*G*<sub>yr</sub>(*j*1) = −56.3° of the Bode plot.
+
+![Frequency and time response](img/bode-freqtime.en.webp)
+
+**Figure 5.10** P control (*K*<sub>P</sub> = 1) of the integrator + first-order lag 1/(*s*(*s*+1)). The phase margin of 51.8° corresponds to a second-order system with ζ = 0.5; the predicted overshoot of 16.3 % and settling time of 8.0 s nearly match the simulated 16.4 % and 8.09 s.
+
 ![The Bode plot with the tab "Gain and phase"](img/bode-gainphase.en.webp)
 
-**Figure 5.1** PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5) of the non-minimum-phase plant *K*(1 − τ*s*)/((*T*<sub>1</sub>*s*+1)(*T*<sub>2</sub>*s*+1)), with the open loop *L* chosen in the tab "Gain and phase". The phase (blue) lags that of the minimum-phase system with the same gain (orange) by the lag of the right half-plane zero.
+**Figure 5.11** PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.5) of the non-minimum-phase plant *K*(1 − τ*s*)/((*T*<sub>1</sub>*s*+1)(*T*<sub>2</sub>*s*+1)), with the open loop *L* chosen in the tab "Gain and phase". The phase (blue) lags that of the minimum-phase system with the same gain (orange) by the lag of the right half-plane zero.
 
 The frequency range is set automatically from the poles, zeros, dead time and simulation time. Type values in **Frequency range** under the plot to set it by hand; **auto** returns to the automatic range, as does a change of the poles, zeros, dead time or simulation time. The stability margins always use the automatic range.
+
+> **Key point**: the frequency axis of a Bode plot is logarithmic, so one division (a decade) is a factor of 10. A gain slope of −20 dB/dec means "ten times the frequency, a tenth of the gain".
 
 ### 5.8 Nyquist plot
 
 *L*(*j*ω) around the point −1 (solid for ω > 0, dashed for ω < 0). A circle of radius 1/Ms can be shown.
 
-- **Nyquist stability criterion**: the number *P* of open-loop poles in the right half-plane, the number *N* of clockwise encirclements of −1 (the sum of the crossings of the real axis left of −1, counted one by one), and the number *Z* = *N* + *P* of closed-loop poles in the right half-plane (Figure 5.2). The display item "Crossings of the real axis left of −1" marks the crossings (▲ +1, ▼ −1).
-- **Contour mapping**: follow the Nyquist contour in the *s*-plane with the slider or **▶ Play**. The point on the contour, its image *L*(*s*) on the plot and the arrow from −1 move together; the turns of the arrow, clockwise, add up to *N*.
+- **Nyquist stability criterion**: the number *P* of open-loop poles in the right half-plane, the number *N* of clockwise encirclements of −1 (the sum of the crossings of the real axis left of −1, counted one by one), and the number *Z* = *N* + *P* of closed-loop poles in the right half-plane (Figure 5.12). The display item "Crossings of the real axis left of −1" marks the crossings (▲ +1, ▼ −1).
+- **Contour mapping**: follow the Nyquist contour in the *s*-plane with the slider or **▶ Play** (Figure 5.13). The point on the contour, its image *L*(*s*) on the plot and the arrow from −1 move together; the turns of the arrow, clockwise, add up to *N*.
 
 ![The Nyquist plot and the criterion](img/nyq-crit.en.webp)
 
-**Figure 5.2** PI control (*K*<sub>P</sub> = 3, *K*<sub>I</sub> = 1) of the unstable plant *K*/(*Ts* − 1): *P* = 1 and *N* = −1 (once counterclockwise), so *Z* = 0 and the closed loop is stable.
+**Figure 5.12** PI control (*K*<sub>P</sub> = 3, *K*<sub>I</sub> = 1) of the unstable plant *K*/(*Ts* − 1): *P* = 1 and *N* = −1 (once counterclockwise), so *Z* = 0 and the closed loop is stable.
+
+![Contour mapping](img/nyq-map.en.webp)
+
+**Figure 5.13** The tab "Contour mapping" for the system of Figure 5.12. A point follows the Nyquist contour in the *s*-plane at the bottom left (avoiding the pole at the origin with a small semicircle), and its image *L*(*s*) with the arrow from −1 moves on the plot above.
 
 ### 5.9 Nichols chart
 
-The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where the closed-loop \|*T*(*j*ω)\| is constant (labelled in dB) and the critical point (−180°, 0 dB). The largest M the curve touches is the resonant peak *M*<sub>t</sub>; the stability margins are read where the curve crosses −180° and 0 dB.
+The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where the closed-loop \|*T*(*j*ω)\| is constant (labelled in dB) and the critical point (−180°, 0 dB) (Figure 5.14). The largest M the curve touches is the resonant peak *M*<sub>t</sub>; the stability margins are read where the curve crosses −180° and 0 dB.
+
+![The Nichols chart](img/nichols.en.webp)
+
+**Figure 5.14** The Nichols chart of *L*(*j*ω) of exercise 1. The red × is the critical point (−180°, 0 dB). Where the curve crosses −180° its gain is below 0 dB (it passes under the critical point), so there is a gain margin.
 
 ### 5.10 Pole-zero map and root locus
 
 The closed-loop poles (●), the poles and zeros of the plant and controller, the root locus, a grid of ζ and ω<sub>n</sub>, the stability, the stable range of *k* and a list of the poles.
 
 - The **root locus** is the path of the closed-loop poles as the loop gain is multiplied by *k* (0 to ∞). Hovering over it shows *k*, the pole, ζ and ω<sub>n</sub> there; clicking applies that *k* to the gain of the controller. A dead time is handled by the third-order Padé approximation; saturation is not included.
-- **Construction rules of the root locus** draws the locus on the real axis, the asymptotes and their center, breakaway and break-in points, imaginary-axis crossings and departure and arrival angles, and the tab **Locus rules** lists how they are found and their values (Figure 5.3). Use it to check a root locus drawn by hand.
-- **Parameter** (beside the root locus) draws instead the locus as one parameter of the plant or controller (*K*<sub>I</sub>, *T*, ζ, …) goes from 1/1000 to 1000 times its value (parameter root locus). Hovering shows the value and clicking applies it; the range of the parameter for a stable closed loop is shown under the plot.
+- **Construction rules of the root locus** draws the locus on the real axis, the asymptotes and their center, breakaway and break-in points, imaginary-axis crossings and departure and arrival angles, and the tab **Locus rules** lists how they are found and their values (Figure 5.15). Use it to check a root locus drawn by hand.
+- **Parameter** (beside the root locus) draws instead the locus as one parameter of the plant or controller (*K*<sub>I</sub>, *T*, ζ, …) goes from 1/1000 to 1000 times its value (parameter root locus) (Figure 5.16). Hovering shows the value and clicking applies it; the range of the parameter for a stable closed loop is shown under the plot.
 - The poles and zeros of the plant can be dragged (section 4.6).
 
 ![The construction rules of the root locus](img/pz-rules.en.webp)
 
-**Figure 5.3** Root locus of P control of the third-order lag with its construction rules: asymptotes (60°, 180°, −60°, center −1), imaginary-axis crossings (*s* = ±*j*1.732, *k* = 4) and departure angles.
+**Figure 5.15** Root locus of P control of the third-order lag with its construction rules: asymptotes (60°, 180°, −60°, center −1), imaginary-axis crossings (*s* = ±*j*1.732, *k* = 4) and departure angles.
+
+![The parameter root locus](img/pz-param.en.webp)
+
+**Figure 5.16** The parameter root locus over *K*<sub>I</sub> for PI control (*K*<sub>P</sub> = 1) of the third-order lag. The tab "Gain ranges" gives the stable range 0 < *K*<sub>I</sub> < 1.558.
+
+> **Key point**: the closer the closed-loop poles come to the imaginary axis on the root locus, the more oscillatory the response and the slower it settles. The ζ grid (rays from the origin) are lines of equal damping ratio: poles to the upper left of a ray have a larger ζ, hence a smaller overshoot.
 
 ## 6. Working with the plots
 
@@ -408,6 +484,13 @@ The step-response, CHR and IMC rules use a first-order lag + dead time model $Ke
 
 **Table 7.1** Tuning rules (the IMC filter time constant λ, unless given, is max(1.7*L*, 0.25*T*) for PI and max(0.8*L*, 0.25*T*) for PID)
 
+![The auto-tuning card](img/tune-card.en.webp)
+
+**Figure 7.1** The card with the PID of CHR (set-point, 0% overshoot) for the plant of exercise 1 (third-order lag): the model *K* = 1, *T* = 3.695, *L* = 0.8055 from the step response, and the gains *K*<sub>P</sub> = 2.752, *K*<sub>I</sub> = 0.7449, *K*<sub>D</sub> = 1.108 by the formulas of Table 7.1.
+
+> **Key point**: tuning rules are rules of thumb for a model that approximates the plant by a first-order lag + dead time. When the approximation is rough, the response may not be what the rule aims at (this is why the three rules of section 10.1 give such different results). Use the result of a rule as a starting point and adjust it against the specifications.
+
+
 ### 7.3 Lead and lag compensator design
 
 In **Analysis & design › Lead and lag compensator design**, choose a lead or lag compensator and enter the target phase margin PM\*, the gain *K*<sub>c</sub> (set by the steady-state error) and an allowance θ. From the frequency response of *K*<sub>c</sub>*P*(*s*), the card shows each step of the classical procedure:
@@ -417,6 +500,19 @@ In **Analysis & design › Lead and lag compensator design**, choose a lead or l
 - **Lead-lag**: the new crossover ω<sub>c</sub> (the phase crossover of *K*<sub>c</sub>*P*, or a value entered), the phase φ<sub>m</sub> to add there, α, $T_1=1/(\omega_c\sqrt{\alpha})$, β = \|*K*<sub>c</sub>*P*(*j*ω<sub>c</sub>)\|/√α and *T*<sub>2</sub> = 10/ω<sub>c</sub>.
 
 The resulting phase margin is shown at the end, and **Apply to the controller** sets the compensator. If the margin falls short of the target (for a lead compensator, when the crossover moves to where the phase falls quickly), increase θ.
+
+The phase a lead compensator $K_c(T_1s+1)/(\alpha T_1s+1)$ adds is largest at ω<sub>m</sub> = 1/(*T*<sub>1</sub>√α), where it is
+
+$$
+\varphi_m=\arcsin\frac{1-\alpha}{1+\alpha}
+$$
+
+The gain there is 1/√α times (−10 log<sub>10</sub>α dB), so choosing as the new crossover the frequency where the uncompensated gain is √α adds the phase most efficiently (Figure 7.2).
+
+![The card of lead compensator design](img/comp-card.en.webp)
+
+**Figure 7.2** The card designing a lead compensator for the integrator + first-order lag 1/(*s*(*s*+1)) with PM\* = 50°, *K*<sub>c</sub> = 10 and θ = 5°. It adds 37.04° to the uncompensated phase margin of 17.96° (crossover 3.084 rad/s), giving a phase margin of 49.77° at the crossover 4.425 rad/s.
+
 
 **Lead compensator (root locus)** takes the damping ratio ζ and natural frequency ω<sub>n</sub> of the dominant poles $s_d=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}$ to place. The card follows the root-locus method: the phase φ the compensator must add at *s*<sub>d</sub> from the angle condition, the zero and pole by the bisector method, and the gain from the magnitude condition. It then shows the compensated closed-loop poles and warns when *s*<sub>d</sub> is not dominant.
 
@@ -430,9 +526,19 @@ In **Analysis & design › Feedforward and cascade control**, choose **Reference
 
 The other plots keep the single loop.
 
+![The card of feedforward control](img/ff-card.en.webp)
+
+**Figure 7.3** Disturbance feedforward (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) added to PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) of the third-order lag. The largest deviation caused by the disturbance *d* = 0.5 at *t* = 10 s falls from 0.2547 to 0, and the IAE from 3.65 to 2.60. The disturbance is measured and cancelled at the plant input, so it acts before the feedback notices any error.
+
+
 ### 7.5 Parameter sweep
 
 In **Analysis & design › Parameter sweep**, choose one parameter of the plant or controller and enter up to 8 values separated by commas. The results for all values are overlaid in different colors on every plot, and a table gives the overshoot, settling time, stability margins, stability and the specification checks. Clicking a row uses that value. It shows the trend as a parameter changes at a glance (section 10.2).
+
+![Parameter sweep](img/sweep.en.webp)
+
+**Figure 7.4** The time response of the controller of exercise 1 with *K*<sub>P</sub> swept over 0.5, 1, 2 and 4. The larger *K*<sub>P</sub>, the faster the response, but the larger the overshoot and the peak of the control input.
+
 
 ### 7.6 Comparing responses
 
@@ -449,6 +555,13 @@ The menu **Exercises** opens three cards for students to work on their own. Each
   - $K/((T_1s+1)(T_2s+1))$: *K*, *T*<sub>1</sub>, *T*<sub>2</sub> from the low-frequency gain and the break frequencies (*T*<sub>1</sub> and *T*<sub>2</sub> in either order)
   - $Ke^{-Ls}/(Ts+1)$: *L* from the extra phase lag ω*L*
   - $K\omega_n^2/(s^2+2\zeta\omega_n s+\omega_n^2)$: ω<sub>n</sub> where the phase is −90°, ζ from the resonant peak
+
+![Estimation exercise (step response)](img/ex-step.en.webp)
+
+**Figure 8.1** The card of the estimation exercise "Step response". Read *K*, *T* and *L* off the plot and enter them.
+
+> **How to estimate** (step response): *K* is the final value (the response to a unit step settles at *K*), *L* the time when the response starts to move, and *T* the time when it reaches 63.2 % of the final value minus *L*. On a Bode plot, read *K* from the low-frequency gain 20 log<sub>10</sub>*K*, and *T* from the frequency 1/*T* where the gain is 3 dB down (and the phase −45°).
+
 
 ### 8.2 Self-check exercises
 
@@ -470,11 +583,11 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 - **Check** marks each answer ✓ or ✗; **Show the answer** gives all values.
 - **Show the steps** shows the solution step by step with the numbers of the problem (the button becomes **Next step**).
 - **Use this plant** makes the loop the plant, so the answer can be checked on the simulator's Bode plot, Routh table and pole-zero map.
-- **Block diagram reduction** (Figure 8.1) shows a block diagram with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), …. Enter the numerator and denominator as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; common factors and constants need not cancel. The steps reduce the diagram with the rules *G*<sub>1</sub>*G*<sub>2</sub>, *G*<sub>1</sub> + *G*<sub>2</sub>, *G*/(1 + *GH*) and by moving summing points.
+- **Block diagram reduction** (Figure 8.2) shows a block diagram with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), …. Enter the numerator and denominator as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; common factors and constants need not cancel. The steps reduce the diagram with the rules *G*<sub>1</sub>*G*<sub>2</sub>, *G*<sub>1</sub> + *G*<sub>2</sub>, *G*/(1 + *GH*) and by moving summing points.
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
-**Figure 8.1** The self-check exercise "Block diagram reduction" (exercise number 3).
+**Figure 8.2** The self-check exercise "Block diagram reduction" (exercise number 3).
 
 ### 8.3 Design tasks
 
@@ -484,6 +597,11 @@ The card **Design tasks** makes a plant and specifications from the **Exercise n
 2. Design with any kind of controller; the aids of chapter 7 (auto-tuning, compensator design, sweep) can be used.
 3. **Grade** checks the closed loop against each specification.
 4. Every task is made so that a reference design (a PID or PI controller by the IMC rule) meets it; **Show an example design** sets that controller.
+
+![The design task card](img/task-card.en.webp)
+
+**Figure 8.3** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01.
+
 
 ## 9. Saving and sharing
 
@@ -499,6 +617,11 @@ The card **File › Save and load** saves all settings as a **scenario** with a 
 | Copy link | a link that opens the page with the scenario (when the page is served directly) |
 
 **Table 9.1** The buttons of saving and loading
+
+![The card of saving and loading](img/scen-card.en.webp)
+
+**Figure 9.1** The card "Save and load". Enter a name and a task or note at the top to save; load a practice scenario from **Examples** below.
+
 
 The list **Examples** has scenarios for practice (chapter 10). Loading one shows its task above the plots.
 
@@ -612,13 +735,29 @@ Plant **Physical models › Non-minimum phase (inverse response)** $P(s)=K(1-\ta
 
 ## 11. Control engineering essentials and the simulator
 
-This chapter sums up the classical control behind the plots and metrics of the simulator, and where each can be checked in it.
+This chapter sums up, with figures and formulas, the classical control behind the plots and metrics of the simulator. Each section ends with where it can be checked in the simulator, and section 11.9 has examples solved by hand and then checked in it.
 
 ### 11.1 Transfer functions, poles and stability
 
-The closed loop is stable when all roots of the characteristic equation $1+L(s)=0$ (the closed-loop poles) are in the left half-plane. A pole $p=\sigma+j\omega$ adds terms $e^{\sigma t}(\cos\omega t,\ \sin\omega t)$ to the response: the more negative σ, the faster it decays; the larger ω, the faster it oscillates.
+The closed loop is stable when all roots of the characteristic equation $1+L(s)=0$ (the closed-loop poles) are in the left half-plane. A pole $p=\sigma+j\omega$ adds terms $e^{\sigma t}(\cos\omega t,\ \sin\omega t)$ to the response: the more negative σ, the faster it decays; the larger ω, the faster it oscillates (Figure 11.1).
 
-- **In the simulator**: the pole-zero map (section 5.10), the table of poles and zeros (5.4), the tab **Modes** of the time response (a term for each pole), and the Routh–Hurwitz test (5.5).
+![Where the poles are and the responses](fig/poles.en.svg)
+
+**Figure 11.1** Places of poles (left) and the shape of the impulse response of each (right). Poles in the left half-plane decay, poles on the imaginary axis oscillate forever, and poles in the right half-plane grow.
+
+| Place of the pole | Term of the response | Behavior |
+|---|---|---|
+| on the negative real axis, *s* = −*a* | $e^{-at}$ | decays without oscillating; time constant 1/*a* |
+| complex in the left half-plane, $-\sigma\pm j\omega$ | $e^{-\sigma t}\sin\omega t$ | decaying oscillation |
+| on the imaginary axis, $\pm j\omega$ | $\sin\omega t$ | sustained oscillation (stability limit) |
+| at the origin, *s* = 0 | 1 (a step) | a constant remains (integration) |
+| in the right half-plane | $e^{at}$ and so on (*a* > 0) | grows (unstable) |
+
+**Table 11.1** Places of poles and responses
+
+The unit step response of a first-order system $K/(Ts+1)$ is $y(t)=K(1-e^{-t/T})$: it reaches 63.2 % of its final value at *t* = *T* and 98.2 % at *t* = 4*T*. The time constant *T* is the inverse of the size of the pole −1/*T*.
+
+- **In the simulator**: the pole-zero map (section 5.10), the table of poles and zeros (5.4), the tab **Modes** of the time response (a term for each pole), the Routh–Hurwitz test (5.5), and the self-check exercise **Poles and step responses**. Drag a pole of the plant on the pole-zero map to see the response change at once (section 4.6).
 
 ### 11.2 Transient metrics and second-order systems
 
@@ -628,19 +767,39 @@ $$
 M_p=100\,e^{-\pi\zeta/\sqrt{1-\zeta^2}}\ [\%],\qquad t_p=\frac{\pi}{\omega_n\sqrt{1-\zeta^2}},\qquad t_s\approx\frac{4}{\zeta\omega_n}\ (\pm2\,\%)
 $$
 
-(*M*<sub>p</sub>: overshoot, *t*<sub>p</sub>: peak time, *t*<sub>s</sub>: settling time). A higher-order system is approximated by these formulas when one complex pair nearest the imaginary axis (the dominant poles) dominates.
+(*M*<sub>p</sub>: overshoot, *t*<sub>p</sub>: peak time, *t*<sub>s</sub>: settling time). The poles are $-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}$: ζ sets their direction (with θ the angle between the negative real axis and the line from the origin to the pole, ζ = cos θ) and ω<sub>n</sub> their distance from the origin. The smaller ζ, the more oscillatory the response (Figure 11.2).
 
-- **In the simulator**: the tab **Second-order approximation** of the time response (with whether the approximation holds), and the self-check exercise **Transient response of a second-order system**.
+![Damping ratio and step response](fig/zeta.en.svg)
+
+**Figure 11.2** Step responses of second-order systems (ω<sub>n</sub> = 1). The smaller ζ, the larger the overshoot and the longer the oscillation; for ζ ≥ 1 there is no overshoot.
+
+In the frequency response, a resonance occurs for ζ < 1/√2, with the resonant peak $M_r=1/(2\zeta\sqrt{1-\zeta^2})$ at $\omega_r=\omega_n\sqrt{1-2\zeta^2}$. For the second-order loop $\omega_n^2/(s(s+2\zeta\omega_n))$, ζ relates to the overshoot, phase margin and resonant peak as in Table 11.2. As a rule of thumb, the phase margin in degrees is about 100ζ.
+
+| ζ | Overshoot *M*<sub>p</sub> | Phase margin PM | Resonant peak *M*<sub>r</sub> |
+|---|---|---|---|
+| 0.2 | 52.7 % | 22.6° | 8.14 dB |
+| 0.3 | 37.2 % | 33.3° | 4.85 dB |
+| 0.4 | 25.4 % | 43.1° | 2.70 dB |
+| 0.5 | 16.3 % | 51.8° | 1.25 dB |
+| 0.6 | 9.5 % | 59.2° | 0.35 dB |
+| 0.7 | 4.6 % | 65.2° | — |
+| 1.0 | 0 % | 76.3° | — |
+
+**Table 11.2** Damping ratio of the second-order loop with the overshoot, phase margin and resonant peak (no resonant peak for ζ ≥ 1/√2)
+
+A higher-order system is approximated by these formulas when one complex pair nearest the imaginary axis (the dominant poles) dominates.
+
+- **In the simulator**: the tab **Second-order approximation** of the time response (with whether the approximation holds), the tab **Frequency and time response** of the Bode plot (Figure 5.10), and the self-check exercise **Transient response of a second-order system**. Moving ζ of the plant **Second-order system** reproduces Figure 11.2.
 
 ### 11.3 Steady-state error
 
-When the open loop *L*(*s*) has *q* poles at the origin, the system is of type *q*. With the error constants
+When the open loop *L*(*s*) has *q* poles at the origin, the system is of type *q*. Applying the final value theorem $e(\infty)=\lim_{s\to0}sE(s)$ to the error $E(s)=R(s)/(1+L(s))$, the error constants
 
 $$
 K_p=\lim_{s\to0}L(s),\qquad K_v=\lim_{s\to0}sL(s),\qquad K_a=\lim_{s\to0}s^2L(s)
 $$
 
-the steady-state errors for unit inputs are those of Table 11.1 (when the closed loop is stable).
+give the steady-state errors for unit inputs in Table 11.3 (when the closed loop is stable).
 
 | Type | Step | Ramp | Parabola |
 |---|---|---|---|
@@ -648,15 +807,36 @@ the steady-state errors for unit inputs are those of Table 11.1 (when the closed
 | 1 | 0 | 1/*K*<sub>v</sub> | ∞ |
 | 2 | 0 | 0 | 1/*K*<sub>a</sub> |
 
-**Table 11.1** System type and steady-state error
+**Table 11.3** System type and steady-state error
 
-- **In the simulator**: the panel **Steady-state error** (section 5.6) and the self-check exercise **Steady-state error**. Setting *K*<sub>I</sub> to 0 shows how the integrator of PI control raises the type by one.
+![Steady-state error to a ramp](fig/ramp.en.svg)
+
+**Figure 11.3** Ramp response of the type-1 loop *L*(*s*) = 2/(*s*(*s*+1)). The output follows with the same slope as the reference, but a constant lag 1/*K*<sub>v</sub> = 0.5 remains.
+
+- **In the simulator**: the panel **Steady-state error** (section 5.6, Figure 5.7) and the self-check exercise **Steady-state error**. Setting *K*<sub>I</sub> to 0 shows how the integrator of PI control raises the type by one. A **Ramp (constant velocity)** reference reproduces Figure 11.3.
 
 ### 11.4 Frequency response and the Bode plot
 
-A sine $\sin\omega t$ into a stable system gives the steady-state output $\lvert G(j\omega)\rvert\sin(\omega t+\angle G(j\omega))$. The Bode plot draws the gain $20\log_{10}\lvert G(j\omega)\rvert$ [dB] and the phase ∠*G*(*j*ω) against a logarithmic frequency. A first-order pole changes the slope of the gain by −20 dB/dec beyond its break frequency and the phase by −90°; a first-order zero does the opposite.
+A sine $\sin\omega t$ into a stable system gives the steady-state output $\lvert G(j\omega)\rvert\sin(\omega t+\angle G(j\omega))$. The Bode plot draws the gain $20\log_{10}\lvert G(j\omega)\rvert$ [dB] and the phase ∠*G*(*j*ω) against a logarithmic frequency.
 
-- **In the simulator**: **L asymptotes**, **Factors of the asymptotes** and the tab **Break frequencies** of the Bode plot (section 5.7). The tab **Sine input** shows that the amplitude ratio and phase shift of the steady state equal *G*(*j*ω).
+For a product of transfer functions, the gains [dB] and the phases add, so the plot is drawn by adding the straight lines of the factors. A first-order pole $1/(Ts+1)$ changes the slope of the gain by −20 dB/dec beyond its break frequency 1/*T*, and the phase from 0° to −90° between 0.1/*T* and 10/*T* (Figure 11.4). A first-order zero does the opposite; an integrator 1/*s* gives −20 dB/dec and −90°; a dead time $e^{-Ls}$ gives 0 dB and the phase −ω*L*.
+
+![Bode plot of a first-order lag with its asymptotes](fig/first-order.en.svg)
+
+**Figure 11.4** Bode plot of the first-order lag 1/(*Ts*+1) with its asymptotes. At the break ω = 1/*T* the true gain is −3 dB (the largest gap to the asymptote) and the phase −45°.
+
+| Factor | Asymptote of the gain | Phase |
+|---|---|---|
+| *K* | 20 log<sub>10</sub>\|*K*\| dB (flat) | 0° (−180° for *K* < 0) |
+| 1/*s* | −20 dB/dec, 0 dB at ω = 1 | −90° |
+| 1/(*Ts*+1) | 0 dB below 1/*T*, then −20 dB/dec | 0° → −90° |
+| *Ts*+1 | 0 dB below 1/*T*, then +20 dB/dec | 0° → +90° |
+| second-order lag (ω<sub>n</sub>, ζ) | 0 dB below ω<sub>n</sub>, then −40 dB/dec | 0° → −180° |
+| $e^{-Ls}$ | 0 dB | −ω*L* (lags without bound) |
+
+**Table 11.4** Bode plots of the factors
+
+- **In the simulator**: **L asymptotes**, **Factors of the asymptotes** and the tab **Break frequencies** of the Bode plot (section 5.7, Figure 5.8). The tab **Sine input** shows that the amplitude ratio and phase shift of the steady state equal *G*(*j*ω) (Figure 5.9).
 
 ### 11.5 Stability margins and sensitivity
 
@@ -666,9 +846,19 @@ $$
 \mathrm{GM}=-20\log_{10}\lvert L(j\omega_{pc})\rvert\ [\mathrm{dB}],\qquad \mathrm{PM}=180^\circ+\angle L(j\omega_{gc})
 $$
 
-The peak sensitivity $M_s=\max_\omega\lvert S(j\omega)\rvert$ is the inverse of the shortest distance 1/*M*<sub>s</sub> from the Nyquist plot to −1, and $\mathrm{GM}\ge M_s/(M_s-1)$, $\mathrm{PM}\ge2\arcsin(1/(2M_s))$. *M*<sub>s</sub> = 2 gives GM ≥ 6 dB and PM ≥ 29°.
+The gain margin says how many times the gain may grow before the loop becomes unstable, the phase margin how many degrees the phase may lag (Figures 11.5 and 11.6).
 
-- **In the simulator**: the tab **Stability margins** of the Bode plot, the 1/Ms circle of the Nyquist plot, and the design specifications (section 7.1). The tab **Frequency and time response** shows how the phase margin relates to the overshoot.
+![Stability margins on the Bode plot](fig/bode-margins.en.svg)
+
+**Figure 11.5** Gain and phase margins on the Bode plot (*L*(*s*) = 1/(*s*(*s*+1)(0.5*s*+1))). At ω<sub>pc</sub> = √2, where the phase is −180°, the gain is −9.5 dB, so GM = 9.5 dB (three times the gain reaches the stability limit); at ω<sub>gc</sub> = 0.75, where the gain is 0 dB, the phase is −147.4°, so PM = 32.6°.
+
+![Stability margins on the Nyquist plot](fig/nyquist-margins.en.svg)
+
+**Figure 11.6** The Nyquist plot of the same *L* as Figure 11.5. The crossing of the negative real axis at −1/3 gives GM = 3 (9.5 dB), and the angle where the curve meets the unit circle gives PM = 32.6°. The purple circle about −1 has the radius 1/*M*<sub>s</sub>; the curve touches it.
+
+The peak sensitivity $M_s=\max_\omega\lvert S(j\omega)\rvert$ is the inverse of the shortest distance 1/*M*<sub>s</sub> from the Nyquist plot to −1, and $\mathrm{GM}\ge M_s/(M_s-1)$, $\mathrm{PM}\ge2\arcsin(1/(2M_s))$. *M*<sub>s</sub> = 2 gives GM ≥ 6 dB and PM ≥ 29°. The sensitivity and complementary sensitivity satisfy $S+T=1$; the basis of design is a small \|*S*\| at low frequencies (rejecting disturbances, following the reference) and a small \|*T*\| at high frequencies (reducing the effect of noise).
+
+- **In the simulator**: the tab **Stability margins** of the Bode plot, the 1/Ms circle of the Nyquist plot, and the design specifications (section 7.1). The tab **Frequency and time response** shows how the phase margin relates to the overshoot (Figure 5.10).
 
 ### 11.6 The Nyquist stability criterion
 
@@ -678,9 +868,11 @@ $$
 Z=N+P
 $$
 
-The closed loop is stable when *Z* = 0, that is, when *L*(*j*ω) encircles −1 counterclockwise as many times as there are unstable open-loop poles.
+The closed loop is stable when *Z* = 0, that is, when *L*(*j*ω) encircles −1 counterclockwise as many times as there are unstable open-loop poles. When the open loop is stable (*P* = 0), the condition is that *L*(*j*ω) does not encircle −1 (the simplified Nyquist criterion).
 
-- **In the simulator**: the tabs **Nyquist stability criterion** and **Contour mapping** of the Nyquist plot (section 5.8), and the self-check exercise **Nyquist stability criterion**.
+Example: *L*(*s*) = *K*/(*s* − 1) (*P* = 1). *L*(*j*ω) draws a circle from −*K* at ω = 0 to 0 as ω → ±∞. For *K* > 1 it encircles −1 once counterclockwise (*N* = −1), so *Z* = 0 and the loop is stable; for *K* < 1 it does not (*N* = 0), so *Z* = 1 and the loop is unstable. This agrees with section 10.4 (stable for *K*<sub>P</sub> > 1).
+
+- **In the simulator**: the tabs **Nyquist stability criterion** and **Contour mapping** of the Nyquist plot (section 5.8, Figures 5.12 and 5.13), and the self-check exercise **Nyquist stability criterion**.
 
 ### 11.7 The root locus
 
@@ -688,7 +880,10 @@ The path of the roots of $1+kL(s)=0$ as *k* goes from 0 to ∞ has these propert
 
 - the angle condition $\angle L(s)=(2q+1)\cdot180^\circ$ and the magnitude condition $k=1/\lvert L(s)\rvert$;
 - *n* branches start at the open-loop poles, *m* end at the zeros, and *n* − *m* go to infinity along asymptotes at the angles $(2q+1)\cdot180^\circ/(n-m)$ from the center $(\sum p_i-\sum z_i)/(n-m)$;
-- on the real axis, the locus is where the number of real poles and zeros to the right is odd; breakaway and break-in points are the roots of $dk/ds=0$ that lie on the locus.
+- on the real axis, the locus is where the number of real poles and zeros to the right is odd; breakaway and break-in points are the roots of $dk/ds=0$ that lie on the locus;
+- the imaginary-axis crossings are at the *k* where a row of the Routh table becomes zero, at the roots of the auxiliary equation then (example 1 of section 11.9).
+
+Example: *L*(*s*) = 1/(*s*+1)<sup>3</sup> (*n* = 3, *m* = 0). The asymptotes are at 60°, 180° and −60° from the center (−3)/3 = −1, and the locus crosses the imaginary axis at *k* = 8, *s* = ±*j*√3 (Figure 5.15 shows *k* = 4 because *K*<sub>P</sub> = 2).
 
 - **In the simulator**: **Construction rules of the root locus** and the tab **Locus rules** of the pole-zero map (section 5.10), the self-check exercise **Construction rules of the root locus**, and **Lead compensator (root locus)** (section 7.3).
 
@@ -700,11 +895,79 @@ $$
 \angle G(j\omega_0)=\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{d\ln\lvert G\rvert}{du}\,\ln\coth\frac{\lvert u\rvert}{2}\,du,\qquad u=\ln\frac{\omega}{\omega_0}
 $$
 
-Where the gain falls with a slope of *n*·20 dB/dec over a wide band, the phase is about *n*·90°. So a loop whose gain falls at −20 dB/dec near ω<sub>gc</sub> has a large phase margin, and one falling at −40 dB/dec has little.
+Where the gain falls with a slope of *n*·20 dB/dec over a wide band, the phase is about *n*·90° (Figure 11.7). So a loop whose gain falls at −20 dB/dec near ω<sub>gc</sub> has a large phase margin, and one falling at −40 dB/dec has little.
+
+![The slope of the gain and the phase](fig/gain-phase.en.svg)
+
+**Figure 11.7** Gain and phase of the minimum-phase system (*s*+1)/(*s*(10*s*+1)(0.1*s*+1)). As the slope of the gain goes −20 → −40 → −20 → −40 dB/dec, the phase moves between −90° and −180°. The dashed line is 90° × slope/(20 dB/dec); the wider a band of constant slope, the closer it comes to the phase.
 
 A right half-plane zero at *s* = *a* adds a lag of 2·arctan(ω/*a*) (up to 180°) without changing the gain, and a dead time *L* a lag of ω*L*. Both reduce the phase margin the faster the loop is made (the higher ω<sub>gc</sub>), which limits the speed that can be reached (section 10.5).
 
-- **In the simulator**: the tab **Gain and phase** of the Bode plot (section 5.7) and the physical model **Non-minimum phase (inverse response)**.
+- **In the simulator**: the tab **Gain and phase** of the Bode plot (section 5.7, Figure 5.11) and the physical model **Non-minimum phase (inverse response)**.
+
+### 11.9 Examples solved by hand and checked in the simulator
+
+Textbook problems solved by hand, with the steps of the calculation and how to check the answer in the simulator.
+
+#### Example 1: the Routh–Hurwitz test
+
+*P*(*s*) = 1/(*s*+1)<sup>3</sup>, *C*(*s*) = *K* (P control). The characteristic equation is $(s+1)^3+K=s^3+3s^2+3s+(1+K)=0$, with the Routh table of Table 11.5.
+
+| Row | First column | Second column |
+|---|---|---|
+| *s*<sup>3</sup> | 1 | 3 |
+| *s*<sup>2</sup> | 3 | 1 + *K* |
+| *s*<sup>1</sup> | (3·3 − 1·(1+*K*))/3 = (8 − *K*)/3 | 0 |
+| *s*<sup>0</sup> | 1 + *K* | |
+
+**Table 11.5** The Routh table of example 1
+
+The first column is all positive for −1 < *K* < 8, the stable range. At *K* = 8 the row *s*<sup>1</sup> becomes zero, and the auxiliary equation $3s^2+9=0$ gives the poles on the imaginary axis, $s=\pm j\sqrt3$.
+
+Check: choose the plant **Third-order lag (equal time constants)** (*K* = 1, *T* = 1) and **P control**, and show the panel **Routh–Hurwitz test**. With *K*<sub>P</sub> = 2 the first column is 1, 3, 2, 3 (Figure 5.6), and the range of the gain factor 0 < *k* < 4, that is *K*<sub>P</sub> < 8, is shown. With *K*<sub>P</sub> = 8 the time response oscillates forever with the period 2π/√3 ≈ 3.63 s.
+
+#### Example 2: steady-state error
+
+*L*(*s*) = 2/(*s*(*s*+1)) has one pole at the origin, so it is of type 1, with $K_v=\lim_{s\to0}s\cdot2/(s(s+1))=2$. The roots of the closed-loop characteristic equation *s*<sup>2</sup> + *s* + 2 = 0 are in the left half-plane, so the loop is stable: the steady-state error is 0 for a unit step and 1/*K*<sub>v</sub> = 0.5 for a unit ramp.
+
+Check: choose the plant **Integrator + first-order lag** (*K* = 1, *T* = 1) and **P control** (*K*<sub>P</sub> = 2), and show the panel **Steady-state error** (Figure 5.7). With a **Ramp (constant velocity)** reference, the error in the time response also approaches 0.5 (Figure 11.3).
+
+#### Example 3: phase margin and the second-order response
+
+*L*(*s*) = 1/(*s*(*s*+1)). The gain crossover satisfies \|*L*(*j*ω)\| = 1, that is $\omega^2(\omega^2+1)=1$, so $\omega^2=(\sqrt5-1)/2$ and ω<sub>gc</sub> = 0.786 rad/s. The phase is $\angle L=-90^\circ-\arctan\omega$, so
+
+$$
+\mathrm{PM}=180^\circ-90^\circ-\arctan0.786=51.8^\circ
+$$
+
+The closed loop $1/(s^2+s+1)$ has ω<sub>n</sub> = 1 and ζ = 0.5, so *M*<sub>p</sub> = 16.3 %, *t*<sub>p</sub> = π/√0.75 = 3.63 s and *t*<sub>s</sub> ≈ 4/(0.5·1) = 8 s (the row ζ = 0.5 of Table 11.2).
+
+Check: choose the plant **Integrator + first-order lag** (*K* = 1, *T* = 1) and **P control** (*K*<sub>P</sub> = 1); the tab **Stability margins** of the Bode plot shows the phase margin of 51.8° at ω<sub>gc</sub> = 0.786 rad/s, and the tab **Frequency and time response** the overshoot and settling time (Figure 5.10).
+
+#### Example 4: asymptotes of the Bode plot and the phase margin
+
+*L*(*s*) = 10/((*s*+1)(0.1*s*+1)). The gain at low frequencies is 20 log<sub>10</sub>10 = 20 dB, falling at −20 dB/dec from the break at 1 rad/s and at −40 dB/dec from the break at 10 rad/s. The asymptote gives 20 − 20 = 0 dB at ω = 10, but the true gain is
+
+$$
+\lvert L(j10)\rvert=\frac{10}{\sqrt{1+100}\sqrt{1+1}}=0.704\ (-3.05\ \mathrm{dB})
+$$
+
+showing the gap at a break. The exact gain crossover from $(1+\omega^2)(1+0.01\omega^2)=100$ is ω<sub>gc</sub> = 7.82 rad/s, where the phase is $-\arctan7.82-\arctan0.782=-120.7^\circ$, so PM = 59.3°. The system is of second order, so the phase never reaches −180° and the gain margin is infinite.
+
+Check: choose the plant **Enter transfer function** with numerator `10`, denominator `(s+1)(0.1s+1)` and dead time 0, and **P control** (*K*<sub>P</sub> = 1); choose **L asymptotes** and **Factors of the asymptotes** in the Bode plot (Figure 5.8). The tab **Stability margins** shows the phase margin of 59.3°.
+
+#### Common mistakes
+
+| Mistake | In fact |
+|---|---|
+| Judging stability by the poles of the open loop *L* | Stability is set by the closed-loop poles (roots of 1 + *L* = 0); feedback can stabilize an unstable plant (section 10.4) |
+| Expecting a higher gain always to make the loop faster and more accurate | The phase margin falls, the response oscillates, and at last the loop becomes unstable (sections 10.1, 11.5) |
+| Using the steady-state error formulas for an unstable loop | The final value theorem holds only when the closed loop is stable |
+| Applying the second-order formulas to any higher-order system | They approximate it only when the dominant poles dominate and no zero is nearby (Figure 5.3) |
+| Reading the phase margin away from the gain crossover | PM is the phase at the frequency where \|*L*\| = 1 (0 dB) |
+| Looking for a dead time in the gain of the Bode plot | A dead time does not change the gain; it only delays the phase (Table 11.4) |
+
+**Table 11.6** Common mistakes
 
 ## 12. Using the simulator in class
 

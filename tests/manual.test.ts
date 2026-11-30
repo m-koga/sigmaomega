@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MANUAL_LANGS, MANUAL_SHOTS, appIn, fillBlocks, manualPath, mdToHtml, slug } from '../scripts/manual.ts';
+import { MANUAL_FIGURES, figureSvg } from '../scripts/manual-figures.ts';
 
 const md = Object.fromEntries(MANUAL_LANGS.map(l => [l, fs.readFileSync(manualPath(l), 'utf8')])) as Record<
   (typeof MANUAL_LANGS)[number],
@@ -122,4 +123,45 @@ test('the numbers of exercise 5 (non-minimum-phase plant) are what the simulator
   }
   for (const l of MANUAL_LANGS)
     for (const v of ['33°', '58°', '86°', '109.5°', '1.414']) assert.ok(md[l].includes(v), v);
+});
+
+test('the explanatory figures are up to date and every one is used in both manuals', () => {
+  for (const name of Object.keys(MANUAL_FIGURES))
+    for (const l of MANUAL_LANGS) {
+      const file = path.join(dir, 'fig', `${name}.${l}.svg`);
+      assert.equal(fs.readFileSync(file, 'utf8'), figureSvg(name, l), `${name}.${l} (npm run manual)`);
+      assert.ok(md[l].includes(`](fig/${name}.${l}.svg)`), `${l}: ${name}`);
+    }
+});
+
+test('the numbers of the examples solved by hand (section 11.9) and of the figures are what the simulator computes', () => {
+  const a = appIn('en');
+  const loop = (num: string, den: string, Kp: number) => {
+    a.defaults();
+    Object.assign(a.S, { plant: 'custom', L: 0, cNum: a.parsePoly(num), cDen: a.parsePoly(den), mode: 'P', Kp });
+    return a.freqResp(a.S);
+  };
+  const near = (v: number | null, w: number, tol: number, what: string) =>
+    assert.ok(v !== null && Math.abs(v - w) < tol, `${what}: ${v}`);
+  // example 1: the stability limit K = 8 of 1/(s + 1)^3, with the crossing at ω = √3
+  const r = loop('1', '(s+1)^3', 8);
+  near(r.gm, 0, 0.01, 'GM at K = 8');
+  near(r.wpc, Math.sqrt(3), 1e-3, 'ωpc');
+  // example 3: 1/(s(s + 1))
+  const e3 = loop('1', 's(s+1)', 1);
+  near(e3.pm, 51.8, 0.05, 'PM of example 3');
+  near(e3.wgc, 0.786, 1e-3, 'ωgc of example 3');
+  // example 4: 10/((s + 1)(0.1s + 1))
+  const e4 = loop('10', '(s+1)(0.1s+1)', 1);
+  near(e4.pm, 59.3, 0.05, 'PM of example 4');
+  near(e4.wgc, 7.82, 0.005, 'ωgc of example 4');
+  assert.equal(e4.gm, null);
+  // Figures 11.5 and 11.6: 1/(s(s + 1)(0.5s + 1))
+  const f = loop('1', 's(s+1)(0.5s+1)', 1);
+  near(f.gm, 9.54, 0.01, 'GM of figure 11.5');
+  near(f.pm, 32.6, 0.05, 'PM of figure 11.5');
+  near(f.wpc, Math.SQRT2, 1e-3, 'ωpc of figure 11.5');
+  for (const l of MANUAL_LANGS)
+    for (const v of ['51.8°', '0.786', '59.3°', '7.82', '3.05', '32.6°', '9.5 dB', '−1 < *K* < 8'])
+      assert.ok(md[l].includes(v), `${l}: ${v}`);
 });
