@@ -8,6 +8,18 @@
 export const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.121.0',
+    d: '2026-11-30',
+    en: [
+      'Plants: three physical models, the unstable "Inverted pendulum on a cart (angle)" 1/(M l s² − (M+m) g) and "Magnetic levitation (ball height)" (2g/i0)/(s² − 2g/y0), and the "Non-minimum phase (inverse response)" K(1 − τs)/((T1 s + 1)(T2 s + 1)) with a zero in the right half-plane, each with its figure, its equations and its transfer function in its parameters.',
+      'Pole-zero map: "Parameter" beside "Root locus" draws the parameter root locus, the closed-loop poles as one parameter of the plant or the controller (such as K_I, T or ζ) varies from 1/1000 to 1000 times its value; point at it to see the value, click to apply it; the text under the map gives the range of the parameter for which the loop is stable.',
+    ],
+    ja: [
+      '制御対象に物理モデルを 3 つ追加：不安定な「台車型倒立振子（角度）」1/(M l s² − (M+m) g) と「磁気浮上（鉄球の高さ）」(2g/i0)/(s² − 2g/y0)、右半平面に零点を持つ「非最小位相系（逆応答）」K(1 − τs)/((T1 s + 1)(T2 s + 1))。それぞれ図・方程式・パラメータで表した伝達関数を示す。',
+      '極・零点配置：「根軌跡」の横の「パラメータ」で、制御対象や制御器のパラメータ 1 つ（K_I、T、ζ など）を現在の値の 1/1000 倍から 1000 倍まで変えたときの閉ループ極（パラメータ根軌跡）を描けるようにした。軌跡を指すと値を示し、クリックで適用する。図の下に閉ループ系が安定になるパラメータの範囲を示す。',
+    ],
+  },
+  {
     v: '1.120.2',
     d: '2026-11-30',
     en: [

@@ -199,6 +199,7 @@ interface ElementById {
   "pzNote": HTMLDivElement;
   "pzOpts": HTMLDivElement;
   "pzOut": HTMLButtonElement;
+  "pzParam": HTMLSelectElement;
   "pzPlant": HTMLInputElement;
   "pzPng": HTMLButtonElement;
   "pzRange": HTMLDivElement;

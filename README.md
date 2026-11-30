@@ -10,7 +10,7 @@ SigmaOmega is a browser-based simulator for feedback control systems. Its name c
 
 ### System setup
 
-- **Plant**: six presets, five physical models (mass–spring–damper, RLC circuit, DC motor speed and angle, two water tanks in series; parameters in physical units, the model shown in the card with a figure, its equations and its transfer function in the physical parameters), or any transfer function entered by hand (including dead time)
+- **Plant**: six presets, eight physical models (mass–spring–damper, RLC circuit, DC motor speed and angle, two water tanks in series, and the unstable inverted pendulum on a cart and magnetic levitation and the non-minimum-phase inverse response; parameters in physical units, the model shown in the card with a figure, its equations and its transfer function in the physical parameters), or any transfer function entered by hand (including dead time)
 - **Controller**: P / PI / PD / PID, lead, lag and lead-lag compensators, or any transfer function entered by hand; 2-DOF PID with set-point weights b and c (the block diagram switches to the form u = Cr(s) r − C(s) y)
 - **Reference**: step, ramp, parabola, trapezoid, pulse, square wave, sine wave, impulse (with its peak, the area ∫y dt and its theory A·T(0))
 - **Disturbance, measurement noise and actuator saturation** (with anti-windup); the block diagram shows the saturation, the disturbance d and the noise n only while they are used, and gets shorter without them
@@ -41,6 +41,7 @@ SigmaOmega is a browser-based simulator for feedback control systems. Its name c
 
 - **Pole-zero map** with the list of closed-loop poles
 - **Root locus** (loop gain multiplied by k): values on hover, click to apply the gain, the stable range of k, an optional ζ/ωn grid, and optional construction rules (real-axis segments, asymptotes, breakaway and break-in points, imaginary-axis crossings, departure and arrival angles) drawn on the map and listed with their values
+- **Parameter root locus**: the closed-loop poles as one parameter of the plant or the controller (such as K_I, T or ζ) varies from 1/1000 to 1000 times its value; values on hover, click to apply, the stable range of the parameter
 - **Routh–Hurwitz stability test** ("Routh–Hurwitz test" in "Analysis & design"): the characteristic equation and its Routh table (ε for a zero first entry, the auxiliary polynomial for a row of zeros), the number of sign changes and the verdict, and the stable range of the gain factor k (and of K_P with P control) derived from the first column as functions of k, compared with the root locus
 - **System type and steady-state error** ("Steady-state error" in "Analysis & design"): the type of L(s), the error constants K_p, K_v, K_a, and the steady-state errors to a step, ramp and parabola of the reference and to a step disturbance, beside the simulation (with set-point weights, from 1 − G_yr(s))
 

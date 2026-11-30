@@ -78,6 +78,9 @@ The system is a single loop: reference r → controller C(s) → control input u
 | DC motor (speed) (input armature voltage [V], output speed ω [rad/s]: L_a i̇ + R_a i = u − K_m ω, J ω̇ + b ω = K_m i) | K_m/((Js+b)(L_a s+R_a)+K_m²) | J [kg·m²], b [N·m·s/rad], K_m [N·m/A], R_a [Ω], L_a [H] |
 | DC motor (angle) (the same, output angle θ [rad], θ̇ = ω) | K_m/(s((Js+b)(L_a s+R_a)+K_m²)) | the same |
 | Two water tanks in series (input inflow [m³/s], output level of tank 2 [m]: A_1 ḣ_1 = u − h_1/R_1, A_2 ḣ_2 = h_1/R_1 − h_2/R_2) | R_2/((A_1R_1s+1)(A_2R_2s+1)) | A_1, A_2 [m²], R_1, R_2 [s/m²] |
+| Inverted pendulum on a cart (angle) (input force on the cart [N], output angle from upright [rad], positive against u: (M+m)ẍ + m l θ̈ = u, ẍ + l θ̈ = g θ, θ = −y; unstable) | 1/(M l s² − (M+m) g) | M, m [kg], l [m] |
+| Magnetic levitation (ball height) (input change of the current [A], output height of the ball above the operating point [m]: m z̈ = m g − k i²/z², linearized at the gap y_0 and the current i_0; unstable) | (2g/i_0)/(s² − 2g/y_0) | y_0 [m], i_0 [A] |
+| Non-minimum phase (inverse response) (a fast effect of the input in the opposite direction and a slower, larger one, as the drum level of a boiler; zero 1/τ in the right half-plane) | K(1−τs)/((T_1s+1)(T_2s+1)) | K, τ, T_1, T_2 [s] |
 | Enter transfer function | N(s)/D(s)·e^(−Ls) | Numerator and denominator polynomials, dead time L |
 
 The card of a physical model shows what it is with its equations and a figure (SVG: the input u in the colour of u(t), the output y in that of y(t), labelled with the symbols of the parameters), and the transfer function derived from the equations by the Laplace transform with zero initial values, in the physical parameters (the second-order standard form with K, ωn and ζ for the mass–spring–damper and the RLC circuit, the expanded denominator and the DC gain for the DC motor, the DC gain and the time constants for the tanks), above its parameters. The transfer functions panel shows P(s) of a physical model in the parameters and then with their values.
@@ -128,6 +131,7 @@ Every change of a setting recomputes all shown plots and metrics. In every plot 
 
 - Hovering over the locus shows k, the pole, ζ and ωn at that point.
 - Clicking applies that k as a factor on the controller gain (also for a controller entered as a transfer function).
+- "Parameter" beside "Root locus" (the loop gain k, or a parameter of the current plant or controller other than the dead time and the set-point weights) draws the parameter root locus instead: the closed-loop poles for 481 values of the parameter from 1/1000 to 1000 times its current value on a logarithmic scale (around a tenth of its slider range when it is 0), with 0 when allowed, within its limits, the branches followed from one value to the next. Hovering shows the value, the pole, ζ and ωn; clicking applies the value; the legend names the parameter; the construction rules (those of the gain) are not drawn. The text under the map adds the ranges of the parameter, within the values examined, for which every closed-loop pole is in the left half-plane (each end by bisection; an end of the values examined leaves the range open on that side). The choice is not saved, and falls back to k when the parameter no longer applies.
 - Dead time is replaced by a third-order Padé approximation to compute the poles, and a note says so. When saturation is used, a note says the pole-zero map is that of the linear system without saturation.
 
 ### 4.2 Metrics display

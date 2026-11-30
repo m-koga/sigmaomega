@@ -52,6 +52,8 @@ body.rz-y,body.rz-y *{cursor:row-resize!important;user-select:none}
 .cv-pz{height:460px;cursor:grab}
 .cv-pz.panning{cursor:grabbing}
 .pz-opts{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:4px}
+.pz-param{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.pz-param select{font:inherit;max-width:220px}
 .zoomable{zoom:var(--zs,1)}
 .pz-wrap{position:relative}
 #pzBanner{display:block}

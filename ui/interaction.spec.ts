@@ -101,6 +101,41 @@ test('pole-zero map: tooltip on a pole, zoom and pan, and clicking the root locu
   expect(await page.evaluate(() => S.Kp)).toBeCloseTo(kp0 * q.k, 2);
 });
 
+test('parameter root locus: the locus over K_I, its stable range, a value picked on it applied', async ({ page }) => {
+  await togglePanel(page, 'pz');
+  await togglePanel(page, 'time');
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'third', K: 1, T: 1, mode: 'PI', Kp: 1, Ki: 0.5 });
+    update();
+  });
+  // the menu: the loop gain k and the parameters of the plant and the controller
+  const opts = await page.locator('#pzParam option').evaluateAll(o => o.map(e => (e as HTMLOptionElement).value));
+  expect(opts).toEqual(['k', 'K', 'T', 'Kp', 'Ki']);
+  await page.selectOption('#pzParam', 'Ki');
+  // the stable range of K_I: up to 14/9 (Routh)
+  await expect(page.locator('#pzRange')).toContainText('1.556');
+  await page.evaluate(() => ((pzView = null), drawPZ(lastPZ)));
+  // a point of the locus with K_I between 0.1 and 1, away from the poles and zeros
+  const q = await page.evaluate(() => {
+    const far = (q: { px: number; py: number }) => pzPts.every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
+    const c = pzLocusPts.filter(q => q.k > 0.1 && q.k < 1 && Math.abs(q.k - 0.5) > 0.1 && far(q));
+    return c.length ? { x: c[0].px, y: c[0].py, k: c[0].k } : null;
+  });
+  if (!q) throw new Error('no point of the parameter root locus to click');
+  const lp = await at(page, '#cvPZ', q.x, q.y);
+  await page.mouse.move(lp.x, lp.y);
+  await expect(page.locator('#pzTip')).toContainText('KI =');
+  await page.mouse.down();
+  await page.mouse.up();
+  expect(await page.evaluate(() => S.Ki)).toBeCloseTo(q.k, 4);
+  // another plant without K_I: back to the loop gain k
+  await page.evaluate(() => {
+    S.mode = 'P';
+    update();
+  });
+  await expect(page.locator('#pzParam')).toHaveValue('k');
+});
+
 test('plant entered as a transfer function: valid input, an error, and an example', async ({ page }) => {
   await page.selectOption('#plant', 'custom');
   await page.fill('#cNum', '2');

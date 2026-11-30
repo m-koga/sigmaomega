@@ -7,7 +7,10 @@ import { S } from './11-state.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
 import { locus, rules, stableKRanges } from './23-loop-analysis.ts';
 import { poleRegion, specKRanges } from './27-specs.ts';
+import { plainLabel } from './28-sweep.ts';
+import { currentParamLocus, currentParamRanges } from './38-param-locus.ts';
 import { $, byId } from './40-dom.ts';
+import { locusParam } from './44-locus-param.ts';
 export function pzInfo(pz: PZResult) {
   const cl = pz.cl,
     tol = 1e-6;
@@ -77,6 +80,7 @@ export function pzInfo(pz: PZResult) {
         r: `<b>${rr.length ? rr.join(', ') : T('none')}</b>`,
       });
   }
+  paramRangeInfo();
   renderRules(rules());
   $('pzNote').innerHTML = T(TXT_PZ1) + (pz.pade ? T(TXT_PZ2, { L: numStr(pz.L) }) : '') + (S.sat ? T(TXT_PZ3) : '');
   if (window.MathJax && MathJax.typesetPromise) {
@@ -187,4 +191,33 @@ export function renderRules(r: LocusRules | null) {
       .map(([a, b, c]) => `<tr><td>${a}<span class="how">${b}</span></td><td>${c}</td></tr>`)
       .join('') +
     `</tbody></table></div>${rulesNotes(r)}`;
+}
+// With a parameter chosen for the root locus: its current value and the ranges of it (within its locus) for which the
+// closed loop is stable, after the gain ranges
+function paramRangeInfo() {
+  const p = locusParam();
+  if (!p) return;
+  const f = (v: number) => numStr(+v.toPrecision(4)),
+    vals = currentParamLocus(p),
+    lo = vals[0].k,
+    hi = vals[vals.length - 1].k,
+    // a range reaching an end of the values examined is open on that side
+    rs = currentParamRanges(p).map(([a, b]) =>
+      a === lo && b === hi
+        ? T('all values examined')
+        : b === hi
+          ? `> ${f(a)}`
+          : a === lo && lo > 0
+            ? `< ${f(b)}`
+            : `${f(a)} – ${f(b)}`,
+    );
+  $('pzRange').innerHTML +=
+    '<br>' +
+    T('Stable range of {p} on its root locus (now {v}; examined from {lo} to {hi}): {r}', {
+      p: plainLabel(p),
+      v: numStr(S[p]),
+      lo: f(lo),
+      hi: f(hi),
+      r: `<b>${rs.length ? rs.join(', ') : T('none')}</b>`,
+    });
 }

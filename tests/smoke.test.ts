@@ -16,7 +16,8 @@ test('all plants × all controllers: simulation, frequency response and poles ar
       a.defaults();
       Object.assign(a.S, { plant, mode });
       const sim = a.simulate();
-      assert.ok(sim.T.length > 100, `${plant}/${mode}: samples`);
+      // a fast unstable loop (magnetic levitation) diverges, and stops, within the first 100 samples
+      assert.ok(sim.T.length > 100 || sim.diverged, `${plant}/${mode}: samples`);
       if (!sim.diverged)
         assert.ok(sim.Y.every(Number.isFinite) && sim.U.every(Number.isFinite), `${plant}/${mode}: finite output`);
       const fr = a.freqResp();

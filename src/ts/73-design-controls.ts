@@ -253,6 +253,15 @@ export function applyLoopGain(k: number) {
   });
   update();
 }
+/** A value of a parameter picked on its root locus: set, shown in its slider and box, and applied */
+export function applyParamValue(p: NumKey, v: number) {
+  S[p] = +v.toPrecision(6);
+  const el = byId<HTMLInputElement>(`in-${p}`),
+    nm = byId<HTMLInputElement>(`v-${p}`);
+  if (el) el.value = String(S[p]);
+  if (nm) nm.value = fmtVal(p, S[p], paramDef(p));
+  update();
+}
 $('plant').onchange = () => {
   S.plant = $('plant').value;
   buildPlant();

@@ -10,13 +10,15 @@ import { saveCanvasPNG } from './45-plot.ts';
 import { drawTime } from './46-time-plot.ts';
 import { bodeDescDefault, drawBode } from './47-bode-plot.ts';
 import { drawNyq } from './48-nyquist-plot.ts';
+import { locusParam } from './44-locus-param.ts';
 import { PZM, drawPZ, pzCurrentView, resetPZView } from './50-pole-zero-map.ts';
+import { pzInfo } from './51-pole-zero-info.ts';
 import { movePlantRoot, snapPoint } from './29-plant-roots.ts';
 import { pzHover, pzPlantAt, pzWorldAt, pzZoomAt } from './52-pole-zero-view.ts';
 import { syncBlockDiagram } from './53-block-diagram.ts';
 import { scheduleRedraw, update } from './62-update.ts';
 import { setPlantTF } from './70-controls.ts';
-import { applyLoopGain } from './73-design-controls.ts';
+import { applyLoopGain, applyParamValue } from './73-design-controls.ts';
 
 // Help text of a zoomable plot and its buttons: [data-z, tooltip, text (translated when it is a word)]
 export const ZOOM_HELP =
@@ -203,7 +205,9 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
       const k = hoverK;
       hoverK = null;
       hideTip();
-      applyLoopGain(k);
+      const lp = locusParam();
+      if (lp) applyParamValue(lp, k);
+      else applyLoopGain(k);
     }
   };
   cv.addEventListener('pointerup', end);
@@ -219,6 +223,11 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
   (['pzPlant', 'pzCtrl', 'pzCL', 'pzLocus', 'pzRules', 'pzGrid'] as const).forEach(
     id => ($(id).onchange = () => drawPZ(lastPZ)),
   );
+  // another parameter of the root locus: the map and the text under it (its stable range)
+  $('pzParam').onchange = () => {
+    drawPZ(lastPZ);
+    if (lastPZ) pzInfo(lastPZ);
+  };
 })();
 // Move the plant's pole or zero at `at` to the point under (mx, my) on the pole-zero map: snapped to a step of a few
 // pixels and to the real axis (a real root stays on it). The plant becomes the new transfer function. Returns the

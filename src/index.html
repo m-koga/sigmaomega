@@ -479,7 +479,9 @@ window.MathJax = {
         <label class="chk"><input type="checkbox" id="pzPlant" checked><span data-i18n>Plant poles (×) and zeros (○)</span></label>
         <label class="chk"><input type="checkbox" id="pzCtrl"><span data-i18n>Controller poles (×) and zeros (○)</span></label>
         <label class="chk"><input type="checkbox" id="pzCL" checked><span data-i18n>Closed-loop poles (●)</span></label>
-        <label class="chk"><input type="checkbox" id="pzLocus" checked><span data-i18n>Root locus (loop gain k from 0 to ∞)</span></label>
+        <label class="chk"><input type="checkbox" id="pzLocus" checked><span data-i18n>Root locus</span></label>
+        <!-- the parameter the root locus is drawn over (44-locus-param.ts) -->
+        <label class="pz-param"><span data-i18n>Parameter</span><select id="pzParam"><option value="k" data-i18n>Loop gain k</option></select></label>
         <label class="chk"><input type="checkbox" id="pzRules"><span data-i18n>Construction rules of the root locus (asymptotes, breakaway points, imaginary-axis crossings, departure and arrival angles)</span></label>
         <label class="chk"><input type="checkbox" id="pzGrid"><span data-i18n>ζ and ωn grid</span></label>
       </div>

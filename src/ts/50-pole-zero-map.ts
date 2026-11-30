@@ -5,11 +5,12 @@ import { T, UIFONT } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S, lastPZ, lastSweep } from './11-state.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
-import { locus, rules } from './23-loop-analysis.ts';
+import { rules } from './23-loop-analysis.ts';
 import { poleRegion } from './27-specs.ts';
-import { SWEEP_COLORS, sweepName } from './28-sweep.ts';
+import { SWEEP_COLORS, plainLabel, sweepName } from './28-sweep.ts';
 import { $, ctx2d } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
+import { locusParam, shownLocus, syncLocusParams } from './44-locus-param.ts';
 import { niceTicks, strokeLine } from './45-plot.ts';
 
 // View of the map and the points drawn on it (for the tooltip and clicks)
@@ -24,14 +25,17 @@ export function pzAutoPts(pz: PZResult): PZPoint[] {
   const pts = pzVisible(pz).concat(pzSweepPts());
   if ($('pzLocus').checked) {
     const R = 3 * Math.max(1, ...pts.map(q => Math.hypot(q.z[0], q.z[1])));
-    locus().forEach(({ k, r }) => {
-      if (k < 0.01 || k > 100) return;
+    const param = locusParam(),
+      v0 = param ? S[param] : 1;
+    // the main part of the locus: from 1/100 to 100 times the current gain or value (all of it around 0)
+    shownLocus().forEach(({ k, r }) => {
+      if (v0 !== 0 && (k / v0 < 0.01 || k / v0 > 100)) return;
       r.forEach(z => {
         if (Math.hypot(z[0], z[1]) <= R) pts.push({ z, k: 'rl' });
       });
     });
   }
-  const r = $('pzRules').checked ? rules() : null;
+  const r = $('pzRules').checked && !locusParam() ? rules() : null;
   if (r) {
     r.breakaway.forEach(b => pts.push({ z: b.s, k: 'rl' }));
     r.crossings.forEach(c => pts.push({ z: [0, c.w], k: 'rl' }));
@@ -134,6 +138,7 @@ interface PZFrame {
 // Draw the pole-zero map: half-planes and grid, ζ–ωn grid, design region, root locus, poles and zeros,
 // axes and legend. Also records the drawn points (pzPts, pzLocusPts) for the tooltip and clicks.
 export function drawPZ(pz: PZResult | null) {
+  syncLocusParams();
   const f = pz && pzFrame(pz);
   if (!pz || !f) return;
   const { g, m, pw, ph } = f;
@@ -147,7 +152,8 @@ export function drawPZ(pz: PZResult | null) {
   if (reg && S.spec.show) drawDesignRegion(f, reg);
   pzLocusPts = [];
   if ($('pzLocus').checked) drawRootLocus(f);
-  const rl = $('pzRules').checked ? rules() : null;
+  // the construction rules are those of the locus over the loop gain
+  const rl = $('pzRules').checked && !locusParam() ? rules() : null;
   if (rl) drawLocusRules(f, rl);
   const pts = pzVisible(pz);
   drawPZPoints(f, pts);
@@ -267,8 +273,8 @@ export function drawDesignRegion(f: PZFrame, reg: { zmin: number; smin: number }
 // Root locus, one branch at a time; jumps (a branch going to infinity) are not joined
 export function drawRootLocus(f: PZFrame) {
   const { g, X, Y } = f;
-  const loc = locus(),
-    n = loc.length ? loc[0].r.length : 0,
+  const loc = shownLocus(),
+    n = Math.max(0, ...loc.map(q => q.r.length)),
     lim = 0.5 * Math.min(f.pw, f.ph);
   g.strokeStyle = LOCUS_COLOR;
   g.lineWidth = 1.8;
@@ -512,7 +518,9 @@ export function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null =
     add('cz', 'Controller zero');
   }
   if ($('pzCL').checked) add('cl', 'Closed-loop pole');
-  if ($('pzLocus').checked && pzLocusPts.length) leg.push(['rl', T('Root locus')]);
+  const lp = locusParam();
+  if ($('pzLocus').checked && pzLocusPts.length)
+    leg.push(['rl', lp ? T('Root locus ({p})', { p: plainLabel(lp) }) : T('Root locus')]);
   if (rl) {
     if (rl.segments.length) leg.push(['ra', T('Root locus on the real axis')]);
     if (rl.asymAngles.length) leg.push(['as', T('Asymptotes and their centroid')]);

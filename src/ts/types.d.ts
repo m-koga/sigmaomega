@@ -75,6 +75,14 @@ interface State {
   tankA2: number;
   tankR1: number;
   tankR2: number;
+  cartM: number;
+  pendM: number;
+  pendL: number;
+  magY0: number;
+  magI0: number;
+  nmpTau: number;
+  nmpT1: number;
+  nmpT2: number;
   // controller parameters
   Kp: number;
   Ki: number;
