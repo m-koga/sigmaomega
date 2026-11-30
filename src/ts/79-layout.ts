@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout of the page: areas under the plots, their handles, the settings panel and the plot panels ================= */
+import { emit, on } from './05-hooks.ts';
 import { T, TXT_COLLAPSED, TXT_TIP } from './02-i18n.ts';
 import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './10-definitions.ts';
 import { $, byId, dragger, i18nText, i18nTitle, qs } from './40-dom.ts';
@@ -23,7 +24,7 @@ import {
 import { diagMaxH } from './53-block-diagram.ts';
 import { fitTex } from './55-formulas.ts';
 import { renderComp, renderTune } from './60-design-cards.ts';
-import { AFTER_REDRAW, redraw, scheduleRedraw } from './62-update.ts';
+import { redraw, scheduleRedraw } from './62-update.ts';
 import { drawExercise } from './72-exercise.ts';
 import { applyPanels } from './78-tiles.ts';
 
@@ -32,7 +33,7 @@ import { applyPanels } from './78-tiles.ts';
 // Area key for each handle, and the elements of that area
 document.querySelectorAll<HTMLElement>('.hgrip[data-target]').forEach(g => (g.dataset.key = g.dataset.target));
 // Scale of each metrics area: response metrics (time response) and stability margins (Bode plot)
-export const METRIC_SCALE: Record<string, 'ms' | 'msb'> = { metrics: 'ms', margins: 'msb' };
+const METRIC_SCALE: Record<string, 'ms' | 'msb'> = { metrics: 'ms', margins: 'msb' };
 Object.keys(INFO_AREAS).forEach(a =>
   document.querySelectorAll<HTMLElement>(`.hgrip[data-scale="${a}"]`).forEach(g => (g.dataset.key = a)),
 );
@@ -56,7 +57,7 @@ export function refreshGripLabels() {
   document.querySelectorAll<HTMLElement>('.hgrip').forEach(g => (g.title = T(TXT_TIP)));
 }
 refreshGripLabels();
-export const areaEls = (key: string): HTMLElement[] =>
+const areaEls = (key: string): HTMLElement[] =>
   INFO_AREAS[key]
     ? [byId(key)]
     : ZOOM_AREAS[key]
@@ -75,7 +76,7 @@ export function setHidden(key: string, on: boolean) {
 
 // The width of the settings panel: the default (330 px, at most 40 % of the window), or the width set by dragging the
 // border or by the widen button (then up to the window less room for the plots)
-export function applySideW() {
+function applySideW() {
   const wrap = qs('.wrap');
   if (layout.sideW) {
     wrap.style.setProperty('--sideW', layout.sideW + 'px');
@@ -143,7 +144,7 @@ sideCards.forEach((card, i) => {
   card.appendChild(body);
 });
 // Smartphones: the bottom bar shows either the settings or the plots
-export function setMobileView(v: string) {
+function setMobileView(v: string) {
   layout.mtab = v === 'set' ? 'set' : 'plot';
   document.body.classList.toggle('m-set', layout.mtab === 'set');
   document.body.classList.toggle('m-plot', layout.mtab === 'plot');
@@ -173,7 +174,7 @@ export function showPlotsOnPhone() {
     saveLayout();
   }
 }
-export function setSideCollapsed(on: boolean) {
+function setSideCollapsed(on: boolean) {
   layout.sideCollapsed = !!on;
   qs('.wrap').classList.toggle('side-collapsed', !!on);
   requestAnimationFrame(redraw);
@@ -201,17 +202,15 @@ $('sideOpen').onclick = () => {
   setSideCollapsed(false);
   saveLayout();
 };
-/** What the files after this one draw when their card is shown (by its key) */
-export const CARD_SHOWN: Record<string, () => void> = {};
 // The plots in the card shown are drawn again when the settings panel changes width (its border dragged, the widen
 // button, the window resized)
 let sideWidth = 0;
-AFTER_REDRAW.push(() => {
+on('redraw', () => {
   const w = qs('.side').clientWidth;
   if (w === sideWidth) return;
   sideWidth = w;
   if (layout.scard === 'ex') drawExercise();
-  else CARD_SHOWN[layout.scard]?.();
+  else emit('cardShown', layout.scard);
 });
 // Shows card `key` alone in the settings panel; the button of its drop-down list is marked
 export function setSideCard(key: string) {
@@ -227,10 +226,10 @@ export function setSideCard(key: string) {
   if (key === 'tune') renderTune();
   if (key === 'comp') renderComp();
   if (key === 'ex') drawExercise();
-  CARD_SHOWN[key]?.();
+  emit('cardShown', key);
 }
 // Shows section key of area a (the first one when key is not one of its sections)
-export function setInfoTab(a: string, key: string | undefined) {
+function setInfoTab(a: string, key: string | undefined) {
   const d = INFO_AREAS[a],
     k = d.tabs.some(([t]) => t === key) ? (key as string) : d.tabs[0][0];
   layout.itabs[a] = k;
@@ -359,7 +358,7 @@ $('pcols').onchange = () => {
   applyPanels();
   requestAnimationFrame(redraw);
 };
-export const TIP = T(TXT_TIP);
+const TIP = T(TXT_TIP);
 
 // Vertical: height of the block diagram and plots (hidden below half the minimum); the block diagram stops when it
 // fills the width

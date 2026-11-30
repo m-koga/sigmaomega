@@ -68,7 +68,7 @@ export function fitTex(panel?: FormulaPanel) {
   if (f === TEX_FS_DEFAULT && !chosen) box.style.removeProperty('--texFs');
   else box.style.setProperty('--texFs', f + 'px');
 }
-export let texTimer: Timer | undefined;
+let texTimer: Timer | undefined;
 // Formulas typeset again a moment after the last change
 export function scheduleTeX() {
   clearTimeout(texTimer);
@@ -79,17 +79,17 @@ export function twoDofShown(): boolean {
   return !CONTROLLERS[S.mode].texNum && (S.tdof || (S.dOnMeas && hasTerm(S, 'D')));
 }
 // Left-hand side `name` as wide as the widest one
-export function texLhs(name: string): string {
+function texLhs(name: string): string {
   return `\\rlap{${name}}\\hphantom{${twoDofShown() ? 'C_r(s)' : 'C(s)'}}`;
 }
-export function plantTeX(): string {
+function plantTeX(): string {
   const pl = PLANTS[S.plant];
   // a physical model: the transfer function in its physical parameters, then with their values
   const sym = pl.model && pl.tex ? `${pl.tex.replace(/^P\(s\)=/, '')}=` : '';
   return `${texLhs('P(s)')}=${sym}${pl.texNum(S)}`;
 }
 // The formulas of the controller: C(s), and C_r(s) with a 2-DOF PID
-export function ctrlTeXLines(): string[] {
+function ctrlTeXLines(): string[] {
   const ctl = CONTROLLERS[S.mode];
   if (ctl.texNum) return [`${texLhs('C(s)')}=${ctl.texNum(S)}`]; // numbers only
   const terms = [];
@@ -107,7 +107,7 @@ export function ctrlTeXLines(): string[] {
   if (hasTerm(S, 'D') && S.Kd * c !== 0) rt.push(`\\dfrac{${cT(+(S.Kd * c).toPrecision(6))}s}{s/${nT(S.N)}+1}`);
   return [base, `${texLhs('C_r(s)')}=${rt.length ? rt.join('+') : '0'}`];
 }
-export function ctrlTeX(): string {
+function ctrlTeX(): string {
   return ctrlTeXLines().join('\n');
 }
 /* ---- Transfer functions of the loop: each as its definition and as a rational function with the numbers ---- */
@@ -165,7 +165,7 @@ export function loopNote() {
 // Each formula as display math (one block each)
 const displayTeX = (lines: string[]) => lines.map(l => '\\[' + l + '\\]').join('');
 // When numbers change, redraw only the formulas (replace after conversion to avoid flicker)
-export let fmTimer: Timer | undefined;
+let fmTimer: Timer | undefined;
 export function scheduleFormulas() {
   clearTimeout(fmTimer);
   fmTimer = setTimeout(renderFormulas, 100);

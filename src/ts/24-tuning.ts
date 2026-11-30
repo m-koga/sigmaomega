@@ -157,7 +157,7 @@ export function tuneErr(code: string): string {
   }
 }
 // Plant poles: unstable (Re > 0, or on the imaginary axis other than a single integrator), integrator, slowest stable pole
-export function plantPoleInfo(tf: TF): { unstable: boolean; integ: boolean; smin: number | null } {
+function plantPoleInfo(tf: TF): { unstable: boolean; integ: boolean; smin: number | null } {
   const rs = polyRoots(trimPoly(tf.den)),
     tiny = (z: Complex) => Math.hypot(z[0], z[1]) < 1e-9;
   const nz = rs.filter(tiny).length,
@@ -204,7 +204,7 @@ export function plantStepModel(st: State = S): StepModel | TuneFail {
   return { kind: 'step', R, L, K: K !== null ? Math.abs(K) : null, T: K !== null ? Math.abs(K) / R : null, sgn, tau };
 }
 // Ultimate gain and period: the frequency where the phase of P(jω) (including dead time) reaches −180°
-export function plantUltimate(st: State = S): UltimateModel | TuneFail {
+function plantUltimate(st: State = S): UltimateModel | TuneFail {
   const tf = PLANTS[st.plant].tf(st),
     pi = plantPoleInfo(tf);
   if (pi.unstable) return { err: 'unstable' };

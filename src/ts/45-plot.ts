@@ -63,7 +63,7 @@ export function plot(cv: HTMLCanvasElement, o: PlotOptions) {
 }
 
 // Vertical range from the curves and horizontal lines, with 8 % margin (when not given)
-export function autoYRange(o: PlotOptions): [number, number] {
+function autoYRange(o: PlotOptions): [number, number] {
   if (o.ymin !== undefined && o.ymax !== undefined) return [o.ymin, o.ymax];
   let lo = Infinity,
     hi = -Infinity;
@@ -88,7 +88,7 @@ export function autoYRange(o: PlotOptions): [number, number] {
 }
 
 // Size the canvas for the device pixel ratio, clear it and set up the frame (null when the canvas is hidden)
-export function plotFrame(cv: HTMLCanvasElement, o: PlotOptions): PlotFrame | null {
+function plotFrame(cv: HTMLCanvasElement, o: PlotOptions): PlotFrame | null {
   const dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth,
     H = cv.clientHeight;
@@ -118,7 +118,7 @@ export function plotFrame(cv: HTMLCanvasElement, o: PlotOptions): PlotFrame | nu
 }
 
 // Values k·10^e (k from ks) inside [xmin, xmax], for the ticks of a logarithmic axis
-export function logTicks(xmin: number, xmax: number, ks: number[], open = false): number[] {
+function logTicks(xmin: number, xmax: number, ks: number[], open = false): number[] {
   const out: number[] = [];
   for (let e = Math.floor(Math.log10(xmin)); e <= Math.ceil(Math.log10(xmax)); e++)
     for (const k of ks) {
@@ -129,7 +129,7 @@ export function logTicks(xmin: number, xmax: number, ks: number[], open = false)
 }
 
 // Ticks of the horizontal axis: decades on a logarithmic axis (1, 2, 5 × 10^n or finer when zoomed in)
-export function xTicks(f: PlotFrame): number[] {
+function xTicks(f: PlotFrame): number[] {
   if (!f.lx) return niceTicks(f.xmin, f.xmax, 8);
   for (const ks of [[1], [1, 2, 5], [1, 2, 3, 4, 5, 6, 7, 8, 9]]) {
     const t = logTicks(f.xmin, f.xmax, ks);
@@ -139,7 +139,7 @@ export function xTicks(f: PlotFrame): number[] {
 }
 
 // Grid lines with tick labels, the zero line and the frame
-export function drawGrid(f: PlotFrame, o: PlotOptions) {
+function drawGrid(f: PlotFrame, o: PlotOptions) {
   const { g, m, pw, ph, X, Y, ymin, ymax } = f;
   g.font = '11px "JetBrains Mono", monospace';
   g.fillStyle = COLORS.tick;
@@ -173,7 +173,7 @@ export function drawGrid(f: PlotFrame, o: PlotOptions) {
 }
 
 // Axis labels: below the plot and rotated on the left
-export function drawAxisLabels(f: PlotFrame, o: PlotOptions) {
+function drawAxisLabels(f: PlotFrame, o: PlotOptions) {
   const { g, m, pw, ph } = f;
   g.fillStyle = COLORS.text;
   g.font = '12px ' + UIFONT();
@@ -187,7 +187,7 @@ export function drawAxisLabels(f: PlotFrame, o: PlotOptions) {
 }
 
 // Extra marks under the curves: circles, shaded bands, horizontal segments, horizontal and vertical lines
-export function drawMarks(f: PlotFrame, o: PlotOptions) {
+function drawMarks(f: PlotFrame, o: PlotOptions) {
   const { g, m, pw, ph, X, Y, xmin, xmax } = f;
   (o.circles || []).forEach(c => {
     g.strokeStyle = c.color;
@@ -250,7 +250,7 @@ export function drawMarks(f: PlotFrame, o: PlotOptions) {
 }
 
 // One curve; it is interrupted at values that are not finite (and at x ≤ 0 on a logarithmic axis)
-export function drawSeries(f: PlotFrame, s: PlotSeries) {
+function drawSeries(f: PlotFrame, s: PlotSeries) {
   const { g, X, Y } = f;
   g.strokeStyle = s.color;
   g.lineWidth = s.width || 2;
@@ -275,7 +275,7 @@ export function drawSeries(f: PlotFrame, s: PlotSeries) {
 }
 
 // Markers (×) at given points
-export function drawPoints(f: PlotFrame, points: NonNullable<PlotOptions['points']>) {
+function drawPoints(f: PlotFrame, points: NonNullable<PlotOptions['points']>) {
   const { g, X, Y } = f;
   points.forEach(p => {
     const px = X(p.x),

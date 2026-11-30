@@ -27,7 +27,7 @@ export function zetaOfPm(pm: number): number | null {
   return (lo + hi) / 2;
 }
 /** The 10–90 % rise time of the closed loop times ωn (from its step response) */
-export function riseTimesWn(z: number): number {
+function riseTimesWn(z: number): number {
   const dt = 0.0005;
   let t10: number | null = null;
   for (let t = 0; t < 200; t += dt) {

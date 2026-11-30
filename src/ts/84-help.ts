@@ -19,7 +19,7 @@ export const HELP: HelpText = /*@@HELP@@*/{};
 export const helpChapters = (lang: string = LANG): [string, string, string][] => HELP[lang] ?? HELP.en;
 
 // The manual in the language of the page
-export function renderHelp() {
+function renderHelp() {
   const ch = helpChapters();
   $('helpToc').innerHTML = ch
     .map(([id, title], i) => `<button type="button" class="hp-link" data-sec="${id}">${i + 1}. ${title}</button>`)
@@ -51,7 +51,7 @@ export function renderHelp() {
 // each <figure> and <table> has data-id and a caption, which gets the number in front. A reference in the text,
 // <a class="hp-ref" data-ref="id">, gets the number as its text and scrolls to the figure or table when clicked.
 // Returns the number of each id (for the tests)
-export function numberHelp(): Record<string, string> {
+function numberHelp(): Record<string, string> {
   const nums: Record<string, string> = {};
   $('helpBody')
     .querySelectorAll<HTMLElement>('section')

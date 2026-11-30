@@ -7,7 +7,7 @@ import { nyquistCount, nyquistPath } from './20-nyquist-criterion.ts';
 import type { NyquistCount } from './20-nyquist-criterion.ts';
 import { locusRules } from './21-root-locus-rules.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
-export let lastLocus: LocusPoint[] | null = null,
+let lastLocus: LocusPoint[] | null = null,
   lastRanges: [number, number][] | null = null,
   lastRules: LocusRules | null | undefined,
   lastNyq: NyquistCount | null | undefined,

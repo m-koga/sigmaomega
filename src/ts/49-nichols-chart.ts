@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nichols chart ================= */
+import { onPanel } from './05-hooks.ts';
+import { lastFr } from './11-state.ts';
 import { T } from './02-i18n.ts';
 import { mContour } from './15-frequency.ts';
 import { sweepSeries } from './28-sweep.ts';
@@ -11,7 +13,7 @@ import { plot, stretch } from './45-plot.ts';
 export const M_CONTOURS = [12, 6, 3, 1, 0.5, 0, -1, -3, -6, -12, -20];
 // Nichols chart: the gain of L(jω) [dB] against its phase [deg] (ω > 0), over the M contours of the closed loop
 // |T| = |L/(1 + L)| (repeating every 360°), with the critical points (−180° − 360°k, 0 dB)
-export function drawNich(fr: FreqResult) {
+function drawNich(fr: FreqResult) {
   const cv = $('cvNi'),
     pr = { lo: Infinity, hi: -Infinity },
     gr = { lo: Infinity, hi: -Infinity };
@@ -54,7 +56,7 @@ export function drawNich(fr: FreqResult) {
 }
 // Labels of the M contours: M ≥ 0 dB where they cross the phase of the critical point (the upper branch), M < 0 dB
 // 160° to its right (or near the right edge of the view), where they are spread apart
-export function drawMLabels(cv: HTMLCanvasElement) {
+function drawMLabels(cv: HTMLCanvasElement) {
   const tf = cv._tf;
   if (!tf) return;
   const g = ctx2d(cv),
@@ -84,3 +86,6 @@ export function drawMLabels(cv: HTMLCanvasElement) {
   });
   g.restore();
 }
+
+// the Nichols chart panel
+onPanel('nich', () => lastFr && drawNich(lastFr));

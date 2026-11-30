@@ -11,7 +11,7 @@ import { MAP_STEPS, drawNyqMap, nyqMapShown, syncNyqMap } from './65-nyquist-map
 let playing = 0; // the animation frame of the play button, 0 when it is not playing
 /** Show the point of the contour at the slider: on the s-plane, its image on the Nyquist plot, and its values (the
  *  mark leaves the plot when another tab is chosen) */
-export function showNyqMap() {
+function showNyqMap() {
   if (!shownPanels.has('nyq')) return;
   syncNyqMap();
   if (lastFr) drawNyq(lastFr);

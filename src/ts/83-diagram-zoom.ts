@@ -43,7 +43,7 @@ function fullSize(svg: SVGSVGElement): [number, number] {
   return [w || 1, h || 1];
 }
 // The part shown: [x, y, width, height] in the coordinates of the drawing, kept inside it
-export function diagViewBox(v: DiagView | null, w: number, h: number): [number, number, number, number] {
+function diagViewBox(v: DiagView | null, w: number, h: number): [number, number, number, number] {
   if (!v) return [0, 0, w, h];
   const vw = w / v.k,
     vh = h / v.k,
@@ -52,7 +52,7 @@ export function diagViewBox(v: DiagView | null, w: number, h: number): [number, 
   return [x, y, vw, vh];
 }
 // Show the part of the drawing in diagView; the buttons stay shown while zoomed
-export function applyDiagView() {
+function applyDiagView() {
   const svg = svgOf();
   tools.classList.toggle('zoomed', !!diagView.v);
   box.classList.toggle('zoomed', !!diagView.v);
@@ -63,7 +63,7 @@ export function applyDiagView() {
   svg.setAttribute('viewBox', `${x} ${y} ${vw} ${vh}`);
 }
 // Zoom by the factor f, keeping the point at (px, py) (fractions of the width and height of the drawing) in place
-export function zoomDiagram(f: number, px = 0.5, py = 0.5) {
+function zoomDiagram(f: number, px = 0.5, py = 0.5) {
   const svg = svgOf();
   if (!svg) return;
   const [w, h] = fullSize(svg),
@@ -77,12 +77,12 @@ export function zoomDiagram(f: number, px = 0.5, py = 0.5) {
   }
   applyDiagView();
 }
-export function resetDiagView() {
+function resetDiagView() {
   diagView.v = null;
   applyDiagView();
 }
 // Save what is shown as a PNG image, at twice the size on the screen (at least the pixel density of the screen)
-export async function saveDiagramPNG() {
+async function saveDiagramPNG() {
   const svg = svgOf();
   if (!svg) return;
   const r = svg.getBoundingClientRect(),

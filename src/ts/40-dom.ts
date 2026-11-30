@@ -19,8 +19,7 @@ export function must<T>(x: T | null | undefined, what: string): T {
 }
 // Message and code of a caught error (anything can be thrown, so its type is unknown)
 export const errMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
-export const errCode = (e: unknown): unknown =>
-  typeof e === 'object' && e !== null && 'code' in e ? e.code : undefined;
+const errCode = (e: unknown): unknown => (typeof e === 'object' && e !== null && 'code' in e ? e.code : undefined);
 // An element that is always in the page, by CSS selector (root: where to look)
 export function qs<E extends Element = HTMLElement>(sel: string, root: ParentNode = document): E {
   return must(root.querySelector<E>(sel), sel);
@@ -30,7 +29,7 @@ export function fmt(v: number, step: number): string {
   const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   return Number(v).toFixed(dec);
 }
-export const TIME_KEYS: string[] = ['td', 'rT0', 'rPer', 'rW'];
+const TIME_KEYS: string[] = ['td', 'rT0', 'rPer', 'rW'];
 export function fmtVal(k: string, v: number, d: ParamDef): string {
   return TIME_KEYS.includes(k) || v < d.min || v > d.max || Math.abs(v / d.step - Math.round(v / d.step)) > 1e-6
     ? String(+(+v).toPrecision(6))
@@ -66,7 +65,7 @@ export function dragger(
     handle.addEventListener('pointercancel', up);
   });
 }
-export let toastTimer: Timer | undefined;
+let toastTimer: Timer | undefined;
 export function toast(msg: string, err?: boolean) {
   const t = $('toast');
   t.textContent = msg;

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Notes under the plots: break frequencies of the Bode gain asymptotes, the Nyquist stability criterion ================= */
+import { onPanel } from './05-hooks.ts';
+import { lastFr } from './11-state.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { evalLoopTF, loopTFs } from './17-loop.ts';
@@ -10,7 +12,7 @@ import { byId } from './40-dom.ts';
 /* ---- Break frequencies of the Bode gain asymptotes ---- */
 // The tab "Break frequencies" under the Bode plot: the low-frequency line K/ω^q, and for each break frequency the
 // poles and zeros there, the change of slope, the slope after it, and the true gain minus the asymptote there
-export function renderBodeAsym() {
+function renderBodeAsym() {
   const box = byId('bodeAsym'),
     a = bodeAsymptote();
   if (!a) {
@@ -64,7 +66,7 @@ export function renderBodeAsym() {
 /* ---- Nyquist stability criterion ---- */
 // The tab "Nyquist criterion" under the Nyquist plot: P, N and Z = N + P with the verdict, and the crossings of the
 // real axis to the left of −1 that give N
-export function renderNyqCrit() {
+function renderNyqCrit() {
   const box = byId('nyqCrit'),
     c = nyqCount();
   if (!c) {
@@ -121,3 +123,7 @@ export function renderNyqCrit() {
     cross +
     notes;
 }
+
+// the notes under the Bode and Nyquist plots, after the plots
+onPanel('bode', () => lastFr && renderBodeAsym(), 'after');
+onPanel('nyq', () => lastFr && renderNyqCrit(), 'after');

@@ -22,7 +22,7 @@ import { setSideCard, showPlotsOnPhone, showSettings, sideCards } from './79-lay
 // the focus back to the button), the arrow keys move between the items. The click on the button goes on to the page,
 // which closes the other lists. onOpen runs before the list is shown (to check the chosen item); focus names the item
 // that gets the focus (else the first). Returns the function that opens or closes the list
-export function dropdown(
+function dropdown(
   menu: HTMLElement,
   btn: HTMLElement,
   items: () => HTMLElement[],

@@ -14,7 +14,7 @@ export function charPolyK(st: State = S): { D: Poly; N: Poly; approx: boolean } 
     a = den[0];
   return { D: pad(den).map(v => v / a), N: pad(num).map(v => v / a), approx: tf.L > 0 };
 }
-export interface RouthResult {
+interface RouthResult {
   /** rows of the table, from s^n down to s^0 */
   rows: number[][];
   /** rows whose first element was zero and replaced by a small ε > 0 */

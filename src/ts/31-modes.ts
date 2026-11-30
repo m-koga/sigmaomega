@@ -43,7 +43,7 @@ function refTransform(st: State): [Poly, Poly] | null {
   }
 }
 /** G_yr(s) as a rational function (a dead time replaced by its third-order Padé approximation) */
-export function gyrRational(st: State = S): { num: Poly; den: Poly; approx: boolean } {
+function gyrRational(st: State = S): { num: Poly; den: Poly; approx: boolean } {
   const g = loopTFs(st).R,
     { Nd, Dd } = pade3(g.L);
   const num = g.delay ? pMul(g.num, Nd) : g.num,

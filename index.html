@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.121.3">
+<meta name="version" content="1.121.4">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3304,6 +3304,20 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.121.4',
+    d: '2026-11-30',
+    en: [
+      'Development: the files call the files above them through one mechanism, the hooks of src/ts/05-hooks.ts (on and emit with typed arguments, and onPanel for the drawing of a panel), in place of the tables AFTER_UPDATE, DRAW_HOOKS, PANEL_DRAW, CARD_SHOWN and PZ_RULES; update() and redraw() emit hooks and name no panel.',
+      'Development: loading a scenario lets the file that owns each part of the settings check it (settingsLoaded), and the inputs and cards are rebuilt through settingsReplaced (scenarios, reset, design task, start-up, language); the scenarios, update() and start-up import fewer files.',
+      'Development: a file exports only the names used by another file, a test or a script (171 names are now private); tests/modules.test.ts checks this and tests/hooks.test.ts checks the hooks.',
+    ],
+    ja: [
+      '開発：ファイルが上のファイルを呼ぶ仕組みを、src/ts/05-hooks.ts のフック（型付きの引数の on と emit、パネルの描画の onPanel）1 つにまとめた。AFTER_UPDATE・DRAW_HOOKS・PANEL_DRAW・CARD_SHOWN・PZ_RULES の表はなくなり、update() と redraw() はフックを発するだけでパネルの名前を持たない。',
+      '開発：例題を読み込むとき、設定の各部分はそれを持つファイルが確かめる（settingsLoaded）。入力欄とカードは settingsReplaced で作り直す（例題・リセット・設計課題・起動・言語）。例題・update()・起動が import するファイルを減らした。',
+      '開発：export するのは、他のファイル・テスト・スクリプトが使う名前だけにした（171 個の名前をファイル内だけのものにした）。tests/modules.test.ts がこれを、tests/hooks.test.ts がフックを確かめる。',
+    ],
+  },
+  {
     v: '1.121.3',
     d: '2026-11-30',
     en: [
@@ -4912,6 +4926,69 @@ function parsePoly(input) {
   if (/^\[.*\]$/.test(str)) return parseCoefVector(str);
   return parseTokens(tokenizeExpr(str));
 }
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Hooks: the named moments where a file adds what it does, without the file that runs them knowing it ================= */
+// A file may import only from the files before it. When a later file has to act at a moment run by an earlier one
+// (update() draws, a card is shown, scenario settings replace the current ones), the later file registers a handler
+// here with on(), and the earlier file runs them with emit(). Handlers run in the order they were registered, which
+// is the order of the files.
+
+
+
+
+
+/** The hooks and the arguments of their handlers */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const handlers = {};
+/** Run fn at the moment name */
+function on(name, fn) {
+  ((handlers[name] ??= [])).push(fn);
+}
+/** Run the handlers of the moment name, in the order they were registered */
+function emit(name, ...a) {
+  (handlers[name])?.forEach(fn => fn(...a));
+}
+/** The number of handlers of each hook (for the tests) */
+const hookCounts = () =>
+  Object.fromEntries(Object.entries(handlers).map(([k, v]) => [k, v.length]));
+
+/* ---- The drawing of each panel: redraw() draws a panel that is shown with drawPanel(), which runs what the files
+   registered for it with onPanel(): before (preparing), the drawing (the file of the plot) and after (the text under
+   the plot and the tabs that follow its view) ---- */
+
+const panelDraw = {};
+/** Draw part of the panel at the phase when (the drawing itself by default) */
+function onPanel(panel, fn, when = 'draw') {
+  (panelDraw[panel] ??= { before: [], draw: [], after: [] })[when].push(fn);
+}
+/** Draw a panel: what was registered before, then the drawing, then after */
+function drawPanel(panel) {
+  const p = panelDraw[panel];
+  if (p) (['before', 'draw', 'after']).forEach(w => p[w].forEach(fn => fn()));
+}
+/** The panels that something draws (for the tests: every plot needs a drawing) */
+const drawnPanels = () =>
+  (Object.keys(panelDraw)).filter(k => panelDraw[k].draw.length > 0);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Parts of the small SVG drawings: the drawing itself, arrowheads and branch points ================= */
@@ -8121,6 +8198,7 @@ const tuneGains = (r) => ({ Kp: r.Kp, Ki: r.Ti ? r.Kp / r.Ti : 0, Kd: r.Td ? r.K
 
 
 
+
 /** Settings of the design: the kind, the target phase margin [deg], the gain Kc (chosen for the steady-state error)
  *  and the allowance θ [deg] (lead: extra phase for the shift of the crossover; lag: for the lag's own phase lag) */
 
@@ -8427,6 +8505,10 @@ function compDesign(cs, st = S) {
   if (pm0 >= cs.pm) return { ...out, err: 'not-needed' };
   return COMP_METHODS[m].design({ st, cs, G, g0, pm0, out, verify });
 }
+// a scenario holds a known design method
+on('settingsLoaded', st => {
+  if (!isCompMethod(st.comp.method)) st.comp.method = 'lead';
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Estimation exercises: hidden plants, their responses and the checking of the estimates ================= */
@@ -9104,6 +9186,7 @@ function sortedModes(r) {
 
 
 
+
 /** The kinds of self-check exercise */
 /** A kind of exercise (a key of QUIZ_DEFS) */
 
@@ -9563,6 +9646,11 @@ function quizBode(q, W) {
   });
   return { db, ph };
 }
+// a scenario holds a known kind of exercise and a number from 1
+on('settingsLoaded', st => {
+  st.quiz.n = Math.max(1, Math.floor(st.quiz.n));
+  if (!(QUIZ_KINDS).includes(st.quiz.kind)) st.quiz.kind = 'margins';
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the steps of the solution of each problem, with its numbers ================= */
@@ -9824,6 +9912,7 @@ const stTx = (x) => (isFinite(x) ? nT(x) : '\\infty');
 
 
 
+
 /** The kinds of design task: specifications of the step response (PID), or stability margins with a settling time (PI) */
 const DESIGN_KINDS = ['time', 'margins'];
 
@@ -9949,6 +10038,11 @@ function taskSpecs(t, st = S) {
   });
   return out;
 }
+// a scenario holds a known kind of design task and a number from 1
+on('settingsLoaded', st => {
+  st.task.n = Math.max(1, Math.floor(st.task.n));
+  if (!(DESIGN_KINDS).includes(st.task.kind)) st.task.kind = 'time';
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Sine input: the steady-state sine of the output against P(jω) (plant alone) or Gyr(jω) (feedback system) ================= */
@@ -10045,7 +10139,6 @@ function sineResponse(
     settled,
   };
 }
-
 /** The next ω up (dir 1) or down (dir −1) on the steps 1, 2, …, 9 of each decade: 0.1 steps between 0.1 and 1,
  *  0.01 steps between 0.01 and 0.1, 1 steps between 1 and 10, … (a value between two steps goes to the nearer
  *  one in that direction); the result rounded to the digits of its step */
@@ -10148,6 +10241,7 @@ function finalValueMetrics(T, Y, t0) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade control: the response with the added structure beside feedback alone ================= */
+
 
 
 
@@ -10274,6 +10368,16 @@ function structDistMetrics(s, s0, td, R) {
   for (let i = i0; i < s.Y.length; i++) if (e(i) > band) last = i;
   return { dev, rec: last < 0 ? 0 : last < s.Y.length - 1 ? s.T[last + 1] - td : null };
 }
+// a scenario holds a known structure, positive time constants of the actuator and no negative times
+on('settingsLoaded', st => {
+  const f = st.ffc;
+  if (!(STRUCT_KINDS).includes(f.kind)) f.kind = 'ref';
+  if (f.kff !== null && !isFinite(f.kff)) f.kff = null;
+  if (!(f.t1 > 0)) f.t1 = 0.3;
+  f.tm = Math.max(0, f.tm);
+  f.ti = Math.max(0, f.ti);
+  f.td = Math.max(0, f.td);
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Parameter root locus: the closed-loop poles as one parameter of the plant or the controller varies ================= */
@@ -10385,8 +10489,7 @@ function must(x, what) {
 }
 // Message and code of a caught error (anything can be thrown, so its type is unknown)
 const errMessage = (e) => (e instanceof Error ? e.message : String(e));
-const errCode = (e) =>
-  typeof e === 'object' && e !== null && 'code' in e ? e.code : undefined;
+const errCode = (e) => (typeof e === 'object' && e !== null && 'code' in e ? e.code : undefined);
 // An element that is always in the page, by CSS selector (root: where to look)
 function qs(sel, root = document) {
   return must(root.querySelector(sel), sel);
@@ -10610,8 +10713,8 @@ const COLORS = {
 };
 /* ---- Panels of the plot area ----
    In their order. To add a panel: an entry here; its <div class="card tabpanel" id="panel-KEY"> with a
-   <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what redraw() draws in it in
-   PANEL_DRAW (62-update.ts); and, for a plot, its canvases in PLOTS (10-definitions.ts) and its CSV in CSV_EXPORTS
+   <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what is drawn in it registered by
+   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (10-definitions.ts) and its CSV in CSV_EXPORTS
    (76-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
      label: the item in the menu (English, translated through the dictionary); menu: 'plots' ("Plots to show")
      or 'ana' ("Analysis & design"); text: a panel without a plot (when hidden panels are gathered in rows, the
@@ -11405,6 +11508,7 @@ async function saveCanvasPNG(cv) {
 
 
 
+
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun = null;
 /** The response of the plant alone to r(t) with the current settings (also for the sine input tab) */
@@ -11737,9 +11841,13 @@ function timeMetrics(sim) {
     );
   return cards;
 }
+
+// the time response panel
+onPanel('time', () => lastSim && drawTime(lastSim));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Bode plot, its margins and the straight-line approximation ================= */
+
 
 
 
@@ -12036,9 +12144,13 @@ const ASYM_NOTES = [
   'Dead time: it does not change the gain, and its phase −ωL, which has no straight-line approximation, is added exactly.',
   'The button “Factors of the asymptotes” draws the straight line of each factor — K/s^q, each pole and zero (a complex pair as one), the dead time — in its own color: their sum, frequency by frequency, is the asymptote.',
 ];
+
+// the Bode plot panel (the tabs under it add what follows its view, with onPanel(..., 'after'))
+onPanel('bode', () => lastFr && drawBode(lastFr, lastFrB || lastFr));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot ================= */
+
 
 
 
@@ -12198,9 +12310,14 @@ function drawNyqCrossings(cv) {
   });
   g.restore();
 }
+
+// the Nyquist plot panel
+onPanel('nyq', () => lastFr && drawNyq(lastFr));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nichols chart ================= */
+
+
 
 
 
@@ -12284,9 +12401,13 @@ function drawMLabels(cv) {
   });
   g.restore();
 }
+
+// the Nichols chart panel
+onPanel('nich', () => lastFr && drawNich(lastFr));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: drawing ================= */
+
 
 
 
@@ -12406,12 +12527,6 @@ function pzLabel(p) {
   return T('{name}: {v}', { name, v: fmtC(p.z) + extra });
 }
 /** The pole-zero map being drawn: context, size, plot area, view, visible ranges and the mapping to pixels */
-/** The drawing of the construction rules of the root locus (67-locus-rules-draw.ts): under the poles and zeros, and
- *  their angles over the axes */
-const PZ_RULES
-
-
-= {};
 
 
 
@@ -12446,13 +12561,13 @@ function drawPZ(pz) {
   if ($('pzLocus').checked) drawRootLocus(f);
   // the construction rules are those of the locus over the loop gain
   const rl = $('pzRules').checked && !locusParam() ? rules() : null;
-  if (rl) PZ_RULES.draw?.(f, rl);
+  if (rl) emit('pzUnder', f, rl); // the construction rules (67-locus-rules-draw.ts)
   const pts = pzVisible(pz);
   drawPZPoints(f, pts);
   g.restore();
   drawPZAxes(f);
   drawPZLegend(f, pts, rl);
-  if (rl) PZ_RULES.angles?.(f, rl);
+  if (rl) emit('pzOver', f, rl);
 }
 
 // Size the canvas, clear it and set up the view (the automatic one unless zoomed or panned)
@@ -12787,9 +12902,14 @@ function pzCurrentView() {
   }
   return pzView;
 }
+
+// the pole-zero map panel (the text under it follows, 51-pole-zero-info.ts)
+onPanel('pz', () => lastPZ && drawPZ(lastPZ));
+on('viewsReset', resetPZView);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: the text under it (poles, stability, the rules of the root locus) ================= */
+
 
 
 
@@ -13010,6 +13130,9 @@ function paramRangeInfo() {
       r: `<b>${rs.length ? rs.join(', ') : T('none')}</b>`,
     });
 }
+
+// the text under the pole-zero map, after the map
+onPanel('pz', () => lastPZ && pzInfo(lastPZ), 'after');
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: view, zoom and tooltips ================= */
@@ -13632,6 +13755,7 @@ window.renderTeX = renderTeX;
 
 
 
+
 // Order of the transfer functions and their names in the table
 const POLE_TFS = [
   ['P', 'P(s)'],
@@ -13695,9 +13819,12 @@ function renderPoles() {
   }
   byId('polesNote').textContent = notes.join(' ');
 }
+
+on('computed', renderPoles);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Routh–Hurwitz stability test panel ================= */
+
 
 
 
@@ -13844,9 +13971,13 @@ function renderRouth() {
       : '');
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
 }
+
+on('computed', scheduleRouth);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Notes under the plots: break frequencies of the Bode gain asymptotes, the Nyquist stability criterion ================= */
+
+
 
 
 
@@ -13967,9 +14098,14 @@ function renderNyqCrit() {
     cross +
     notes;
 }
+
+// the notes under the Bode and Nyquist plots, after the plots
+onPanel('bode', () => lastFr && renderBodeAsym(), 'after');
+onPanel('nyq', () => lastFr && renderNyqCrit(), 'after');
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= System type and steady-state error panel ================= */
+
 
 
 
@@ -14124,9 +14260,12 @@ function renderSSE() {
     sseNotesHTML(ref.differ, pz);
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
 }
+
+on('computed', scheduleSSE);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design cards: specifications, tuning rule, lead and lag compensator design ================= */
+
 
 
 
@@ -14459,9 +14598,17 @@ function renderComp() {
   box.innerHTML = `<ol class="comp-steps">${steps.map(s => `<li>${s.replace(/K_c/g, 'K<sub>c</sub>')}</li>`).join('')}</ol>${compOutcomeHTML(c, d)}`;
   $('compApply').disabled = d.err !== undefined;
 }
+
+// the design cards follow the results
+on('computed', () => {
+  renderSpecs();
+  renderTune();
+  renderComp();
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Parameter sweep: its inputs and the table of results ================= */
+
 
 
 
@@ -14518,21 +14665,14 @@ function renderSweepTable() {
     .join('');
   box.innerHTML = `<table class="sw-tab"><thead><tr><th>${paramSym(p)}</th><th>${T('Overshoot [%]')}</th><th>${T('Settling [s]')}</th><th>PM [°]</th><th>GM [dB]</th><th>${T('Stable')}</th><th>${T('Specs')}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
+
+// the inputs of the sweep before it is computed (its parameter may change), its table after
+on('computed', renderSweepUI);
+on('sweepComputed', renderSweepTable);
+on('settingsReplaced', resetSweepUI);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Updating and redrawing ================= */
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -14557,10 +14697,6 @@ function scheduleRedraw() {
       redraw();
     });
 }
-/** What the files after this one add: AFTER_UPDATE, called by update() after the computation (the panels rendered a
- *  moment after a change); DRAW_HOOKS, called by redraw() before and after drawing a panel */
-const AFTER_UPDATE = [];
-const DRAW_HOOKS = {};
 // Compute everything for the current settings and draw it
 function update() {
   syncControls();
@@ -14569,58 +14705,21 @@ function update() {
   if (S.wr.on && !bodeRange()) S.wr.on = false;
   setResults({ fr: freqResp(), frB: bodeResp(), pz: computePZ() });
   resetLoopCache();
-  renderPoles();
-  scheduleRouth();
-  scheduleSSE();
-  AFTER_UPDATE.forEach(f => f());
-  renderSpecs();
-  renderTune();
-  renderComp();
-  renderSweepUI();
+  // the panels and tabs of text (the poles, the Routh test, the steady-state errors, the design cards, the sweep
+  // inputs, the tabs under the plots and the exercise cards) render themselves from the results
+  emit('computed');
   setResults({ sweep: sweepRuns() });
-  renderSweepTable();
+  emit('sweepComputed');
   redraw();
   scheduleFormulas();
 }
-// What redraw() draws in each panel that is shown (with the text under its plot). null: a panel whose contents
-// update() renders (the transfer functions, the poles, the Routh test, the steady-state errors) or that is drawn
-// when its parts change (the block diagram). Every panel of PANEL_DEFS needs an entry (a type error otherwise)
-const PANEL_DRAW = {
-  diag: null,
-  time: () => lastSim && drawTime(lastSim),
-  tf: null,
-  loop: null,
-  poles: null,
-  routh: null,
-  sse: null,
-  bode: () => {
-    if (!lastFr) return;
-    drawBode(lastFr, lastFrB || lastFr);
-    renderBodeAsym();
-    DRAW_HOOKS.bode?.after.forEach(f => f());
-  },
-  nyq: () => {
-    if (!lastFr) return;
-    DRAW_HOOKS.nyq?.before.forEach(f => f());
-    drawNyq(lastFr);
-    renderNyqCrit();
-    DRAW_HOOKS.nyq?.after.forEach(f => f());
-  },
-  nich: () => lastFr && drawNich(lastFr),
-  pz: () => {
-    if (!lastPZ) return;
-    drawPZ(lastPZ);
-    pzInfo(lastPZ);
-  },
-};
-// Draw the panels that are shown from the last results (also when only the view changes: zoom, size, panels)
+// Draw the panels that are shown from the last results (also when only the view changes: zoom, size, panels): each
+// panel as its files registered it (onPanel, 05-hooks.ts); a panel of text is rendered by update() instead
 function redraw() {
-  AFTER_REDRAW.forEach(f => f());
+  emit('redraw');
   if (!lastSim) return;
-  for (const k of PANELS) if (shownPanels.has(k)) PANEL_DRAW[k]?.();
+  for (const k of PANELS) if (shownPanels.has(k)) drawPanel(k);
 }
-/** What the files after this one add to redraw() (called first, also before the first result) */
-const AFTER_REDRAW = [];
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Time response: the second-order approximation by the dominant poles (formulas beside the simulation) ================= */
@@ -14633,7 +14732,7 @@ const AFTER_REDRAW = [];
 
 
 let so2Timer;
-AFTER_UPDATE.push(scheduleSO2);
+on('computed', scheduleSO2);
 function scheduleSO2() {
   clearTimeout(so2Timer);
   so2Timer = setTimeout(renderSO2, 120);
@@ -14731,7 +14830,7 @@ function renderSO2() {
 
 
 let modesTimer;
-AFTER_UPDATE.push(scheduleModes);
+on('computed', scheduleModes);
 function scheduleModes() {
   clearTimeout(modesTimer);
   modesTimer = setTimeout(renderModes, 120);
@@ -14846,7 +14945,8 @@ function drawNyqMap() {
   renderNyqMapRead();
 }
 // redraw() marks the point on the Nyquist plot and draws the tab with it
-DRAW_HOOKS.nyq = { before: [syncNyqMap], after: [drawNyqMap] };
+onPanel('nyq', syncNyqMap, 'before');
+onPanel('nyq', drawNyqMap, 'after');
 const NS_IND = 7; // radius of the half circles around the poles on the imaginary axis, as drawn [px]
 // The s-plane: the right half-plane, the axes, the poles and zeros of L(s), the Nyquist contour (its large half circle
 // drawn at 0.85 of the view: it stands for |s| → ∞) and the point followed on it
@@ -15176,6 +15276,7 @@ function blockQuizSVG(tpl) {
 
 
 
+
 // Construction rules of the root locus under the poles and zeros: the real-axis segments (a wide band), the
 // asymptotes (dashed, from the centroid), the breakaway and break-in points (squares) and the imaginary-axis
 // crossings (diamonds)
@@ -15276,8 +15377,8 @@ function drawRuleAngles(f, r) {
   draw(r.arrivals, false);
   g.restore();
 }
-PZ_RULES.draw = drawLocusRules;
-PZ_RULES.angles = drawRuleAngles;
+on('pzUnder', drawLocusRules);
+on('pzOver', drawRuleAngles);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the kinds in the card (its title and its hidden menu), made from QUIZ_DEFS ================= */
@@ -15299,6 +15400,7 @@ QUIZ_KINDS.forEach(k => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building it and its events ================= */
+
 
 
 
@@ -15599,9 +15701,12 @@ function setPlantTF(numStr, denStr) {
   scheduleTeX();
   update();
 }
+// the plant card from new settings (a scenario, a design task, the defaults)
+on('settingsReplaced', buildPlant);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Controller transfer function input ================= */
+
 
 
 
@@ -15739,6 +15844,7 @@ function showCtrlParam(k) {
   el.value = String(S[k]);
   nm.value = fmtVal(k, S[k], paramDef(k));
 }
+on('settingsReplaced', buildCtrlCustom);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Estimation exercise card ================= */
@@ -16017,6 +16123,7 @@ function buildExercise() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
+
 
 
 
@@ -16318,9 +16425,14 @@ function ghostText() {
     ? T('Holding {n} (gray lines)', { n: ghosts.length })
     : T('Held responses are overlaid as gray lines (up to 4).');
 }
+on('settingsReplaced', () => {
+  buildSpecs();
+  ghostText();
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building its static parts (sliders and cards) ================= */
+
 
 
 
@@ -16386,6 +16498,7 @@ function buildStatic() {
     if (e.key === 'Enter') commitT();
   };
 }
+on('settingsReplaced', buildStatic);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Interaction with the plots: zoom and pan, the pole-zero map, Bode and Nyquist options ================= */
@@ -17692,6 +17805,7 @@ function applyPanels() {
 
 
 
+
 /* ===== Resizing display areas (drag) ===== */
 
 // Area key for each handle, and the elements of that area
@@ -17866,17 +17980,15 @@ $('sideOpen').onclick = () => {
   setSideCollapsed(false);
   saveLayout();
 };
-/** What the files after this one draw when their card is shown (by its key) */
-const CARD_SHOWN = {};
 // The plots in the card shown are drawn again when the settings panel changes width (its border dragged, the widen
 // button, the window resized)
 let sideWidth = 0;
-AFTER_REDRAW.push(() => {
+on('redraw', () => {
   const w = qs('.side').clientWidth;
   if (w === sideWidth) return;
   sideWidth = w;
   if (layout.scard === 'ex') drawExercise();
-  else CARD_SHOWN[layout.scard]?.();
+  else emit('cardShown', layout.scard);
 });
 // Shows card `key` alone in the settings panel; the button of its drop-down list is marked
 function setSideCard(key) {
@@ -17892,7 +18004,7 @@ function setSideCard(key) {
   if (key === 'tune') renderTune();
   if (key === 'comp') renderComp();
   if (key === 'ex') drawExercise();
-  CARD_SHOWN[key]?.();
+  emit('cardShown', key);
 }
 // Shows section key of area a (the first one when key is not one of its sections)
 function setInfoTab(a, key) {
@@ -18203,16 +18315,9 @@ if (window.ResizeObserver) {
 
 
 
-
-
-
-
-
-
-
-
-const SC_KEY = 'ctrlsim-scenarios-v1',
-  SC_MAX = 50;
+const SC_KEY = 'ctrlsim-scenarios-v1';
+// the most scenarios kept in the browser
+const SC_MAX = 50;
 const SC_DERIVED = ['cNum', 'cDen', 'ccNum', 'ccDen', 'cUnstable', 'ccUnstable'];
 // Keys of S that a scenario holds (everything set by defaults(), plus a few states of the controller input)
 const SC_KEYS = (() => {
@@ -18360,21 +18465,11 @@ function applyScenario(data, opts = {}) {
   if (!PLANTS[S.plant]) S.plant = 'first';
   if (!(S.mode in MODE_PARAMS)) S.mode = 'PID';
   if (!REF_TYPES[S.refType]) S.refType = 'step';
-  if (!isCompMethod(S.comp.method)) S.comp.method = 'lead';
-  // feedforward and cascade: a known structure, positive time constants of the actuator, no negative times
-  const f = S.ffc;
-  if (!(STRUCT_KINDS).includes(f.kind)) f.kind = 'ref';
-  if (f.kff !== null && !isFinite(f.kff)) f.kff = null;
-  if (!(f.t1 > 0)) f.t1 = 0.3;
-  f.tm = Math.max(0, f.tm);
-  f.ti = Math.max(0, f.ti);
-  f.td = Math.max(0, f.td);
   S.ex.n = Math.max(1, Math.floor(S.ex.n));
   if (S.ex.kind !== 'bode') S.ex.kind = 'step';
-  S.quiz.n = Math.max(1, Math.floor(S.quiz.n));
-  if (!(QUIZ_KINDS).includes(S.quiz.kind)) S.quiz.kind = 'margins';
-  S.task.n = Math.max(1, Math.floor(S.task.n));
-  if (!(DESIGN_KINDS).includes(S.task.kind)) S.task.kind = 'time';
+  // the settings that other files own (the compensator design, the feedforward and cascade structures, the
+  // self-check exercises, the design tasks) are checked by them
+  emit('settingsLoaded', S);
   try {
     S.cNum = parsePoly(S.cNumStr);
     S.cDen = parsePoly(S.cDenStr);
@@ -18396,12 +18491,7 @@ function applyScenario(data, opts = {}) {
   setPrevPlant(S.plant);
   ghosts.length = 0;
   PLOT_VIEWS_RESET();
-  buildPlant();
-  buildCtrlCustom();
-  buildSpecs();
-  buildStatic();
-  resetSweepUI();
-  ghostText();
+  emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
   if (opts.layout && data.layout) applyScenarioLayout(data);
   showTask(data.name, data.note);
   renderTeX();
@@ -18518,7 +18608,7 @@ function applyScenarioLayout(d) {
 }
 function PLOT_VIEWS_RESET() {
   Object.keys(PLOT_VIEWS).forEach(k => delete PLOT_VIEWS[k]);
-  resetPZView();
+  emit('viewsReset');
 }
 function showTask(name, note) {
   const on = !!(note && String(note).trim());
@@ -18566,9 +18656,6 @@ function scSaveAll(a) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
-
-
-
 
 
 
@@ -18830,11 +18917,7 @@ $('reset').onclick = () => {
   defaults();
   S.ccTouched = false;
   setPrevPlant('first');
-  buildPlant();
-  buildCtrlCustom();
-  buildSpecs();
-  buildStatic();
-  resetSweepUI();
+  emit('settingsReplaced');
   renderTeX();
   update();
 };
@@ -19472,9 +19555,6 @@ function numberHelp() {
 
 
 
-
-
-
 function setLang(l) {
   setLangCode(l);
   try {
@@ -19482,10 +19562,7 @@ function setLang(l) {
   } catch (e) {}
   $('langSel').value = l;
   applyStaticI18n();
-  buildPlant();
-  buildStatic();
-  buildCtrlCustom();
-  ghostText();
+  emit('settingsReplaced'); // the inputs and cards built again in the language
   refreshGripLabels();
   renderChangelog();
   renderScenarios();
@@ -19802,8 +19879,6 @@ function polyRootsReal(p) {
 
 
 
-
-
 // the task the card shows (kind:number) and the language of its texts
 let dtOn = '',
   dtLang = '';
@@ -19873,10 +19948,7 @@ function setUpTask() {
   S.Ki = 0;
   S.Kd = 0;
   setPrevPlant('custom');
-  buildPlant();
-  buildCtrlCustom();
-  buildSpecs();
-  buildStatic();
+  emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();
   update();
@@ -19950,15 +20022,16 @@ function buildTask() {
 }
 buildTask();
 // a scenario that was loaded may hold another task; another language (the texts in it, the result cleared)
-AFTER_UPDATE.push(() => {
+on('computed', () => {
   if (layout.scard === 'task' && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();
 });
-CARD_SHOWN.task = () => {
-  if (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG) resetTask();
-};
+on('cardShown', card => {
+  if (card === 'task' && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Sine input tab under the Bode plot: the steady-state sine of the output against P(jω) or Gyr(jω) ================= */
+
 
 
 
@@ -20121,7 +20194,7 @@ $('sineW').addEventListener('keydown', e => {
   e.preventDefault();
   setSineW(sineStep(parseFloat($('sineW').value), e.key === 'ArrowUp' ? 1 : -1), true);
 });
-(DRAW_HOOKS.bode ||= { before: [], after: [] }).after.push(syncSineSlider);
+onPanel('bode', syncSineSlider, 'after');
 $('sineUse').onclick = useSine;
 // its contents follow the system chosen in the block diagram panel
 (['diagLoop', 'diagPlant']).forEach(id =>
@@ -20131,7 +20204,7 @@ $('sineUse').onclick = useSine;
   }),
 );
 $('sineW').onchange = () => setSineW(parseFloat($('sineW').value), true);
-AFTER_UPDATE.push(renderSine);
+on('computed', renderSine);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Tab "Frequency and time response" under the Bode plot: what the margins say about the step response ================= */
@@ -20214,7 +20287,7 @@ function renderFreqTime() {
         '</tbody></table>'
       : '') + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
-(DRAW_HOOKS.bode ||= { before: [], after: [] }).after.push(renderFreqTime);
+onPanel('bode', renderFreqTime, 'after');
 // the canvas has a size only once its tab is shown
 $('binfo')
   .querySelectorAll('.ptab')
@@ -20222,7 +20295,6 @@ $('binfo')
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade card: the structure, its parameters, and its response beside feedback alone ================= */
-
 
 
 
@@ -20445,11 +20517,12 @@ $('ffKind').onchange = () => {
   S.ffc.kind = (STRUCT_KINDS).includes(k) ? k : 'ref';
   renderFF();
 };
-CARD_SHOWN.ff = () => {
+on('cardShown', card => {
+  if (card !== 'ff') return;
   ffOn = '';
   renderFF();
-};
-AFTER_UPDATE.push(() => {
+});
+on('computed', () => {
   ffOn = ffOn && `${S.ffc.kind}:${T('Structure')}` === ffOn ? ffOn : '';
   renderFF();
 });
@@ -20786,9 +20859,9 @@ function buildQuiz() {
   resetQuiz();
 }
 buildQuiz();
-CARD_SHOWN.quiz = drawQuiz;
+on('cardShown', card => card === 'quiz' && drawQuiz());
 // a scenario that was loaded may hold another exercise
-AFTER_UPDATE.push(() => {
+on('computed', () => {
   if (qzOn !== `${S.quiz.kind}:${S.quiz.n}`) resetQuiz();
   else if (qzLang !== LANG) relabelQuiz();
 });
@@ -20810,7 +20883,6 @@ AFTER_UPDATE.push(() => {
 
 
 
-
 $('langSel').innerHTML = langOptions();
 $('langSel').onchange = () => {
   const v = $('langSel').value;
@@ -20819,13 +20891,9 @@ $('langSel').onchange = () => {
 $('langSel').value = LANG;
 buildMenus();
 applyStaticI18n();
-ghostText();
 renderChangelog();
 bodeDescDefault();
-buildPlant();
-buildStatic();
-buildCtrlCustom();
-buildSpecs();
+emit('settingsReplaced'); // the inputs and cards from the first settings
 buildSweep();
 buildScenarios();
 update();

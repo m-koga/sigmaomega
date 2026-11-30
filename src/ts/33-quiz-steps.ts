@@ -13,7 +13,7 @@ import type { Rat } from './32-quiz.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 
 /** One step: a sentence (an English key of the dictionary, with its values) and, if any, a formula as TeX */
-export interface QuizStep {
+interface QuizStep {
   t: string;
   v?: Record<string, string>;
   tex?: string;

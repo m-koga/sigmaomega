@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Tab "Frequency and time response" under the Bode plot: what the margins say about the step response ================= */
+import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
@@ -8,13 +9,12 @@ import { finalValueMetrics, freqTimePrediction, osOfZeta, pmOfZeta } from './36-
 import { $ } from './40-dom.ts';
 import { COLORS, layout, shownPanels } from './41-view.ts';
 import { fmtNum, plot } from './45-plot.ts';
-import { DRAW_HOOKS } from './62-update.ts';
 
 // the curve of the standard second-order loop: overshoot against phase margin (ζ from 0.01 to 1)
 const FT_CURVE = Array.from({ length: 200 }, (_, i) => 0.01 + (0.99 * i) / 199).map(z => [pmOfZeta(z), osOfZeta(z)]);
 /** The tab: the overshoot–phase-margin curve of the standard loop with this loop on it, and a table of the
  *  predictions from the phase margin, ωgc and ωBW beside the simulated step response */
-export function renderFreqTime() {
+function renderFreqTime() {
   if (!shownPanels.has('bode') || layout.itabs.binfo !== 'freqtime' || !lastFr) return;
   const fr = lastFr,
     stable = !lastPZ || lastPZ.cl.every(z => z[0] < 0),
@@ -80,7 +80,7 @@ export function renderFreqTime() {
         '</tbody></table>'
       : '') + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
-(DRAW_HOOKS.bode ||= { before: [], after: [] }).after.push(renderFreqTime);
+onPanel('bode', renderFreqTime, 'after');
 // the canvas has a size only once its tab is shown
 $('binfo')
   .querySelectorAll<HTMLElement>('.ptab')

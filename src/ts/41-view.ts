@@ -50,8 +50,8 @@ export const COLORS = {
 };
 /* ---- Panels of the plot area ----
    In their order. To add a panel: an entry here; its <div class="card tabpanel" id="panel-KEY"> with a
-   <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what redraw() draws in it in
-   PANEL_DRAW (62-update.ts); and, for a plot, its canvases in PLOTS (10-definitions.ts) and its CSV in CSV_EXPORTS
+   <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what is drawn in it registered by
+   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (10-definitions.ts) and its CSV in CSV_EXPORTS
    (76-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
      label: the item in the menu (English, translated through the dictionary); menu: 'plots' ("Plots to show")
      or 'ana' ("Analysis & design"); text: a panel without a plot (when hidden panels are gathered in rows, the
@@ -116,7 +116,7 @@ export const PLOT_VIEWS: Record<string, PlotView> = {};
 // Zoomable plots, plots sharing the horizontal axis and plots zooming both axes together, from PLOTS
 const plotKeys = Object.keys(PLOTS);
 export const PLOT_IDS: string[] = plotKeys.filter(k => PLOTS[k].zoom);
-export const LINKX: Record<string, string> = Object.fromEntries(
+const LINKX: Record<string, string> = Object.fromEntries(
   plotKeys.flatMap(k => (PLOTS[k].linkX ? [[k, PLOTS[k].linkX]] : [])),
 );
 export const KEEP_ASPECT: Record<string, boolean> = Object.fromEntries(plotKeys.map(k => [k, !!PLOTS[k].keepAspect]));

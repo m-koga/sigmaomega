@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Routh–Hurwitz stability test panel ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { cT, lastOf, nT, numStr, pMul, polyTeX } from './03-math.ts';
 import { S } from './11-state.ts';
@@ -9,7 +10,7 @@ import { stableKRanges } from './23-loop-analysis.ts';
 import { byId } from './40-dom.ts';
 /* ---- Routh–Hurwitz stability test ---- */
 // Ranges of a positive variable as text: "0 < k < 8", "k > 0.5", "none"
-export function rangeText(rs: [number, number][], v: string): string {
+function rangeText(rs: [number, number][], v: string): string {
   if (!rs.length) return T('none');
   return rs
     .map(([a, b]) =>
@@ -63,7 +64,7 @@ function kFracTeX(num: Poly, den: Poly): string {
 }
 const pw = (m: number) => (m ? `s<sup>${m}</sup>` : 's<sup>0</sup>');
 let routhTimer: Timer | undefined;
-export function scheduleRouth() {
+function scheduleRouth() {
   clearTimeout(routhTimer);
   routhTimer = setTimeout(renderRouth, 120);
 }
@@ -147,3 +148,5 @@ export function renderRouth() {
       : '');
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
 }
+
+on('computed', scheduleRouth);

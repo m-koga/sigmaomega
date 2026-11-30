@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= System type and steady-state error panel ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
 import { REF_TYPES } from './10-definitions.ts';
@@ -17,7 +18,7 @@ const timesAmp = (v: number, a: number) => (a === 0 ? 0 : !isFinite(v) ? v * Mat
 const SSE_ROW: Record<string, number> = { step: 0, trap: 0, ramp: 1, parab: 2 };
 const REF_SYM = ['r<sub>0</sub>', 'v', 'a'];
 let sseTimer: Timer | undefined;
-export function scheduleSSE() {
+function scheduleSSE() {
   clearTimeout(sseTimer);
   sseTimer = setTimeout(renderSSE, 120);
 }
@@ -155,3 +156,5 @@ export function renderSSE() {
     sseNotesHTML(ref.differ, pz);
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
 }
+
+on('computed', scheduleSSE);

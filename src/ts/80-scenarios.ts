@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios: what is saved, the examples, applying one, text, links and storage in the browser ================= */
+import { emit } from './05-hooks.ts';
 import { APP_VERSION } from './01-changelog.ts';
 import { parsePoly } from './04-parser.ts';
 import { CARD_GROUP, MODE_PARAMS, PLANTS, REF_TYPES, hardRange, sideCardOf } from './10-definitions.ts';
 import { S, defaults, ghosts } from './11-state.ts';
-import { isCompMethod } from './25-compensator.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
-import { QUIZ_KINDS } from './32-quiz.ts';
-import { DESIGN_KINDS } from './34-design-task.ts';
-import { STRUCT_KINDS } from './37-structures.ts';
 import { $ } from './40-dom.ts';
 import {
   PLOT_VIEWS,
@@ -24,21 +21,17 @@ import {
   withoutTex,
 } from './41-view.ts';
 import { bodeDescDefault } from './47-bode-plot.ts';
-import { resetPZView } from './50-pole-zero-map.ts';
 import { renderTeX } from './55-formulas.ts';
-import { resetSweepUI } from './61-sweep-panel.ts';
 import { update } from './62-update.ts';
-import { buildPlant, setPrevPlant } from './70-controls.ts';
-import { buildCtrlCustom } from './71-controller-input.ts';
-import { buildSpecs, ghostText } from './73-design-controls.ts';
-import { buildStatic } from './74-settings-panel.ts';
+import { setPrevPlant } from './70-controls.ts';
 import { applyLayout } from './79-layout.ts';
 
-export const SC_KEY = 'ctrlsim-scenarios-v1',
-  SC_MAX = 50;
-export const SC_DERIVED: string[] = ['cNum', 'cDen', 'ccNum', 'ccDen', 'cUnstable', 'ccUnstable'];
+const SC_KEY = 'ctrlsim-scenarios-v1';
+// the most scenarios kept in the browser
+export const SC_MAX = 50;
+const SC_DERIVED: string[] = ['cNum', 'cDen', 'ccNum', 'ccDen', 'cUnstable', 'ccUnstable'];
 // Keys of S that a scenario holds (everything set by defaults(), plus a few states of the controller input)
-export const SC_KEYS = (() => {
+const SC_KEYS = (() => {
   const k = (Object.keys(S) as (keyof State)[]).filter(x => !SC_DERIVED.includes(x));
   (['ccTouched', 'lastPid'] as (keyof State)[]).forEach(x => {
     if (!k.includes(x)) k.push(x);
@@ -149,7 +142,7 @@ export function scenarioData(name: string, note: string, withLayout?: boolean): 
 }
 // Merge src into dst, accepting only known keys with the same type (numbers must be finite; arrays of numbers).
 // src is untrusted data (a file, a link, text), so both sides are handled as plain objects here.
-export function scMerge(dst: Record<string, any>, src: any) {
+function scMerge(dst: Record<string, any>, src: any) {
   if (!src || typeof src !== 'object') return;
   Object.keys(dst).forEach(k => {
     if (!(k in src)) return;
@@ -183,21 +176,11 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   if (!PLANTS[S.plant]) S.plant = 'first';
   if (!(S.mode in MODE_PARAMS)) S.mode = 'PID';
   if (!REF_TYPES[S.refType]) S.refType = 'step';
-  if (!isCompMethod(S.comp.method)) S.comp.method = 'lead';
-  // feedforward and cascade: a known structure, positive time constants of the actuator, no negative times
-  const f = S.ffc;
-  if (!(STRUCT_KINDS as readonly string[]).includes(f.kind)) f.kind = 'ref';
-  if (f.kff !== null && !isFinite(f.kff)) f.kff = null;
-  if (!(f.t1 > 0)) f.t1 = 0.3;
-  f.tm = Math.max(0, f.tm);
-  f.ti = Math.max(0, f.ti);
-  f.td = Math.max(0, f.td);
   S.ex.n = Math.max(1, Math.floor(S.ex.n));
   if (S.ex.kind !== 'bode') S.ex.kind = 'step';
-  S.quiz.n = Math.max(1, Math.floor(S.quiz.n));
-  if (!(QUIZ_KINDS as readonly string[]).includes(S.quiz.kind)) S.quiz.kind = 'margins';
-  S.task.n = Math.max(1, Math.floor(S.task.n));
-  if (!(DESIGN_KINDS as readonly string[]).includes(S.task.kind)) S.task.kind = 'time';
+  // the settings that other files own (the compensator design, the feedforward and cascade structures, the
+  // self-check exercises, the design tasks) are checked by them
+  emit('settingsLoaded', S);
   try {
     S.cNum = parsePoly(S.cNumStr);
     S.cDen = parsePoly(S.cDenStr);
@@ -219,19 +202,14 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   setPrevPlant(S.plant);
   ghosts.length = 0;
   PLOT_VIEWS_RESET();
-  buildPlant();
-  buildCtrlCustom();
-  buildSpecs();
-  buildStatic();
-  resetSweepUI();
-  ghostText();
+  emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
   if (opts.layout && data.layout) applyScenarioLayout(data);
   showTask(data.name, data.note);
   renderTeX();
   update();
 }
 // Curves and options of the plots (check boxes) that are saved with the layout
-export const VIEW_CHECKS = [
+const VIEW_CHECKS = [
   'bodeL',
   'bodeP',
   'bodeC',
@@ -339,9 +317,9 @@ export function applyScenarioLayout(d: Scenario) {
   }
   if (typeof bodeDescDefault === 'function') bodeDescDefault();
 }
-export function PLOT_VIEWS_RESET() {
+function PLOT_VIEWS_RESET() {
   Object.keys(PLOT_VIEWS).forEach(k => delete PLOT_VIEWS[k]);
-  resetPZView();
+  emit('viewsReset');
 }
 export function showTask(name: string | undefined, note: string | undefined) {
   const on = !!(note && String(note).trim());

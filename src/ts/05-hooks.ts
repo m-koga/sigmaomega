@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Hooks: the named moments where a file adds what it does, without the file that runs them knowing it ================= */
+// A file may import only from the files before it. When a later file has to act at a moment run by an earlier one
+// (update() draws, a card is shown, scenario settings replace the current ones), the later file registers a handler
+// here with on(), and the earlier file runs them with emit(). Handlers run in the order they were registered, which
+// is the order of the files.
+
+type PanelKey = import('./41-view.ts').PanelKey;
+type PZFrame = import('./50-pole-zero-map.ts').PZFrame;
+type LocusRules = import('./21-root-locus-rules.ts').LocusRules;
+
+/** The hooks and the arguments of their handlers */
+export interface Hooks {
+  /** the settings were replaced (a scenario applied, the defaults restored): check the settings a file owns */
+  settingsLoaded: [st: State];
+  /** after settingsLoaded: rebuild the inputs and cards from the new settings */
+  settingsReplaced: [];
+  /** the plot views were reset (a scenario applied): forget the zoomed views */
+  viewsReset: [];
+  /** update() computed the results (before the parameter sweep): render the panels and tabs of text */
+  computed: [];
+  /** update() computed the parameter sweep */
+  sweepComputed: [];
+  /** redraw() starts (also before the first results) */
+  redraw: [];
+  /** a card of the settings panel is shown */
+  cardShown: [card: string];
+  /** the pole-zero map: under the poles and zeros, and over the axes (the construction rules of the root locus) */
+  pzUnder: [f: PZFrame, rules: LocusRules];
+  pzOver: [f: PZFrame, rules: LocusRules];
+}
+type HookName = keyof Hooks;
+const handlers: { [K in HookName]?: ((...a: Hooks[K]) => void)[] } = {};
+/** Run fn at the moment name */
+export function on<K extends HookName>(name: K, fn: (...a: Hooks[K]) => void) {
+  ((handlers[name] ??= []) as ((...a: Hooks[K]) => void)[]).push(fn);
+}
+/** Run the handlers of the moment name, in the order they were registered */
+export function emit<K extends HookName>(name: K, ...a: Hooks[K]) {
+  (handlers[name] as ((...a: Hooks[K]) => void)[] | undefined)?.forEach(fn => fn(...a));
+}
+/** The number of handlers of each hook (for the tests) */
+export const hookCounts = (): Partial<Record<HookName, number>> =>
+  Object.fromEntries(Object.entries(handlers).map(([k, v]) => [k, v.length]));
+
+/* ---- The drawing of each panel: redraw() draws a panel that is shown with drawPanel(), which runs what the files
+   registered for it with onPanel(): before (preparing), the drawing (the file of the plot) and after (the text under
+   the plot and the tabs that follow its view) ---- */
+type PanelPhase = 'before' | 'draw' | 'after';
+const panelDraw: Partial<Record<PanelKey, Record<PanelPhase, (() => void)[]>>> = {};
+/** Draw part of the panel at the phase when (the drawing itself by default) */
+export function onPanel(panel: PanelKey, fn: () => void, when: PanelPhase = 'draw') {
+  (panelDraw[panel] ??= { before: [], draw: [], after: [] })[when].push(fn);
+}
+/** Draw a panel: what was registered before, then the drawing, then after */
+export function drawPanel(panel: PanelKey) {
+  const p = panelDraw[panel];
+  if (p) (['before', 'draw', 'after'] as const).forEach(w => p[w].forEach(fn => fn()));
+}
+/** The panels that something draws (for the tests: every plot needs a drawing) */
+export const drawnPanels = (): PanelKey[] =>
+  (Object.keys(panelDraw) as PanelKey[]).filter(k => panelDraw[k]!.draw.length > 0);

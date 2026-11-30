@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Time response plot and its metrics ================= */
+import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S, ghosts, lastPZ, lastSim, lastSweep, refValue } from './11-state.ts';
@@ -18,7 +19,7 @@ import { GHOST_COLORS, fmtNum, metricCols, metricsHTML, plot, stretch } from './
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun: { key: string; run: ReturnType<typeof simulatePlant> } | null = null;
 /** The response of the plant alone to r(t) with the current settings (also for the sine input tab) */
-export function plantSim(): ReturnType<typeof simulatePlant> {
+function plantSim(): ReturnType<typeof simulatePlant> {
   const key = JSON.stringify(S);
   if (plantRun?.key !== key) plantRun = { key, run: simulatePlant() };
   return plantRun.run;
@@ -125,7 +126,7 @@ export function drawTime(sim: SimResult) {
 
 // Only the plant alone: its output, and its input (the signal set as the reference) in the lower plot, with the
 // metrics of its own response
-export function drawPlantOnly() {
+function drawPlantOnly() {
   plantAlone();
   const run = plantRun!.run,
     tmax = S.Tsim,
@@ -200,7 +201,7 @@ export function plantMetrics(run: ReturnType<typeof simulatePlant>): Metric[] {
 // Vertical range of y(t): the reference, held responses, sweep runs, the output and the specification lines that
 // are shown, leaving out values far beyond the reference (automatic range when the response diverges or the
 // reference is zero)
-export function outputRange(sim: SimResult, extra: number[][] = []): { ymin?: number; ymax?: number } {
+function outputRange(sim: SimResult, extra: number[][] = []): { ymin?: number; ymax?: number } {
   const rmax = Math.max(0, ...sim.R.map(Math.abs));
   if (sim.diverged || !(rmax > 0)) return {};
   const r = { lo: 0, hi: 0 };
@@ -222,7 +223,7 @@ export function outputRange(sim: SimResult, extra: number[][] = []): { ymin?: nu
 
 // Vertical range of u(t), with extreme peaks clipped so that a derivative kick does not squash the axis
 // (automatic range with saturation, where the limits ±umax are drawn)
-export function inputRange(sim: SimResult): { ymin?: number; ymax?: number } {
+function inputRange(sim: SimResult): { ymin?: number; ymax?: number } {
   if (S.sat) return {};
   const all = { lo: 0, hi: 0 };
   stretch(all, sim.U);
@@ -279,7 +280,7 @@ export function specMarks(): { bands: PlotOptions['bands']; segs: PlotOptions['s
 }
 
 // Metrics of the time response, depending on the kind of reference, plus the disturbance metrics
-export function timeMetrics(sim: SimResult): Metric[] {
+function timeMetrics(sim: SimResult): Metric[] {
   const f = fmtNum,
     ev = evalSpecs(),
     ty = S.refType;
@@ -347,3 +348,6 @@ export function timeMetrics(sim: SimResult): Metric[] {
     );
   return cards;
 }
+
+// the time response panel
+onPanel('time', () => lastSim && drawTime(lastSim));

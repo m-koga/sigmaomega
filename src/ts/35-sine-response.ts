@@ -94,7 +94,6 @@ export function sineResponse(
     settled,
   };
 }
-export type SineResponse = NonNullable<ReturnType<typeof sineResponse>>;
 /** The next ω up (dir 1) or down (dir −1) on the steps 1, 2, …, 9 of each decade: 0.1 steps between 0.1 and 1,
  *  0.01 steps between 0.01 and 0.1, 1 steps between 1 and 10, … (a value between two steps goes to the nearer
  *  one in that direction); the result rounded to the digits of its step */

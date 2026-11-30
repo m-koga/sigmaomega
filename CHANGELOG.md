@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.121.4 (2026-11-30)
+- Development: the files call the files above them through one mechanism, the hooks of src/ts/05-hooks.ts (on and emit with typed arguments, and onPanel for the drawing of a panel), in place of the tables AFTER_UPDATE, DRAW_HOOKS, PANEL_DRAW, CARD_SHOWN and PZ_RULES; update() and redraw() emit hooks and name no panel.
+- Development: loading a scenario lets the file that owns each part of the settings check it (settingsLoaded), and the inputs and cards are rebuilt through settingsReplaced (scenarios, reset, design task, start-up, language); the scenarios, update() and start-up import fewer files.
+- Development: a file exports only the names used by another file, a test or a script (171 names are now private); tests/modules.test.ts checks this and tests/hooks.test.ts checks the hooks.
+
 ## v1.121.3 (2026-11-30)
 - Development: a kind of self-check exercise is one entry of QUIZ_DEFS (its name, seed, problem and answers); the menu, the title of the card and its type follow, and the compiler asks for its texts, steps and plots.
 - Development: the numeric parameters of the settings (State) are made from the keys of the parameter tables, so a parameter is added in its table only; a test checks that each one is a setting starting at its initial value.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building its static parts (sliders and cards) ================= */
+import { on } from './05-hooks.ts';
 import { CTRL, DIST, INPUTS, SAT, TDOF, entriesOf } from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { $ } from './40-dom.ts';
@@ -66,3 +67,4 @@ export function buildStatic() {
     if (e.key === 'Enter') commitT();
   };
 }
+on('settingsReplaced', buildStatic);

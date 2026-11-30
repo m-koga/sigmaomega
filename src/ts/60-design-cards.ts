@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design cards: specifications, tuning rule, lead and lag compensator design ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { SPECS, SPEC_KEYS } from './10-definitions.ts';
@@ -59,7 +60,7 @@ export function specRows() {
 }
 /* ---- Tuning rule: the model and the gains shown in its card ---- */
 export let lastTune: TuneResult | null = null;
-export function tuneVisible() {
+function tuneVisible() {
   const c = document.querySelector<HTMLElement>('.side > .card[data-card="tune"]');
   return !!c && layout.scard === 'tune'; // the card shown in the settings panel
 }
@@ -114,7 +115,7 @@ export function renderTune() {
 }
 /* ---- Lead and lag compensator design: the steps and the result ---- */
 export let lastComp: CompDesign | null = null;
-export function compVisible() {
+function compVisible() {
   return layout.scard === 'comp'; // the card shown in the settings panel
 }
 // The steps of a lead-lag design: the new crossover ωc, the phase to add there, then the lead (α, T₁) and the lag
@@ -333,3 +334,10 @@ export function renderComp() {
   box.innerHTML = `<ol class="comp-steps">${steps.map(s => `<li>${s.replace(/K_c/g, 'K<sub>c</sub>')}</li>`).join('')}</ol>${compOutcomeHTML(c, d)}`;
   $('compApply').disabled = d.err !== undefined;
 }
+
+// the design cards follow the results
+on('computed', () => {
+  renderSpecs();
+  renderTune();
+  renderComp();
+});

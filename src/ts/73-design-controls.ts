@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr, pScale } from './03-math.ts';
 import { CONTROLLERS, PLANTS, SPECS, SPEC_KEYS, paramDef } from './10-definitions.ts';
@@ -16,7 +17,7 @@ import { lastComp, lastTune, renderComp, renderSpecs, renderTune, specRows } fro
 import { redraw, update } from './62-update.ts';
 import { buildPlant } from './70-controls.ts';
 import { buildCtrlCustom, loadFromPID, showCtrlParam } from './71-controller-input.ts';
-export function buildSpecs() {
+function buildSpecs() {
   specRows();
   SPEC_KEYS.forEach(k => {
     const cb = byId<HTMLInputElement>(`spec-${k}-on`),
@@ -43,7 +44,7 @@ export function buildSpecs() {
     afterSpec();
   };
 }
-export function afterSpec() {
+function afterSpec() {
   resetLocus();
   renderSpecs();
   redraw();
@@ -79,7 +80,7 @@ export function buildTune() {
   };
   $('tuneApply').onclick = applyTune;
 }
-export function applyTune() {
+function applyTune() {
   const r = lastTune;
   if (!r || r.err !== undefined) return;
   const g = tuneGains(r),
@@ -173,7 +174,7 @@ export function buildComp() {
   byId('compApply').onclick = applyComp;
 }
 // Sets the designed compensator as the controller
-export function applyComp() {
+function applyComp() {
   const d = lastComp;
   if (!d || d.err !== undefined) return;
   const prev = S.mode;
@@ -189,7 +190,7 @@ export function applyComp() {
   renderTeX();
   update();
 }
-export function applySweepValue(v: number) {
+function applySweepValue(v: number) {
   const p = S.sweep.p,
     d = paramDef(p);
   S[p] = v;
@@ -297,8 +298,12 @@ $('clearHold').onclick = () => {
   ghostText();
   update();
 };
-export function ghostText() {
+function ghostText() {
   $('ghostInfo').textContent = ghosts.length
     ? T('Holding {n} (gray lines)', { n: ghosts.length })
     : T('Held responses are overlaid as gray lines (up to 4).');
 }
+on('settingsReplaced', () => {
+  buildSpecs();
+  ghostText();
+});

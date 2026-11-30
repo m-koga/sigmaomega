@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Poles and zeros of P(s), C(s) and of the transfer functions of the loop: a table of the ones chosen ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S, lastPZ } from './11-state.ts';
@@ -70,3 +71,5 @@ export function renderPoles() {
   }
   byId('polesNote').textContent = notes.join(' ');
 }
+
+on('computed', renderPoles);

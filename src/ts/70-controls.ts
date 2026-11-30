@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building it and its events ================= */
+import { on } from './05-hooks.ts';
 import { PLANT_FMT, T } from './02-i18n.ts';
 import { lastOf, numStr, polyRoots, rootList } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
@@ -25,7 +26,7 @@ export function slider(key: NumKey, def: ParamDef): string {
   return `<div class="row" id="row-${key}"><div class="top"><label for="in-${key}">${T(def.label)}</label><input type="number" class="num" id="v-${key}" step="any" value="${fmtVal(key, S[key], def)}" title="${T('Type a value and press Enter (values outside the slider range are allowed)')}"></div>
     <input type="range" id="in-${key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${S[key]}"></div>`;
 }
-export function afterParam(k: NumKey) {
+function afterParam(k: NumKey) {
   update();
   if (k === 'L' && S.plant === 'custom') {
     scheduleTeX();
@@ -73,7 +74,7 @@ export function subsec(key: string, label: string, inner: string): string {
   const f = subFolded(key);
   return `<div class="sub${f ? ' folded' : ''}" data-sub="${key}"><div class="sub-h" tabindex="0" role="button" aria-expanded="${f ? 'false' : 'true'}" title="${T('Click to show/hide')}">${T(label)}</div><div class="sub-b">${inner}</div></div>`;
 }
-export function toggleSub(el: Element) {
+function toggleSub(el: Element) {
   const sub = must(el.closest<HTMLElement>('.sub'), '.sub'),
     key = sub.dataset.sub ?? '',
     on = !sub.classList.contains('folded');
@@ -116,7 +117,7 @@ export function buildRef() {
     update();
   };
 }
-export let prevPlant = 'first'; // plant shown before the current one (its parameters are kept when switching back)
+let prevPlant = 'first'; // plant shown before the current one (its parameters are kept when switching back)
 export function setPrevPlant(p: string) {
   prevPlant = p;
 }
@@ -217,7 +218,7 @@ export function buildPlant() {
     showRoots();
   }
 }
-export function applyCustom() {
+function applyCustom() {
   const ns = $('cNum').value,
     ds = $('cDen').value;
   let which = 'cNum';
@@ -275,7 +276,7 @@ export function rootsInfo(num: Poly, den: Poly, who: string): { unstable: boolea
       <b>${T('DC gain')}</b>${T(': ')}${dc}<br>${T('{who} alone', { who: T(who) })}${T(': ')}${verdict}`,
   };
 }
-export function showRoots() {
+function showRoots() {
   const r = rootsInfo(S.cNum, S.cDen, 'Plant');
   S.cUnstable = r.unstable;
   $('cPoles').innerHTML = r.html;
@@ -301,3 +302,5 @@ export function setPlantTF(numStr: string, denStr: string) {
   scheduleTeX();
   update();
 }
+// the plant card from new settings (a scenario, a design task, the defaults)
+on('settingsReplaced', buildPlant);

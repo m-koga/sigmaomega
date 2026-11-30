@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: the text under it (poles, stability, the rules of the root locus) ================= */
+import { onPanel } from './05-hooks.ts';
 import { LANG, T, TXT_PZ1, TXT_PZ2, TXT_PZ3 } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S, lastPZ } from './11-state.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
 import { locus, rules, stableKRanges } from './23-loop-analysis.ts';
 import { poleRegion, specKRanges } from './27-specs.ts';
@@ -179,7 +180,7 @@ function rulesNotes(r: LocusRules): string {
     .map(t => `<p class="note">${t}</p>`)
     .join('');
 }
-export function renderRules(r: LocusRules | null) {
+function renderRules(r: LocusRules | null) {
   const box = byId('pzRulesBox');
   if (!r) {
     box.innerHTML = `<p class="note">${T('No root locus: the controller gain is zero.')}</p>`;
@@ -221,3 +222,6 @@ function paramRangeInfo() {
       r: `<b>${rs.length ? rs.join(', ') : T('none')}</b>`,
     });
 }
+
+// the text under the pole-zero map, after the map
+onPanel('pz', () => lastPZ && pzInfo(lastPZ), 'after');

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot ================= */
-import { S, lastPZ } from './11-state.ts';
+import { onPanel } from './05-hooks.ts';
+import { S, lastFr, lastPZ } from './11-state.ts';
 import { nyqCount, nyqPath } from './23-loop-analysis.ts';
 import { specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';
@@ -114,7 +115,7 @@ function drawNyqMapMarker(cv: HTMLCanvasElement, i: number) {
 // The crossings of the real axis to the left of −1 on the drawn part of the plot: ▲ from below to above (clockwise,
 // +1) and ▼ from above to below (counterclockwise, −1); those on the half circles around the poles on the imaginary
 // axis are far away and not drawn
-export function drawNyqCrossings(cv: HTMLCanvasElement) {
+function drawNyqCrossings(cv: HTMLCanvasElement) {
   const c = nyqCount(),
     tf = cv._tf;
   if (!c || !tf) return;
@@ -160,3 +161,6 @@ export function drawNyqCrossings(cv: HTMLCanvasElement) {
   });
   g.restore();
 }
+
+// the Nyquist plot panel
+onPanel('nyq', () => lastFr && drawNyq(lastFr));

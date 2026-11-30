@@ -30,7 +30,7 @@ export function makeSS(num: Poly, den: Poly): StateSpace {
   return { n, c, D: Dff, dn };
 }
 // Matrix exponential (scaling and squaring + Taylor series)
-export function matMul(A: number[][], B: number[][]): number[][] {
+function matMul(A: number[][], B: number[][]): number[][] {
   const n = A.length,
     m = B[0].length,
     q = B.length,
@@ -46,7 +46,7 @@ export function matMul(A: number[][], B: number[][]): number[][] {
   }
   return C;
 }
-export function expm(M: number[][]): number[][] {
+function expm(M: number[][]): number[][] {
   let nrm = 0;
   M.forEach(r => {
     nrm = Math.max(
@@ -99,7 +99,7 @@ export function ssStepD(ss: DiscreteSS, x: number[], u: number): number[] {
 }
 // Average output over a step h with the input u held: (1/h)∫ y dt = (ca·x + cb·u), where the row ca = c·∫e^{Aτ}dτ / h
 // and cb = (c·∫∫e^{Aσ}dσ dτ B + D h) / h come from the exponential of an augmented matrix (exact for a held input)
-export function averageOut(ss: StateSpace, h: number): { ca: number[]; cb: number } {
+function averageOut(ss: StateSpace, h: number): { ca: number[]; cb: number } {
   const n = ss.n;
   if (!n) return { ca: [], cb: ss.D };
   // M = [[A, I, 0], [0, 0, 0], [0, 0, 0]] for ∫e^{Aτ}, and [[A, B, 0], [0, 0, 1], [0, 0, 0]] for ∫∫e^{Aσ}B
@@ -128,7 +128,7 @@ export const ssOut = (ss: StateSpace, x: number[], u: number): number => {
   return y;
 };
 // Highest frequency where |L(jω)| >= 1 (a measure of how fast the closed loop is)
-export function crossoverHigh(tf: TF, st: State = S): number {
+function crossoverHigh(tf: TF, st: State = S): number {
   const [a, b] = freqRange(tf, st),
     N = 60 * (b - a);
   let wh = 0;
@@ -141,7 +141,7 @@ export function crossoverHigh(tf: TF, st: State = S): number {
 }
 // Fastest dynamics of the controller (rad/s): the derivative filter N of a PID with a derivative term, or the
 // largest pole magnitude of a controller given as a transfer function (0 when there is none)
-export function ctrlFastest(st: State = S): number {
+function ctrlFastest(st: State = S): number {
   if (isTFMode(st)) return Math.max(0, ...polyRoots(ctrlRational(st).den).map(z => Math.hypot(z[0], z[1])));
   return hasTerm(st, 'D') && st.Kd !== 0 ? st.N : 0;
 }
@@ -176,7 +176,7 @@ export function simSteps(tf: TF, st: State): { dt: number; m: number; h: number 
 }
 /** The controller during a simulation: out() gives its output before saturation for the reference r and the
  * measured output ym; step() advances its state by one substep, given the output after saturation u */
-export interface SimController {
+interface SimController {
   out(r: number, ym: number): number;
   step(r: number, ym: number, ur: number, u: number): void;
 }

@@ -33,7 +33,7 @@ export const isLang = (x: unknown): x is Lang =>
 export const docsLang = (): 'ja' | 'en' => LANGUAGES[LANG].docs;
 export const docsTranslated = (): boolean => LANGUAGES[LANG].docs === LANG;
 // Default language: the saved choice if any; otherwise the browser language (English if not supported)
-export function detectLang(): Lang {
+function detectLang(): Lang {
   const list = (
     navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']
   ).map(x => String(x).toLowerCase());

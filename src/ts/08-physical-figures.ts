@@ -5,33 +5,33 @@ import { headPoints, svgDoc } from './07-svg-parts.ts';
 /* ---- The figures (SVG, shown in the plant card): the input u in the colour of u(t), the output y
    in the colour of y(t); symbols only, so they need no translation ---- */
 // An arrowhead at (x, y) pointing in the direction a [rad]
-export const pfHead = (x: number, y: number, a: number, cls: string) =>
+const pfHead = (x: number, y: number, a: number, cls: string) =>
   `<polygon class="${cls}" points="${headPoints(x, y, a)}"/>`;
 // A line from (x0, y0) to (x1, y1) with an arrowhead at its end
-export const pfArrow = (x0: number, y0: number, x1: number, y1: number, cls = 'pf-line') =>
+const pfArrow = (x0: number, y0: number, x1: number, y1: number, cls = 'pf-line') =>
   `<line class="${cls}" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>` +
   pfHead(x1, y1, Math.atan2(y1 - y0, x1 - x0), cls === 'pf-line' ? 'pf-fill' : cls);
 // A label in italics (sub: a subscript)
-export const pfLab = (x: number, y: number, t: string, cls = '', sub = '') =>
+const pfLab = (x: number, y: number, t: string, cls = '', sub = '') =>
   `<text class="pf-t ${cls}" x="${x}" y="${y}">${t}${sub ? `<tspan class="pf-sub" dy="4">${sub}</tspan>` : ''}</text>`;
 // A zigzag (spring or resistor) along x from x0 to x1 at y, with n teeth of height h
-export const pfZigzag = (x0: number, x1: number, y: number, n: number, h: number) => {
+const pfZigzag = (x0: number, x1: number, y: number, n: number, h: number) => {
   const d = (x1 - x0) / (2 * n);
   let p = `M${x0},${y}`;
   for (let i = 0; i < 2 * n; i++) p += ` L${(x0 + d * (i + 0.5)).toFixed(1)},${y + (i % 2 ? h : -h)}`;
   return `<path class="pf-line" d="${p} L${x1},${y}"/>`;
 };
 // A coil (inductor) along x from x0 to x1 at y, with n loops
-export const pfCoil = (x0: number, x1: number, y: number, n: number) => {
+const pfCoil = (x0: number, x1: number, y: number, n: number) => {
   const d = (x1 - x0) / n;
   let p = `M${x0},${y}`;
   for (let i = 0; i < n; i++) p += ` a${d / 2},${d / 2} 0 0 1 ${d},0`;
   return `<path class="pf-line" d="${p}"/>`;
 };
 // A voltage source at (x, y) of radius 13, with + above, and the label u
-export const pfSource = (x: number, y: number) =>
+const pfSource = (x: number, y: number) =>
   `<circle class="pf-line" cx="${x}" cy="${y}" r="13"/>${pfLab(x - 4, y - 2, '+', 'pf-sign')}${pfLab(x - 3, y + 9, '−', 'pf-sign')}${pfLab(x - 30, y + 5, 'u', 'pf-u')}`;
-export const pfSvg = (w: number, h: number, body: string) => svgDoc(w, h, 'class="plant-svg"', body);
+const pfSvg = (w: number, h: number, body: string) => svgDoc(w, h, 'class="plant-svg"', body);
 // Mass–spring–damper: a wall, the spring k and the damper c in parallel, the mass m on the ground, the force u and the
 // position y
 export const msdFigure = pfSvg(
@@ -99,7 +99,7 @@ export const motorFigure = (out: 'ω' | 'θ') =>
   );
 // Two water tanks: the inflow u into tank 1, its outflow through R1 falling into tank 2, and the outflow of tank 2
 // through R2; y = h2
-export const pfValve = (x: number, y: number) =>
+const pfValve = (x: number, y: number) =>
   `<path class="pf-line pf-body" d="M${x - 7},${y - 6} L${x + 7},${y + 6} L${x + 7},${y - 6} L${x - 7},${y + 6} Z"/>`;
 export const tanksFigure = pfSvg(
   300,

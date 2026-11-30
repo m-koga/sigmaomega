@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Bode plot, its margins and the straight-line approximation ================= */
+import { onPanel } from './05-hooks.ts';
 import { T, TXT_BODE_RANGE, TXT_BODE_UNSTABLE } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastPZ, lastSweep } from './11-state.ts';
+import { S, lastFr, lastFrB, lastPZ, lastSweep } from './11-state.ts';
 import { bodeAsymptote } from './19-bode-asymptote.ts';
 import type { BodeAsymptote } from './19-bode-asymptote.ts';
 import { evalSpecs, specIcon, specOn } from './27-specs.ts';
@@ -211,7 +212,7 @@ function sineMarks(fr: FreqResult): { line: PlotLine; gain: PlotPoint[]; phase: 
   return { line: { v: s.w, color: COLORS.reference, label: T('ω of r(t)') }, gain, phase };
 }
 // The frequency range of the Bode plot in its inputs, and whether it was set by hand
-export function showBodeRange(f: FreqResult, manual: boolean) {
+function showBodeRange(f: FreqResult, manual: boolean) {
   $('wrLo').value = String(+f.W[0].toPrecision(4));
   $('wrHi').value = String(+f.W[f.W.length - 1].toPrecision(4));
   $('wrAuto').disabled = !manual;
@@ -220,7 +221,7 @@ export function showBodeRange(f: FreqResult, manual: boolean) {
     : T('Automatic');
 }
 // The curves selected with the Bode buttons, drawn in this order (L(jω) last, on top)
-export function bodeCurves(fr: FreqResult): BodeCurve[] {
+function bodeCurves(fr: FreqResult): BodeCurve[] {
   const sets: BodeCurve[] = [];
   const add = (
     id: 'bodeL' | 'bodeP' | 'bodeC' | 'bodeS' | 'bodeT' | 'bodeD' | 'bodeR',
@@ -243,7 +244,7 @@ export function bodeCurves(fr: FreqResult): BodeCurve[] {
 }
 
 // Stability margins and closed-loop peaks (the closed-loop values only when the closed loop is stable)
-export function marginMetrics(fr: FreqResult): Metric[] {
+function marginMetrics(fr: FreqResult): Metric[] {
   const f = fmtNum,
     ev = evalSpecs(),
     clOK = !lastPZ || lastPZ.cl.every(z => z[0] < 0);
@@ -291,9 +292,12 @@ export function asymPartLabel(a: BodeAsymptote, p: BodeAsymptote['parts'][number
     : `${T(p.kind)} ${numStr(x)}${m}`;
 }
 // The method of the straight-line approximation of the Bode plot, in the note under it
-export const ASYM_NOTES = [
+const ASYM_NOTES = [
   'Gain: K/ω^q at low frequencies (q: the poles minus the zeros at the origin, K: the ratio of the lowest coefficients). At the break frequency ω_b = |s| of each pole or zero the slope changes by −20 dB/dec per real pole and +20 dB/dec per real zero, by ∓40 dB/dec per complex pair at ωn. The true gain differs by 3 dB at a real break and by −20 log10(2ζ) dB at a complex pair.',
   'Phase: −90°·q at low frequencies (+180° when K < 0). A real pole changes it by −90° and a real zero by +90°, along a straight line in log ω from ω_b/10 to 10ω_b (45° per decade); a complex pair by ∓180° from ωn·10^(−ζ) to ωn·10^ζ (a step at ωn when ζ = 0). Poles and zeros in the right half-plane change it with the opposite sign. The line is shifted by a multiple of 360° onto the plotted phase.',
   'Dead time: it does not change the gain, and its phase −ωL, which has no straight-line approximation, is added exactly.',
   'The button “Factors of the asymptotes” draws the straight line of each factor — K/s^q, each pole and zero (a complex pair as one), the dead time — in its own color: their sum, frequency by frequency, is the asymptote.',
 ];
+
+// the Bode plot panel (the tabs under it add what follows its view, with onPanel(..., 'after'))
+onPanel('bode', () => lastFr && drawBode(lastFr, lastFrB || lastFr));

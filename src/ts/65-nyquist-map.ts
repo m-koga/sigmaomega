@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot: the mapping of the Nyquist contour (the s-plane and the point followed on it) ================= */
+import { onPanel } from './05-hooks.ts';
 import { T, UIFONT } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { nyqPath } from './23-loop-analysis.ts';
 import { $, byId, ctx2d } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { nyqMapAt, setNyqMapAt } from './48-nyquist-plot.ts';
-import { DRAW_HOOKS } from './62-update.ts';
 
 /** The tab "Contour mapping" is the one shown under the Nyquist plot */
 export const nyqMapShown = () => !byId('nyqMapWrap').closest('.tsec')?.classList.contains('off');
@@ -26,11 +26,12 @@ export function drawNyqMap() {
   renderNyqMapRead();
 }
 // redraw() marks the point on the Nyquist plot and draws the tab with it
-DRAW_HOOKS.nyq = { before: [syncNyqMap], after: [drawNyqMap] };
+onPanel('nyq', syncNyqMap, 'before');
+onPanel('nyq', drawNyqMap, 'after');
 const NS_IND = 7; // radius of the half circles around the poles on the imaginary axis, as drawn [px]
 // The s-plane: the right half-plane, the axes, the poles and zeros of L(s), the Nyquist contour (its large half circle
 // drawn at 0.85 of the view: it stands for |s| → ∞) and the point followed on it
-export function drawSPlane() {
+function drawSPlane() {
   const cv = $('cvNS'),
     path = nyqPath(),
     dpr = window.devicePixelRatio || 1,
@@ -165,7 +166,7 @@ function contourPx(
   return [X(0), Y(Math.max(-R, Math.min(R, p.s[1])))];
 }
 /** The values of the point followed: where it is on the contour, s and L(s), and the turns of the arrow so far */
-export function renderNyqMapRead() {
+function renderNyqMapRead() {
   const box = byId('nyqMapRead'),
     path = nyqPath();
   if (!path || nyqMapAt === null) {

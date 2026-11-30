@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the problems of each kind, their answers and the checking ================= */
+import { on } from './05-hooks.ts';
 import { numStr, pAddDesc, pMul, polyval, trimPoly } from './03-math.ts';
 import { S } from './11-state.ts';
 import { freqResp } from './15-frequency.ts';
@@ -32,7 +33,7 @@ export interface QuizLoop {
   blocks?: QuizBlock[];
 }
 /** A block of a block-diagram exercise: G1, G2, G3, H1 or H2 and its transfer function */
-export interface QuizBlock {
+interface QuizBlock {
   name: string;
   num: Poly;
   den: Poly;
@@ -216,12 +217,12 @@ export function secondStep(zeta: number, wn: number, t: number): number {
 }
 /* ---- Block diagram reduction: transfer functions as [numerator, denominator] ---- */
 export type Rat = [Poly, Poly];
-export const rMul = (a: Rat, b: Rat): Rat => [pMul(a[0], b[0]), pMul(a[1], b[1])];
-export const rAdd = (a: Rat, b: Rat): Rat => [pAddDesc(pMul(a[0], b[1]), pMul(b[0], a[1])), pMul(a[1], b[1])];
-export const rDiv = (a: Rat, b: Rat): Rat => [pMul(a[0], b[1]), pMul(a[1], b[0])];
+const rMul = (a: Rat, b: Rat): Rat => [pMul(a[0], b[0]), pMul(a[1], b[1])];
+const rAdd = (a: Rat, b: Rat): Rat => [pAddDesc(pMul(a[0], b[1]), pMul(b[0], a[1])), pMul(a[1], b[1])];
+const rDiv = (a: Rat, b: Rat): Rat => [pMul(a[0], b[1]), pMul(a[1], b[0])];
 export const ONE: Rat = [[1], [1]];
 /** Negative feedback of G with H in the feedback path: G/(1 + GH) */
-export const rFb = (g: Rat, h: Rat): Rat => [pMul(g[0], h[1]), pAddDesc(pMul(g[1], h[1]), pMul(g[0], h[0]))];
+const rFb = (g: Rat, h: Rat): Rat => [pMul(g[0], h[1]), pAddDesc(pMul(g[1], h[1]), pMul(g[0], h[0]))];
 /** The arrangements of the blocks and Y/R of each (the blocks they use, in order):
  *  0 series in a loop G1G2/(1 + G1G2H1); 1 parallel in a loop (G1 + G2)/(1 + (G1 + G2)H1);
  *  2 a minor loop inside a unity loop: G1·[G2/(1 + G2H1)] with unity feedback; 3 two loops in series
@@ -469,3 +470,8 @@ export function quizBode(q: QuizLoop, W: number[]): { db: number[]; ph: number[]
   });
   return { db, ph };
 }
+// a scenario holds a known kind of exercise and a number from 1
+on('settingsLoaded', st => {
+  st.quiz.n = Math.max(1, Math.floor(st.quiz.n));
+  if (!(QUIZ_KINDS as readonly string[]).includes(st.quiz.kind)) st.quiz.kind = 'margins';
+});

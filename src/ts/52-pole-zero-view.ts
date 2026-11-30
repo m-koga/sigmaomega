@@ -24,7 +24,7 @@ export function pzZoomAt(f: number, mx: number, my: number) {
 }
 
 // Show the tooltip of the map with text near (px, py), kept inside the canvas
-export function showPZTip(text: string, px: number, py: number) {
+function showPZTip(text: string, px: number, py: number) {
   const tip = $('pzTip');
   tip.textContent = text;
   tip.style.display = 'block';

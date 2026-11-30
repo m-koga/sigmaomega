@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade control: the response with the added structure beside feedback alone ================= */
+import { on } from './05-hooks.ts';
 import { PLANTS } from './10-definitions.ts';
 import { S, refValue } from './11-state.ts';
 import {
@@ -127,3 +128,13 @@ export function structDistMetrics(s: StructResponse, s0: StructResponse, td: num
   for (let i = i0; i < s.Y.length; i++) if (e(i) > band) last = i;
   return { dev, rec: last < 0 ? 0 : last < s.Y.length - 1 ? s.T[last + 1] - td : null };
 }
+// a scenario holds a known structure, positive time constants of the actuator and no negative times
+on('settingsLoaded', st => {
+  const f = st.ffc;
+  if (!(STRUCT_KINDS as readonly string[]).includes(f.kind)) f.kind = 'ref';
+  if (f.kff !== null && !isFinite(f.kff)) f.kff = null;
+  if (!(f.t1 > 0)) f.t1 = 0.3;
+  f.tm = Math.max(0, f.tm);
+  f.ti = Math.max(0, f.ti);
+  f.td = Math.max(0, f.td);
+});

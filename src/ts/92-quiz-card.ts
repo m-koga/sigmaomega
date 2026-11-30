@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises card: the task, the inputs, checking, the steps and the answer (its plots: 87) ================= */
+import { on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr, polyTeX } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
@@ -10,11 +11,10 @@ import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { quizSteps } from './33-quiz-steps.ts';
 import { $, byId } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
-import { AFTER_UPDATE, update } from './62-update.ts';
+import { update } from './62-update.ts';
 import { blockQuizSVG } from './66-block-svg.ts';
 import { buildPlant } from './70-controls.ts';
 import { buildCtrlCustom } from './71-controller-input.ts';
-import { CARD_SHOWN } from './79-layout.ts';
 import { drawQuiz } from './87-quiz-plots.ts';
 
 // whether the answer is shown (the plant can then be used), and the exercise the card shows (kind:number)
@@ -149,7 +149,7 @@ function buildInputs(q: QuizLoop) {
     .join('');
 }
 /** A new or another exercise: its texts, inputs and plot; the result cleared */
-export function resetQuiz() {
+function resetQuiz() {
   const q = qzLoop();
   qzShown = false;
   qzOn = `${S.quiz.kind}:${S.quiz.n}`;
@@ -304,7 +304,7 @@ function readQuiz(cv: HTMLCanvasElement, e: MouseEvent) {
     r = quizBode(qzLoop(), W);
   $('qzRead').textContent = `ω = ${numStr(w)} rad/s,  ${numStr(r.db[200])} dB,  ${numStr(r.ph[200])}°`;
 }
-export function buildQuiz() {
+function buildQuiz() {
   $('qzKind').onchange = () => {
     const k = $('qzKind').value as QuizKind;
     S.quiz.kind = (QUIZ_KINDS as readonly string[]).includes(k) ? k : 'margins';
@@ -331,9 +331,9 @@ export function buildQuiz() {
   resetQuiz();
 }
 buildQuiz();
-CARD_SHOWN.quiz = drawQuiz;
+on('cardShown', card => card === 'quiz' && drawQuiz());
 // a scenario that was loaded may hold another exercise
-AFTER_UPDATE.push(() => {
+on('computed', () => {
   if (qzOn !== `${S.quiz.kind}:${S.quiz.n}`) resetQuiz();
   else if (qzLang !== LANG) relabelQuiz();
 });

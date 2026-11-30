@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Controller transfer function input ================= */
+import { on } from './05-hooks.ts';
 import { CTRL_FMT, T } from './02-i18n.ts';
 import { parsePoly } from './04-parser.ts';
 import { CONTROLLERS, MODE_NAMES, paramDef } from './10-definitions.ts';
@@ -88,12 +89,12 @@ export function buildCtrlCustom() {
   $('ccFromPID').onclick = () => loadFromPID(S.lastPid ?? 'PID', true);
   showCtrlRoots();
 }
-export function showCtrlRoots() {
+function showCtrlRoots() {
   const r = rootsInfo(S.ccNum, S.ccDen, 'Controller');
   S.ccUnstable = r.unstable;
   $('ccPoles').innerHTML = r.html;
 }
-export function applyCtrl() {
+function applyCtrl() {
   const ns = $('ccNum').value,
     ds = $('ccDen').value;
   let which = 'ccNum';
@@ -138,3 +139,4 @@ export function showCtrlParam(k: NumKey) {
   el.value = String(S[k]);
   nm.value = fmtVal(k, S[k], paramDef(k));
 }
+on('settingsReplaced', buildCtrlCustom);

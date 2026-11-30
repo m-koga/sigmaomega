@@ -18,7 +18,7 @@ export function poleRegion(st: State = S): { zmin: number; smin: number } | null
   if (specOn('ts', st) && st.spec.ts.v > 0) smin = 4 / st.spec.ts.v; // 2% settling ≈ 4/σ
   return specOn('zeta', st) || specOn('os', st) || specOn('ts', st) ? { zmin: Math.min(zmin, 0.999), smin } : null;
 }
-export const inRegion = (z: Complex, reg: { zmin: number; smin: number }) => {
+const inRegion = (z: Complex, reg: { zmin: number; smin: number }) => {
   const [x, y] = z,
     w = Math.hypot(x, y);
   if (x >= 0) return false;

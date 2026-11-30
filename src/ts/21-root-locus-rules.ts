@@ -27,7 +27,7 @@ export interface LocusRules {
 }
 const argDeg = (z: Complex) => (Math.atan2(z[1], z[0]) * 180) / Math.PI;
 // An angle in degrees in (−180, 180]
-export const wrapDeg = (a: number) => {
+const wrapDeg = (a: number) => {
   let x = ((a % 360) + 360) % 360;
   if (x > 180) x -= 360;
   return Math.abs(x) < 1e-9 ? 0 : x;

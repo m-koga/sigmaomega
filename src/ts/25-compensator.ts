@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Lead and lag compensator design: from the frequency response, and a lead from the root locus (the classical steps) ================= */
+import { on } from './05-hooks.ts';
 import { cdiv, cmul, polyRoots, polyval } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
 import { S } from './11-state.ts';
@@ -283,7 +284,7 @@ export const COMP_METHODS = {
   }
 >;
 /** The settings of the card that a kind of design can use */
-export type CompAsk = 'pm' | 'kc' | 'theta' | 'wc' | 'zeta' | 'wn';
+type CompAsk = 'pm' | 'kc' | 'theta' | 'wc' | 'zeta' | 'wn';
 export type CompMethod = keyof typeof COMP_METHODS;
 export const isCompMethod = (m: unknown): m is CompMethod =>
   typeof m === 'string' && Object.prototype.hasOwnProperty.call(COMP_METHODS, m);
@@ -312,3 +313,7 @@ export function compDesign(cs: CompSettings, st: State = S): CompDesign {
   if (pm0 >= cs.pm) return { ...out, err: 'not-needed' };
   return COMP_METHODS[m].design({ st, cs, G, g0, pm0, out, verify });
 }
+// a scenario holds a known design method
+on('settingsLoaded', st => {
+  if (!isCompMethod(st.comp.method)) st.comp.method = 'lead';
+});

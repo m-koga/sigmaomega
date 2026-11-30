@@ -129,3 +129,29 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
   }
   assert.deepEqual(long, [], `functions longer than ${MAX_FUNCTION_LINES} lines:\n` + long.join('\n'));
 });
+
+/* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
+   file is its own, and can be changed without looking elsewhere. */
+test('every export is used outside its file', () => {
+  const ROOT = path.join(import.meta.dirname, '..');
+  const outside = ['tests', 'ui', 'scripts']
+    .flatMap(d =>
+      fs
+        .readdirSync(path.join(ROOT, d))
+        .filter(f => f.endsWith('.ts') && f !== 'app-api.d.ts')
+        .map(f => fs.readFileSync(path.join(ROOT, d, f), 'utf8')),
+    )
+    .join('\n');
+  // types that an exported value uses, which TypeScript needs exported even when no other file names them
+  const NAMED_BY_EXPORTS = ['NyqPathPoint'];
+  const unused: string[] = [];
+  for (const f of files) {
+    const names = [...source(f).matchAll(/^export (?:async )?(?:const|let|function|interface|type|class) (\w+)/gm)];
+    for (const [, n] of names) {
+      const re = new RegExp(`\\b${n}\\b`);
+      if (NAMED_BY_EXPORTS.includes(n)) continue;
+      if (!files.some(g => g !== f && re.test(source(g))) && !re.test(outside)) unused.push(`${f}: ${n}`);
+    }
+  }
+  assert.deepEqual(unused, []);
+});

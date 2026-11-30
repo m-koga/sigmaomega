@@ -45,7 +45,7 @@ PLOT_IDS.forEach(id => {
   });
   cv.after(tb);
 });
-export function zoomPlot(cv: HTMLCanvasElement, f: number, mx: number, my: number, ax: { x: boolean; y: boolean }) {
+function zoomPlot(cv: HTMLCanvasElement, f: number, mx: number, my: number, ax: { x: boolean; y: boolean }) {
   const t = cv._tf;
   if (!t) return;
   if (ax.x) {

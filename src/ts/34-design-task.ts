@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design tasks: a plant and specifications that a reference design is known to meet, and the grading ================= */
+import { on } from './05-hooks.ts';
 import { pMul } from './03-math.ts';
 import { SPECS } from './10-definitions.ts';
 import { S } from './11-state.ts';
@@ -135,3 +136,8 @@ export function taskSpecs(t: DesignTask, st: State = S): Specs {
   });
   return out;
 }
+// a scenario holds a known kind of design task and a number from 1
+on('settingsLoaded', st => {
+  st.task.n = Math.max(1, Math.floor(st.task.n));
+  if (!(DESIGN_KINDS as readonly string[]).includes(st.task.kind)) st.task.kind = 'time';
+});

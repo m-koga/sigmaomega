@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
+import { emit } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { S, defaults } from './11-state.ts';
 import { $, copyText, saveFile } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
-import { resetSweepUI } from './61-sweep-panel.ts';
 import { update } from './62-update.ts';
-import { buildPlant, setPrevPlant } from './70-controls.ts';
-import { buildCtrlCustom } from './71-controller-input.ts';
-import { buildSpecs } from './73-design-controls.ts';
-import { buildStatic } from './74-settings-panel.ts';
+import { setPrevPlant } from './70-controls.ts';
 import {
   SC_EXAMPLES,
   SC_MAX,
@@ -24,8 +21,8 @@ import {
   scenarioText,
   showTask,
 } from './80-scenarios.ts';
-export let scMsgTimer: Timer | undefined;
-export function scMsg(text: string, err?: boolean) {
+let scMsgTimer: Timer | undefined;
+function scMsg(text: string, err?: boolean) {
   const m = $('sc-msg');
   m.textContent = text;
   m.classList.toggle('err', !!err);
@@ -111,11 +108,11 @@ export function renderScenarios() {
         }),
     );
 }
-export const scUseLayout = () => {
+const scUseLayout = () => {
   const el = $('sc-useLayout');
   return !el || el.checked;
 };
-export function fillScenarioForm(d: Scenario) {
+function fillScenarioForm(d: Scenario) {
   $('sc-name').value = d.name || '';
   $('sc-note').value = d.note || '';
 }
@@ -229,7 +226,7 @@ export function scFileName(name: string | undefined): string {
     .slice(0, 80);
   return (b || 'scenario') + '.json';
 }
-export async function exportScenarioFile(d: Scenario) {
+async function exportScenarioFile(d: Scenario) {
   return saveFile(scFileName(d.name), JSON.stringify(d, null, 2), 'application/json');
 }
 // A file holds one scenario, or a list of scenarios (these are added to the list in this browser)
@@ -265,11 +262,7 @@ $('reset').onclick = () => {
   defaults();
   S.ccTouched = false;
   setPrevPlant('first');
-  buildPlant();
-  buildCtrlCustom();
-  buildSpecs();
-  buildStatic();
-  resetSweepUI();
+  emit('settingsReplaced');
   renderTeX();
   update();
 };

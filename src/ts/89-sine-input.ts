@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Sine input tab under the Bode plot: the steady-state sine of the output against P(jω) or Gyr(jω) ================= */
+import { on, onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr, polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
@@ -9,7 +10,7 @@ import { plantStability, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { fmtNum, metricsHTML } from './45-plot.ts';
 import { sineNow } from './46-time-plot.ts';
-import { AFTER_UPDATE, DRAW_HOOKS, redraw, update } from './62-update.ts';
+import { redraw, update } from './62-update.ts';
 import { buildRef } from './70-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
 
@@ -56,7 +57,7 @@ function sineUnstable(plant: boolean): string | null {
 /** The contents of the tab for the system chosen in the block diagram panel: the input, the amplitude ratio, phase
  *  shift and time delay of the simulated steady state and the gain and phase of P(jω) (plant alone) or Gyr(jω)
  *  (feedback system), and whether they can be compared (a system that settles, long enough, nothing else acting) */
-export function renderSine() {
+function renderSine() {
   const s = sineNow(),
     plant = $('diagPlant').checked,
     tx = SINE_TEXT[plant ? 'plant' : 'loop'],
@@ -131,7 +132,7 @@ const clampW = (w: number) => {
   return +Math.min(hi, Math.max(lo, w)).toPrecision(4);
 };
 /** The slider at the ω of the input box, with the ends of the range beside it */
-export function syncSineSlider() {
+function syncSineSlider() {
   const [lo, hi] = sineRange(),
     w = parseFloat($('sineW').value),
     sl = $('sineSl');
@@ -163,7 +164,7 @@ $('sineW').addEventListener('keydown', e => {
   e.preventDefault();
   setSineW(sineStep(parseFloat($('sineW').value), e.key === 'ArrowUp' ? 1 : -1), true);
 });
-(DRAW_HOOKS.bode ||= { before: [], after: [] }).after.push(syncSineSlider);
+onPanel('bode', syncSineSlider, 'after');
 $('sineUse').onclick = useSine;
 // its contents follow the system chosen in the block diagram panel
 (['diagLoop', 'diagPlant'] as const).forEach(id =>
@@ -173,4 +174,4 @@ $('sineUse').onclick = useSine;
   }),
 );
 $('sineW').onchange = () => setSineW(parseFloat($('sineW').value), true);
-AFTER_UPDATE.push(renderSine);
+on('computed', renderSine);

@@ -11,7 +11,7 @@ import { PID_MODES, PLANTS, hasTerm } from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { $, byId } from './40-dom.ts';
-export interface DiagramParts {
+interface DiagramParts {
   sat: boolean;
   d: boolean;
   n: boolean;
@@ -22,7 +22,7 @@ export interface DiagramParts {
 }
 const DIAG_H = 165, // height of the drawing (the scale is kept when its width changes)
   DIAG_W_FULL = 680; // width with every part (the width of the area it is drawn for)
-export function diagramParts(st: State = S): DiagramParts {
+function diagramParts(st: State = S): DiagramParts {
   return {
     sat: st.sat,
     d: st.dOn,

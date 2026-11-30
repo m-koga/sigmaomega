@@ -29,13 +29,13 @@ export function exerciseCheck(
 /* ---- Estimation exercise from the frequency response: one of three hidden plants ---- */
 /** Kinds of hidden plant of the frequency-response exercise and the three values estimated for each:
  *  lags: K/((T1 s + 1)(T2 s + 1)); dead: K e^{−Ls}/(Ts + 1); second: K ωn²/(s² + 2ζωn s + ωn²) */
-export const FREQ_EX_KEYS = {
+const FREQ_EX_KEYS = {
   lags: ['K', 'T1', 'T2'],
   dead: ['K', 'T', 'L'],
   second: ['K', 'wn', 'zeta'],
 } as const;
-export type FreqExKind = keyof typeof FREQ_EX_KEYS;
-export interface FreqExPlant {
+type FreqExKind = keyof typeof FREQ_EX_KEYS;
+interface FreqExPlant {
   kind: FreqExKind;
   /** the three values, in the order of FREQ_EX_KEYS[kind] */
   v: [number, number, number];

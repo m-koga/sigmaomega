@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Time response: its modes (the term of each pole, from the partial fractions) as formulas and curves ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
 import { S, lastSim } from './11-state.ts';
@@ -8,11 +9,10 @@ import { metricWindow } from './16-simulation.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
 import type { Mode, ModeResult } from './31-modes.ts';
 import { byId } from './40-dom.ts';
-import { AFTER_UPDATE } from './62-update.ts';
 
 let modesTimer: Timer | undefined;
-AFTER_UPDATE.push(scheduleModes);
-export function scheduleModes() {
+on('computed', scheduleModes);
+function scheduleModes() {
   clearTimeout(modesTimer);
   modesTimer = setTimeout(renderModes, 120);
 }
@@ -72,7 +72,7 @@ function modeRows(r: ModeResult): string {
     .join('');
 }
 /** The tab "Modes" under the time response */
-export function renderModes() {
+function renderModes() {
   const box = byId('modesBox');
   if (!box) return;
   const r = responseModes();

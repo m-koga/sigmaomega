@@ -42,7 +42,7 @@ import type { RowDrop } from './77-rows.ts';
 
 /** Where a panel is dropped: before the index-th shown panel of column col (index = number shown: at the end),
     or into a new column inserted before column newCol (newCol = number of columns: at the right end) */
-export type TileDrop = { col: number; index: number } | { newCol: number };
+type TileDrop = { col: number; index: number } | { newCol: number };
 
 // The arrangement after moving panel k to the drop place; columns left without panels are removed
 export function moveTile(t: Tiles, k: string, to: TileDrop, shown: Set<string>): Tiles {
@@ -127,7 +127,7 @@ export function arrangePanels(mode: string) {
   if (focus && focus !== document.activeElement) (focus as HTMLElement).focus?.(); // moving a node loses the focus
 }
 // Switches to the free layout, starting from what the preset layout shows (the arrangement in rows is kept as it is)
-export function ensureFree() {
+function ensureFree() {
   if (layout.pcols === 'rows') {
     if (!layout.rows) {
       layout.rows = rowsFromPreset('2', [...shownPanels]);
@@ -467,7 +467,7 @@ PANELS.forEach(k => {
   });
 });
 // Moves panel k in the arrangement in rows and shows the result
-export function moveRowTo(k: string, to: RowDrop) {
+function moveRowTo(k: string, to: RowDrop) {
   if (!layout.rows) return;
   layout.rows = moveRowTile(layout.rows, k, to, shownPanels);
   saveLayout();

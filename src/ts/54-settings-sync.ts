@@ -9,7 +9,7 @@ import { $, must } from './40-dom.ts';
 import { syncBlockDiagram } from './53-block-diagram.ts';
 
 // Label around a check box (shown, hidden or greyed out with it)
-export const labelOf = (id: 'dOnMeas' | 'tdof' | 'aw') => must($(id).parentElement, `label of ${id}`);
+const labelOf = (id: 'dOnMeas' | 'tdof' | 'aw') => must($(id).parentElement, `label of ${id}`);
 export function syncControls() {
   $('plant').value = S.plant;
   $('mode').value = S.mode;
@@ -31,7 +31,7 @@ export function syncControls() {
 }
 // Controller inputs of the selected kind: PID-type modes show all four gains (unused ones greyed out),
 // derivative on y only and 2-DOF only for PID-type modes; no inputs for a transfer function
-export function syncControllerRows() {
+function syncControllerRows() {
   const m = S.mode,
     isPID = PID_MODES.includes(m),
     shown = isPID ? ['Kp', 'Ki', 'Kd', 'N'] : MODE_PARAMS[m];
@@ -51,7 +51,7 @@ export function syncControllerRows() {
 }
 // Characteristics of a lead/lag compensator: maximum phase lead/lag and where, gain at low and high
 // frequencies (empty for other controllers)
-export function compensatorInfo(): string {
+function compensatorInfo(): string {
   const m = S.mode;
   if (!COMP_MODES.includes(m)) return '';
   const deg = (x: number) => (x * 180) / Math.PI,
@@ -89,7 +89,7 @@ export function compensatorInfo(): string {
   return out.join('<br>');
 }
 // Time and period sliders: range and step follow the simulation time (fraction lo … hi of it)
-export function syncTimeSliders() {
+function syncTimeSliders() {
   const sliders: [NumKey, number, number][] = [
     ['td', 0, 1],
     ['rT0', 0, 1],

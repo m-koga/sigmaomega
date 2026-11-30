@@ -15,15 +15,15 @@ import { twoDofShown } from './55-formulas.ts';
 
 /** A cell of a CSV file */
 type CsvCell = string | number | null | undefined;
-export const csvNum = (v: number | null | undefined) =>
+const csvNum = (v: number | null | undefined) =>
   v === null || v === undefined || !isFinite(v) ? '' : String(+(+v).toPrecision(8));
-export const csvRow = (a: CsvCell[]) =>
+const csvRow = (a: CsvCell[]) =>
   a
     .map(x =>
       typeof x === 'number' ? csvNum(x) : /[",\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : String(x),
     )
     .join(',');
-export const csvText = (rows: CsvCell[][]) => '﻿' + rows.map(csvRow).join('\r\n') + '\r\n'; // BOM so that Excel reads UTF-8
+const csvText = (rows: CsvCell[][]) => '﻿' + rows.map(csvRow).join('\r\n') + '\r\n'; // BOM so that Excel reads UTF-8
 // Time response: t, r, y, u (and y, u of each value of the parameter sweep)
 // plant: the output of the plant alone (open loop) when it is shown, empty where it stopped (diverged)
 export function timeCSV(sim: SimResult, sweep: SweepRun[] | null, plant: number[] | null = null): string {
@@ -109,7 +109,7 @@ export function pzCSV(pz: PZResult): string {
    (highest first, aligned across the rows), with whether the polynomial is multiplied by the dead time e^{-Ls} ---- */
 /** A polynomial of a transfer function: its name, its part, whether it has the factor e^{-Ls}, and its coefficients */
 type PolyRow = [name: string, part: string, delay: boolean, p: Poly];
-export function polyCSV(rows: PolyRow[], L: number, note: string): string {
+function polyCSV(rows: PolyRow[], L: number, note: string): string {
   const deg = Math.max(0, ...rows.map(r => r[3].length - 1)),
     head: CsvCell[] = ['transfer function', 'part', 'times exp(-L s)', 'L [s]'];
   for (let k = deg; k >= 0; k--) head.push(k === 0 ? 's^0' : `s^${k}`);
@@ -161,7 +161,7 @@ export function loopCSV(st: State = S): string {
   );
 }
 /* ---- The transfer functions as code to paste into MATLAB (Control System Toolbox) or Python (python-control) ---- */
-export type CodeLang = 'matlab' | 'python';
+type CodeLang = 'matlab' | 'python';
 // a polynomial as an array of the language: [6 41 20] or [6, 41, 20]
 const codeArr = (p: Poly, lang: CodeLang) => `[${p.map(v => csvNum(v) || '0').join(lang === 'matlab' ? ' ' : ', ')}]`;
 /** The code that defines P(s), C(s) (and C_r(s) with a 2-DOF PID), and with loop the five transfer functions of the
@@ -217,7 +217,7 @@ export function tfCode(lang: CodeLang, loop: boolean, st: State = S): string {
 }
 // Copies the code of a panel (data-code="tf:matlab" and the like) to the clipboard; where that is not possible, the
 // code is saved as a file (.m or .py)
-export async function exportCode(panel: string, lang: CodeLang) {
+async function exportCode(panel: string, lang: CodeLang) {
   const text = tfCode(lang, panel === 'loop'),
     name = `${panel === 'loop' ? 'loop_transfer_functions' : 'transfer_functions'}.${lang === 'matlab' ? 'm' : 'py'}`,
     what = lang === 'matlab' ? 'MATLAB' : 'Python';
@@ -255,7 +255,7 @@ export const CSV_EXPORTS: Record<string, () => CsvFile> = {
   tf: () => ({ text: tfCSV(), name: 'transfer_functions.csv' }),
   loop: () => ({ text: loopCSV(), name: 'loop_transfer_functions.csv' }),
 };
-export async function exportCSV(kind: string) {
+async function exportCSV(kind: string) {
   const f = CSV_EXPORTS[kind]?.();
   if (!f) return;
   const { text, name } = f;

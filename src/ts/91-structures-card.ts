@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade card: the structure, its parameters, and its response beside feedback alone ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { svgDot } from './07-svg-parts.ts';
@@ -11,9 +12,7 @@ import type { StructKind, StructResponse } from './37-structures.ts';
 import { $ } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
 import { fmtNum, plot } from './45-plot.ts';
-import { AFTER_UPDATE } from './62-update.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './66-block-svg.ts';
-import { CARD_SHOWN } from './79-layout.ts';
 
 const FF_HINT: Record<StructKind, string> = {
   ref: 'Reference feedforward adds K_ff·r to the controller output, so that the plant gets the input it needs for the reference without waiting for an error. K_ff = 1/P(0) gives the steady state by itself; the feedback corrects what remains.',
@@ -160,7 +159,7 @@ function buildFFParams() {
 const pair = (a: number | null | undefined, b: number | null | undefined, d: number, u = '') =>
   [a, b].map(v => (v === null || v === undefined || !isFinite(v) ? '—' : fmtNum(v, d, u)));
 /** The card: the hint, the diagram, the two responses (y and u) and a table of their metrics */
-export function renderFF() {
+function renderFF() {
   if (layout.scard !== 'ff') return;
   const kind = S.ffc.kind;
   $('ffKind').value = kind;
@@ -224,11 +223,12 @@ $('ffKind').onchange = () => {
   S.ffc.kind = (STRUCT_KINDS as readonly string[]).includes(k) ? k : 'ref';
   renderFF();
 };
-CARD_SHOWN.ff = () => {
+on('cardShown', card => {
+  if (card !== 'ff') return;
   ffOn = '';
   renderFF();
-};
-AFTER_UPDATE.push(() => {
+});
+on('computed', () => {
   ffOn = ffOn && `${S.ffc.kind}:${T('Structure')}` === ffOn ? ffOn : '';
   renderFF();
 });

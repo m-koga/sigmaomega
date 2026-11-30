@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: the construction rules of the root locus drawn on it ================= */
+import { on } from './05-hooks.ts';
 import { numStr } from './03-math.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
 import { COLORS } from './41-view.ts';
 import { strokeLine } from './45-plot.ts';
-import { PZ_RULES, pzDiamond } from './50-pole-zero-map.ts';
+import { pzDiamond } from './50-pole-zero-map.ts';
 import type { PZFrame } from './50-pole-zero-map.ts';
 
 // Construction rules of the root locus under the poles and zeros: the real-axis segments (a wide band), the
@@ -108,5 +109,5 @@ function drawRuleAngles(f: PZFrame, r: LocusRules) {
   draw(r.arrivals, false);
   g.restore();
 }
-PZ_RULES.draw = drawLocusRules;
-PZ_RULES.angles = drawRuleAngles;
+on('pzUnder', drawLocusRules);
+on('pzOver', drawRuleAngles);

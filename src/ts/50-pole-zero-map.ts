@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: drawing ================= */
+import { emit, on, onPanel } from './05-hooks.ts';
 import { T, UIFONT } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S, lastPZ, lastSweep } from './11-state.ts';
@@ -18,10 +19,10 @@ export let pzView: PZView | null = null,
   pzPts: { px: number; py: number; p: PZPoint }[] = [],
   pzLocusPts: { px: number; py: number; k: number; z: Complex }[] = [],
   pzLegendKeys: string[] = []; // the kinds of items in the legend as last drawn
-export const LOCUS_COLOR = COLORS.locus;
+const LOCUS_COLOR = COLORS.locus;
 // Points used for the automatic view: visible poles/zeros, plus the main part of the root locus
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible
-export function pzAutoPts(pz: PZResult): PZPoint[] {
+function pzAutoPts(pz: PZResult): PZPoint[] {
   const pts = pzVisible(pz).concat(pzSweepPts());
   if ($('pzLocus').checked) {
     const R = 3 * Math.max(1, ...pts.map(q => Math.hypot(q.z[0], q.z[1])));
@@ -47,8 +48,8 @@ export function pzAutoPts(pz: PZResult): PZPoint[] {
         { z: [1, -1], k: 'view' },
       ];
 }
-export const PZC = { plant: COLORS.output, ctrl: COLORS.input, cl: COLORS.alert };
-export function pzVisible(pz: PZResult): PZPoint[] {
+const PZC = { plant: COLORS.output, ctrl: COLORS.input, cl: COLORS.alert };
+function pzVisible(pz: PZResult): PZPoint[] {
   const out: PZPoint[] = [];
   if ($('pzPlant').checked) {
     pz.pp.forEach(z => out.push({ z, k: 'pp' }));
@@ -64,14 +65,14 @@ export function pzVisible(pz: PZResult): PZPoint[] {
   return out;
 }
 // Closed-loop poles of the sweep (drawn when the closed-loop poles are shown)
-export function pzSweepPts(): PZPoint[] {
+function pzSweepPts(): PZPoint[] {
   if (!lastSweep || !$('pzCL').checked) return [];
   const out: PZPoint[] = [];
   lastSweep.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
   return out;
 }
 export const PZM = { l: 58, r: 16, t: 12, b: 36 };
-export function pzAutoView(pts: PZPoint[], pw: number, ph: number): PZView {
+function pzAutoView(pts: PZPoint[], pw: number, ph: number): PZView {
   let x0 = 0,
     x1 = 0,
     y = 0;
@@ -120,12 +121,6 @@ export function pzLabel(p: PZPoint): string {
   return T('{name}: {v}', { name, v: fmtC(p.z) + extra });
 }
 /** The pole-zero map being drawn: context, size, plot area, view, visible ranges and the mapping to pixels */
-/** The drawing of the construction rules of the root locus (67-locus-rules-draw.ts): under the poles and zeros, and
- *  their angles over the axes */
-export const PZ_RULES: {
-  draw?: (f: PZFrame, r: LocusRules) => void;
-  angles?: (f: PZFrame, r: LocusRules) => void;
-} = {};
 export interface PZFrame {
   g: CanvasRenderingContext2D;
   H: number;
@@ -160,17 +155,17 @@ export function drawPZ(pz: PZResult | null) {
   if ($('pzLocus').checked) drawRootLocus(f);
   // the construction rules are those of the locus over the loop gain
   const rl = $('pzRules').checked && !locusParam() ? rules() : null;
-  if (rl) PZ_RULES.draw?.(f, rl);
+  if (rl) emit('pzUnder', f, rl); // the construction rules (67-locus-rules-draw.ts)
   const pts = pzVisible(pz);
   drawPZPoints(f, pts);
   g.restore();
   drawPZAxes(f);
   drawPZLegend(f, pts, rl);
-  if (rl) PZ_RULES.angles?.(f, rl);
+  if (rl) emit('pzOver', f, rl);
 }
 
 // Size the canvas, clear it and set up the view (the automatic one unless zoomed or panned)
-export function pzFrame(pz: PZResult): PZFrame | null {
+function pzFrame(pz: PZResult): PZFrame | null {
   const cv = $('cvPZ'),
     dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth,
@@ -205,7 +200,7 @@ export function pzFrame(pz: PZResult): PZFrame | null {
 }
 
 // Right half-plane shaded, grid lines, and the real and imaginary axes
-export function drawPZBackground(f: PZFrame) {
+function drawPZBackground(f: PZFrame) {
   const { g, m, pw, ph, X, Y } = f;
   const x0 = Math.max(m.l, Math.min(m.l + pw, X(0)));
   g.fillStyle = COLORS.rightHalfPlane;
@@ -221,7 +216,7 @@ export function drawPZBackground(f: PZFrame) {
 }
 
 // ζ–ωn grid: rays of constant damping ratio and circles of constant natural frequency
-export function drawDampingGrid(f: PZFrame) {
+function drawDampingGrid(f: PZFrame) {
   const { g, X, Y, xmin, xmax, ymin, ymax } = f;
   g.strokeStyle = COLORS.dampingGrid;
   g.fillStyle = COLORS.dampingLabel;
@@ -250,7 +245,7 @@ export function drawDampingGrid(f: PZFrame) {
 }
 
 // Design region of the pole specifications (ζ ≥ zmin, −Re ≥ smin): the area outside it is shaded
-export function drawDesignRegion(f: PZFrame, reg: { zmin: number; smin: number }) {
+function drawDesignRegion(f: PZFrame, reg: { zmin: number; smin: number }) {
   const { g, m, pw, ph, X, Y, xmin, xmax, ymin, ymax } = f;
   const t = Math.sqrt(1 - reg.zmin * reg.zmin) / Math.max(reg.zmin, 1e-6), // slope of the ζ = zmin rays
     s = reg.smin,
@@ -277,7 +272,7 @@ export function drawDesignRegion(f: PZFrame, reg: { zmin: number; smin: number }
 }
 
 // Root locus, one branch at a time; jumps (a branch going to infinity) are not joined
-export function drawRootLocus(f: PZFrame) {
+function drawRootLocus(f: PZFrame) {
   const { g, X, Y } = f;
   const loc = shownLocus(),
     n = Math.max(0, ...loc.map(q => q.r.length)),
@@ -321,7 +316,7 @@ export function pzDiamond(g: CanvasRenderingContext2D, px: number, py: number, s
 }
 
 // Colour of a kind of point: plant, controller, closed loop, root locus, or sweep run i ('sw' + i)
-export function pzColor(k: string): string {
+function pzColor(k: string): string {
   if (k.startsWith('sw')) return SWEEP_COLORS[+k.slice(2)];
   if (k === 'rl') return LOCUS_COLOR;
   if (['ra', 'as', 'ba', 'ix', 'an'].includes(k)) return COLORS.locusRules;
@@ -329,7 +324,7 @@ export function pzColor(k: string): string {
 }
 
 // Cross (×) marking a pole; size: half the width [px]
-export function pzCross(g: CanvasRenderingContext2D, px: number, py: number, size: number) {
+function pzCross(g: CanvasRenderingContext2D, px: number, py: number, size: number) {
   g.beginPath();
   g.moveTo(px - size, py - size);
   g.lineTo(px + size, py + size);
@@ -339,7 +334,7 @@ export function pzCross(g: CanvasRenderingContext2D, px: number, py: number, siz
 }
 
 // Closed-loop poles of the sweep runs (small dots), then the poles and zeros (closed-loop poles on top)
-export function drawPZPoints(f: PZFrame, pts: PZPoint[]) {
+function drawPZPoints(f: PZFrame, pts: PZPoint[]) {
   const { g, X, Y } = f;
   pzPts = [];
   pzSweepPts().forEach(q => {
@@ -381,7 +376,7 @@ export function drawPZPoints(f: PZFrame, pts: PZPoint[]) {
 }
 
 // Frame, tick labels inside the visible area, and axis names
-export function drawPZAxes(f: PZFrame) {
+function drawPZAxes(f: PZFrame) {
   const { g, m, pw, ph, X, Y } = f;
   g.strokeStyle = COLORS.frame;
   g.strokeRect(m.l, m.t, pw, ph);
@@ -409,7 +404,7 @@ export function drawPZAxes(f: PZFrame) {
 }
 
 // Legend: the kinds of points that are shown, the root locus, and the sweep runs
-export function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null = null) {
+function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null = null) {
   const present = new Set(pts.map(q => q.k));
   const leg: [string, string][] = [];
   const add = (k: string, label: string) => {
@@ -501,3 +496,7 @@ export function pzCurrentView(): PZView {
   }
   return pzView;
 }
+
+// the pole-zero map panel (the text under it follows, 51-pole-zero-info.ts)
+onPanel('pz', () => lastPZ && drawPZ(lastPZ));
+on('viewsReset', resetPZView);

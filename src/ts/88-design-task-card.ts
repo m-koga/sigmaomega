@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design tasks card: the task, setting it up, grading the student's controller, an example design ================= */
+import { emit, on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { SPECS } from './10-definitions.ts';
@@ -11,12 +12,9 @@ import type { DesignKind, DesignTask } from './34-design-task.ts';
 import { $ } from './40-dom.ts';
 import { layout } from './41-view.ts';
 import { renderTeX } from './55-formulas.ts';
-import { AFTER_UPDATE, update } from './62-update.ts';
-import { buildPlant, setPrevPlant } from './70-controls.ts';
-import { buildCtrlCustom } from './71-controller-input.ts';
-import { buildSpecs } from './73-design-controls.ts';
+import { update } from './62-update.ts';
+import { setPrevPlant } from './70-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
-import { CARD_SHOWN } from './79-layout.ts';
 
 // the task the card shows (kind:number) and the language of its texts
 let dtOn = '',
@@ -44,7 +42,7 @@ function taskHTML(t: DesignTask | null): string {
 }
 /** A new or another task: its texts; the result cleared. The task (which simulates its reference design) is made
  *  only while the card is shown */
-export function resetTask() {
+function resetTask() {
   $('dtKind').value = S.task.kind;
   document.querySelectorAll<HTMLElement>('#dtTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.task.kind));
   $('dtN').value = String(S.task.n);
@@ -87,10 +85,7 @@ function setUpTask() {
   S.Ki = 0;
   S.Kd = 0;
   setPrevPlant('custom');
-  buildPlant();
-  buildCtrlCustom();
-  buildSpecs();
-  buildStatic();
+  emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();
   update();
@@ -142,7 +137,7 @@ function exampleTask() {
     kd: numStr(t.ref.Kd),
   });
 }
-export function buildTask() {
+function buildTask() {
   $('dtKind').onchange = () => {
     const k = $('dtKind').value as DesignKind;
     S.task.kind = (DESIGN_KINDS as readonly string[]).includes(k) ? k : 'time';
@@ -164,9 +159,9 @@ export function buildTask() {
 }
 buildTask();
 // a scenario that was loaded may hold another task; another language (the texts in it, the result cleared)
-AFTER_UPDATE.push(() => {
+on('computed', () => {
   if (layout.scard === 'task' && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();
 });
-CARD_SHOWN.task = () => {
-  if (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG) resetTask();
-};
+on('cardShown', card => {
+  if (card === 'task' && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();
+});

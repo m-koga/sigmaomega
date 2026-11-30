@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Time response: the second-order approximation by the dominant poles (formulas beside the simulation) ================= */
+import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S, lastPZ, lastSim } from './11-state.ts';
 import { dominantApprox, simulatedShape, stepFinal } from './30-second-order.ts';
 import type { DominantApprox, StepShape } from './30-second-order.ts';
 import { byId } from './40-dom.ts';
-import { AFTER_UPDATE } from './62-update.ts';
 
 let so2Timer: Timer | undefined;
-AFTER_UPDATE.push(scheduleSO2);
-export function scheduleSO2() {
+on('computed', scheduleSO2);
+function scheduleSO2() {
   clearTimeout(so2Timer);
   so2Timer = setTimeout(renderSO2, 120);
 }
@@ -79,7 +79,7 @@ function so2Table(a: DominantApprox, sim: StepShape | null): string {
   );
 }
 /** The tab "Second-order approximation" under the time response */
-export function renderSO2() {
+function renderSO2() {
   const box = byId('so2Box');
   if (!box) return;
   const a = lastPZ ? dominantApprox(lastPZ) : null;

@@ -34,7 +34,7 @@ export function spWeights(st: State = S): { b: number; c: number } {
   return { b: st.tdof ? st.bw : 1, c: st.dOnMeas ? 0 : st.tdof ? st.cw : 1 };
 }
 // Controller acting on the reference, Cr(jω) (equal to C(jω) unless set-point weights are used)
-export function evalCr(w: number, st: State = S): Complex {
+function evalCr(w: number, st: State = S): Complex {
   if (isTFMode(st)) return evalC(w, st);
   const { b, c } = spWeights(st),
     s: Complex = [0, w],
@@ -299,7 +299,7 @@ export function refinePeak(W: number[], i: number, f: (w: number) => number): [n
 // Peak sensitivity Ms, peak complementary sensitivity Mt (with the frequencies of the peaks) and the closed-loop
 // bandwidth, from the gains in dB on the grid W; with L (the open-loop frequency response), the peaks are refined
 // between the grid points
-export function sensMetrics(W: number[], sm: number[], tm: number[], L?: (w: number) => Complex) {
+function sensMetrics(W: number[], sm: number[], tm: number[], L?: (w: number) => Complex) {
   let ms = -Infinity,
     wms: number | null = null,
     mt = -Infinity,
