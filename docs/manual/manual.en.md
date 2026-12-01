@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.127.2** (2026-12-01)
+**Version 1.127.3** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -584,17 +584,27 @@ Every card makes its problem from the **Exercise number** with a random generato
 
 ### 8.1 Estimation exercise
 
-- **Step response**: shows the unit step response of a hidden plant $P(s)=Ke^{-Ls}/(Ts+1)$; hovering reads *t* and *y*. Enter estimates of *K*, *T* and *L* and press **Check**: the response of the estimates is overlaid on the true one, and estimates within 10 % get ✓. **Show the answer** gives the true values, and **Use this plant** sets them as the plant.
-- **Bode plot**: draws the gain and phase of a hidden plant; hovering reads ω, the gain and the phase. The exercise number picks one of three plants:
-  - $K/((T_1s+1)(T_2s+1))$: *K*, *T*<sub>1</sub>, *T*<sub>2</sub> from the low-frequency gain and the break frequencies (*T*<sub>1</sub> and *T*<sub>2</sub> in either order)
-  - $Ke^{-Ls}/(Ts+1)$: *L* from the extra phase lag ω*L*
-  - $K\omega_n^2/(s^2+2\zeta\omega_n s+\omega_n^2)$: ω<sub>n</sub> where the phase is −90°, ζ from the resonant peak
+The card **Estimation exercise** asks for the parameters of a hidden plant, read off a plot of its response. Enter the estimates and press **Check**: the response of the estimates is overlaid on the true one, and estimates within 10 % get ✓. **Show the answer** gives the true values, and **Use this plant** sets that plant in the simulator.
+
+#### Estimating the plant from its step response
+
+- **Problem**: the unit step response of a hidden plant $P(s)=Ke^{-Ls}/(Ts+1)$ (*K* = 0.5–3, *T* = 0.5–5 s, *L* = 0.1 s to *T*); hovering reads *t* and *y*.
+- **Answers**: *K*, *T* and *L*.
+- **How**: *K* is the final value (the response to a unit step settles at *K*), *L* the time when the response starts to move, and *T* the time when it reaches 63.2 % of the final value minus *L*.
+- **Check**: compare the overlaid response of the estimates with the true one; where they part shows which value is off.
 
 ![Estimation exercise (step response)](img/ex-step.en.webp)
 
 **Figure 8.1** The card of the estimation exercise "Step response". Read *K*, *T* and *L* off the plot and enter them. Numbers: ① exercise number, ② step response of the hidden plant, ③ estimates entered, ④ Check.
 
-> **How to estimate** (step response): *K* is the final value (the response to a unit step settles at *K*), *L* the time when the response starts to move, and *T* the time when it reaches 63.2 % of the final value minus *L*. On a Bode plot, read *K* from the low-frequency gain 20 log<sub>10</sub>*K*, and *T* from the frequency 1/*T* where the gain is 3 dB down (and the phase −45°).
+#### Estimating the plant from its Bode plot
+
+- **Problem**: the gain and phase of a hidden plant; hovering reads ω, the gain and the phase. The exercise number picks one of three plants, and the boxes are named after it:
+  - $K/((T_1s+1)(T_2s+1))$ (*T*<sub>2</sub> is 1/5 to 1/20 of *T*<sub>1</sub>)
+  - $Ke^{-Ls}/(Ts+1)$
+  - $K\omega_n^2/(s^2+2\zeta\omega_n s+\omega_n^2)$ (ζ = 0.1–0.7)
+- **Answers**: *K*, *T*<sub>1</sub>, *T*<sub>2</sub> (in either order); or *K*, *T*, *L*; or *K*, ω<sub>n</sub>, ζ.
+- **How**: read *K* from the low-frequency gain 20 log<sub>10</sub>*K*. The *T* of a first-order lag is read at the break frequency 1/*T*, where the gain is 3 dB down and the phase −45°. The dead time *L* comes from the extra phase lag ω*L* that the lag alone does not explain. In a second-order system ω<sub>n</sub> is where the phase is −90°, and ζ is read from the height of the resonant peak (higher for a smaller ζ).
 
 ### 8.2 Self-check exercises
 
@@ -624,18 +634,101 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 
 **Table 8.2** The kinds of self-check exercise (in the order of the topics)
 
-Some kinds are worth a note:
+Each kind follows, in the order of the topics: its problem, what you answer, how to solve it and how to check the answer.
 
-- **Transfer function of a physical model** shows the same figure and equations as the card of the physical model (section 4.1) with numbers for the parameters. Take the Laplace transform of the equations with zero initial values to find *P*(*s*) = *Y*(*s*)/*U*(*s*). **Use this plant** sets that model with those parameters, so the answer can be compared with the formulas of the card.
-- **Block diagram reduction** (Figure 8.2) shows a block diagram with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), …. Enter the numerator and denominator as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; common factors and constants need not cancel. The steps reduce the diagram with the rules *G*<sub>1</sub>*G*<sub>2</sub>, *G*<sub>1</sub> + *G*<sub>2</sub>, *G*/(1 + *GH*) and by moving summing points.
-- **Partial fractions and the step response** expands *Y*(*s*) = *G*(*s*)/*s* = *A*<sub>0</sub>/*s* + *A*<sub>1</sub>/(*s* + *a*) + *A*<sub>2</sub>/(*s* + *b*); each coefficient is found by multiplying by its factor and putting *s* at that pole (the residue). *A*<sub>0</sub> is the final value *G*(0), and *A*<sub>0</sub> + *A*<sub>1</sub> + *A*<sub>2</sub> = *y*(0) = 0 checks the result. The tab **Modes** under the time response shows the same terms.
-- **Steady-state response to a sine input** uses *y*(*t*) → *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)). **Use this plant** makes *A* sin ω*t* the reference of the plant alone and opens the tab **Sine input** under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers.
-- **Asymptotes of the Bode plot**: the slope at low frequencies is −20 dB/dec for each pole at the origin, and it changes by −20 dB/dec at each pole and by +20 dB/dec at each zero. Compare with the asymptotes drawn on the Bode plot after **Use this plant**.
-- **Gain on the root locus** (Figure 8.3) draws the locus with the line of ζ. Find the point of the line where the angles from the poles add up to 180° (the angle condition), then *K* as the product of the distances from the poles to it (the magnitude condition). **Use this plant** sets P control with that *K*, so the pole-zero map shows the closed-loop poles on the line.
+#### Transfer function of a physical model
+
+- **Problem**: the figure and equations of the card of the physical model (section 4.1) with numbers for the parameters: a mass–spring–damper, an RLC circuit, two water tanks in series or a DC motor (speed).
+- **Answers**: for the mass–spring–damper and the RLC circuit, the DC gain *P*(0), ω<sub>n</sub> and ζ; for the tanks, *P*(0) and the two time constants; for the motor, the coefficients *a*<sub>2</sub>, *a*<sub>1</sub>, *a*<sub>0</sub> of the denominator and *P*(0). All within 2 %.
+- **How**: take the Laplace transform of the equations with zero initial values and find *P*(*s*) = *Y*(*s*)/*U*(*s*). Compare the denominator with the standard forms *s*<sup>2</sup> + 2ζω<sub>n</sub>*s* + ω<sub>n</sub><sup>2</sup> or (*T*<sub>1</sub>*s* + 1)(*T*<sub>2</sub>*s* + 1) to read each quantity.
+- **Check**: **Use this plant** sets the model with those parameters; compare with the formulas of its card.
+
+#### Block diagram reduction
+
+- **Problem**: one of five block diagrams with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), … (Figure 8.2).
+- **Answers**: the numerator and denominator of *Y*(*s*)/*R*(*s*), as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; nothing needs to cancel.
+- **How**: reduce from the inside with the rules *G*<sub>1</sub>*G*<sub>2</sub> (series), *G*<sub>1</sub> + *G*<sub>2</sub> (parallel) and *G*/(1 + *GH*) (feedback); move a summing point before reducing a feedforward path.
+- **Check**: the steps show the order of the reduction and each formula (**Use this plant** is not offered for this kind).
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
 **Figure 8.2** The self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① exercise number, ② block diagram, ③ numerator and denominator entered, ④ Check, ⑤ Show the steps.
+
+#### Transient response of a second-order system
+
+- **Problem**: a closed loop *T*(*s*) = ω<sub>n</sub><sup>2</sup>/(*s*<sup>2</sup> + 2ζω<sub>n</sub>*s* + ω<sub>n</sub><sup>2</sup>) in numbers (ζ = 0.1–0.8, ω<sub>n</sub> = 1–10 rad/s).
+- **Answers**: ζ, ω<sub>n</sub>, the maximum overshoot [%], the peak time and the settling time 4/(ζω<sub>n</sub>).
+- **How**: compare the denominator with the standard form for ω<sub>n</sub> and ζ, then use 100e<sup>−πζ/√(1−ζ²)</sup> %, π/(ω<sub>n</sub>√(1−ζ²)) and 4/(ζω<sub>n</sub>).
+- **Check**: **Use this plant** closes the loop ω<sub>n</sub><sup>2</sup>/(*s*(*s* + 2ζω<sub>n</sub>)) with P control (*K*<sub>P</sub> = 1), so the closed loop is *T*(*s*); compare with the response metrics (the formula of the settling time is an estimate).
+
+#### Poles and step responses
+
+- **Problem**: the poles of a second-order system, and the unit step responses of four systems of different ζ and ω<sub>n</sub>, numbered 1 to 4.
+- **Answers**: the number of the response of the system whose poles are drawn.
+- **How**: the size of the real part ζω<sub>n</sub> tells how fast the response decays, the imaginary part ω<sub>d</sub> how fast it oscillates, and the angle from the origin the damping ratio. Two poles on the real axis give a response without oscillation.
+
+#### Partial fractions and the step response
+
+- **Problem**: *G*(*s*) = *K*/((*s* + *a*)(*s* + *b*)) or *K*(*s* + *z*)/((*s* + *a*)(*s* + *b*)).
+- **Answers**: the coefficients of the unit step response *y*(*t*) = *A*<sub>0</sub> + *A*<sub>1</sub>e<sup>−*at*</sup> + *A*<sub>2</sub>e<sup>−*bt*</sup>, and its value *y*(1) at *t* = 1 s.
+- **How**: expand *Y*(*s*) = *G*(*s*)/*s* = *A*<sub>0</sub>/*s* + *A*<sub>1</sub>/(*s* + *a*) + *A*<sub>2</sub>/(*s* + *b*); each coefficient is *Y*(*s*) times its factor at that pole (the residue). *A*<sub>0</sub> is the final value *G*(0), and *A*<sub>0</sub> + *A*<sub>1</sub> + *A*<sub>2</sub> = *y*(0) = 0 checks the result.
+- **Check**: after **Use this plant**, the tab **Modes** under the time response shows the same terms.
+
+#### Routh table
+
+- **Problem**: the characteristic equation 1 + *K*/*D*(*s*) = 0 (*D*(*s*) of order 3 or 4) and its polynomial for a given *K*.
+- **Answers**: the first column of the Routh table for that *K*, its sign changes (the closed-loop poles in the right half-plane), and the largest *K* for a stable closed loop.
+- **How**: make the Routh table and count the sign changes of the first column. For the limit, write the first column in *K* and find where it is all positive.
+- **Check**: **Use this plant** sets that *K*; compare with the table of the panel **Routh–Hurwitz test**.
+
+#### Steady-state error
+
+- **Problem**: the loop *L*(*s*) of a unity feedback system (of type 0, 1 or 2; the closed loop is stable).
+- **Answers**: the type and the errors to a unit step, ramp and parabola of the reference; enter ∞ for an error that grows without bound.
+- **How**: the type is the number of poles at the origin. From the error constants *K*<sub>p</sub> = *L*(0), *K*<sub>v</sub> = lim *sL*(*s*) and *K*<sub>a</sub> = lim *s*<sup>2</sup>*L*(*s*), the errors are 1/(1 + *K*<sub>p</sub>), 1/*K*<sub>v</sub> and 1/*K*<sub>a</sub>.
+- **Check**: after **Use this plant**, compare with the panel **Steady-state error**.
+
+#### Steady-state response to a sine input
+
+- **Problem**: a stable *G*(*s*) (a first-order lag, two lags or a second-order system) and the input *u*(*t*) = *A* sin ω*t*.
+- **Answers**: the amplitude ratio \|*G*(*j*ω)\|, the amplitude of the output and the phase shift ∠*G*(*j*ω) [°] (negative for a lag).
+- **How**: in the steady state the output is *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)). Put *s* = *j*ω, multiply the magnitudes of the factors and add their phases; a lag 1/(*Ts* + 1) has the magnitude 1/√(1 + (ω*T*)<sup>2</sup>) and the phase −arctan ω*T*.
+- **Check**: **Use this plant** makes *A* sin ω*t* the reference of the plant alone and opens the tab **Sine input** under the Bode plot, where the simulated amplitude ratio and phase shift stand beside the answers.
+
+#### Asymptotes of the Bode plot
+
+- **Problem**: *L*(*s*) = *K*/*s*<sup>*m*</sup> (*m* = 0 or 1) times two first-order lags and, half of the time, a first-order lead.
+- **Answers**: the slope at low frequencies, the gain [dB] of the low-frequency asymptote at ω = 1 rad/s, the break frequencies (separated by commas) and the slope at high frequencies.
+- **How**: write each factor as (*s*/ω<sub>b</sub> + 1): ω<sub>b</sub> is its break frequency. The low-frequency asymptote is *K*/ω<sup>*m*</sup>, with the slope −20*m* dB/dec and the gain 20 log<sub>10</sub>*K* at ω = 1. At each break the slope changes by −20 dB/dec for a pole and by +20 dB/dec for a zero.
+- **Check**: after **Use this plant**, compare with the asymptotes drawn on the Bode plot and the tab **Break frequencies** under it.
+
+#### Nyquist stability criterion
+
+- **Problem**: *L*(*s*) and its Nyquist plot (ω > 0 solid with arrows, ω < 0 dashed, −1 marked); some loops have a pole in the right half-plane.
+- **Answers**: the number *P* of open-loop poles in the right half-plane, the clockwise encirclements *N* of −1 (counterclockwise ones count as negative) and the number *Z* = *N* + *P* of closed-loop poles in the right half-plane.
+- **How**: count *P* from the denominator of *L*(*s*). Count *N* from the directions in which the plot crosses a ray from −1 to the right. The closed loop is stable when *Z* = 0.
+- **Check**: after **Use this plant**, compare with the tab **Nyquist criterion** under the Nyquist plot.
+
+#### Stability margins from the Bode plot
+
+- **Problem**: the Bode plot of a hidden loop (with lines at 0 dB and −180°); hovering reads ω, the gain and the phase.
+- **Answers**: the gain margin [dB] (within 1 dB), the phase crossover frequency, the phase margin [°] (within 3°) and the gain crossover frequency (within 10 %).
+- **How**: at the frequency where the gain is 0 dB (gain crossover) read the phase and add 180° for the phase margin; at the frequency where the phase is −180° (phase crossover) read the gain and change its sign for the gain margin.
+- **Check**: after **Use this plant**, compare with the tab **Stability margins** under the Bode plot.
+
+#### Construction rules of the root locus
+
+- **Problem**: a loop such as *L*(*s*) = *K*/(*s*(*s* + *a*)(*s* + *b*)) with its poles (×) and zeros (○).
+- **Answers**: the centroid and angles of the asymptotes, the breakaway and break-in points on the real axis, and the ω where the locus crosses the imaginary axis with its *K* (empty when it does not). Several values are separated by commas.
+- **How**: the centroid is (sum of poles − sum of zeros)/(*n* − *m*) and the angles 180°(2*k* + 1)/(*n* − *m*); the breakaway points are the real roots of d*K*/d*s* = 0 that lie on the locus; the crossing is found with the Routh table.
+- **Check**: after **Use this plant**, compare with the root locus on the pole-zero map and the tab **Locus rules** under it.
+
+#### Gain on the root locus
+
+- **Problem**: the root locus (*K* from 0 to ∞) of *L*(*s*) = *K*/(*s*(*s* + *a*)(*s* + *b*)) or *K*/(*s*(*s* + *a*)(*s* + *b*)(*s* + *c*)) and the line of a damping ratio ζ (Figure 8.3).
+- **Answers**: the closed-loop pole *s* = σ + *j*ω<sub>d</sub> where the line meets the locus (nearest to the origin), and its gain *K* (within 3 %).
+- **How**: the line of ζ makes the angle arccos ζ with the negative real axis. Find the point of the line where the angles of the vectors from the poles add up to 180° (the angle condition); *K* is the product of the distances from the poles to it (the magnitude condition \|*L*(*s*)\| = 1).
+- **Check**: **Use this plant** sets P control with that *K*, so the pole-zero map shows the closed-loop poles on the line of ζ.
 
 ![The gain on the root locus exercise](img/quiz-rlgain.en.webp)
 
@@ -666,17 +759,53 @@ The card **Design tasks** makes a plant and specifications from the **Exercise n
 
 **Figure 8.4** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01. Numbers: ① exercise number, ② plant and specifications, ③ Set up the task, ④ Grade, ⑤ Show an example design.
 
-How to think about each task:
+Each task follows: what it asks, how to think about it, and its example design.
 
-- **Lead and lag compensator**: choose the gain *K*<sub>c</sub> for the specification of *K*<sub>v</sub> first. With that gain the phase margin is short: add phase near the crossover with a lead, or lower the gain at high frequencies with a lag. The tasks are made so that the gain alone does not pass.
-- **Disturbance rejection**: the disturbance reaches the output through *P*/(1 + *CP*). A higher gain makes the deviation smaller but takes phase margin; the integral brings the deviation back to 0.
-- **Two-degree-of-freedom control** (Figure 8.5): a PID tuned for the disturbance overshoots the reference much. The weights *b* and *c* change only the path of the reference *C*<sub>r</sub>(*s*), not the feedback *C*(*s*), so they lower the overshoot and leave the response to the disturbance as it is. With *b* = *c* = 1 the task does not pass.
-- **Stabilizing an unstable plant**: *P*(*s*) = *b*/(*s*<sup>2</sup> − *a*<sup>2</sup>) has the pole *a* in the right half-plane; the derivative term is needed to stabilize it. The zeros of the stabilizing PID make the step response overshoot much, and the 2-DOF weights lower it.
-- **Saturation and anti-windup**: while the input is saturated the integral keeps growing (windup), and the response overshoots and settles late. The anti-windup of the card **Reference, disturbance & noise** stops the integration while the input is saturated. The example PI does not pass without it.
+#### Specifications of the step response
+
+- **Task**: a first-order lag with dead time, or a second- or third-order lag, with limits on the maximum overshoot, the settling time and the steady-state error (at most 0.01).
+- **How**: the steady-state error needs an integral term. The overshoot and the settling time are balanced by the size of the gains; the longer the dead time, the less the gain can be raised. The auto-tuning of chapter 7 (the IMC rule and others) is a good start.
+- **Example design**: PID by the IMC rule.
+
+#### Stability margins and settling time
+
+- **Task**: the same kinds of plant, with limits on the phase margin, the gain margin and the settling time.
+- **How**: a higher gain makes the response faster and the settling time shorter, but takes the stability margins. Tune while watching the Bode plot and its tab **Stability margins**.
+- **Example design**: PI by the IMC rule.
+
+#### Lead and lag compensator
+
+- **Task**: a type 1 plant (a pole at the origin), with limits on the phase margin and the velocity error constant *K*<sub>v</sub> (the error to a unit ramp is 1/*K*<sub>v</sub>). **Set up the task** sets the lead compensator with *K*<sub>c</sub> = 1, *T*<sub>1</sub> = 1, α = 1 (no compensation).
+- **How**: choose the gain *K*<sub>c</sub> for *K*<sub>v</sub> first. With that gain the phase margin is short: add phase near the crossover with a lead, or lower the gain at high frequencies with a lag. The card **Lead and lag compensator design** (section 7.3) helps. The tasks are made so that the gain alone does not pass.
+- **Example design**: a lead compensator designed as in section 7.3.
+
+#### Disturbance rejection
+
+- **Task**: a step disturbance *d* = 0.5 enters the plant input at *t*<sub>d</sub>, after the response to the reference has settled. Limits on the largest deviation of *y*, the recovery time (back within 2 % of *r*) and the phase margin.
+- **How**: the disturbance reaches the output through *P*/(1 + *CP*). A higher gain makes the deviation smaller but takes phase margin; the integral brings the deviation back to 0, and a stronger integral recovers sooner. The deviation and the recovery time are shown in the tab **Response metrics** under the time response.
+- **Example design**: PID by the CHR rule for disturbances.
+
+#### Two-degree-of-freedom control
+
+- **Task**: the disturbance of the task above, plus a limit on the overshoot to the reference. **Set up the task** turns on the 2-DOF PID with *b* = *c* = 1.
+- **How**: a PID tuned for the disturbance overshoots the reference much. The set-point weights *b* (proportional) and *c* (derivative) change only the path of the reference *C*<sub>r</sub>(*s*), not the feedback *C*(*s*), so they lower the overshoot and leave the response to the disturbance as it is (Figure 8.5). With *b* = *c* = 1 the task does not pass.
+- **Example design**: the PID for the disturbance with the *b* that gives the smallest overshoot and *c* = 0.
 
 ![The time response of the 2-DOF design task](img/task-tdof.en.webp)
 
 **Figure 8.5** The time response of the design task "Two-degree-of-freedom control" (exercise number 1): grey, the PID with *b* = *c* = 1; blue, the example design (*b* = 0, *c* = 0). Numbers: ① an overshoot of about 51 % with *b* = *c* = 1, ② about 10 % with the weights (at most 15 % asked), ③ the same response to the disturbance at *t* = 50 s (the feedback is unchanged).
+
+#### Stabilizing an unstable plant
+
+- **Task**: stabilize the physical model magnetic levitation or the inverted pendulum, with given parameters, with limits on the overshoot and the settling time of the step response and on the phase margin. **Set up the task** sets the model with those parameters and the 2-DOF PID with *b* = *c* = 1.
+- **How**: *P*(*s*) = *b*/(*s*<sup>2</sup> − *a*<sup>2</sup>) has the pole *a* in the right half-plane, which neither P nor PI control can stabilize: the derivative term must add phase. The zeros of the stabilizing PID make the step response overshoot much, and the 2-DOF weights lower it. Check on the pole-zero map that every closed-loop pole is in the left half-plane while tuning.
+- **Example design**: PID with three closed-loop poles at −2*a*, with the weights *b* and *c* = 0.
+
+#### Saturation and anti-windup
+
+- **Task**: the input is limited to \|*u*\| ≤ *u*<sub>max</sub> (1.2 times its steady value 1/*K*), with limits on the maximum overshoot and the settling time. **Set up the task** turns the anti-windup off.
+- **How**: while the input is saturated the integral keeps growing (windup), and the response overshoots and settles late. The anti-windup of the card **Reference, disturbance & noise** stops the integration while the input is saturated. A lower gain also lessens the overshoot, but makes the response slower. The plot of the control input *u* shows how long it is saturated.
+- **Example design**: PI by the IMC rule with the anti-windup; the same PI does not pass without it.
 
 
 ## 9. Saving and sharing

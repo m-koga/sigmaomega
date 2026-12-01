@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.3 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual), chapter 8: every one of the 22 kinds in the menu "Exercises" has its own description. Each estimation and self-check exercise gives its problem, what to answer (with the tolerance where it is not 2 %), how to solve it and how to check the answer in the simulator (the panel or tab to compare with); each design task gives what it asks, how to think about it and its example design.
+
 ## v1.127.2 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual), chapter 8 rewritten for the 22 kinds of exercise: a table of the exercises by topic as in the menu, the self-check exercises in the order of the topics with what they share and notes on the new kinds, and every design task in one table (plant and conditions, specifications, example design) with how to think about each. New figures: the exercise "Gain on the root locus" (the locus, the line of ζ and the answer where they meet) and the time response of the design task "Two-degree-of-freedom control" (b = c = 1 against the example weights, the same response to the disturbance).
 

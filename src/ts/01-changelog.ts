@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.3',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual), chapter 8: every one of the 22 kinds in the menu "Exercises" has its own description. Each estimation and self-check exercise gives its problem, what to answer (with the tolerance where it is not 2 %), how to solve it and how to check the answer in the simulator (the panel or tab to compare with); each design task gives what it asks, how to think about it and its example design.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）の 8 章：「演習」メニューの 22 種類すべてに説明を設けた。推定の演習と自己採点の演習は、問題・答える値（2 % 以外の許容範囲も）・解き方・シミュレーターでの確かめ方（比べる区画やタブ）を、設計課題は内容・考え方・設計例を示す。',
+    ],
+  },
+  {
     v: '1.127.2',
     d: '2026-12-01',
     en: [
