@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.128.1** (2026-12-01)
+**Version 1.128.2** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -105,6 +105,7 @@ English | [日本語](manual.ja.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmeg
 - [Appendix C. Design specifications](#appendix-c-design-specifications)
 - [Appendix D. Glossary](#appendix-d-glossary)
 - [Appendix E. Comparison with other tools](#appendix-e-comparison-with-other-tools)
+- [Appendix F. References](#appendix-f-references)
 <!-- END:toc -->
 
 ## 1. Introduction
@@ -127,7 +128,7 @@ $$
 
 **Figure 1.1** The feedback control system of the simulator. The controller computes the control input *u* from the error *e* = *r* − *y* (measured); a disturbance *d* is added at the plant input and noise *n* to the measurement.
 
-How SigmaOmega differs from other tools such as MATLAB and Python, and when to use which, is in Appendix E.
+Control engineering itself is taught in textbooks such as [1]–[4] (the references are in Appendix F). How SigmaOmega differs from other tools such as MATLAB and Python, and when to use which, is in Appendix E.
 
 ### 1.2 How to read this manual
 
@@ -266,7 +267,7 @@ Choose the controller in **System setup › Controller C(s)**. Table 4.2 gives t
 The PID-type controllers also offer:
 
 - **PI-D** (derivative on the measurement): the D term acts on *y* only, so a step of the reference does not kick the control input.
-- **2-DOF PID**: set-point weights *b* (proportional) and *c* (derivative), $u=K_P(br-y)+\dfrac{K_I}{s}(r-y)+\dfrac{K_D N s}{s+N}(cr-y)$. The block diagram changes to the form $u=C_r(s)r-C(s)y$. The weights change only the response to the reference, not the feedback (stability margins, disturbance response) (section 10.3).
+- **2-DOF PID**: set-point weights *b* (proportional) and *c* (derivative), $u=K_P(br-y)+\dfrac{K_I}{s}(r-y)+\dfrac{K_D N s}{s+N}(cr-y)$. The block diagram changes to the form $u=C_r(s)r-C(s)y$. The weights change only the response to the reference, not the feedback (stability margins, disturbance response) (section 10.3) [5].
 - **Anti-windup**: the integrator stops while the control input is saturated (conditional integration).
 
 ### 4.4 Reference, disturbance and noise
@@ -277,7 +278,7 @@ The PID-type controllers also offer:
 
 ### 4.5 Saturation and simulation time
 
-- **Saturation**: limits the control input to \|*u*\| ≤ *u*<sub>max</sub>; the block diagram gets a saturation block. Compare the response with and without anti-windup.
+- **Saturation**: limits the control input to \|*u*\| ≤ *u*<sub>max</sub>; the block diagram gets a saturation block. Compare the response with and without anti-windup [5].
 - **Simulation time**: set from 0.01 to 10000 s in the tab **Simulation time** under the time response. The response is recorded at 4000 points (chapter 14).
 
 ### 4.6 Dragging poles and zeros
@@ -360,7 +361,7 @@ A table of the poles and zeros of those of *P*(*s*), *C*(*s*), *L*(*s*), *S*(*s*
 
 ### 5.5 Routh–Hurwitz test
 
-The characteristic equation 1 + *L*(*s*) = 0 and its Routh table for the current settings (Figure 5.6): the first column in bold, negative values in red; the number of sign changes is the number of closed-loop poles in the right half-plane. A zero in the first column is replaced by ε, and a row of zeros by the derivative of the auxiliary polynomial. Below, the first column with the controller scaled by a gain factor *k* is given as expressions in *k*, and the range of *k* where all are positive (for P control also the range of *K*<sub>P</sub>) is compared with the range from the root locus (by the third-order Padé approximation with a dead time).
+The characteristic equation 1 + *L*(*s*) = 0 and its Routh table for the current settings (Figure 5.6): the first column in bold, negative values in red; the number of sign changes is the number of closed-loop poles in the right half-plane. A zero in the first column is replaced by ε, and a row of zeros by the derivative of the auxiliary polynomial. Below, the first column with the controller scaled by a gain factor *k* is given as expressions in *k*, and the range of *k* where all are positive (for P control also the range of *K*<sub>P</sub>) is compared with the range from the root locus (by the third-order Padé approximation with a dead time) [13], [14].
 
 ![The Routh table](img/routh.en.webp)
 
@@ -376,7 +377,7 @@ The type of *L*(*s*) (number of poles at the origin) and the position, velocity 
 
 ### 5.7 Bode plot
 
-Gain and phase of *L*, *P*, *C*, *S*, *T*, *G*<sub>yd</sub> and *G*<sub>yr</sub>. The tabs under the plot:
+Gain and phase of *L*, *P*, *C*, *S*, *T*, *G*<sub>yd</sub> and *G*<sub>yr</sub> [11]. The tabs under the plot:
 
 - **Curves**: buttons for the transfer functions drawn. **L asymptotes** adds the straight-line approximations of the gain and phase of *L* with the break frequencies (○); **Factors of the asymptotes** draws the line of each factor (*K*/*s*<sup>*q*</sup>, each pole and zero, the dead time), whose sum is the asymptote (Figure 5.8).
 - **Stability margins**: gain margin, phase margin, Ms, Mt, bandwidth and peak disturbance gain (section 11.5).
@@ -408,7 +409,7 @@ The frequency range is set automatically from the poles, zeros, dead time and si
 
 ### 5.8 Nyquist plot
 
-*L*(*j*ω) around the point −1 (solid for ω > 0, dashed for ω < 0). A circle of radius 1/Ms can be shown.
+*L*(*j*ω) around the point −1 (solid for ω > 0, dashed for ω < 0). A circle of radius 1/Ms can be shown [10].
 
 - **Nyquist stability criterion**: the number *P* of open-loop poles in the right half-plane, the number *N* of clockwise encirclements of −1 (the sum of the crossings of the real axis left of −1, counted one by one), and the number *Z* = *N* + *P* of closed-loop poles in the right half-plane (Figure 5.12). The display item "Crossings of the real axis left of −1" marks the crossings (▲ +1, ▼ −1).
 - **Contour mapping**: follow the Nyquist contour in the *s*-plane with the slider or **▶ Play** (Figure 5.13). The point on the contour, its image *L*(*s*) on the plot and the arrow from −1 move together; the turns of the arrow, clockwise, add up to *N*.
@@ -423,7 +424,7 @@ The frequency range is set automatically from the poles, zeros, dead time and si
 
 ### 5.9 Nichols chart
 
-The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where the closed-loop \|*T*(*j*ω)\| is constant (labelled in dB) and the critical point (−180°, 0 dB) (Figure 5.14). The largest M the curve touches is the resonant peak *M*<sub>t</sub>; the stability margins are read where the curve crosses −180° and 0 dB.
+The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where the closed-loop \|*T*(*j*ω)\| is constant (labelled in dB) and the critical point (−180°, 0 dB) (Figure 5.14). The largest M the curve touches is the resonant peak *M*<sub>t</sub>; the stability margins are read where the curve crosses −180° and 0 dB [2].
 
 ![The Nichols chart](img/nichols.en.webp)
 
@@ -431,7 +432,7 @@ The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where t
 
 ### 5.10 Pole-zero map and root locus
 
-The closed-loop poles (●), the poles and zeros of the plant and controller, the root locus, a grid of ζ and ω<sub>n</sub>, the stability, the stable range of *k* and a list of the poles.
+The closed-loop poles (●), the poles and zeros of the plant and controller, the root locus, a grid of ζ and ω<sub>n</sub>, the stability, the stable range of *k* and a list of the poles [12].
 
 - The **root locus** is the path of the closed-loop poles as the loop gain is multiplied by *k* (0 to ∞). Hovering over it shows *k*, the pole, ζ and ω<sub>n</sub> there; clicking applies that *k* to the gain of the controller. A dead time is handled by the third-order Padé approximation; saturation is not included.
 - **Construction rules of the root locus** draws the locus on the real axis, the asymptotes and their center, breakaway and break-in points, imaginary-axis crossings and departure and arrival angles, and the tab **Locus rules** lists how they are found and their values (Figure 5.15). Use it to check a root locus drawn by hand.
@@ -485,7 +486,7 @@ In **Analysis & design › Design specifications**, choose the specifications to
 
 ### 7.2 Auto-tuning rules
 
-In **Analysis & design › Auto-tuning**, choose a rule and the controller type (P, PI, PID): the model found from the plant and the computed gains are shown. **Apply to the controller** puts them into the controller. When a rule cannot be used (an unstable plant, for instance), the reason is given.
+In **Analysis & design › Auto-tuning**, choose a rule and the controller type (P, PI, PID): the model found from the plant and the computed gains are shown. **Apply to the controller** puts them into the controller. When a rule cannot be used (an unstable plant, for instance), the reason is given [6]–[9].
 
 The step-response, CHR and IMC rules use a first-order lag + dead time model $Ke^{-Ls}/(Ts+1)$ of the step response (*R* = *K*/*T* is the slope of the tangent); the ultimate-sensitivity rule uses the gain *K*<sub>u</sub> at which P control reaches the stability limit and the period *P*<sub>u</sub> of the oscillation. The PID gains are $K_I=K_P/T_i$ and $K_D=K_P T_d$ (Table 7.1).
 
@@ -510,7 +511,7 @@ The step-response, CHR and IMC rules use a first-order lag + dead time model $Ke
 
 ### 7.3 Lead and lag compensator design
 
-In **Analysis & design › Lead and lag compensator design**, choose a lead or lag compensator and enter the target phase margin PM\*, the gain *K*<sub>c</sub> (set by the steady-state error) and an allowance θ. From the frequency response of *K*<sub>c</sub>*P*(*s*), the card shows each step of the classical procedure:
+In **Analysis & design › Lead and lag compensator design**, choose a lead or lag compensator and enter the target phase margin PM\*, the gain *K*<sub>c</sub> (set by the steady-state error) and an allowance θ. From the frequency response of *K*<sub>c</sub>*P*(*s*), the card shows each step of the classical procedure: [2], [3]
 
 - **Lead**: the phase to add φ<sub>m</sub>, $\alpha=(1-\sin\varphi_m)/(1+\sin\varphi_m)$, the new crossover ω<sub>m</sub> where \|*K*<sub>c</sub>*P*\| = √α, and $T_1=1/(\omega_m\sqrt{\alpha})$.
 - **Lag**: the new crossover ω where the phase is −180° + PM\* + θ, β from the gain there, and *T*<sub>2</sub> = 10/ω.
@@ -563,7 +564,7 @@ In **Analysis & design › Parameter sweep**, choose one parameter of the plant 
 
 ## 8. Exercises and design tasks
 
-The menu **Exercises** opens three cards for students to work on their own:
+The menu **Exercises** opens three cards for students to work on their own: [17], [20]
 
 - **Estimation exercise** (two kinds): estimate the parameters of a hidden plant read off a plot (section 8.1).
 - **Self-check exercises** (13 kinds): enter the answers to have them checked, and see the solution step by step (section 8.2).
@@ -1966,7 +1967,7 @@ For a product of transfer functions, the gains [dB] and the phases add, so the p
 
 ### 11.5 Stability margins and sensitivity
 
-At the phase crossover ω<sub>pc</sub> (∠*L* = −180°) and the gain crossover ω<sub>gc</sub> (\|*L*\| = 1),
+At the phase crossover ω<sub>pc</sub> (∠*L* = −180°) and the gain crossover ω<sub>gc</sub> (\|*L*\| = 1) [1],
 
 $$
 \mathrm{GM}=-20\log_{10}\lvert L(j\omega_{pc})\rvert\ [\mathrm{dB}],\qquad \mathrm{PM}=180^\circ+\angle L(j\omega_{gc})
@@ -2015,7 +2016,7 @@ Example: *L*(*s*) = 1/(*s*+1)<sup>3</sup> (*n* = 3, *m* = 0). The asymptotes are
 
 ### 11.8 Minimum-phase systems and Bode's gain-phase relation
 
-A system whose zeros and poles all lie in the closed left half-plane, without dead time and with a positive static gain, is **minimum-phase**. Among systems with the same gain it has the least phase lag, and its phase is fixed by its gain (Bode's gain-phase relation):
+A system whose zeros and poles all lie in the closed left half-plane, without dead time and with a positive static gain, is **minimum-phase**. Among systems with the same gain it has the least phase lag, and its phase is fixed by its gain (Bode's gain-phase relation): [11]
 
 $$
 \angle G(j\omega_0)=\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{d\ln\lvert G\rvert}{du}\,\ln\coth\frac{\lvert u\rvert}{2}\,du,\qquad u=\ln\frac{\omega}{\omega_0}
@@ -2144,9 +2145,9 @@ Table 12.1 suggests features for each week of a classical control course.
 
 The results come from numerical computation and carry small errors. Compared with exact solutions or values computed far more accurately by other means, the errors stay within these bounds.
 
-- **Time response**: about 0.3 % of the size of the response; overshoot within 0.1 percentage point, rise and settling times within 0.5 %. Lightly damped loops are computed with a time step smaller in proportion to ζ (of the dominant poles), so they get the same accuracy; but for ζ ≤ 0.35 a large overshoot may come out about 0.3 point too high, and the settling time of very lightly damped loops (ζ < 0.1) may be late by a fraction of a period.
+- **Time response** (state space, discretized exactly with the matrix exponential [15]): about 0.3 % of the size of the response; overshoot within 0.1 percentage point, rise and settling times within 0.5 %. Lightly damped loops are computed with a time step smaller in proportion to ζ (of the dominant poles), so they get the same accuracy; but for ζ ≤ 0.35 a large overshoot may come out about 0.3 point too high, and the settling time of very lightly damped loops (ζ < 0.1) may be late by a fraction of a period.
 - **Bode and Nyquist plots**: computed directly from the transfer function (dead time exact). Phase margin within 0.02°, gain margin within 0.001 dB, Ms within a relative error of 10<sup>−6</sup>.
-- **Poles and zeros**: within 10<sup>−9</sup> when distinct. A pole of multiplicity *k* can only be found to a few times 10<sup>−16/*k*</sup> (2×10<sup>−5</sup> for a triple pole), a limit of the problem itself, not of the method.
+- **Poles and zeros** (the Durand–Kerner method [16]): within 10<sup>−9</sup> when distinct. A pole of multiplicity *k* can only be found to a few times 10<sup>−16/*k*</sup> (2×10<sup>−5</sup> for a triple pole), a limit of the problem itself, not of the method.
 - **Dead time**: the time and frequency responses use the exact delay. Poles and the root locus use the third-order Padé approximation; for *L*/*T* ≤ 3 the main poles are within about 10<sup>−3</sup>.
 - **Loop analyses**: the stable range of *k* (Routh–Hurwitz and root locus), steady-state errors, Nyquist encirclements, asymptotes and the construction rules of the root locus agree with exact values within 10<sup>−9</sup> (with a dead time the stable range of *k* uses the Padé approximation). The peaks of Mt and \|*G*<sub>yd</sub>\| are within 10<sup>−5</sup> and the bandwidth within 2×10<sup>−4</sup> (relative).
 
@@ -2491,7 +2492,7 @@ The operations common to all plots, and the display items and tabs of each panel
 
 ## Appendix E. Comparison with other tools
 
-Many other tools analyze and design feedback control systems. SigmaOmega is a simulator that keeps to learning classical control (single-input single-output continuous-time systems): it runs in the browser without installation, and every plot is redrawn at once as a value changes. Table E.1 compares it with tools of similar purpose and related tools, and Table E.2 compares the main points (from what each tool publishes, as of December 2026).
+Many other tools analyze and design feedback control systems. SigmaOmega is a simulator that keeps to learning classical control (single-input single-output continuous-time systems): it runs in the browser without installation, and every plot is redrawn at once as a value changes. Table E.1 compares it with tools of similar purpose and related tools, and Table E.2 compares the main points (from what each tool publishes, as of December 2026) [17]–[20].
 
 | Tool | Kind | How it is used | Cost and license | Strengths |
 |---|---|---|---|---|
@@ -2541,3 +2542,28 @@ Many other tools analyze and design feedback control systems. SigmaOmega is a si
 | interactive design | Control System Designer | `control.sisotool` |
 
 **Table E.3** The features of SigmaOmega and the functions of MATLAB and Python
+
+## Appendix F. References
+
+The works referred to in the text, and books for further study; the text refers to them by [number]. The textbooks [1]–[4] cover classical control as a whole, and [5] PID control in depth.
+
+1. K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021.
+2. G. F. Franklin, J. D. Powell and A. Emami-Naeini, *Feedback Control of Dynamic Systems*, 8th ed., Pearson, 2019.
+3. K. Ogata, *Modern Control Engineering*, 5th ed., Prentice Hall, 2010.
+4. 杉江俊治・藤田政之『フィードバック制御入門』コロナ社, 1999.
+5. K. J. Åström and T. Hägglund, *Advanced PID Control*, ISA, 2006.
+6. J. G. Ziegler and N. B. Nichols, "Optimum settings for automatic controllers," *Transactions of the ASME*, vol. 64, pp. 759–768, 1942.
+7. K. L. Chien, J. A. Hrones and J. B. Reswick, "On the automatic control of generalized passive systems," *Transactions of the ASME*, vol. 74, pp. 175–183, 1952.
+8. D. E. Rivera, M. Morari and S. Skogestad, "Internal model control: PID controller design," *Industrial & Engineering Chemistry Process Design and Development*, vol. 25, no. 1, pp. 252–265, 1986.
+9. S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," *Journal of Process Control*, vol. 13, pp. 291–309, 2003.
+10. H. Nyquist, "Regeneration theory," *Bell System Technical Journal*, vol. 11, no. 1, pp. 126–147, 1932.
+11. H. W. Bode, *Network Analysis and Feedback Amplifier Design*, Van Nostrand, 1945.
+12. W. R. Evans, "Graphical analysis of control systems," *Transactions of the AIEE*, vol. 67, pp. 547–551, 1948.
+13. E. J. Routh, *A Treatise on the Stability of a Given State of Motion*, Macmillan, 1877.
+14. A. Hurwitz, "Ueber die Bedingungen, unter welchen eine Gleichung nur Wurzeln mit negativen reellen Theilen besitzt," *Mathematische Annalen*, vol. 46, pp. 273–284, 1895.
+15. C. Moler and C. Van Loan, "Nineteen dubious ways to compute the exponential of a matrix, twenty-five years later," *SIAM Review*, vol. 45, no. 1, pp. 3–49, 2003.
+16. I. O. Kerner, "Ein Gesamtschrittverfahren zur Berechnung der Nullstellen von Polynomen," *Numerische Mathematik*, vol. 8, pp. 290–294, 1966.
+17. J. L. Guzmán et al., *Automatic Control with Interactive Tools*, Springer, 2023.
+18. S. Fuller, B. Greiner, J. Moore, R. M. Murray, R. van Paassen and R. Yorke, "The Python Control Systems Library (python-control)," in *Proc. 60th IEEE Conference on Decision and Control (CDC)*, pp. 4875–4881, 2021.
+19. F. Bagge Carlson, M. Fält, A. Heimerson and O. Troeng, "ControlSystems.jl: A control toolbox in Julia," in *Proc. 60th IEEE Conference on Decision and Control (CDC)*, 2021.
+20. M. Johansson, M. Gäfvert and K. J. Åström, "Interactive tools for education in automatic control," *IEEE Control Systems Magazine*, vol. 18, no. 3, pp. 33–40, 1998.

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.2 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual): a new Appendix F lists 20 references (textbooks of classical and PID control, the original papers of the tuning rules, of the Nyquist criterion, the Bode plot, the root locus and the Routh–Hurwitz test, the numerical methods of the simulator, interactive tools for control education and the libraries of Appendix E), referred to from the text by [number] where they apply (section 1.1, chapters 4, 5, 7, 8, 11 and 14, and Appendix E).
+
 ## v1.128.1 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): a new Appendix E compares SigmaOmega with tools of similar purpose and related tools (MATLAB with Control System Toolbox, GNU Octave, Python with python-control, Julia with ControlSystems.jl, Scilab/Xcos, Wolfram Language, interactive teaching tools built with Sysquake, and the Control Tutorials for MATLAB and Simulink): what each is, how it is used, its cost and license and its strengths; the main points side by side; which to use when; and the features of SigmaOmega with the functions of MATLAB and python-control. Section 1.1 points to it, and the README has a short comparison.
 

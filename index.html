@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.128.1">
+<meta name="version" content="1.128.2">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3328,6 +3328,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.128.2',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): a new Appendix F lists 20 references (textbooks of classical and PID control, the original papers of the tuning rules, of the Nyquist criterion, the Bode plot, the root locus and the Routh–Hurwitz test, the numerical methods of the simulator, interactive tools for control education and the libraries of Appendix E), referred to from the text by [number] where they apply (section 1.1, chapters 4, 5, 7, 8, 11 and 14, and Appendix E).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：付録 F に参考文献 20 件（古典制御と PID 制御の教科書、チューニング則・ナイキストの安定判別・ボード線図・根軌跡・ラウス・フルビッツの安定判別の原論文、シミュレーターの数値計算法、制御教育の対話型ツール、付録 E のライブラリ）を挙げ、本文の該当箇所（1.1 節、4・5・7・8・11・14 章、付録 E）から [番号] で参照した。',
+    ],
+  },
   {
     v: '1.128.1',
     d: '2026-12-01',

@@ -6,6 +6,9 @@
 
 > このファイルは `npm run docs` で `src/ts/01-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.128.2（2026-12-01）
+- Markdown と PDF の利用者マニュアル（docs/manual）：付録 F に参考文献 20 件（古典制御と PID 制御の教科書、チューニング則・ナイキストの安定判別・ボード線図・根軌跡・ラウス・フルビッツの安定判別の原論文、シミュレーターの数値計算法、制御教育の対話型ツール、付録 E のライブラリ）を挙げ、本文の該当箇所（1.1 節、4・5・7・8・11・14 章、付録 E）から [番号] で参照した。
+
 ## v1.128.1（2026-12-01）
 - Markdown と PDF の利用者マニュアル（docs/manual）：付録 E を新設し、同様の機能をもつツールや関連するツール（MATLAB と Control System Toolbox、GNU Octave、Python と python-control、Julia と ControlSystems.jl、Scilab／Xcos、Wolfram Language、Sysquake による対話型の教育ツール、Control Tutorials for MATLAB and Simulink）と比較した。それぞれの種類・使い方・費用とライセンス・得意なこと、主な点の比較、使い分け、SigmaOmega の機能と MATLAB・python-control の関数の対応。1.1 節から参照し、README にも短い比較を加えた。
 

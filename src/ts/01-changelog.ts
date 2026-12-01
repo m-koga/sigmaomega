@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.2',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): a new Appendix F lists 20 references (textbooks of classical and PID control, the original papers of the tuning rules, of the Nyquist criterion, the Bode plot, the root locus and the Routh–Hurwitz test, the numerical methods of the simulator, interactive tools for control education and the libraries of Appendix E), referred to from the text by [number] where they apply (section 1.1, chapters 4, 5, 7, 8, 11 and 14, and Appendix E).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：付録 F に参考文献 20 件（古典制御と PID 制御の教科書、チューニング則・ナイキストの安定判別・ボード線図・根軌跡・ラウス・フルビッツの安定判別の原論文、シミュレーターの数値計算法、制御教育の対話型ツール、付録 E のライブラリ）を挙げ、本文の該当箇所（1.1 節、4・5・7・8・11・14 章、付録 E）から [番号] で参照した。',
+    ],
+  },
+  {
     v: '1.128.1',
     d: '2026-12-01',
     en: [
