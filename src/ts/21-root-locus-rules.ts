@@ -174,3 +174,33 @@ export function locusRules(st: State = S): LocusRules | null {
     approx: tf.L > 0,
   };
 }
+/** The point of the root locus of D(s) + k N(s) = 0 (k > 0) on the line of damping ratio ζ from the origin
+ *  (s = r(−ζ + j√(1 − ζ²)), the first one from the origin) and its gain k = −D(s)/N(s); null when the line meets no
+ *  branch within r ≤ rmax */
+export function locusAtZeta(N: Poly, D: Poly, zeta: number, rmax = 1e3): { s: Complex; k: number } | null {
+  const dir: Complex = [-zeta, Math.sqrt(1 - zeta * zeta)],
+    at = (r: number): Complex => [r * dir[0], r * dir[1]],
+    f = (r: number) => gainAt(N, D, at(r))[1];
+  let r0 = 1e-3,
+    f0 = f(r0);
+  for (let i = 1; i <= 1200; i++) {
+    const r1 = 1e-3 * (rmax / 1e-3) ** (i / 1200),
+      f1 = f(r1);
+    // a sign change of Im k where Re k > 0 (not across a pole or zero, where k jumps)
+    if (f0 * f1 <= 0 && gainAt(N, D, at(r1))[0] > 0) {
+      let a = r0,
+        b = r1;
+      for (let j = 0; j < 80; j++) {
+        const m = (a + b) / 2;
+        if (f(a) * f(m) <= 0) b = m;
+        else a = m;
+      }
+      const s = at((a + b) / 2),
+        k = gainAt(N, D, s);
+      if (k[0] > 0 && Math.abs(k[1]) < 1e-6 * (1 + k[0])) return { s, k: k[0] };
+    }
+    r0 = r1;
+    f0 = f1;
+  }
+  return null;
+}

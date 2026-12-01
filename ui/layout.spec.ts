@@ -102,6 +102,7 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
     'step',
     'second',
     'poles',
+    'pfrac',
     'vb-ddsep',
     'vb-ddhead',
     'routh',
@@ -116,11 +117,16 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
     'vb-ddsep',
     'vb-ddhead',
     'locus',
+    'rlgain',
     'vb-ddsep',
     'vb-ddhead',
     'time',
     'margins',
     'comp',
+    'dist',
+    'tdof',
+    'unstable',
+    'sat',
   ]);
   await expect(list.locator('.vb-ddhead')).toHaveText(
     await page.evaluate(() =>

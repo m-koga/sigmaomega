@@ -4,11 +4,12 @@
 import { emit, on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { SPECS } from './10-definitions.ts';
+import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
+import { distMetrics } from './15-frequency.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
 import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
-import { DESIGN_KINDS, DESIGN_SPECS, designTask, samePlant, taskSpecs } from './34-design-task.ts';
+import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';
 import type { DesignKind, DesignTask } from './34-design-task.ts';
 import { $ } from './40-dom.ts';
 import { layout } from './41-view.ts';
@@ -25,6 +26,11 @@ const DT_HINT: Record<DesignKind, string> = {
   time: 'Design a controller for the plant below so that its unit step response meets the specifications. Press "Set up the task" (it sets the plant, a unit step reference, the simulation time and the specifications), tune the controller in System setup › Controller C(s), then press "Grade". Any controller may be used.',
   margins:
     'Design a controller for the plant below with the stability margins and the settling time below. Press "Set up the task" (it sets the plant, a unit step reference, the simulation time and the specifications), tune the controller in System setup › Controller C(s), then press "Grade". Any controller may be used.',
+  dist: 'Design a controller for the plant below that rejects a step disturbance d at the plant input (it comes at t_d, after the response to the reference has settled): the largest deviation of y and the time to come back within 2 % must meet the limits, with the phase margin below. Press "Set up the task" (it also sets the disturbance), tune the controller, then press "Grade". Any controller may be used.',
+  unstable:
+    'The physical model below is unstable: without control it falls or drops. Design a controller that stabilizes it and meets the specifications of the step response and the phase margin (a PD or PID controller; the derivative is needed). Press "Set up the task" (it sets the model with these parameters), tune the controller, then press "Grade".',
+  tdof: 'A PID tuned for the step disturbance at the plant input rejects it quickly but overshoots the reference. Keep the feedback (the deviation and the recovery after the disturbance) and lower the overshoot with the set-point weights b and c of the 2-DOF PID. Press "Set up the task" (it sets the disturbance and turns on the 2-DOF PID with b = c = 1), tune, then press "Grade".',
+  sat: 'The input of the plant below is limited to |u| ≤ umax. A PI controller winds up while the input is saturated, and the response overshoots and settles slowly. Meet the specifications with the anti-windup (Reference, disturbance & noise) or by tuning. Press "Set up the task" (it sets the saturation, without the anti-windup), then press "Grade".',
   comp: 'Design a compensator for the plant below: the velocity error constant Kv (the steady-state error to a unit ramp is 1/Kv) and the phase margin must meet the specifications. Choose the gain for Kv first, then add phase with a lead (or lower the gain at high frequencies with a lag). Press "Set up the task", design the controller (Analysis & design › Lead and lag compensator design helps), then press "Grade". Any controller may be used.',
 };
 // the unit after a number (none, ° without a space, or with a space) and a limit with its unit: "≤ 10 %"
@@ -35,16 +41,40 @@ const kvText = (kv: number) =>
     kv: numStr(kv),
     e: numStr(1 / kv),
   });
+// the limits of the deviation and of the recovery after the disturbance
+const devText = (v: number) => `${T('Max deviation by the disturbance')} ≤ ${numStr(v)}`,
+  recText = (v: number) => `${T('Recovery time after the disturbance')} ≤ ${numStr(v)} s`;
+// the conditions of the task besides the plant: the disturbance and the saturation
+function setupHTML(t: DesignTask): string {
+  const u = t.setup ?? {},
+    out: string[] = [];
+  if (u.dOn)
+    out.push(`${T('Disturbance d')} = ${numStr(u.d ?? 0)}, ${T('Disturbance time t_d [s]')} = ${numStr(u.td ?? 0)}`);
+  if (u.sat) out.push(`|u| ≤ ${numStr(u.umax ?? 0)}`);
+  return out.length ? `<p class="hint">${out.join('<br>')}</p>` : '';
+}
+// The physical model of a task with the values of its parameters
+function physHTML(t: DesignTask): string {
+  if (!t.phys) return '';
+  const items = Object.entries(t.phys.params).map(
+    ([k, v]) => `<li>${T(paramDef(k as NumKey).label)} = ${numStr(v)}</li>`,
+  );
+  return `<p>${T(PLANTS[t.phys.model].name)}</p><ul class="dt-specs">${items.join('')}</ul>`;
+}
 // The plant and the specifications of the task
 function taskHTML(t: DesignTask | null): string {
   if (!t) return `<span class="err">${T('No task with this number: choose another.')}</span>`;
   return (
-    `\\[P(s)=${t.tex}\\]<ul class="dt-specs">` +
+    physHTML(t) +
+    `\\[P(s)=${t.tex}\\]` +
+    setupHTML(t) +
+    '<ul class="dt-specs">' +
     DESIGN_SPECS[S.task.kind]
       .filter(k => t.specs[k] !== undefined)
       .map(k => `<li>${limitText(k, t.specs[k]!)}</li>`)
       .join('') +
     (t.kv === undefined ? '' : `<li>${kvText(t.kv)}</li>`) +
+    (t.dist ? `<li>${devText(t.dist.dev)}</li><li>${recText(t.dist.rec)}</li>` : '') +
     '</ul>'
   );
 }
@@ -71,14 +101,20 @@ function resetTask() {
 function setUpTask() {
   const t = dtTask();
   if (!t) return;
-  S.plant = 'custom';
-  S.cNum = t.num;
-  S.cDen = t.den;
-  S.cNumStr = '[' + t.num.map(v => numStr(v)).join(' ') + ']';
-  S.cDenStr = '[' + t.den.map(v => numStr(v)).join(' ') + ']';
-  S.cUnstable = false;
-  S.L_custom = t.L;
-  S.L = t.L;
+  if (t.phys) {
+    S.plant = t.phys.model;
+    Object.assign(S, t.phys.params);
+    S.L = 0;
+  } else {
+    S.plant = 'custom';
+    S.cNum = t.num;
+    S.cDen = t.den;
+    S.cNumStr = '[' + t.num.map(v => numStr(v)).join(' ') + ']';
+    S.cDenStr = '[' + t.den.map(v => numStr(v)).join(' ') + ']';
+    S.cUnstable = false;
+    S.L_custom = t.L;
+    S.L = t.L;
+  }
   S.Tsim = t.Tsim;
   S.refType = 'step';
   S.R = 1;
@@ -96,7 +132,9 @@ function setUpTask() {
   S.Kc = 1;
   S.T1 = 1;
   S.alpha = 1;
-  setPrevPlant('custom');
+  // the disturbance, the saturation and the 2-DOF weights of the task
+  Object.assign(S, t.setup ?? {});
+  setPrevPlant(S.plant);
   emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();
@@ -107,7 +145,7 @@ function setUpTask() {
 function gradeTask() {
   const t = dtTask();
   if (!t) return;
-  if (!samePlant(t) || S.Tsim !== t.Tsim || S.refType !== 'step' || S.sat || S.dOn || S.noise) {
+  if (!taskConditions(t)) {
     $('dtOut').innerHTML = `<span class="err">${T(
       'The plant, the reference or the simulation time is not that of the task: press "Set up the task" first (the controller may then be changed freely).',
     )}</span>`;
@@ -128,6 +166,18 @@ function gradeTask() {
       ok: stable && kv >= t.kv - 1e-9,
       html: `${stable && kv >= t.kv - 1e-9 ? '✓' : '✗'} ${kvText(t.kv)}${T(': ')}${isFinite(kv) ? numStr(kv) : '∞'}`,
     });
+  const dm = t.dist && lastSim && !lastSim.diverged ? distMetrics(lastSim, S) : null;
+  if (t.dist) {
+    const okDev = stable && !!dm && dm.dev <= t.dist.dev,
+      okRec = stable && !!dm && dm.rec !== null && dm.rec <= t.dist.rec;
+    rows.push(
+      { ok: okDev, html: `${okDev ? '✓' : '✗'} ${devText(t.dist.dev)}${T(': ')}${dm ? numStr(dm.dev) : '—'}` },
+      {
+        ok: okRec,
+        html: `${okRec ? '✓' : '✗'} ${recText(t.dist.rec)}${T(': ')}${dm && dm.rec !== null ? numStr(dm.rec) + ' s' : '—'}`,
+      },
+    );
+  }
   const n = rows.filter(r => r.ok).length;
   $('dtOut').innerHTML =
     (stable ? '' : `<span class="err">${T('The closed loop is unstable.')}</span><br>`) +
@@ -143,8 +193,10 @@ function exampleTask() {
   S.Kp = t.ref.Kp;
   S.Ki = t.ref.Ki;
   S.Kd = t.ref.Kd;
-  S.N = 10;
+  S.N = t.ref.N ?? 10;
   if (t.ref.mode === 'lead') Object.assign(S, { Kc: t.ref.Kc, T1: t.ref.T1, alpha: t.ref.alpha });
+  if (t.ref.bw !== undefined) Object.assign(S, { tdof: true, bw: t.ref.bw, cw: t.ref.cw ?? 1 });
+  if (t.ref.aw !== undefined) S.aw = t.ref.aw;
   buildStatic();
   $('mode').value = S.mode;
   renderTeX();
@@ -155,6 +207,15 @@ function exampleTask() {
       t1: numStr(t.ref.T1 ?? 0),
       a: numStr(t.ref.alpha ?? 0),
     });
+    return;
+  }
+  if (S.task.kind !== 'time' && S.task.kind !== 'margins') {
+    const r = t.ref,
+      parts = [`${r.mode}: K_P = ${numStr(r.Kp)}`, `K_I = ${numStr(r.Ki)}`];
+    if (r.mode === 'PID') parts.push(`K_D = ${numStr(r.Kd)}`, `N = ${numStr(r.N ?? 10)}`);
+    if (r.bw !== undefined) parts.push(`b = ${numStr(r.bw)}`, `c = ${numStr(r.cw ?? 1)}`);
+    if (r.aw) parts.push(T('Anti-windup (conditional integration)'));
+    $('dtOut').innerHTML = T('An example that meets the task: {c}.', { c: parts.join(', ') });
     return;
   }
   $('dtOut').innerHTML = T('An example that meets the task ({mode}, IMC rule): K_P = {kp}, K_I = {ki}, K_D = {kd}.', {

@@ -239,3 +239,29 @@ test('steady-state response to a sine: |G(jω)|, A|G(jω)| and the phase, also f
     assert.ok(Math.abs(d - 360 * Math.round(d / 360)) < 1e-6 && (val(ans, 'ph') as number) <= 0, `${n} phase`);
   }
 });
+
+test('gain on the root locus: the pole lies on the line of ζ and is a root of D(s) + K N(s)', () => {
+  for (let n = 1; n <= 40; n++) {
+    const q = a.quizLoop('rlgain', n),
+      [sg, wd, K] = a.quizAnswers('rlgain', q).map(x => x.v as number),
+      chr = q.den.map((c: number, i: number) => (i === q.den.length - 1 ? c + K * q.num[0] : c)),
+      v = a.polyval(chr, [sg, wd]);
+    assert.ok(Math.abs(-sg / Math.hypot(sg, wd) - q.zeta!) < 1e-9 && wd > 0, `${n}: on the line`);
+    assert.ok(Math.hypot(v[0], v[1]) < 1e-6 * (1 + K), `${n}: a closed-loop pole`);
+    assert.ok(near(q.k0!, K, 0.05), `${n}: k0`);
+  }
+});
+
+test('partial fractions: A0/s + A1/(s + a) + A2/(s + b) is G(s)/s, and y(0) = 0', () => {
+  for (let n = 1; n <= 40; n++) {
+    const q = a.quizLoop('pfrac', n),
+      ans = a.quizAnswers('pfrac', q).map(x => x.v as number),
+      [p, r] = q.pf!,
+      s = 0.7;
+    const sum = ans[0] / s + ans[1] / (s + p) + ans[2] / (s + r),
+      g = a.polyval(q.num, [s, 0])[0] / a.polyval(q.den, [s, 0])[0] / s;
+    assert.ok(near(sum, g, 1e-9), `${n}: Y(s)`);
+    assert.ok(Math.abs(ans[0] + ans[1] + ans[2]) < 1e-9, `${n}: y(0)`);
+    assert.ok(near(ans[3], ans[0] + ans[1] * Math.exp(-p) + ans[2] * Math.exp(-r), 1e-12), `${n}: y(1)`);
+  }
+});

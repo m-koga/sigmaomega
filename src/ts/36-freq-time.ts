@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Frequency response and transient response: the relations of the standard second-order loop ================= */
-import { secondStep } from './32-quiz.ts';
+import { secondStep } from './30-second-order.ts';
 
 /* The standard loop L(s) = ωn²/(s(s + 2ζωn)) has the closed loop ωn²/(s² + 2ζωn s + ωn²); for it
      ωgc = ωn √(√(1 + 4ζ⁴) − 2ζ²),  PM = atan(2ζ/√(√(1 + 4ζ⁴) − 2ζ²)),

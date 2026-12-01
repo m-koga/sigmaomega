@@ -17,6 +17,22 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.126.0',
+    d: '2026-12-01',
+    en: [
+      'Two new self-check exercises: "Gain on the root locus" (the root locus of L(s) is drawn with the line of a damping ratio ζ; find the closed-loop pole σ + jωd on that line by the angle condition and its gain K by the magnitude condition; "Use this plant" sets that K) and "Partial fractions and the step response" (the coefficients A0, A1, A2 of y(t) = A0 + A1 e^(−at) + A2 e^(−bt) for a given G(s), and y(1)), each with its steps of the solution.',
+      'Four new design tasks with conditions besides the plant: "Disturbance rejection" (a step disturbance at the plant input; limits on the largest deviation and the recovery time, and the phase margin), "Two-degree-of-freedom control" (the same disturbance and a limit on the overshoot to the reference, met with the set-point weights b and c), "Stabilizing an unstable plant" (magnetic levitation or the inverted pendulum with given parameters) and "Saturation and anti-windup" (|u| ≤ umax; the example PI meets the task with the anti-windup and not without it). "Set up the task" sets the conditions; "Grade" refuses when the disturbance or the saturation was changed, and accepts any controller, set-point weights and anti-windup.',
+      'The menu "Exercises" lists them under their topics: 2. Transient response (partial fractions), 5. Root locus (gain on the locus) and 6. Controller design (the four tasks).',
+      'User manual (every language, and the manual as Markdown and PDF), specification and README: the new exercises and tasks. Development: the second-order formulas of the exercises moved to 30-second-order.ts; the point of a root locus on a line of ζ (21-root-locus-rules.ts); unit tests check the answers and the reference designs, a browser test solves each new kind.',
+    ],
+    ja: [
+      '自己採点の演習を 2 種類追加した。「根軌跡上のゲイン」（L(s) の根軌跡を減衰係数 ζ の直線とともに描き、その直線上の閉ループ極 σ + jωd を角度の条件で、そのゲイン K を大きさの条件で求める。「この制御対象を使う」はその K を設定する）と「部分分数展開とステップ応答」（与えた G(s) の y(t) = A0 + A1 e^(−at) + A2 e^(−bt) の係数 A0、A1、A2 と y(1)）。どちらも解き方の手順を表示できる。',
+      '制御対象のほかに条件のある設計課題を 4 種類追加した。「外乱抑制」（制御対象の入力へのステップ外乱。最大の変動と回復時間、位相余裕に上限・下限）、「2自由度制御」（同じ外乱に加えて目標値への行き過ぎ量にも上限があり、目標値の重み b、c で満たす）、「不安定な制御対象の安定化」（パラメータを与えた磁気浮上または倒立振子）、「飽和とアンチワインドアップ」（|u| ≤ umax。設計例の PI はアンチワインドアップがあれば満たし、なければ満たさない）。「課題を設定」で条件も設定する。「採点」は外乱や飽和を変えたときは断り、制御器・目標値の重み・アンチワインドアップは自由に変えてよい。',
+      '「演習」メニューでは、それぞれの話題に並べた：2. 過渡応答（部分分数展開）、5. 根軌跡（根軌跡上のゲイン）、6. 制御器の設計（4 つの課題）。',
+      '利用者マニュアル（全言語、Markdown と PDF の版も）・仕様書・README：新しい演習と課題を説明した。開発：演習の 2 次系の式を 30-second-order.ts に移した。ζ の直線上の根軌跡の点を 21-root-locus-rules.ts で求める。単体テストで答えと参考設計を確かめ、ブラウザのテストで新しい種類をそれぞれ解く。',
+    ],
+  },
+  {
     v: '1.125.0',
     d: '2026-12-01',
     en: [

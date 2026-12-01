@@ -129,6 +129,7 @@ const EXER_TOPICS: { heading: string; items: ExerItem[] }[] = [
       { card: 'ex', v: 'step', label: 'Estimating the plant from its step response' },
       { card: 'quiz', v: 'second' satisfies QuizKind },
       { card: 'quiz', v: 'poles' satisfies QuizKind },
+      { card: 'quiz', v: 'pfrac' satisfies QuizKind },
     ],
   },
   {
@@ -148,13 +149,23 @@ const EXER_TOPICS: { heading: string; items: ExerItem[] }[] = [
       { card: 'quiz', v: 'margins' satisfies QuizKind },
     ],
   },
-  { heading: 'Root locus', items: [{ card: 'quiz', v: 'locus' satisfies QuizKind }] },
+  {
+    heading: 'Root locus',
+    items: [
+      { card: 'quiz', v: 'locus' satisfies QuizKind },
+      { card: 'quiz', v: 'rlgain' satisfies QuizKind },
+    ],
+  },
   {
     heading: 'Controller design',
     items: [
       { card: 'task', v: 'time', label: 'Design task: specifications of the step response' },
       { card: 'task', v: 'margins', label: 'Design task: stability margins and settling time' },
       { card: 'task', v: 'comp', label: 'Design task: lead and lag compensator' },
+      { card: 'task', v: 'dist', label: 'Design task: disturbance rejection' },
+      { card: 'task', v: 'tdof', label: 'Design task: two-degree-of-freedom control' },
+      { card: 'task', v: 'unstable', label: 'Design task: stabilizing an unstable plant' },
+      { card: 'task', v: 'sat', label: 'Design task: saturation and anti-windup' },
     ],
   },
 ];

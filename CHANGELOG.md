@@ -6,6 +6,12 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.126.0 (2026-12-01)
+- Two new self-check exercises: "Gain on the root locus" (the root locus of L(s) is drawn with the line of a damping ratio ζ; find the closed-loop pole σ + jωd on that line by the angle condition and its gain K by the magnitude condition; "Use this plant" sets that K) and "Partial fractions and the step response" (the coefficients A0, A1, A2 of y(t) = A0 + A1 e^(−at) + A2 e^(−bt) for a given G(s), and y(1)), each with its steps of the solution.
+- Four new design tasks with conditions besides the plant: "Disturbance rejection" (a step disturbance at the plant input; limits on the largest deviation and the recovery time, and the phase margin), "Two-degree-of-freedom control" (the same disturbance and a limit on the overshoot to the reference, met with the set-point weights b and c), "Stabilizing an unstable plant" (magnetic levitation or the inverted pendulum with given parameters) and "Saturation and anti-windup" (|u| ≤ umax; the example PI meets the task with the anti-windup and not without it). "Set up the task" sets the conditions; "Grade" refuses when the disturbance or the saturation was changed, and accepts any controller, set-point weights and anti-windup.
+- The menu "Exercises" lists them under their topics: 2. Transient response (partial fractions), 5. Root locus (gain on the locus) and 6. Controller design (the four tasks).
+- User manual (every language, and the manual as Markdown and PDF), specification and README: the new exercises and tasks. Development: the second-order formulas of the exercises moved to 30-second-order.ts; the point of a root locus on a line of ζ (21-root-locus-rules.ts); unit tests check the answers and the reference designs, a browser test solves each new kind.
+
 ## v1.125.0 (2026-12-01)
 - Self-check exercise "Steady-state response to a sine input": "Use this plant" also makes the sine A sin ωt of the exercise the reference of the plant alone, with a simulation time long enough for it to settle, and shows the tab "Sine input" under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers at once.
 - User manual (every language, and the manual as Markdown and PDF) and specification: this behaviour. Development: a browser test checks the reference, the system and the settled sine.

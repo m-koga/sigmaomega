@@ -4,7 +4,9 @@
 import { T } from './02-i18n.ts';
 import { polyval } from './03-math.ts';
 import { S } from './11-state.ts';
-import { quizAnswers, quizBode, quizLoop, secondPoles, secondStep } from './32-quiz.ts';
+import { rootLocus } from './17-loop.ts';
+import { secondPoles, secondStep } from './30-second-order.ts';
+import { quizAnswers, quizBode, quizLoop, quizState } from './32-quiz.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 import { $ } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
@@ -32,6 +34,8 @@ const QUIZ_PLOTS: Record<QuizKind, { draw: (q: QuizLoop) => void; two: boolean }
   physical: null,
   asym: null,
   sine: null,
+  rlgain: { draw: q => drawQuizRL(q), two: false },
+  pfrac: null,
 };
 /** The plots of the exercise while its card is shown (the canvases of a kind without plots hidden) */
 export function drawQuiz() {
@@ -228,6 +232,70 @@ function drawQuizPZ(q: QuizLoop) {
     g.arc(X(x), Y, 6, 0, 2 * Math.PI);
     g.stroke();
   });
+  g.restore();
+}
+// The root locus of L(s) (K from 0 to ∞) with its poles (×) and the line of the damping ratio ζ from the origin
+function drawQuizRL(q: QuizLoop) {
+  const ks = Array.from({ length: 500 }, (_, i) => 1e-3 * 1e7 ** (i / 499)),
+    pts = rootLocus(ks, quizState(q)),
+    p = polyRootsReal(q.den),
+    lo = Math.min(...p) - 2,
+    h = (1 - lo) * 0.45,
+    zeta = q.zeta ?? 0.5,
+    r = Math.hypot(lo, h) * 2,
+    branch = (j: number) => ({
+      x: pts.map(t => t.r[j]?.[0] ?? NaN),
+      y: pts.map(t => t.r[j]?.[1] ?? NaN),
+      color: COLORS.output,
+      width: 2,
+    }),
+    cv = $('cvQz');
+  plot(cv, {
+    series: [
+      ...p.map((_, j) => branch(j)),
+      {
+        x: [0, -zeta * r],
+        y: [0, Math.sqrt(1 - zeta * zeta) * r],
+        color: COLORS.sensitivity,
+        width: 1.5,
+        dash: [6, 4],
+      },
+      {
+        x: [0, -zeta * r],
+        y: [0, -Math.sqrt(1 - zeta * zeta) * r],
+        color: COLORS.sensitivity,
+        width: 1.5,
+        dash: [6, 4],
+      },
+    ],
+    xmin: lo,
+    xmax: 1,
+    ymin: -h,
+    ymax: h,
+    xlabel: T('Real axis Re'),
+    ylabel: T('Imaginary axis Im'),
+    hlines: [{ v: 0, color: COLORS.axisPZ }],
+    vlines: [{ v: 0, color: COLORS.axisPZ, dash: [] }],
+  });
+  const tf = cv._tf,
+    g = cv.getContext('2d');
+  if (!tf || !g) return;
+  const X = (x: number) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
+    Y = tf.m.t + (tf.ymax / (tf.ymax - tf.ymin)) * tf.ph;
+  g.save();
+  g.strokeStyle = COLORS.output;
+  g.lineWidth = 2;
+  p.forEach(x => {
+    g.beginPath();
+    g.moveTo(X(x) - 6, Y - 6);
+    g.lineTo(X(x) + 6, Y + 6);
+    g.moveTo(X(x) - 6, Y + 6);
+    g.lineTo(X(x) + 6, Y - 6);
+    g.stroke();
+  });
+  g.font = '12px sans-serif';
+  g.fillStyle = COLORS.sensitivity;
+  g.fillText(`ζ = ${zeta}`, X((-zeta / Math.sqrt(1 - zeta * zeta)) * h * 0.9) + 6, tf.m.t + 14);
   g.restore();
 }
 // The roots of a polynomial whose roots are whole numbers on the real axis (the problems are made so)

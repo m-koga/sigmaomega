@@ -345,6 +345,59 @@ test('self-check exercises: physical model, asymptotes of the Bode plot, sine in
   );
 });
 
+test('self-check exercises: the gain on the root locus and partial fractions; the new design tasks', async ({
+  page,
+}) => {
+  const fill = async () => {
+    const ans = await page.evaluate(() => quizAnswers(S.quiz.kind, quizLoop(S.quiz.kind, S.quiz.n)).map(a => a.v));
+    for (const [i, v] of ans.entries()) await page.fill(`#qzIn${i}`, String(v));
+  };
+  const allRight = async () => {
+    await page.click('#qzCheck');
+    await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('All right: well done!')));
+  };
+  // the root locus is drawn with the line of ζ; the plant used takes the K of the point
+  await openExercise(page, 'rlgain');
+  await expect(page.locator('#cvQz')).toBeVisible();
+  await fill();
+  await allRight();
+  await page.click('#qzShow');
+  await page.click('#qzUse');
+  expect(await page.evaluate(() => S.Kp)).toBe(await page.evaluate(() => quizLoop('rlgain', S.quiz.n).k0));
+  await openExercise(page, 'pfrac');
+  await expect(page.locator('#cvQz')).toBeHidden();
+  await fill();
+  await allRight();
+  // each new design task: set up (its conditions), not passed by K_P = 1, passed by its example
+  const passed = await page.evaluate(() => T('Passed: every specification is met.'));
+  for (const k of ['dist', 'tdof', 'unstable', 'sat']) {
+    await openExercise(page, k, 'task');
+    await page.click('#dtStart');
+    const t = await page.evaluate(() => designTask(S.task.kind, S.task.n)!);
+    expect(await page.evaluate(() => taskConditions(designTask(S.task.kind, S.task.n)!))).toBe(true);
+    if (t.phys) expect(await page.evaluate(() => S.plant)).toBe(t.phys.model);
+    await page.click('#dtGrade');
+    await expect(page.locator('#dtOut')).not.toContainText(passed);
+    await page.click('#dtExample');
+    await page.click('#dtGrade');
+    await expect(page.locator('#dtOut')).toContainText(passed);
+  }
+  // the anti-windup may be changed after the set-up; the saturation may not
+  await page.evaluate(() => {
+    S.aw = false;
+    update();
+  });
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut')).not.toContainText(passed);
+  await page.evaluate(() => {
+    S.aw = true;
+    S.sat = false;
+    update();
+  });
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut .err')).toBeVisible();
+});
+
 test('design tasks: set up, graded, an example design passes, and a changed plant is refused', async ({ page }) => {
   await openExercise(page, 'margins', 'task');
   await expect(page.locator('.side > .card[data-card=task]')).toBeVisible();

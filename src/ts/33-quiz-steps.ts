@@ -8,8 +8,9 @@ import { routhArray } from './18-routh.ts';
 import { nyquistCount } from './20-nyquist-criterion.ts';
 import { locusRules } from './21-root-locus-rules.ts';
 import { errorConstants } from './22-steady-state-error.ts';
+import { secondPoles } from './30-second-order.ts';
 import { PHYSICAL_PLANTS } from './09-physical-models.ts';
-import { BLOCK_TEMPLATES, quizAnswers, quizState, routhAnswers, secondPoles, sineGain } from './32-quiz.ts';
+import { BLOCK_TEMPLATES, pfracCoefs, quizAnswers, quizState, routhAnswers, sineGain } from './32-quiz.ts';
 import type { Rat } from './06-rational.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 
@@ -255,6 +256,57 @@ const STEPS: Record<QuizKind, (q: QuizLoop, st: State) => QuizStep[]> = {
         tex: after,
       },
       { t: 'Above the highest break frequency the slope is {s} dB/dec.', v: { s: stN(ans[3].v as number) } },
+    ];
+  },
+  rlgain: (q): QuizStep[] => {
+    const ans = quizAnswers('rlgain', q),
+      [sg, wd, K] = ans.map(x => x.v as number),
+      zeta = q.zeta!,
+      ps = polyRoots(q.den)
+        .map(z => -z[0])
+        .sort((x, y) => x - y),
+      fac = (a: number) => (Math.abs(a) < 1e-9 ? 's' : `(s+${nT(a)})`),
+      ang = ps.map(a => (Math.atan2(wd, sg + a) * 180) / Math.PI),
+      dist = ps.map(a => Math.hypot(sg + a, wd));
+    return [
+      {
+        t: 'The poles with damping ratio ζ lie on the line from the origin at the angle θ = arccos ζ = {t}° from the negative real axis:',
+        v: { t: stN(+((Math.acos(zeta) * 180) / Math.PI).toFixed(1)) },
+        tex: `s=r\\left(-${nT(zeta)}+j\\,${nT(Math.sqrt(1 - zeta * zeta))}\\right),\\quad r>0`,
+      },
+      {
+        t: 'The angle condition: the angles from the poles of L(s) to s add up to 180°. Moving along the line, it holds at s = {s}:',
+        v: { s: `${stN(sg)} + j${stN(wd)}` },
+        tex: `\\begin{gathered}${ps.map(a => `\\angle ${fac(a)}`).join('+')}\\\\=${ang.map(x => nT(+x.toFixed(1)) + '^\\circ').join('+')}=${nT(+ang.reduce((x, y) => x + y, 0).toFixed(1))}^\\circ\\end{gathered}`,
+      },
+      {
+        t: 'The magnitude condition |L(s)| = 1: K is the product of the distances from the poles to s.',
+        tex: `\\begin{gathered}K=${ps.map(a => `|${fac(a)}|`).join('')}\\\\=${dist.map(d => nT(d)).join('\\cdot')}=${nT(K)}\\end{gathered}`,
+      },
+    ];
+  },
+  pfrac: (q): QuizStep[] => {
+    const [a, b] = q.pf!,
+      A = pfracCoefs(q),
+      N = polyTeX(q.num),
+      y1 = quizAnswers('pfrac', q)[3].v as number,
+      // ± c e^{−pt}, the coefficient 1 and the rate 1 left out
+      term = (c: number, p: number, t = 't') =>
+        `${c < 0 ? '-' : '+'}${Math.abs(Math.abs(c) - 1) < 1e-12 ? '' : nT(Math.abs(c))}e^{-${p === 1 && t ? '' : p}${t}}`;
+    return [
+      {
+        t: 'The step response is Y(s) = G(s)/s; expand it in partial fractions:',
+        tex: `\\begin{aligned}Y(s)&=\\dfrac{${N}}{s(s+${a})(s+${b})}\\\\&=\\dfrac{A_0}{s}+\\dfrac{A_1}{s+${a}}+\\dfrac{A_2}{s+${b}}\\end{aligned}`,
+      },
+      {
+        t: 'Each coefficient: multiply Y(s) by its factor and put s at that pole (the cover-up rule).',
+        tex: `\\begin{aligned}A_0&=\\left.\\dfrac{${N}}{(s+${a})(s+${b})}\\right|_{s=0}=${nT(A[0])}\\\\A_1&=\\left.\\dfrac{${N}}{s(s+${b})}\\right|_{s=-${a}}=${nT(A[1])}\\\\A_2&=\\left.\\dfrac{${N}}{s(s+${a})}\\right|_{s=-${b}}=${nT(A[2])}\\end{aligned}`,
+      },
+      {
+        t: 'The inverse Laplace transform of each term (1/s → 1, 1/(s + a) → e^(−at)):',
+        tex: `y(t)=${nT(A[0])}${term(A[1], a)}${term(A[2], b)}`,
+      },
+      { t: 'At t = 1 s:', tex: `y(1)=${nT(A[0])}${term(A[1], a, '')}${term(A[2], b, '')}=${nT(y1)}` },
     ];
   },
   sine: (q): QuizStep[] => {

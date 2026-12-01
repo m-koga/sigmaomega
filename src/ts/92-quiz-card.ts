@@ -147,6 +147,20 @@ const QZ_TEXT: Record<QuizKind, { hint: () => string; labels: (q: QuizLoop) => s
       ),
     labels: () => [T('Amplitude ratio |G(jω)|'), T('Amplitude of the output'), T('Phase shift ∠G(jω) [°]')],
   },
+  rlgain: {
+    hint: () =>
+      T(
+        'The root locus of L(s) below with unity feedback is drawn with the line of the damping ratio ζ given. Find the closed-loop pole on that line, s = σ + jωd (σ < 0, ωd > 0; the angle condition ∠L(s) = −180°), and the gain K that puts it there (the magnitude condition |L(s)| = 1). Right within 3 %.',
+      ),
+    labels: () => [T('Real part σ of the pole'), T('Imaginary part ωd of the pole'), T('Gain K')],
+  },
+  pfrac: {
+    hint: () =>
+      T(
+        'Find the unit step response of G(s) below by partial fractions of Y(s) = G(s)/s: y(t) = A0 + A1 e^(−at) + A2 e^(−bt) with the poles −a and −b of G(s). Enter A0 (the final value y(∞) = G(0)), A1, A2 and the value y(1) at t = 1 s. Right within 2 %.',
+      ),
+    labels: () => [T('A0 = y(∞)'), T('A1 (coefficient of e^(−at))'), T('A2 (coefficient of e^(−bt))'), T('y(1)')],
+  },
   blocks: {
     hint: () =>
       T(
@@ -182,6 +196,9 @@ function taskTeX(q: QuizLoop): string {
     return `\\[T(s)=\\dfrac{${numStr(w2, true)}}{${polyTeX([1, q.den[1], w2])}}\\]`;
   }
   if (S.quiz.kind === 'physical') return physTaskHTML(q);
+  if (S.quiz.kind === 'rlgain') return `\\[${q.tex}\\]\\[\\zeta=${numStr(q.zeta!)}\\]`;
+  if (S.quiz.kind === 'pfrac')
+    return `\\[${q.tex}\\]\\[y(t)=A_0+A_1e^{-${q.pf![0] === 1 ? '' : q.pf![0]}t}+A_2e^{-${q.pf![1]}t}\\]`;
   if (S.quiz.kind === 'sine') return `\\[${q.tex}\\]\\[u(t)=${numStr(q.sine!.A)}\\sin ${numStr(q.sine!.w)}t\\]`;
   if (S.quiz.kind === 'routh') {
     const chr = q.den.map((v, i) => (i === q.den.length - 1 ? v + (q.k0 ?? 0) : v));
@@ -349,7 +366,7 @@ function useQuizPlant() {
   S.L_custom = 0;
   S.L = 0;
   S.mode = 'P';
-  S.Kp = S.quiz.kind === 'routh' ? (q.k0 ?? 1) : 1;
+  S.Kp = q.k0 ?? 1; // the K of the Routh table or of the point on the root locus
   buildPlant();
   buildCtrlCustom();
   $('mode').value = 'P';

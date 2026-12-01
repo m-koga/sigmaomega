@@ -15,8 +15,14 @@ function grade(t: NonNullable<ReturnType<typeof a.designTask>>, ctrl: Record<str
     fr = a.freqResp(st),
     pz = a.computePZ(st),
     ev = a.evalSpecs(sim, fr, pz, { ...st, spec: a.taskSpecs(t, st) }),
-    keys = Object.keys(t.specs) as (keyof typeof ev)[];
-  return { stable: pz.cl.every((z: number[]) => z[0] < 0), ok: keys.map(k => ev[k].ok) };
+    keys = Object.keys(t.specs) as (keyof typeof ev)[],
+    ok = keys.map(k => ev[k].ok);
+  // the deviation and the recovery after the disturbance
+  if (t.dist) {
+    const dm = a.distMetrics(sim, st);
+    ok.push(!!dm && dm.dev <= t.dist.dev, !!dm && dm.rec !== null && dm.rec <= t.dist.rec);
+  }
+  return { stable: pz.cl.every((z: number[]) => z[0] < 0), ok };
 }
 
 test('the same number gives the same task; every task has a reference design that meets it', () => {
@@ -26,7 +32,7 @@ test('the same number gives the same task; every task has a reference design tha
       assert.ok(t, `${kind} ${n}`);
       assert.deepEqual(plain(a.designTask(kind, n)), plain(t));
       assert.deepEqual(Object.keys(t.specs).sort(), [...a.DESIGN_SPECS[kind]].sort());
-      const g = grade(t, { ...t.ref, N: 10 });
+      const g = grade(t, { N: 10, ...t.ref });
       assert.ok(g.stable && g.ok.every(Boolean), `${kind} ${n}: ${JSON.stringify(g)} for ${JSON.stringify(t)}`);
     }
 });
@@ -58,5 +64,31 @@ test('compensator tasks: a type 1 plant, Kv and the phase margin met by the lead
     // the gain alone (the lead taken away) misses the phase margin: the task needs a compensator
     const k = a.freqResp(a.taskState(t!, { mode: 'P', Kp: t!.ref.Kc }));
     assert.ok(k.pm === null || k.pm < t!.specs.pm!, `${n}: PM of Kc P ${k.pm}`);
+  }
+});
+
+test('disturbance, 2-DOF, unstable and saturation tasks: the conditions of each, and what the reference design needs', () => {
+  for (let n = 1; n <= 8; n++) {
+    // the disturbance at the plant input after the reference has settled, with limits on its deviation and recovery
+    const d = a.designTask('dist', n)!;
+    assert.ok(d.setup!.dOn && d.setup!.td! < d.Tsim && d.dist!.dev > 0 && d.dist!.rec > 0, `dist ${n}`);
+    assert.ok(grade(d, { mode: 'P', Kp: 0.1 }).ok.includes(false), `dist ${n}: a weak P`);
+    // 2-DOF: the same PID with b = c = 1 overshoots beyond the limit, the weights of the reference design do not
+    const w = a.designTask('tdof', n)!;
+    assert.ok(w.setup!.tdof && w.ref.bw !== undefined, `tdof ${n}`);
+    assert.ok(grade(w, { ...w.ref, bw: 1, cw: 1 }).ok[0] === false, `tdof ${n}: b = c = 1`);
+    // an unstable physical model: open-loop pole in the right half-plane, stabilized by the reference PID
+    const u = a.designTask('unstable', n)!;
+    assert.ok(['maglev', 'pendulum'].includes(u.phys!.model) && u.den[2] < 0, `unstable ${n}`);
+    assert.ok(!grade(u, { mode: 'P', Kp: 1 }).stable, `unstable ${n}: P with K_P = 1`);
+    assert.ok(a.samePlant(u, a.taskState(u, {})) && !a.samePlant(u, { ...a.taskState(u, {}), pendL: 7, magY0: 7 }));
+    // saturation: the reference PI meets the task with the anti-windup and not without it
+    const s = a.designTask('sat', n)!;
+    assert.ok(s.setup!.sat && s.setup!.aw === false && s.ref.aw === true, `sat ${n}`);
+    assert.ok(grade(s, { ...s.ref, aw: false }).ok.includes(false), `sat ${n}: without the anti-windup`);
+    // the conditions: the settings of the task, with the controller, the weights and the anti-windup free
+    const st = a.taskState(s, s.ref);
+    assert.ok(a.taskConditions(s, st) && a.taskConditions(s, { ...st, aw: true, Kp: 9 }));
+    assert.ok(!a.taskConditions(s, { ...st, sat: false }) && !a.taskConditions(s, { ...st, umax: 99 }));
   }
 });

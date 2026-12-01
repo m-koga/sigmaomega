@@ -105,3 +105,27 @@ export function simulatedShape(sim: SimResult, yf: number | null, st: State = S)
     if (sim.T[i] >= st.rT0 && (!st.dOn || sim.T[i] < st.td) && (k < 0 || sim.Y[i] / yf > sim.Y[k] / yf)) k = i;
   return { os: m.os, tp: m.os > 0.01 && k >= 0 ? sim.T[k] - st.rT0 : null, ts: m.ts, tr: m.rise };
 }
+/** The poles of ωn²/(s² + 2ζωn s + ωn²) */
+export function secondPoles(zeta: number, wn: number): Complex[] {
+  if (zeta < 1) {
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    return [
+      [-zeta * wn, wd],
+      [-zeta * wn, -wd],
+    ];
+  }
+  const d = wn * Math.sqrt(zeta * zeta - 1);
+  return [
+    [-zeta * wn + d, 0],
+    [-zeta * wn - d, 0],
+  ];
+}
+/** The unit step response of ωn²/(s² + 2ζωn s + ωn²) at time t ≥ 0 */
+export function secondStep(zeta: number, wn: number, t: number): number {
+  if (zeta < 1) {
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * wn * t) * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t));
+  }
+  const [[p1], [p2]] = secondPoles(zeta, wn);
+  return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
+}

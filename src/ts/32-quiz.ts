@@ -9,7 +9,7 @@ import { freqResp } from './15-frequency.ts';
 import { mulberry32 } from './16-simulation.ts';
 import { hurwitzK, positiveKRanges, routhArray } from './18-routh.ts';
 import { nyquistCount } from './20-nyquist-criterion.ts';
-import { locusRules } from './21-root-locus-rules.ts';
+import { locusAtZeta, locusRules } from './21-root-locus-rules.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 import { ONE, cancelWhole, rAdd, rDiv, rFb, rMul } from './06-rational.ts';
 import type { Rat } from './06-rational.ts';
@@ -38,6 +38,8 @@ export interface QuizLoop {
   phys?: { model: PhysQuizModel; params: Partial<Record<NumKey, number>> };
   /** Bode asymptotes: the gain K, the poles at the origin and the break frequencies of the zeros and of the poles */
   asy?: { K: number; m: number; zeros: number[]; poles: number[] };
+  /** partial fractions: the poles −a, −b of G(s), the step response y = A0 + A1 e^{−at} + A2 e^{−bt} */
+  pf?: number[];
   /** steady-state sine response: the angular frequency and the amplitude of the input u = A sin ωt */
   sine?: { w: number; A: number; breaks?: number[] };
 }
@@ -201,30 +203,6 @@ function polesLoop(r: () => number): QuizLoop {
   const target = Math.min(3, Math.floor(4 * r())),
     { zeta, wn } = cands[target];
   return { num: [wn * wn], den: [1, 2 * zeta * wn, 0], cands, target };
-}
-/** The poles of ωn²/(s² + 2ζωn s + ωn²) */
-export function secondPoles(zeta: number, wn: number): Complex[] {
-  if (zeta < 1) {
-    const wd = wn * Math.sqrt(1 - zeta * zeta);
-    return [
-      [-zeta * wn, wd],
-      [-zeta * wn, -wd],
-    ];
-  }
-  const d = wn * Math.sqrt(zeta * zeta - 1);
-  return [
-    [-zeta * wn + d, 0],
-    [-zeta * wn - d, 0],
-  ];
-}
-/** The unit step response of ωn²/(s² + 2ζωn s + ωn²) at time t ≥ 0 */
-export function secondStep(zeta: number, wn: number, t: number): number {
-  if (zeta < 1) {
-    const wd = wn * Math.sqrt(1 - zeta * zeta);
-    return 1 - Math.exp(-zeta * wn * t) * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t));
-  }
-  const [[p1], [p2]] = secondPoles(zeta, wn);
-  return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
 }
 /** The arrangements of the blocks and Y/R of each (the blocks they use, in order):
  *  0 series in a loop G1G2/(1 + G1G2H1); 1 parallel in a loop (G1 + G2)/(1 + (G1 + G2)H1);
@@ -490,6 +468,46 @@ interface QuizDef {
    scenarios follow. The compiler then asks for its texts (QZ_TEXT, 92-quiz-card.ts), its steps (STEPS,
    33-quiz-steps.ts) and its plots (QUIZ_PLOTS, 87-quiz-plots.ts, null for none); the tests ask for the
    translations of its texts and run every kind. */
+// Gain on the root locus: K/(s(s + a)(s + b)) or K/(s(s + a)(s + b)(s + c)) and a damping ratio ζ; k0: the K there
+function rlgainLoop(r: () => number): QuizLoop {
+  for (;;) {
+    const as = [0, ...distinct(r, r() < 0.6 ? 2 : 3)],
+      zeta = pick(r, [0.4, 0.5, 0.6, 0.707]),
+      den = fromFactors(as),
+      p = locusAtZeta([1], den, zeta);
+    if (p) return { num: [1], den, zeta, k0: qzSig2(p.k), tex: `L(s)=\\dfrac{K}{${facTeX(as)}}` };
+  }
+}
+const rlgainAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const p = locusAtZeta(q.num, q.den, q.zeta!)!;
+  return [
+    { key: 'sigma', v: p.s[0], rel: 0.03 },
+    { key: 'wd', v: p.s[1], rel: 0.03 },
+    { key: 'K', v: p.k, rel: 0.03 },
+  ];
+};
+// Partial fractions: the unit step response of K/((s + a)(s + b)) or K(s + z)/((s + a)(s + b)) (a < b, z apart)
+function pfracLoop(r: () => number): QuizLoop {
+  const ab = distinct(r, 2),
+    z = r() < 0.5 ? [1, 2, 3, 4, 5, 6].filter(v => !ab.includes(v))[Math.floor(4 * r())] : 0,
+    K = pick(r, [1, 2, 3, 4, 5, 6, 8, 10, 12]),
+    num = z ? [K, K * z] : [K];
+  return { num, den: fromFactors(ab), pf: ab, tex: `G(s)=\\dfrac{${K}${z ? `(s+${z})` : ''}}{${facTeX(ab)}}` };
+}
+/** The coefficients A0, A1, A2 of y(t) = A0 + A1 e^{−at} + A2 e^{−bt}, the step response of a partial-fraction exercise */
+export function pfracCoefs(q: QuizLoop): number[] {
+  const [a, b] = q.pf!,
+    N = (s: number) => q.num.reduce((v, c) => v * s + c, 0);
+  return [N(0) / (a * b), N(-a) / (-a * (b - a)), N(-b) / (-b * (a - b))];
+}
+const pfracAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const A = pfracCoefs(q),
+    [a, b] = q.pf!;
+  return [
+    ...A.map((v, i) => ({ key: `A${i}`, v, abs: 0.005, rel: 0.02 })),
+    { key: 'y1', v: A[0] + A[1] * Math.exp(-a) + A[2] * Math.exp(-b), abs: 0.005, rel: 0.02 },
+  ];
+};
 export const QUIZ_DEFS = {
   margins: {
     title: 'Stability margins from the Bode plot',
@@ -521,6 +539,8 @@ export const QUIZ_DEFS = {
   },
   asym: { title: 'Asymptotes of the Bode plot', seed: 433494437, make: asymLoop, answers: asymAnswers },
   sine: { title: 'Steady-state response to a sine input', seed: 1836311903, make: sineLoop, answers: sineAnswers },
+  rlgain: { title: 'Gain on the root locus', seed: 1640531527, make: rlgainLoop, answers: rlgainAnswers },
+  pfrac: { title: 'Partial fractions and the step response', seed: 2862933555, make: pfracLoop, answers: pfracAnswers },
   blocks: {
     title: 'Block diagram reduction',
     seed: 2654435789,
