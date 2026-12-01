@@ -3,7 +3,7 @@
 フィードバック制御シミュレーター
 
 <!-- BEGIN:version -->
-**版 1.128.5**（2026-12-02）
+**版 1.128.6**（2026-12-02）
 <!-- END:version -->
 
 古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）
@@ -2492,19 +2492,19 @@ $$
 
 ## 付録 E 他のツールとの比較
 
-フィードバック制御の解析と設計には、ほかにも多くのツールがあります。SigmaOmega は、古典制御（1 入力 1 出力の連続時間の系）を学ぶことに絞り、インストールなしにブラウザで、値を変えるとすべての図がすぐに描き直されるようにしたシミュレーターです。表 E.1 に、同様の機能をもつツールや関連するツールとの違いを、表 E.2 に主な機能の比べ方を示します（2026 年 12 月時点の各ツールの公開情報による）[17]–[20]。
+フィードバック制御の解析と設計には、ほかにも多くのツールがあります。SigmaOmega は、古典制御（1 入力 1 出力の連続時間の系）を学ぶことに絞り、インストールなしにブラウザで、値を変えるとすべての図がすぐに描き直されるようにしたシミュレーターです。表 E.1 に、同様の機能をもつツールや関連するツールとの違いを、表 E.2 に主な機能の比べ方を示します（2026 年 12 月時点の各ツールの公開情報による。ツールの文献とウェブサイトは [17]–[33]）。
 
 | ツール | 種類 | 使い方 | 費用・ライセンス | 得意なこと |
 |---|---|---|---|---|
 | **SigmaOmega** | ブラウザで動くシミュレーター | 画面の操作（数式の入力も可） | 無料（Apache License 2.0） | 古典制御の学習。図の連動、演習の自動採点、10 言語 |
-| **MATLAB** と Control System Toolbox | 数値計算環境と、その制御のツールボックス | コマンド・スクリプトと GUI アプリ（Control System Designer、PID Tuner など） | 商用（大学の包括ライセンスが多い。機能を限った MATLAB Online (basic) は月 20 時間まで無料） | 研究・実務の標準。MIMO、状態空間、離散時間、ロバスト制御、Simulink との連携 |
-| **GNU Octave** と control パッケージ | MATLAB とほぼ同じ文法の数値計算環境 | コマンド・スクリプト | 無料（GPL） | MATLAB の授業の代わり。SLICOT にもとづく関数 |
-| **Python** と python-control | Python のライブラリ | スクリプト（Jupyter ノートブックなど） | 無料（BSD） | 他の Python の道具との組み合わせ。`sisotool` による根軌跡のクリック調整 |
-| **Julia** と ControlSystems.jl | Julia のライブラリ | スクリプト | 無料（MIT） | 高速な計算、最適化や自動微分との組み合わせ |
-| **Scilab**／Xcos | 数値計算環境とブロック線図シミュレータ | スクリプトとブロック線図 | 無料（GPL） | ブロック線図でのモデル化とシミュレーション |
-| **Wolfram Language**（Mathematica） | 数式処理と数値計算の環境 | ノートブック | 商用（デモは無料の Wolfram Player で動く） | 記号計算、`Manipulate` による対話的な図（Wolfram Demonstrations） |
-| **対話型の教育ツール**（Sysquake による Guzmán、Åström らのモジュールなど） | 話題ごとの小さな対話型プログラム | 画面の操作 | 無料の実行ファイル | PID 制御など一つの話題を、図を動かして深く学ぶ |
-| **Control Tutorials for MATLAB and Simulink**（CTMS） | ウェブの教材 | MATLAB を並べて読みながら実行 | 教材は無料（実行には MATLAB） | 例題（クルーズコントロール、倒立振子など）に沿った解析と設計の手順 |
+| **MATLAB** と Control System Toolbox [21] | 数値計算環境と、その制御のツールボックス | コマンド・スクリプトと GUI アプリ（Control System Designer、PID Tuner など） | 商用（大学の包括ライセンスが多い。機能を限った MATLAB Online (basic) は月 20 時間まで無料 [22]） | 研究・実務の標準。MIMO、状態空間、離散時間、ロバスト制御、Simulink との連携 |
+| **GNU Octave** と control パッケージ [24][25] | MATLAB とほぼ同じ文法の数値計算環境 | コマンド・スクリプト | 無料（GPL） | MATLAB の授業の代わり。SLICOT [26] にもとづく関数 |
+| **Python** と python-control [18][27] | Python のライブラリ | スクリプト（Jupyter ノートブックなど） | 無料（BSD） | 他の Python の道具との組み合わせ。`sisotool` による根軌跡のクリック調整 |
+| **Julia** と ControlSystems.jl [19][28] | Julia のライブラリ | スクリプト | 無料（MIT） | 高速な計算、最適化や自動微分との組み合わせ |
+| **Scilab**／Xcos [29] | 数値計算環境とブロック線図シミュレータ | スクリプトとブロック線図 | 無料（GPL） | ブロック線図でのモデル化とシミュレーション |
+| **Wolfram Language**（Mathematica）[30] | 数式処理と数値計算の環境 | ノートブック | 商用（デモは無料の Wolfram Player で動く） | 記号計算、`Manipulate` による対話的な図（Wolfram Demonstrations [31]） |
+| **対話型の教育ツール**（Sysquake [32] による Guzmán、Åström らのモジュールなど）[17][20] | 話題ごとの小さな対話型プログラム | 画面の操作 | 無料の実行ファイル | PID 制御など一つの話題を、図を動かして深く学ぶ |
+| **Control Tutorials for MATLAB and Simulink**（CTMS）[33] | ウェブの教材 | MATLAB を並べて読みながら実行 | 教材は無料（実行には MATLAB） | 例題（クルーズコントロール、倒立振子など）に沿った解析と設計の手順 |
 
 **表 E.1** 同様の機能をもつツールと関連するツール
 
@@ -2515,7 +2515,7 @@ $$
 | 扱える系 | 1 入力 1 出力の連続時間の線形系（むだ時間、飽和、外乱、ノイズ） | MIMO、状態空間、離散時間、非線形も | ツールごとに一つの話題 |
 | 図 | 時間応答、ボード線図、ナイキスト線図、ニコルス線図、極・零点配置と根軌跡、ブロック線図を同時に | 関数ごとに描く。組み合わせは自分で | ツールごとに決まった図 |
 | 設計の支援 | 設計仕様の判定、チューニング則、位相進み・遅れ補償器の設計、掃引 | 豊富（最適化による調整、ループ整形など） | 話題による |
-| 演習 | 推定の演習・自己採点の演習・設計課題（22 種類、番号で同じ問題、解き方の手順） | 別の仕組みが必要（MATLAB Grader など） | — |
+| 演習 | 推定の演習・自己採点の演習・設計課題（22 種類、番号で同じ問題、解き方の手順） | 別の仕組みが必要（MATLAB Grader [23] など） | — |
 | 言語 | 日本語・英語を含む 10 言語 | 主に英語 | 主に英語 |
 | 結果の利用 | CSV・PNG の保存、MATLAB と Python のコードとしてのコピー（6.3 節）、例題の保存と共有のリンク（9 章） | スクリプトとして残し、再現・拡張できる | 画面の保存 |
 
@@ -2525,7 +2525,7 @@ $$
 
 - **概念を理解する段階**では、SigmaOmega のように値を変えて図の変化をすぐに見られるツールが向いています。演習で自分の理解を確かめられます。
 - **より大きな問題を解く段階**（MIMO、状態空間による設計、離散時間の制御器、データからのモデル同定、コード生成）では、MATLAB や Python などの汎用のツールが必要です。SigmaOmega はこれらを扱いません。
-- 二つは組み合わせて使えます。SigmaOmega で調べた系は **MATLAB**・**Python** のボタンで、そのまま貼り付けられるコードになります（6.3 節）。表 E.3 に、主な機能と、MATLAB（Control System Toolbox。Octave もほぼ同じ）と Python（python-control）の関数の対応を示します。
+- 二つは組み合わせて使えます。SigmaOmega で調べた系は **MATLAB**・**Python** のボタンで、そのまま貼り付けられるコードになります（6.3 節）。表 E.3 に、主な機能と、MATLAB（Control System Toolbox [21]。Octave もほぼ同じ [25]）と Python（python-control [27]）の関数の対応を示します。
 
 | SigmaOmega の機能 | MATLAB | Python（python-control） |
 |---|---|---|
@@ -2545,7 +2545,7 @@ $$
 
 ## 付録 F 参考文献
 
-本文で参照した文献と、さらに学ぶための図書です。本文では [番号] で参照しています。教科書 [1]–[4] は古典制御の全体を、[5] は PID 制御を詳しく扱います。
+本文で参照した文献と、さらに学ぶための図書です。本文では [番号] で参照しています。教科書 [1]–[4] は古典制御の全体を、[5] は PID 制御を詳しく扱います。[21]–[33] は付録 E で比べたツールの製品・文献・ウェブサイトです。
 
 1. K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021.
 2. G. F. Franklin, J. D. Powell and A. Emami-Naeini, *Feedback Control of Dynamic Systems*, 8th ed., Pearson, 2019.
@@ -2567,3 +2567,16 @@ $$
 18. S. Fuller, B. Greiner, J. Moore, R. M. Murray, R. van Paassen and R. Yorke, "The Python Control Systems Library (python-control)," in *Proc. 60th IEEE Conference on Decision and Control (CDC)*, pp. 4875–4881, 2021.
 19. F. Bagge Carlson, M. Fält, A. Heimerson and O. Troeng, "ControlSystems.jl: A control toolbox in Julia," in *Proc. 60th IEEE Conference on Decision and Control (CDC)*, 2021.
 20. M. Johansson, M. Gäfvert and K. J. Åström, "Interactive tools for education in automatic control," *IEEE Control Systems Magazine*, vol. 18, no. 3, pp. 33–40, 1998.
+21. MathWorks, *Control System Toolbox*, <https://www.mathworks.com/products/control.html>（2026 年 12 月 2 日閲覧）.
+22. MathWorks, *MATLAB Online Versions*, <https://www.mathworks.com/products/matlab-online/matlab-online-versions.html>（2026 年 12 月 2 日閲覧）.
+23. MathWorks, *MATLAB Grader*, <https://www.mathworks.com/products/matlab-grader.html>（2026 年 12 月 2 日閲覧）.
+24. GNU Octave project, *GNU Octave*, <https://octave.org>（2026 年 12 月 2 日閲覧）.
+25. GNU Octave project, *Control package for GNU Octave*, <https://gnu-octave.github.io/pkg-control/>（2026 年 12 月 2 日閲覧）.
+26. P. Benner, V. Mehrmann, V. Sima, S. Van Huffel and A. Varga, "SLICOT — A subroutine library in systems and control theory," in *Applied and Computational Control, Signals, and Circuits*, vol. 1, pp. 505–546, Birkhäuser, 1999.
+27. python-control developers, *Python Control Systems Library*, <https://python-control.org>（2026 年 12 月 2 日閲覧）.
+28. JuliaControl, *ControlSystems.jl Manual*, <https://juliacontrol.github.io/ControlSystems.jl/>（2026 年 12 月 2 日閲覧）.
+29. Dassault Systèmes, *Scilab and Xcos*, <https://www.scilab.org>（2026 年 12 月 2 日閲覧）.
+30. Wolfram Research, *Wolfram Control Systems*, <https://www.wolfram.com/language/core-areas/controls/>（2026 年 12 月 2 日閲覧）.
+31. Wolfram Research, *Wolfram Demonstrations Project*, <https://demonstrations.wolfram.com>（2026 年 12 月 2 日閲覧）.
+32. Calerga, *Sysquake*, <https://calerga.com>（2026 年 12 月 2 日閲覧）.
+33. B. Messner, D. Tilbury and R. Hill, *Control Tutorials for MATLAB and Simulink*, <https://ctms.engin.umich.edu/CTMS/>（2026 年 12 月 2 日閲覧）.

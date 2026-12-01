@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.6 (2026-12-02)
+- User manual: the products, papers and web pages of the tools compared in Appendix E are added to the references (Appendix F, [21]–[33]) and cited in its tables.
+- Fix: the web addresses written in angle brackets (automatic links) in the user manual were missing from the PDF.
+
 ## v1.128.5 (2026-12-02)
 - Development: the PDF user manual has both covers: the dark one on page 1 and the light one on white paper on page 2 (the option --cover=light is removed).
 

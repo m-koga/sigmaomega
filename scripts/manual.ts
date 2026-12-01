@@ -140,11 +140,13 @@ export function appIn(l: MLang): App {
 /* ---------------- Markdown to HTML (the subset the manual uses) ---------------- */
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// inline: code, math (kept for MathJax), images, links, bold, italic, \| and \*; raw HTML tags pass through
+// inline: code, math (kept for MathJax), images, links (also <https://…>), bold, italic, \| and \*; raw HTML tags pass through
 function inline(s: string, math: string[]): string {
   const keep: string[] = [];
   const hold = (h: string) => `\u0000${keep.push(h) - 1}\u0000`;
   s = s.replace(/`([^`]+)`/g, (_, c) => hold(`<code>${esc(c)}</code>`));
+  // autolinks <https://…> (GitHub shows them as links; as raw HTML they would vanish)
+  s = s.replace(/<(https?:\/\/[^>\s]+)>/g, (_, u) => hold(`<a class="url" href="${u}">${esc(u)}</a>`));
   s = s.replace(/\$([^$\n]+?)\$/g, (_, m) => hold(`\\(${esc(m)}\\)`));
   s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => hold(`\\[${esc(math[+i])}\\]`));
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => hold(`<img src="${src}" alt="${esc(alt)}">`));
@@ -264,6 +266,7 @@ pre { background: #f3f2ee; padding: 6pt; font-size: 8.5pt; white-space: pre-wrap
 blockquote { margin: 6pt 0; padding: 4pt 10pt; border-left: 4px solid #1f5fbf; background: #f4f7fc; }
 .kbd { border: 1px solid #999; border-radius: 3px; padding: 0 3pt; font-size: 8.5pt; }
 a { color: #1f5fbf; text-decoration: none; }
+a.url { overflow-wrap: anywhere; }
 .math { margin: 6pt 0; }
 mjx-container[display="true"] { margin: 4pt 0 !important; }
 #toc + ul, h2#目次 + ul { columns: 1; }

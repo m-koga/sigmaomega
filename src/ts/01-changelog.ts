@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.6',
+    d: '2026-12-02',
+    en: [
+      'User manual: the products, papers and web pages of the tools compared in Appendix E are added to the references (Appendix F, [21]–[33]) and cited in its tables.',
+      'Fix: the web addresses written in angle brackets (automatic links) in the user manual were missing from the PDF.',
+    ],
+    ja: [
+      '利用者マニュアル：付録 E で比べたツールの製品・文献・ウェブサイトを参考文献（付録 F の [21]–[33]）に加え、表から参照するようにした。',
+      '修正：利用者マニュアルに山括弧で囲んで書いたウェブのアドレス（自動リンク）が PDF に出ていなかった。',
+    ],
+  },
+  {
     v: '1.128.5',
     d: '2026-12-02',
     en: [

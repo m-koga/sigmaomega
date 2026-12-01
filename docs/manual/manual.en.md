@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.128.5** (2026-12-02)
+**Version 1.128.6** (2026-12-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -2492,19 +2492,19 @@ The operations common to all plots, and the display items and tabs of each panel
 
 ## Appendix E. Comparison with other tools
 
-Many other tools analyze and design feedback control systems. SigmaOmega is a simulator that keeps to learning classical control (single-input single-output continuous-time systems): it runs in the browser without installation, and every plot is redrawn at once as a value changes. Table E.1 compares it with tools of similar purpose and related tools, and Table E.2 compares the main points (from what each tool publishes, as of December 2026) [17]–[20].
+Many other tools analyze and design feedback control systems. SigmaOmega is a simulator that keeps to learning classical control (single-input single-output continuous-time systems): it runs in the browser without installation, and every plot is redrawn at once as a value changes. Table E.1 compares it with tools of similar purpose and related tools, and Table E.2 compares the main points (from what each tool publishes, as of December 2026; the tools, papers and web pages are [17]–[33]).
 
 | Tool | Kind | How it is used | Cost and license | Strengths |
 |---|---|---|---|---|
 | **SigmaOmega** | simulator in the browser | the controls on the page (formulas can be typed) | free (Apache License 2.0) | learning classical control: linked plots, graded exercises, 10 languages |
-| **MATLAB** with Control System Toolbox | numerical environment and its control toolbox | commands, scripts and GUI apps (Control System Designer, PID Tuner, …) | commercial (often a campus-wide license; the limited MATLAB Online (basic) is free for 20 hours a month) | the standard of research and industry: MIMO, state space, discrete time, robust control, Simulink |
-| **GNU Octave** with the control package | numerical environment with nearly the syntax of MATLAB | commands and scripts | free (GPL) | a replacement for MATLAB in courses; functions based on SLICOT |
-| **Python** with python-control | Python library | scripts (Jupyter notebooks, …) | free (BSD) | combined with the rest of Python; root locus tuning by clicking in `sisotool` |
-| **Julia** with ControlSystems.jl | Julia library | scripts | free (MIT) | fast computation, combined with optimization and automatic differentiation |
-| **Scilab**/Xcos | numerical environment and block-diagram simulator | scripts and block diagrams | free (GPL) | modelling and simulation as block diagrams |
-| **Wolfram Language** (Mathematica) | symbolic and numerical environment | notebooks | commercial (demonstrations run in the free Wolfram Player) | symbolic computation, interactive plots with `Manipulate` (Wolfram Demonstrations) |
-| **Interactive teaching tools** (the Sysquake modules of Guzmán, Åström and others, …) | small interactive programs, one per topic | controls on the screen | free executables | one topic, such as PID control, explored in depth by moving the plots |
-| **Control Tutorials for MATLAB and Simulink** (CTMS) | web course material | read beside MATLAB and run its code | the material is free (MATLAB needed to run it) | analysis and design along worked examples (cruise control, inverted pendulum, …) |
+| **MATLAB** with Control System Toolbox [21] | numerical environment and its control toolbox | commands, scripts and GUI apps (Control System Designer, PID Tuner, …) | commercial (often a campus-wide license; the limited MATLAB Online (basic) is free for 20 hours a month [22]) | the standard of research and industry: MIMO, state space, discrete time, robust control, Simulink |
+| **GNU Octave** with the control package [24][25] | numerical environment with nearly the syntax of MATLAB | commands and scripts | free (GPL) | a replacement for MATLAB in courses; functions based on SLICOT [26] |
+| **Python** with python-control [18][27] | Python library | scripts (Jupyter notebooks, …) | free (BSD) | combined with the rest of Python; root locus tuning by clicking in `sisotool` |
+| **Julia** with ControlSystems.jl [19][28] | Julia library | scripts | free (MIT) | fast computation, combined with optimization and automatic differentiation |
+| **Scilab**/Xcos [29] | numerical environment and block-diagram simulator | scripts and block diagrams | free (GPL) | modelling and simulation as block diagrams |
+| **Wolfram Language** (Mathematica) [30] | symbolic and numerical environment | notebooks | commercial (demonstrations run in the free Wolfram Player) | symbolic computation, interactive plots with `Manipulate` (Wolfram Demonstrations [31]) |
+| **Interactive teaching tools** (the Sysquake [32] modules of Guzmán, Åström and others, …) [17][20] | small interactive programs, one per topic | controls on the screen | free executables | one topic, such as PID control, explored in depth by moving the plots |
+| **Control Tutorials for MATLAB and Simulink** (CTMS) [33] | web course material | read beside MATLAB and run its code | the material is free (MATLAB needed to run it) | analysis and design along worked examples (cruise control, inverted pendulum, …) |
 
 **Table E.1** Tools of similar purpose and related tools
 
@@ -2515,7 +2515,7 @@ Many other tools analyze and design feedback control systems. SigmaOmega is a si
 | Systems | single-input single-output continuous-time linear systems (dead time, saturation, disturbance, noise) | MIMO, state space, discrete time, nonlinear too | one topic per tool |
 | Plots | time response, Bode, Nyquist, Nichols, pole-zero map with root locus, block diagram, all at once | one function per plot; combined by the user | the plots of each tool |
 | Design aids | design specifications checked, tuning rules, lead and lag compensator design, sweep | many (tuning by optimization, loop shaping, …) | depends on the topic |
-| Exercises | estimation exercises, self-check exercises and design tasks (22 kinds, the same problem by number, the steps of the solution) | another system needed (MATLAB Grader, …) | — |
+| Exercises | estimation exercises, self-check exercises and design tasks (22 kinds, the same problem by number, the steps of the solution) | another system needed (MATLAB Grader [23], …) | — |
 | Languages | 10 languages, including Japanese and English | mainly English | mainly English |
 | Using the results | CSV and PNG, copy as MATLAB and Python code (section 6.3), scenarios and links to share them (chapter 9) | kept as scripts, to repeat and extend | screenshots |
 
@@ -2525,7 +2525,7 @@ Many other tools analyze and design feedback control systems. SigmaOmega is a si
 
 - **While learning the concepts**, a tool like SigmaOmega, where a change of a value shows its effect on the plots at once, fits best; its exercises check the understanding.
 - **For larger problems** (MIMO, state-space design, discrete-time controllers, identification from data, code generation), general tools such as MATLAB or Python are needed. SigmaOmega does not do these.
-- The two work together: a system studied in SigmaOmega becomes code to paste with the buttons **MATLAB** and **Python** (section 6.3). Table E.3 lists the main features with the functions of MATLAB (Control System Toolbox; Octave nearly the same) and Python (python-control).
+- The two work together: a system studied in SigmaOmega becomes code to paste with the buttons **MATLAB** and **Python** (section 6.3). Table E.3 lists the main features with the functions of MATLAB (Control System Toolbox [21]; Octave nearly the same [25]) and Python (python-control [27]).
 
 | SigmaOmega | MATLAB | Python (python-control) |
 |---|---|---|
@@ -2545,7 +2545,7 @@ Many other tools analyze and design feedback control systems. SigmaOmega is a si
 
 ## Appendix F. References
 
-The works referred to in the text, and books for further study; the text refers to them by [number]. The textbooks [1]–[4] cover classical control as a whole, and [5] PID control in depth.
+The works referred to in the text, and books for further study; the text refers to them by [number]. The textbooks [1]–[4] cover classical control as a whole, and [5] PID control in depth. [21]–[33] are the products, papers and web pages of the tools compared in Appendix E.
 
 1. K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021.
 2. G. F. Franklin, J. D. Powell and A. Emami-Naeini, *Feedback Control of Dynamic Systems*, 8th ed., Pearson, 2019.
@@ -2567,3 +2567,16 @@ The works referred to in the text, and books for further study; the text refers 
 18. S. Fuller, B. Greiner, J. Moore, R. M. Murray, R. van Paassen and R. Yorke, "The Python Control Systems Library (python-control)," in *Proc. 60th IEEE Conference on Decision and Control (CDC)*, pp. 4875–4881, 2021.
 19. F. Bagge Carlson, M. Fält, A. Heimerson and O. Troeng, "ControlSystems.jl: A control toolbox in Julia," in *Proc. 60th IEEE Conference on Decision and Control (CDC)*, 2021.
 20. M. Johansson, M. Gäfvert and K. J. Åström, "Interactive tools for education in automatic control," *IEEE Control Systems Magazine*, vol. 18, no. 3, pp. 33–40, 1998.
+21. MathWorks, *Control System Toolbox*, <https://www.mathworks.com/products/control.html> (accessed 2 December 2026).
+22. MathWorks, *MATLAB Online Versions*, <https://www.mathworks.com/products/matlab-online/matlab-online-versions.html> (accessed 2 December 2026).
+23. MathWorks, *MATLAB Grader*, <https://www.mathworks.com/products/matlab-grader.html> (accessed 2 December 2026).
+24. GNU Octave project, *GNU Octave*, <https://octave.org> (accessed 2 December 2026).
+25. GNU Octave project, *Control package for GNU Octave*, <https://gnu-octave.github.io/pkg-control/> (accessed 2 December 2026).
+26. P. Benner, V. Mehrmann, V. Sima, S. Van Huffel and A. Varga, "SLICOT — A subroutine library in systems and control theory," in *Applied and Computational Control, Signals, and Circuits*, vol. 1, pp. 505–546, Birkhäuser, 1999.
+27. python-control developers, *Python Control Systems Library*, <https://python-control.org> (accessed 2 December 2026).
+28. JuliaControl, *ControlSystems.jl Manual*, <https://juliacontrol.github.io/ControlSystems.jl/> (accessed 2 December 2026).
+29. Dassault Systèmes, *Scilab and Xcos*, <https://www.scilab.org> (accessed 2 December 2026).
+30. Wolfram Research, *Wolfram Control Systems*, <https://www.wolfram.com/language/core-areas/controls/> (accessed 2 December 2026).
+31. Wolfram Research, *Wolfram Demonstrations Project*, <https://demonstrations.wolfram.com> (accessed 2 December 2026).
+32. Calerga, *Sysquake*, <https://calerga.com> (accessed 2 December 2026).
+33. B. Messner, D. Tilbury and R. Hill, *Control Tutorials for MATLAB and Simulink*, <https://ctms.engin.umich.edu/CTMS/> (accessed 2 December 2026).
