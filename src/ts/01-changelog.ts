@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.3',
+    d: '2026-12-01',
+    en: [
+      'Development: a designed cover for the PDF user manual: the icon, the name, a picture of poles on the s-plane with their step responses, the title, the version and the author on a dark full-page background, without the footer.',
+    ],
+    ja: [
+      '開発：PDF の利用者マニュアルに表紙のデザインを付けた。濃い色の全面の背景に、アイコン、名前、s 平面上の極とそのステップ応答の図、題名、版、著者を置き、フッターは付けない。',
+    ],
+  },
+  {
     v: '1.128.2',
     d: '2026-12-01',
     en: [

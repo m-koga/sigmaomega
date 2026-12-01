@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.3 (2026-12-01)
+- Development: a designed cover for the PDF user manual: the icon, the name, a picture of poles on the s-plane with their step responses, the title, the version and the author on a dark full-page background, without the footer.
+
 ## v1.128.2 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual): a new Appendix F lists 20 references (textbooks of classical and PID control, the original papers of the tuning rules, of the Nyquist criterion, the Bode plot, the root locus and the Routh–Hurwitz test, the numerical methods of the simulator, interactive tools for control education and the libraries of Appendix E), referred to from the text by [number] where they apply (section 1.1, chapters 4, 5, 7, 8, 11 and 14, and Appendix E).
 

@@ -268,7 +268,7 @@ GitHub に push すると、GitHub Actions（`.github/workflows/test.yml`）で�
 | `src/icon-192.png`、`src/icon-512.png`、`src/icon-maskable-512.png` | ウェブアプリマニフェストのアイコン（角丸あり。マスカブルは Android 用で、角丸なし・図案を 80 % に縮小）。これも `npm run icon` で作る |
 | `src/manifest.webmanifest` | GitHub Pages 用のウェブアプリマニフェスト（名前、色、アイコン） |
 | `src/help/<言語>.html` | ページの各言語の利用者マニュアル。章ごとに `<section id="…" title="…">` を 1 つ置き、ビルドがスクリプトに入れる |
-| `docs/manual/` | Markdown（`manual.ja.md`、`manual.en.md`。手で書く）と PDF（`SigmaOmega-manual.<言語>.pdf`。生成物）の利用者マニュアルと、そのスクリーンショット（`img/`）と説明の図（`fig/`。`scripts/manual-figures.ts` が式から作る SVG）。`npm run manual`（`scripts/manual.ts`）が Markdown の生成部分（`<!-- BEGIN:名前 -->` … `<!-- END:名前 -->`：版、目次、制御対象・目標値・設計仕様の一覧、`scripts/manual-examples.ts` が作る 8 章の各演習の例）をページから作り、Chrome で PDF を書き出す。`npm run manual -- --shots` は先にスクリーンショットを撮り（`--shots=名前,…` で一部だけ）、注目箇所に番号 ①②…（`MANUAL_SHOTS` の `marks`）を描く。番号は図の下の説明で説明する |
+| `docs/manual/` | Markdown（`manual.ja.md`、`manual.en.md`。手で書く）と PDF（`SigmaOmega-manual.<言語>.pdf`。生成物）の利用者マニュアルと、そのスクリーンショット（`img/`）と説明の図（`fig/`。`scripts/manual-figures.ts` が式から作る SVG）。`npm run manual`（`scripts/manual.ts`）が Markdown の生成部分（`<!-- BEGIN:名前 -->` … `<!-- END:名前 -->`：版、目次、制御対象・目標値・設計仕様の一覧、`scripts/manual-examples.ts` が作る 8 章の各演習の例）をページから作り、Chrome で PDF を書き出す（表紙は `scripts/manual-cover.ts` が描き、pypdf があればフッターの無い表紙を 1 ページ目に重ねる）。`npm run manual -- --shots` は先にスクリーンショットを撮り（`--shots=名前,…` で一部だけ）、注目箇所に番号 ①②…（`MANUAL_SHOTS` の `marks`）を描く。番号は図の下の説明で説明する |
 | `src/help-img/` | 利用者マニュアルのスクリーンショット `<名前>.<言語>.webp`。マニュアルのすべての言語の分がある（`npm run shots`、一部の言語だけなら `npm run shots -- fr de`。`scripts/help-shots.ts` で作る） |
 | `src/ts/01-changelog.ts` … `99-init.ts` | TypeScript で書いたスクリプト。層に分け、1 ファイルに 1 つの話題を置いています（[スクリプトの構成](#スクリプトの構成) を参照）。基礎 01–09（更新履歴、翻訳、複素数と多項式、構文解析、物理モデル）、モデル 10–14（定義、状態）、計算 15–39（周波数応答、シミュレーション、ループ、Routh–Hurwitz の判定、ボード線図の折れ線近似、ナイキストの安定判別、根軌跡の作図規則、定常偏差、現在のループの解析、調整則、補償器の設計、演習、設計仕様、パラメータの掃引、極と零点からの制御対象、2次系近似、応答のモード）、ページの基礎 40–44（要素とファイル、表示の状態）、表示 45–69（図、極・零点配置、ブロック線図、設定の表示、式、極、Routh の判定、図の下の説明、定常偏差、設計のカード、掃引、更新と再描画、2次系近似、モード、ナイキスト経路の写像）、操作 70–98（設定パネル、制御器の入力、演習、設計の操作、設定パネルの固定部分、図の操作、書き出し、行による配置、自由な配置、ページのレイアウト、例題とそのカード、メニューバー、ブロック線図の拡大、利用者マニュアル、言語の切り替え、ナイキスト経路をたどる操作）、99 起動処理。各ファイルは、使うものを番号の小さいファイルから import する ES モジュールです。ビルドでファイル名の順に 1 つのスクリプトにつなげます。 |
 | `src/ts/types.d.ts` | スクリプト全体で使う型：状態 `State`、レイアウト `Layout`、例題 `Scenario`、多項式 `Poly`、複素数 `Complex`、翻訳辞書、MathJax などのグローバルな名前 |
@@ -417,6 +417,7 @@ layout（41：大きさ、図、折りたたみ） ──▶ applyLayout() (79) 
 | [@types/node](https://www.npmjs.com/package/@types/node) | MIT | Node.js の型定義 |
 | MathJax（npm パッケージ） | Apache-2.0 | テストでオフラインのまま数式を表示するため、手元から配信 |
 | [Pillow](https://python-pillow.org/)（Python） | MIT-CMU | スクリーンショットとアイコンの変換・縮小 |
+| [pypdf](https://pypdf.readthedocs.io/)（Python、任意） | BSD-3-Clause | PDF マニュアルの表紙をフッター無しで 1 ページ目に重ねる |
 
 版は `package.json`・`package-lock.json` のとおりです。
 

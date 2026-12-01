@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { fresh } from '../tests/harness.ts';
 import { MANUAL_FIGURES, figureSvg } from './manual-figures.ts';
 import { exampleBlock } from './manual-examples.ts';
+import { COVER_CSS, splitCover } from './manual-cover.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 export const MANUAL_DIR = path.join(ROOT, 'docs', 'manual');
@@ -243,7 +244,7 @@ export function mdToHtml(md: string): string {
 /* ---------------- PDF ---------------- */
 
 const CSS = `
-@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+@page { size: A4; margin: 16mm 16mm 18mm 16mm; }
 body { font-family: 'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-size: 10pt;
   line-height: 1.6; color: #1b1d22; }
 h1 { font-size: 22pt; margin: 30mm 0 6mm; color: #1f5fbf; }
@@ -292,6 +293,28 @@ for i in range(0, len(a), 2):
   ]);
   return out;
 }
+/* Chrome prints the footer on every page: the cover is printed again without it and laid over the first page
+   (Python with pypdf; without it the cover keeps the footer) */
+async function coverWithoutFooter(page: import('@playwright/test').Page, pdf: string) {
+  const cover = path.join(os.tmpdir(), 'sigmaomega-cover.pdf');
+  await page.pdf({ path: cover, pageRanges: '1', printBackground: true, preferCSSPageSize: true });
+  try {
+    execFileSync('python3', [
+      '-c',
+      `import sys
+from pypdf import PdfReader, PdfWriter
+w = PdfWriter(clone_from=sys.argv[1])
+w.pages[0].merge_page(PdfReader(sys.argv[2]).pages[0], over=True)
+w.write(sys.argv[1])`,
+      pdf,
+      cover,
+    ]);
+  } catch {
+    console.warn('pypdf (Python) is not available: the cover keeps the footer');
+  } finally {
+    fs.rmSync(cover, { force: true });
+  }
+}
 async function writePdfs() {
   const { chromium } = await import('@playwright/test');
   const chrome =
@@ -301,12 +324,13 @@ async function writePdfs() {
   for (const l of MANUAL_LANGS) {
     const md = fs.readFileSync(manualPath(l), 'utf8'),
       title = (md.match(/^# (.*)$/m) ?? ['', 'SigmaOmega'])[1];
+    const { cover, body } = splitCover(md);
     // the page is written next to the Markdown, so that the relative paths of the pictures hold
     const html = `<!DOCTYPE html><html lang="${l}"><head><meta charset="utf-8"><title>${esc(title)}</title>
-<style>${CSS}</style>
+<style>${CSS}${COVER_CSS}</style>
 <script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']] },
   svg: { fontCache: 'global' }, startup: { typeset: true } };</script>
-<script>${mathjax}</script></head><body>${mdToHtml(md)}</body></html>`;
+<script>${mathjax}</script></head><body>${cover}${mdToHtml(body)}</body></html>`;
     const tmp = path.join(MANUAL_DIR, `.manual.${l}.html`);
     fs.writeFileSync(tmp, pdfPictures(html));
     const page = await browser.newPage();
@@ -330,8 +354,10 @@ async function writePdfs() {
         displayHeaderFooter: true,
         headerTemplate: '<span></span>',
         footerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#666">${esc(title)} — <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
-        margin: { top: '16mm', bottom: '18mm', left: '16mm', right: '16mm' },
+        // the margins are those of the CSS (@page), so that the cover has none
+        preferCSSPageSize: true,
       });
+      await coverWithoutFooter(page, pdfPath(l));
     } finally {
       await page.close();
       fs.rmSync(tmp);
