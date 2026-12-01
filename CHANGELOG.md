@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.125.0 (2026-12-01)
+- Self-check exercise "Steady-state response to a sine input": "Use this plant" also makes the sine A sin ωt of the exercise the reference of the plant alone, with a simulation time long enough for it to settle, and shows the tab "Sine input" under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers at once.
+- User manual (every language, and the manual as Markdown and PDF) and specification: this behaviour. Development: a browser test checks the reference, the system and the settled sine.
+
 ## v1.124.0 (2026-12-01)
 - Three new self-check exercises: "Transfer function of a physical model" (the figure, equations and parameter values of a mass–spring–damper, RLC circuit, two water tanks or DC motor are given; derive P(s) and enter its DC gain with ωn and ζ, its time constants or the coefficients of its denominator; "Use this plant" sets the model with those parameters), "Asymptotes of the Bode plot" (the slopes at low and high frequencies, the gain of the low-frequency asymptote at ω = 1 rad/s and the break frequencies) and "Steady-state response to a sine input" (the amplitude ratio |G(jω)|, the output amplitude and the phase shift for A sin ωt). Each has its steps of the solution.
 - A new design task "Lead and lag compensator": a type 1 plant K/(s(T1 s + 1)) or K/(s(T1 s + 1)(T2 s + 1)) with a velocity error constant Kv (the error to a unit ramp 1/Kv, graded from the Kv of the loop) and a phase margin to meet; the example design is a lead compensator from the card "Compensator design".

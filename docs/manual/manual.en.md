@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.124.0** (2026-12-01)
+**Version 1.125.0** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -604,7 +604,7 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 - **Block diagram reduction** (Figure 8.2) shows a block diagram with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), …. Enter the numerator and denominator as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; common factors and constants need not cancel. The steps reduce the diagram with the rules *G*<sub>1</sub>*G*<sub>2</sub>, *G*<sub>1</sub> + *G*<sub>2</sub>, *G*/(1 + *GH*) and by moving summing points.
 - **Transfer function of a physical model** shows the same figure and equations as the card of the physical model (section 4.1) with numbers for the parameters; **Use this plant** sets that model with those parameters, so the answer can be compared with the card.
 - **Asymptotes of the Bode plot** asks for the straight lines of the gain: −20 dB/dec for each pole at the origin at low frequencies, a change of −20 dB/dec at each pole and +20 dB/dec at each zero. Compare with the asymptotes drawn on the Bode plot after **Use this plant**.
-- **Steady-state response to a sine input** uses *y*(*t*) → *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)); with **Use this plant** and a sine reference the response can be seen in the time response.
+- **Steady-state response to a sine input** uses *y*(*t*) → *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)); **Use this plant** also makes *A* sin ω*t* the reference of the plant alone and shows the tab **Sine input** under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers.
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 

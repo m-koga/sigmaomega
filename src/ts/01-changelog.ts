@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.125.0',
+    d: '2026-12-01',
+    en: [
+      'Self-check exercise "Steady-state response to a sine input": "Use this plant" also makes the sine A sin ωt of the exercise the reference of the plant alone, with a simulation time long enough for it to settle, and shows the tab "Sine input" under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers at once.',
+      'User manual (every language, and the manual as Markdown and PDF) and specification: this behaviour. Development: a browser test checks the reference, the system and the settled sine.',
+    ],
+    ja: [
+      '自己採点の演習「正弦波入力の定常応答」：「この制御対象を使う」で、演習の正弦波 A sin ωt を制御対象単体への目標値にし、整定するのに十分なシミュレーション時間にして、ボード線図の下のタブ「正弦波入力」を表示するようにした。シミュレーションの振幅比と位相のずれをすぐに答えと比べられる。',
+      '利用者マニュアル（全言語、Markdown と PDF の版も）・仕様書：この動作を説明した。開発：目標値・系・整定した正弦波をブラウザのテストで確かめる。',
+    ],
+  },
+  {
     v: '1.124.0',
     d: '2026-12-01',
     en: [

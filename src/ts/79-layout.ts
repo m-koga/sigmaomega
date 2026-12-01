@@ -229,7 +229,7 @@ export function setSideCard(key: string) {
   emit('cardShown', key);
 }
 // Shows section key of area a (the first one when key is not one of its sections)
-function setInfoTab(a: string, key: string | undefined) {
+export function setInfoTab(a: string, key: string | undefined) {
   const d = INFO_AREAS[a],
     k = d.tabs.some(([t]) => t === key) ? (key as string) : d.tabs[0][0];
   layout.itabs[a] = k;

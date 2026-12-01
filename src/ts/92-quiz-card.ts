@@ -19,6 +19,7 @@ import { blockQuizSVG } from './66-block-svg.ts';
 import { buildPlant } from './70-controls.ts';
 import { buildCtrlCustom } from './71-controller-input.ts';
 import { drawQuiz } from './87-quiz-plots.ts';
+import { sineOnPlant } from './89-sine-input.ts';
 
 // whether the answer is shown (the plant can then be used), and the exercise the card shows (kind:number)
 let qzShown = false,
@@ -354,6 +355,8 @@ function useQuizPlant() {
   $('mode').value = 'P';
   renderTeX();
   update();
+  // the sine of the exercise: the reference A sin ωt into the plant alone, as the exercise asks
+  if (q.sine) sineOnPlant(q.sine.w, q.sine.A);
 }
 // The gain and phase under the mouse on the Bode plot of the margins
 function readQuiz(cv: HTMLCanvasElement, e: MouseEvent) {

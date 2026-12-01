@@ -13,6 +13,7 @@ import { sineNow } from './46-time-plot.ts';
 import { redraw, update } from './62-update.ts';
 import { buildRef } from './70-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
+import { setInfoTab } from './79-layout.ts';
 
 // a gain as a ratio with its decibels
 const ratioText = (db: number) => `${numStr(10 ** (db / 20))} (${fmtNum(db, 2, ' dB')})`;
@@ -118,6 +119,16 @@ function useSine() {
   buildRef();
   buildStatic();
   update();
+}
+/** The sine A sin ωt of an exercise as the reference, driving the plant alone (whose G(jω) the exercise asks for),
+ *  with the tab "Sine input" of the Bode plot shown: the simulated amplitude and phase can be compared with the answers */
+export function sineOnPlant(w: number, A: number) {
+  $('diagPlant').checked = true;
+  $('diagLoop').checked = false;
+  S.R = A;
+  $('sineW').value = String(w);
+  setInfoTab('binfo', 'sinein');
+  useSine();
 }
 /* ---- ω within the frequency range of the Bode plot: a slider on a logarithmic scale, and − + steps ---- */
 const SL_MAX = 1000;

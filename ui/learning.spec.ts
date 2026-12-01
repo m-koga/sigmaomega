@@ -318,6 +318,21 @@ test('self-check exercises: physical model, asymptotes of the Bode plot, sine in
     await fill();
     await allRight();
   }
+  // the sine used: the reference A sin ωt drives the plant alone, and the tab "Sine input" shows its settled sine
+  await page.click('#qzShow');
+  await page.click('#qzUse');
+  const sn = await page.evaluate(() => quizLoop('sine', S.quiz.n).sine!);
+  expect(
+    await page.evaluate(() => [S.plant, S.refType, S.R, S.rT0, $('diagPlant').checked, layout.itabs.binfo]),
+  ).toEqual(['custom', 'sine', sn.A, 0, true, 'sinein']);
+  expect(await page.evaluate(() => S.rPer)).toBeCloseTo((2 * Math.PI) / sn.w, 4);
+  await expect(page.locator('#bodeSine')).toContainText(
+    await page.evaluate(() =>
+      T(
+        'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
+      ),
+    ),
+  );
   // the compensator task: Kv among the specifications, met by the example (a lead compensator)
   await openExercise(page, 'comp', 'task');
   await expect(page.locator('#dtTask li')).toContainText([/Kv|K_v|K\s*v/]);
