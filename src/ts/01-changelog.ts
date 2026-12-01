@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.1',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual): a new Appendix E compares SigmaOmega with tools of similar purpose and related tools (MATLAB with Control System Toolbox, GNU Octave, Python with python-control, Julia with ControlSystems.jl, Scilab/Xcos, Wolfram Language, interactive teaching tools built with Sysquake, and the Control Tutorials for MATLAB and Simulink): what each is, how it is used, its cost and license and its strengths; the main points side by side; which to use when; and the features of SigmaOmega with the functions of MATLAB and python-control. Section 1.1 points to it, and the README has a short comparison.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：付録 E を新設し、同様の機能をもつツールや関連するツール（MATLAB と Control System Toolbox、GNU Octave、Python と python-control、Julia と ControlSystems.jl、Scilab／Xcos、Wolfram Language、Sysquake による対話型の教育ツール、Control Tutorials for MATLAB and Simulink）と比較した。それぞれの種類・使い方・費用とライセンス・得意なこと、主な点の比較、使い分け、SigmaOmega の機能と MATLAB・python-control の関数の対応。1.1 節から参照し、README にも短い比較を加えた。',
+    ],
+  },
+  {
     v: '1.128.0',
     d: '2026-12-01',
     en: [

@@ -117,6 +117,10 @@ There are three ways to use SigmaOmega:
 
 The page loads its fonts and the formula renderer (MathJax) from the internet; without a connection it still works, with the fonts of the system and the formulas shown in their TeX source.
 
+### Comparison with other tools
+
+SigmaOmega is a simulator for learning classical control (single-input single-output continuous-time systems): it runs in the browser without installation, links every plot, and grades its exercises. For MIMO, state-space design, discrete-time controllers, identification from data or code generation, use general tools such as MATLAB (Control System Toolbox), GNU Octave (control package), Python (python-control), Julia (ControlSystems.jl) or Scilab. A system in SigmaOmega can be copied as MATLAB or Python code. Appendix E of the user manual compares these tools and interactive teaching tools, and maps the features to their functions.
+
 ### Citing SigmaOmega
 
 [CITATION.cff](CITATION.cff) gives the reference (GitHub shows it as *Cite this repository*). It is generated with the version and date of each release.

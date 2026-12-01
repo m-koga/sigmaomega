@@ -116,6 +116,10 @@ SigmaOmega は次の 3 つの方法で使えます。
 
 ページはフォントと数式表示（MathJax）をインターネットから読み込みます。接続がなくても動きますが、フォントはパソコンのものになり、数式は TeX の書き方のまま表示されます。
 
+### ほかのツールとの比較
+
+SigmaOmega は古典制御（1 入力 1 出力の連続時間の系）の学習に絞ったシミュレーターです。インストールなしにブラウザで動き、すべての図が連動し、演習を自動で採点します。MIMO、状態空間による設計、離散時間の制御器、データからのモデル同定、コード生成には、MATLAB（Control System Toolbox）、GNU Octave（control パッケージ）、Python（python-control）、Julia（ControlSystems.jl）、Scilab などの汎用のツールを使ってください。SigmaOmega の系は、MATLAB と Python のコードとしてそのままコピーできます。これらのツールや対話型の教育ツールとの比較と、機能と関数の対応は、利用者マニュアルの付録 E にあります。
+
 ### SigmaOmega の引用
 
 文献として引用するときは [CITATION.cff](CITATION.cff) を使ってください（GitHub では *Cite this repository* として表示されます）。リリースごとの版番号と日付で生成しています。

@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.128.0** (2026-12-01)
+**Version 1.128.1** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -104,6 +104,7 @@ English | [日本語](manual.ja.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmeg
 - [Appendix B. Reference signals](#appendix-b-reference-signals)
 - [Appendix C. Design specifications](#appendix-c-design-specifications)
 - [Appendix D. Glossary](#appendix-d-glossary)
+- [Appendix E. Comparison with other tools](#appendix-e-comparison-with-other-tools)
 <!-- END:toc -->
 
 ## 1. Introduction
@@ -126,6 +127,7 @@ $$
 
 **Figure 1.1** The feedback control system of the simulator. The controller computes the control input *u* from the error *e* = *r* − *y* (measured); a disturbance *d* is added at the plant input and noise *n* to the measurement.
 
+How SigmaOmega differs from other tools such as MATLAB and Python, and when to use which, is in Appendix E.
 
 ### 1.2 How to read this manual
 
@@ -2486,3 +2488,56 @@ The operations common to all plots, and the display items and tabs of each panel
 | Padé approximation | パデ近似 | a rational approximation of a dead time |
 | anti-windup | アンチワインドアップ | stopping the integrator while saturated |
 | two-degree-of-freedom control | 2自由度制御 | a structure that sets the reference response and the feedback separately |
+
+## Appendix E. Comparison with other tools
+
+Many other tools analyze and design feedback control systems. SigmaOmega is a simulator that keeps to learning classical control (single-input single-output continuous-time systems): it runs in the browser without installation, and every plot is redrawn at once as a value changes. Table E.1 compares it with tools of similar purpose and related tools, and Table E.2 compares the main points (from what each tool publishes, as of December 2026).
+
+| Tool | Kind | How it is used | Cost and license | Strengths |
+|---|---|---|---|---|
+| **SigmaOmega** | simulator in the browser | the controls on the page (formulas can be typed) | free (Apache License 2.0) | learning classical control: linked plots, graded exercises, 10 languages |
+| **MATLAB** with Control System Toolbox | numerical environment and its control toolbox | commands, scripts and GUI apps (Control System Designer, PID Tuner, …) | commercial (often a campus-wide license; the limited MATLAB Online (basic) is free for 20 hours a month) | the standard of research and industry: MIMO, state space, discrete time, robust control, Simulink |
+| **GNU Octave** with the control package | numerical environment with nearly the syntax of MATLAB | commands and scripts | free (GPL) | a replacement for MATLAB in courses; functions based on SLICOT |
+| **Python** with python-control | Python library | scripts (Jupyter notebooks, …) | free (BSD) | combined with the rest of Python; root locus tuning by clicking in `sisotool` |
+| **Julia** with ControlSystems.jl | Julia library | scripts | free (MIT) | fast computation, combined with optimization and automatic differentiation |
+| **Scilab**/Xcos | numerical environment and block-diagram simulator | scripts and block diagrams | free (GPL) | modelling and simulation as block diagrams |
+| **Wolfram Language** (Mathematica) | symbolic and numerical environment | notebooks | commercial (demonstrations run in the free Wolfram Player) | symbolic computation, interactive plots with `Manipulate` (Wolfram Demonstrations) |
+| **Interactive teaching tools** (the Sysquake modules of Guzmán, Åström and others, …) | small interactive programs, one per topic | controls on the screen | free executables | one topic, such as PID control, explored in depth by moving the plots |
+| **Control Tutorials for MATLAB and Simulink** (CTMS) | web course material | read beside MATLAB and run its code | the material is free (MATLAB needed to run it) | analysis and design along worked examples (cruise control, inverted pendulum, …) |
+
+**Table E.1** Tools of similar purpose and related tools
+
+| Point | SigmaOmega | MATLAB, Octave, Python, Julia, Scilab | Interactive teaching tools |
+|---|---|---|---|
+| Getting started | open it in a browser (a phone too) | install or an online environment; a license (MATLAB) | download an executable |
+| Operation | sliders and boxes; every plot changes together | write commands to draw plots (interactive in the apps) | sliders and dragging on plots |
+| Systems | single-input single-output continuous-time linear systems (dead time, saturation, disturbance, noise) | MIMO, state space, discrete time, nonlinear too | one topic per tool |
+| Plots | time response, Bode, Nyquist, Nichols, pole-zero map with root locus, block diagram, all at once | one function per plot; combined by the user | the plots of each tool |
+| Design aids | design specifications checked, tuning rules, lead and lag compensator design, sweep | many (tuning by optimization, loop shaping, …) | depends on the topic |
+| Exercises | estimation exercises, self-check exercises and design tasks (22 kinds, the same problem by number, the steps of the solution) | another system needed (MATLAB Grader, …) | — |
+| Languages | 10 languages, including Japanese and English | mainly English | mainly English |
+| Using the results | CSV and PNG, copy as MATLAB and Python code (section 6.3), scenarios and links to share them (chapter 9) | kept as scripts, to repeat and extend | screenshots |
+
+**Table E.2** The main points compared
+
+**Which to use when**
+
+- **While learning the concepts**, a tool like SigmaOmega, where a change of a value shows its effect on the plots at once, fits best; its exercises check the understanding.
+- **For larger problems** (MIMO, state-space design, discrete-time controllers, identification from data, code generation), general tools such as MATLAB or Python are needed. SigmaOmega does not do these.
+- The two work together: a system studied in SigmaOmega becomes code to paste with the buttons **MATLAB** and **Python** (section 6.3). Table E.3 lists the main features with the functions of MATLAB (Control System Toolbox; Octave nearly the same) and Python (python-control).
+
+| SigmaOmega | MATLAB | Python (python-control) |
+|---|---|---|
+| entering a transfer function | `tf(num, den)` | `control.tf(num, den)` |
+| closing the loop | `feedback(C*P, 1)` | `control.feedback(C*P, 1)` |
+| time response (step) | `step` | `control.step_response` |
+| Bode plot | `bode` | `control.bode_plot` |
+| Nyquist plot | `nyquist` | `control.nyquist_plot` |
+| Nichols chart | `nichols` | `control.nichols_plot` |
+| root locus | `rlocus` | `control.root_locus` |
+| stability margins | `margin` | `control.margin` |
+| poles and zeros | `pole`, `zero` | `control.poles`, `control.zeros` |
+| auto-tuning | `pidtune`, PID Tuner | — |
+| interactive design | Control System Designer | `control.sisotool` |
+
+**Table E.3** The features of SigmaOmega and the functions of MATLAB and Python
