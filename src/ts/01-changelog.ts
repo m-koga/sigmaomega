@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.5',
+    d: '2026-12-02',
+    en: [
+      'Development: the PDF user manual has both covers: the dark one on page 1 and the light one on white paper on page 2 (the option --cover=light is removed).',
+    ],
+    ja: [
+      '開発：PDF の利用者マニュアルに表紙を 2 枚入れた。1 ページ目が濃い色、2 ページ目が白地の表紙（オプション --cover=light は無くした）。',
+    ],
+  },
+  {
     v: '1.128.4',
     d: '2026-12-02',
     en: [

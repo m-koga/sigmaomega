@@ -17,7 +17,7 @@ const inl = (s: string) =>
 const ZETAS = [0.15, 0.3, 0.5, 0.7, 1];
 /* the two looks of the cover: dark (as the icon) and light (white paper, for printing); the colours of the picture are
    the curves, the grid, the axes with their labels, and the dashed lines */
-export type CoverTheme = 'dark' | 'light';
+type CoverTheme = 'dark' | 'light';
 const PIC = {
   dark: {
     cols: ['#ff5a52', '#ff9a3c', '#f2d04b', '#5fd3a4', '#5aa7ff'],
@@ -96,10 +96,10 @@ function icon(): string {
 }
 
 export const COVER_CSS = `
-@page :first { margin: 0; }
-/* the width is that of the first page (no fixed width: a wider box makes Chrome shrink every page); the margins
-   cancel those of the body */
-.cover { position: relative; height: 297mm; box-sizing: border-box; padding: 26mm 22mm 20mm;
+@page cover { margin: 0; }
+/* the covers are printed on pages without margins (named page); the width is that of the page (no fixed width: a
+   wider box makes Chrome shrink every page); the margins cancel those of the body */
+.cover { page: cover; position: relative; height: 297mm; box-sizing: border-box; padding: 26mm 22mm 20mm;
   margin: -8px -8px 0; overflow: hidden; color: #e9ecf3; break-after: page;
   background: radial-gradient(120% 70% at 85% 0%, #34405c 0%, #222a3b 45%, #141821 100%); }
 .cover::before { content: ''; position: absolute; left: 0; top: 0; width: 6mm; height: 100%;
@@ -130,9 +130,9 @@ export const COVER_CSS = `
 .cover.light .cv-note code { background: #1b22330d; color: #3d4558; }
 `;
 
-/* Splits the Markdown at its first chapter: returns the cover and the rest. The preamble is
+/* Splits the Markdown at its first chapter: returns the two covers (dark, then light) and the rest. The preamble is
    "# <name> <title>", the subtitle, the version (between the version markers), the author, the links and the note. */
-export function splitCover(md: string, theme: CoverTheme = 'dark'): { cover: string; body: string } {
+export function splitCover(md: string): { cover: string; body: string } {
   const at = md.search(/^## /m),
     head = md.slice(0, at).replace(/<!--[\s\S]*?-->\n?/g, '');
   const lines = head.split('\n').map(s => s.trim());
@@ -144,7 +144,7 @@ export function splitCover(md: string, theme: CoverTheme = 'dark'): { cover: str
     .filter(s => s.startsWith('>'))
     .map(s => s.replace(/^> ?/, ''))
     .join(' ');
-  const cover = `<section class="cover${theme === 'light' ? ' light' : ''}">
+  const one = (theme: CoverTheme) => `<section class="cover${theme === 'light' ? ' light' : ''}">
 <div class="cv-brand">${icon()}<div><div class="cv-name">Sigma<span>Omega</span></div>
 <div class="cv-sub">${esc(sub)}</div></div></div>
 ${picture(theme)}
@@ -152,5 +152,6 @@ ${picture(theme)}
 <div class="cv-foot"><div class="cv-ver">${inl(ver)}</div><div class="cv-author">${esc(author)}</div>
 ${note ? `<div class="cv-note">${inl(note)}</div>` : ''}</div>
 </section>`;
-  return { cover, body: md.slice(at) };
+  // the dark cover first, then the light one (for printing)
+  return { cover: one('dark') + one('light'), body: md.slice(at) };
 }

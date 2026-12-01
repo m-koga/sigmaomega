@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.5 (2026-12-02)
+- Development: the PDF user manual has both covers: the dark one on page 1 and the light one on white paper on page 2 (the option --cover=light is removed).
+
 ## v1.128.4 (2026-12-02)
 - Development: a light cover on white paper for the PDF user manual, for printing (npm run manual -- --cover=light).
 

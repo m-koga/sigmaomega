@@ -7,7 +7,6 @@
 // the reference signals and the design specifications. Math is TeX between $ … $ (inline) or $$ … $$ (own lines),
 // as GitHub shows it; the PDF typesets it with MathJax.
 //   npm run manual                 fill the blocks and write the PDFs (Chrome)
-//   npm run manual -- --cover=light  a cover on white paper (the default is dark)
 //   npm run manual -- --shots      take the screenshots of docs/manual/img first (needs Python 3 with Pillow)
 //   node scripts/manual.ts --check exit 1 when a block is out of date (tests/manual.test.ts does the same)
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium.
@@ -19,8 +18,6 @@ import { fresh } from '../tests/harness.ts';
 import { MANUAL_FIGURES, figureSvg } from './manual-figures.ts';
 import { exampleBlock } from './manual-examples.ts';
 import { COVER_CSS, splitCover } from './manual-cover.ts';
-// the look of the cover of the PDF: npm run manual -- --cover=light
-const COVER_THEME = process.argv.includes('--cover=light') ? 'light' : 'dark';
 
 const ROOT = path.join(import.meta.dirname, '..');
 export const MANUAL_DIR = path.join(ROOT, 'docs', 'manual');
@@ -296,24 +293,25 @@ for i in range(0, len(a), 2):
   ]);
   return out;
 }
-/* Chrome prints the footer on every page: the cover is printed again without it and laid over the first page
-   (Python with pypdf; without it the cover keeps the footer) */
+/* Chrome prints the footer on every page: the two covers are printed again without it and laid over the first two
+   pages (Python with pypdf; without it the covers keep the footer) */
 async function coverWithoutFooter(page: import('@playwright/test').Page, pdf: string) {
   const cover = path.join(os.tmpdir(), 'sigmaomega-cover.pdf');
-  await page.pdf({ path: cover, pageRanges: '1', printBackground: true, preferCSSPageSize: true });
+  await page.pdf({ path: cover, pageRanges: '1-2', printBackground: true, preferCSSPageSize: true });
   try {
     execFileSync('python3', [
       '-c',
       `import sys
 from pypdf import PdfReader, PdfWriter
 w = PdfWriter(clone_from=sys.argv[1])
-w.pages[0].merge_page(PdfReader(sys.argv[2]).pages[0], over=True)
+for i, p in enumerate(PdfReader(sys.argv[2]).pages):
+    w.pages[i].merge_page(p, over=True)
 w.write(sys.argv[1])`,
       pdf,
       cover,
     ]);
   } catch {
-    console.warn('pypdf (Python) is not available: the cover keeps the footer');
+    console.warn('pypdf (Python) is not available: the covers keep the footer');
   } finally {
     fs.rmSync(cover, { force: true });
   }
@@ -327,7 +325,7 @@ async function writePdfs() {
   for (const l of MANUAL_LANGS) {
     const md = fs.readFileSync(manualPath(l), 'utf8'),
       title = (md.match(/^# (.*)$/m) ?? ['', 'SigmaOmega'])[1];
-    const { cover, body } = splitCover(md, COVER_THEME);
+    const { cover, body } = splitCover(md);
     // the page is written next to the Markdown, so that the relative paths of the pictures hold
     const html = `<!DOCTYPE html><html lang="${l}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>${CSS}${COVER_CSS}</style>
