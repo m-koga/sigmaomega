@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.0',
+    d: '2026-12-01',
+    en: [
+      'Design task "Stabilizing an unstable plant": the 2-DOF PID is set up with b = c = 1, and the overshoot limit is now tight (at most 1.3 times that of the example + 2 %, at least 5 %; some 30 % before): the zeros of the PID that stabilizes the plant make the step response overshoot, and the set-point weights b and c lower it without changing the feedback. The example design adds c = 0 and the b with the shortest settling time among those with an overshoot of 5 % or less.',
+      'User manual (every language, and the manual as Markdown and PDF) and specification: this task. Development: a unit test checks that b = c = 1 misses the overshoot limit.',
+    ],
+    ja: [
+      '設計課題「不安定な制御対象の安定化」：2自由度 PID を b = c = 1 で設定し、行き過ぎ量の上限を厳しくした（設計例の 1.3 倍 + 2 %、5 % 以上。これまではおよそ 30 %）。制御対象を安定にする PID の零点のためにステップ応答は行き過ぎるが、目標値の重み b、c はフィードバックを変えずにそれを抑える。設計例は c = 0 と、行き過ぎ量 5 % 以下で整定時間が最短の b。',
+      '利用者マニュアル（全言語、Markdown と PDF の版も）・仕様書：この課題を説明した。開発：b = c = 1 では行き過ぎ量の上限を満たさないことを単体テストで確かめる。',
+    ],
+  },
+  {
     v: '1.126.0',
     d: '2026-12-01',
     en: [

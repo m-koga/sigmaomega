@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.126.0** (2026-12-01)
+**Version 1.127.0** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -632,7 +632,7 @@ The card **Design tasks** makes a plant and specifications from the **Exercise n
 |---|---|---|---|
 | Disturbance rejection | a step disturbance at the plant input after the reference has settled | the largest deviation and the recovery time after the disturbance, the phase margin | PID (CHR rule for disturbances) |
 | Two-degree-of-freedom control | the same disturbance; the 2-DOF PID on | the overshoot to the reference, the deviation and the recovery time | the same PID with the weights *b* and *c* = 0 |
-| Stabilizing an unstable plant | magnetic levitation or the inverted pendulum with given parameters | overshoot, settling time, phase margin | PID with three closed-loop poles at −2*a* |
+| Stabilizing an unstable plant | magnetic levitation or the inverted pendulum with given parameters; the 2-DOF PID on | overshoot, settling time, phase margin | PID with three closed-loop poles at −2*a*, with the weights *b* and *c* = 0 |
 | Saturation and anti-windup | \|*u*\| ≤ *u*<sub>max</sub>, the anti-windup off | overshoot, settling time | PI (IMC rule) with the anti-windup |
 
 **Table 8.2** The design tasks with conditions besides the plant

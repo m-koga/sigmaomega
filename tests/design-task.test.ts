@@ -81,6 +81,9 @@ test('disturbance, 2-DOF, unstable and saturation tasks: the conditions of each,
     const u = a.designTask('unstable', n)!;
     assert.ok(['maglev', 'pendulum'].includes(u.phys!.model) && u.den[2] < 0, `unstable ${n}`);
     assert.ok(!grade(u, { mode: 'P', Kp: 1 }).stable, `unstable ${n}: P with K_P = 1`);
+    // the zeros of the PID: b = c = 1 overshoots beyond the limit, the weights of the reference design do not
+    assert.ok(u.setup!.tdof && u.ref.bw !== undefined && u.ref.cw === 0, `unstable ${n}: 2-DOF`);
+    assert.ok(grade(u, { ...u.ref, bw: 1, cw: 1 }).ok[0] === false, `unstable ${n}: b = c = 1`);
     assert.ok(a.samePlant(u, a.taskState(u, {})) && !a.samePlant(u, { ...a.taskState(u, {}), pendL: 7, magY0: 7 }));
     // saturation: the reference PI meets the task with the anti-windup and not without it
     const s = a.designTask('sat', n)!;

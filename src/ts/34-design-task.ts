@@ -164,7 +164,10 @@ function distTask(r: () => number, st: State, tdof: boolean): DesignTask | null 
   return gradeDesign(task, task.ref, st).ok ? task : null;
 }
 // An unstable physical model, magnetic levitation or the inverted pendulum, b/(s² − a²); the reference PID places the
-// three closed-loop poles at −2a (with the derivative filter N = 10 · 2a); the specifications from it
+// three closed-loop poles at −2a (with the derivative filter N = 10 · 2a), and its zeros, which make the step response
+// overshoot, are kept out of the path of the reference by the 2-DOF weights: c = 0 and the b of 0 … 0.8 with the
+// shortest settling time among those with an overshoot of 5 % or less (else the smallest overshoot). The task starts
+// from b = c = 1, whose overshoot is more than 5 points above the limit
 function unstableTask(r: () => number, st: State): DesignTask | null {
   const model = r() < 0.5 ? 'maglev' : 'pendulum',
     params: Partial<Record<NumKey, number>> =
@@ -175,7 +178,7 @@ function unstableTask(r: () => number, st: State): DesignTask | null {
     b = tf.num[tf.num.length - 1] / tf.den[0],
     a = Math.sqrt(-tf.den[2] / tf.den[0]),
     w = 2 * a,
-    ref = {
+    pid = {
       mode: 'PID',
       Kp: dtSig2((3 * w * w + a * a) / b),
       Ki: dtSig2((w * w * w) / b),
@@ -183,21 +186,31 @@ function unstableTask(r: () => number, st: State): DesignTask | null {
       N: dtSig2(10 * w),
     } as const,
     Tsim = [0.2, 0.5, 1, 2, 5, 10].find(x => x >= 10 / w) ?? 10,
-    p = { num: tf.num, den: tf.den, L: 0, Tsim, phys: { model, params } },
+    p = { num: tf.num, den: tf.den, L: 0, Tsim, phys: { model, params }, setup: { tdof: true, bw: 1, cw: 1 } },
     tex = `\\dfrac{${nT(tf.num[tf.num.length - 1])}}{${polyTeX(tf.den)}}`,
-    g0 = gradeDesign({ ...p, tex, specs: {}, ref }, ref, st);
-  if (!g0.stable || !g0.mt || g0.mt.ts === null || !isFinite(g0.mt.ts) || g0.fr.pm === null) return null;
+    g0 = gradeDesign({ ...p, tex, specs: {}, ref: pid }, pid, st);
+  if (!g0.stable || !g0.mt || g0.fr.pm === null) return null;
+  const tries = [0, 0.2, 0.4, 0.6, 0.8]
+      .map(bw => {
+        const ref = { ...pid, bw, cw: 0 },
+          mt = gradeDesign({ ...p, tex, specs: {}, ref }, ref, st).mt;
+        return { ref, os: mt?.os ?? Infinity, ts: mt?.ts ?? Infinity };
+      })
+      .filter(x => isFinite(x.os) && x.ts !== null && isFinite(x.ts)),
+    low = tries.filter(x => x.os <= 5),
+    best = low.length
+      ? low.reduce((x, y) => (y.ts < x.ts ? y : x))
+      : tries.reduce((x, y) => (y.os < x.os ? y : x), tries[0]);
+  if (!best) return null;
+  const os = roundUp(Math.max(5, best.os * 1.3 + 2));
+  if (!(g0.mt.os > os + 5)) return null;
   const task: DesignTask = {
     ...p,
     tex,
-    specs: {
-      os: roundUp(g0.mt.os * 1.3 + 2),
-      ts: roundUp(g0.mt.ts * 1.3),
-      pm: Math.max(20, roundDown(g0.fr.pm - 5, 5)),
-    },
-    ref,
+    specs: { os, ts: roundUp(best.ts * 1.3), pm: Math.max(20, roundDown(g0.fr.pm - 5, 5)) },
+    ref: best.ref,
   };
-  return gradeDesign(task, ref, st).ok ? task : null;
+  return gradeDesign(task, task.ref, st).ok ? task : null;
 }
 // A saturated input |u| ≤ umax (1.2 times the steady input 1/K): the reference PI of the IMC rule with the anti-windup
 // meets the specifications, and the same PI without it does not

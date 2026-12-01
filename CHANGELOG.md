@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.0 (2026-12-01)
+- Design task "Stabilizing an unstable plant": the 2-DOF PID is set up with b = c = 1, and the overshoot limit is now tight (at most 1.3 times that of the example + 2 %, at least 5 %; some 30 % before): the zeros of the PID that stabilizes the plant make the step response overshoot, and the set-point weights b and c lower it without changing the feedback. The example design adds c = 0 and the b with the shortest settling time among those with an overshoot of 5 % or less.
+- User manual (every language, and the manual as Markdown and PDF) and specification: this task. Development: a unit test checks that b = c = 1 misses the overshoot limit.
+
 ## v1.126.0 (2026-12-01)
 - Two new self-check exercises: "Gain on the root locus" (the root locus of L(s) is drawn with the line of a damping ratio ζ; find the closed-loop pole σ + jωd on that line by the angle condition and its gain K by the magnitude condition; "Use this plant" sets that K) and "Partial fractions and the step response" (the coefficients A0, A1, A2 of y(t) = A0 + A1 e^(−at) + A2 e^(−bt) for a given G(s), and y(1)), each with its steps of the solution.
 - Four new design tasks with conditions besides the plant: "Disturbance rejection" (a step disturbance at the plant input; limits on the largest deviation and the recovery time, and the phase margin), "Two-degree-of-freedom control" (the same disturbance and a limit on the overshoot to the reference, met with the set-point weights b and c), "Stabilizing an unstable plant" (magnetic levitation or the inverted pendulum with given parameters) and "Saturation and anti-windup" (|u| ≤ umax; the example PI meets the task with the anti-windup and not without it). "Set up the task" sets the conditions; "Grade" refuses when the disturbance or the saturation was changed, and accepts any controller, set-point weights and anti-windup.
