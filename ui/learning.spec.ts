@@ -368,6 +368,16 @@ test('self-check exercises: the gain on the root locus and partial fractions; th
   await expect(page.locator('#cvQz')).toBeHidden();
   await fill();
   await allRight();
+  // the plant used: its own unit step response (the plant alone), over about 6 time constants
+  await page.click('#qzShow');
+  await page.click('#qzUse');
+  expect(await page.evaluate(() => [$('diagPlant').checked, S.refType, S.R, S.rT0, S.Tsim])).toEqual([
+    true,
+    'step',
+    1,
+    0,
+    await page.evaluate(() => [2, 5, 10, 20, 50].find(x => x >= 6 / quizLoop('pfrac', S.quiz.n).pf![0])),
+  ]);
   // each new design task: set up (its conditions), not passed by K_P = 1, passed by its example
   const passed = await page.evaluate(() => T('Passed: every specification is met.'));
   for (const k of ['dist', 'tdof', 'unstable', 'sat']) {

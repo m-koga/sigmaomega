@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.0 (2026-12-01)
+- Self-check exercise "Partial fractions and the step response": "Use this plant" also shows the unit step response of G(s) itself (the plant alone, a unit step reference, a simulation time of about 6 time constants), where y(1) and the final value can be read.
+- User manual as Markdown and PDF (docs/manual), chapter 8: figures for the examples where a picture helps, each referred to in the text (23 figures in the chapter): how to check the second-order response, the partial fractions, the sine response and the asymptotes in the simulator, and the example design of every design task (the step-response specifications, the stability margins, the lead compensator, and before and after for disturbance rejection, the unstable plant and the anti-windup). The estimation exercise from the Bode plot has an example of each of its three plants. The note on the partial fractions no longer says that the tab Modes shows the same terms (it shows those of the closed loop).
+
 ## v1.127.6 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual), chapter 8: the pictures of the exercises show only their plots (or the problem with its plot), not the whole card, so that they are printed larger; their marks point at the values to read (for the step response, where it starts, 63.2 % of the final value and the final value). Development: a screenshot of the manual can capture several parts of the page together (targets).
 

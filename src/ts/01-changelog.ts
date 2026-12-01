@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.0',
+    d: '2026-12-01',
+    en: [
+      'Self-check exercise "Partial fractions and the step response": "Use this plant" also shows the unit step response of G(s) itself (the plant alone, a unit step reference, a simulation time of about 6 time constants), where y(1) and the final value can be read.',
+      'User manual as Markdown and PDF (docs/manual), chapter 8: figures for the examples where a picture helps, each referred to in the text (23 figures in the chapter): how to check the second-order response, the partial fractions, the sine response and the asymptotes in the simulator, and the example design of every design task (the step-response specifications, the stability margins, the lead compensator, and before and after for disturbance rejection, the unstable plant and the anti-windup). The estimation exercise from the Bode plot has an example of each of its three plants. The note on the partial fractions no longer says that the tab Modes shows the same terms (it shows those of the closed loop).',
+    ],
+    ja: [
+      '自己採点の演習「部分分数展開とステップ応答」：「この制御対象を使う」で、G(s) そのものの単位ステップ応答（制御対象単体、単位ステップの目標値、時定数の約 6 倍のシミュレーション時間）も表示するようにした。y(1) と最終値を図で読める。',
+      'Markdown と PDF の利用者マニュアル（docs/manual）の 8 章：図があると分かりやすい例に図を加え、本文から参照した（8 章の図は 23 枚）。2次系の応答・部分分数・正弦波の応答・折れ線近似をシミュレーターで確かめる図と、すべての設計課題の設計例の図（ステップ応答の仕様、安定余裕、位相進み補償器、外乱抑制・不安定な制御対象・アンチワインドアップは前後の比較）。推定の演習「ボード線図」には 3 種類の制御対象それぞれの例を設けた。部分分数展開の説明で「タブ モードに同じ項が表示される」としていたのを直した（モードは閉ループの項）。',
+    ],
+  },
+  {
     v: '1.127.6',
     d: '2026-12-01',
     en: [

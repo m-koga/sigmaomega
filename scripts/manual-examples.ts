@@ -15,7 +15,8 @@ type Task = NonNullable<ReturnType<App['designTask']>>;
 // the exercise number of each example (those of the figures of the chapter where there is one)
 const QUIZ_N: Record<string, number> = { blocks: 3, rlgain: 1 };
 const TASK_N: Record<string, number> = { time: 2, tdof: 1 };
-const EST_N = { step: 5, bode: 1 };
+// the Bode plot: one example of each of its three plants
+const EST_N = { step: 5, bodedead: 1, bodelags: 2, bodesecond: 5 };
 
 const W = {
   ja: {
@@ -74,7 +75,7 @@ export function exampleBlock(name: string, a: App, l: MLang): string | null {
   const [kind, which] = name.split('_');
   if (kind === 'exq') return quizExample(a, l, which);
   if (kind === 'ext') return taskExample(a, l, which);
-  if (kind === 'exe' && (which === 'step' || which === 'bode')) return estExample(a, l, which);
+  if (kind === 'exe' && which in EST_N) return estExample(a, l, which as keyof typeof EST_N);
   return null;
 }
 
@@ -154,7 +155,7 @@ const EST = {
     dead: (K: string, db: string, w1: string, T: string, ph: string, L: string) =>
       `隠された制御対象は $Ke^{-Ls}/(Ts+1)$ です。低い周波数のゲイン ${db} dB から *K* = ${K}、ゲインが 3 dB 下がる折れ点 ω = ${w1} rad/s から *T* = ${T} s です。そこでの位相は 1 次遅れだけなら −45° ですが、${ph}° です。余分な遅れ ω*L* から *L* = ${L} s です。`,
     second: (K: string, db: string, wn: string, pk: string, z: string) =>
-      `隠された制御対象は $K\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2)$ です。低い周波数のゲイン ${db} dB から *K* = ${K}、位相が −90° になる ω = ${wn} rad/s が ω<sub>n</sub> です。ω<sub>n</sub> でのゲインは低い周波数より ${pk} dB 高く、20 log<sub>10</sub>(1/(2ζ)) = ${pk} から ζ = ${z} です。`,
+      `隠された制御対象は $K\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2)$ です。低い周波数のゲイン ${db} dB から *K* = ${K}、位相が −90° になる ω = ${wn} rad/s が ω<sub>n</sub> です。ω<sub>n</sub> でのゲインと低い周波数のゲインの差 ${pk} dB は 20 log<sub>10</sub>(1/(2ζ)) に等しいので、ζ = ${z} です（ζ が 0.5 より小さければ差は正で、共振のピークが現れます）。`,
   },
   en: {
     step: (K: string, T: string, L: string, y: string, t: string) =>
@@ -164,20 +165,20 @@ const EST = {
     dead: (K: string, db: string, w1: string, T: string, ph: string, L: string) =>
       `The hidden plant is $Ke^{-Ls}/(Ts+1)$. The low-frequency gain ${db} dB gives *K* = ${K}, and the break where the gain is 3 dB down, at ω = ${w1} rad/s, gives *T* = ${T} s. The phase there would be −45° for the lag alone, but it is ${ph}°: the extra lag ω*L* gives *L* = ${L} s.`,
     second: (K: string, db: string, wn: string, pk: string, z: string) =>
-      `The hidden plant is $K\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2)$. The low-frequency gain ${db} dB gives *K* = ${K}, and ω<sub>n</sub> is where the phase is −90°: ω = ${wn} rad/s. The gain at ω<sub>n</sub> is ${pk} dB above the low-frequency gain, and 20 log<sub>10</sub>(1/(2ζ)) = ${pk} gives ζ = ${z}.`,
+      `The hidden plant is $K\\omega_n^2/(s^2+2\\zeta\\omega_n s+\\omega_n^2)$. The low-frequency gain ${db} dB gives *K* = ${K}, and ω<sub>n</sub> is where the phase is −90°: ω = ${wn} rad/s. The gain at ω<sub>n</sub> minus the low-frequency gain, ${pk} dB, equals 20 log<sub>10</sub>(1/(2ζ)), which gives ζ = ${z} (for ζ below 0.5 the difference is positive: a resonant peak).`,
   },
 };
-function estExample(a: App, l: MLang, which: 'step' | 'bode'): string {
+function estExample(a: App, l: MLang, which: keyof typeof EST_N): string {
   const e = EST[l],
     f = (v: number) => fmt(a, v);
   if (which === 'step') {
     const p = a.exercisePlant(EST_N.step);
     return `${W[l].head(EST_N.step)}\n\n${e.step(f(p.K), f(p.T), f(p.L), f(0.632 * p.K), f(p.L + p.T))}`;
   }
-  const p = a.freqExercisePlant(EST_N.bode),
+  const p = a.freqExercisePlant(EST_N[which]),
     [K, x, y] = p.v,
     db = f(20 * Math.log10(K)),
-    head = W[l].head(EST_N.bode);
+    head = W[l].head(EST_N[which]);
   if (p.kind === 'lags') return `${head}\n\n${e.lags(f(K), db, f(1 / x), f(1 / y), f(x), f(y))}`;
   if (p.kind === 'dead')
     return `${head}\n\n${e.dead(f(K), db, f(1 / x), f(x), f(a.freqExResponse(p, 1 / x).ph), f(y))}`;

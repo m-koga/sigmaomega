@@ -16,7 +16,8 @@ import { $, byId } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
 import { blockQuizSVG } from './66-block-svg.ts';
-import { buildPlant } from './70-controls.ts';
+import { buildPlant, buildRef } from './70-controls.ts';
+import { buildStatic } from './74-settings-panel.ts';
 import { buildCtrlCustom } from './71-controller-input.ts';
 import { drawQuiz } from './87-quiz-plots.ts';
 import { sineOnPlant } from './89-sine-input.ts';
@@ -376,6 +377,17 @@ function useQuizPlant() {
   update();
   // the sine of the exercise: the reference A sin ωt into the plant alone, as the exercise asks
   if (q.sine) sineOnPlant(q.sine.w, q.sine.A);
+  if (q.pf) stepOnPlant(q.pf[0]);
+}
+// The partial fractions: the unit step response of G(s) itself (the plant alone, chosen in the block diagram panel)
+// over about 6 time constants of its slowest pole a (10, 20 or 50 s at most), drawn dashed in the time response
+function stepOnPlant(a: number) {
+  $('diagPlant').checked = true;
+  $('diagLoop').checked = false;
+  Object.assign(S, { refType: 'step', R: 1, rT0: 0, Tsim: [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50 });
+  buildRef();
+  buildStatic();
+  update();
 }
 // The gain and phase under the mouse on the Bode plot of the margins
 function readQuiz(cv: HTMLCanvasElement, e: MouseEvent) {
