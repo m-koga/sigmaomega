@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.1 (2026-12-01)
+- Fix: the menu "Exercises" had grown taller than the window and could not be shown whole. Its topics now stand side by side in columns (three on a wide window, each topic kept whole), and on a narrow or short window the list ends above the bottom of the window and scrolls. Every drop-down list of the menu bar now ends above the bottom of the window (above the bar at the bottom of a phone) and scrolls.
+- User manual as Markdown and PDF (the menu Exercises, retaken) and specification: the columns. Development: browser tests check the columns on a wide window and the scrolling list on a short one.
+
 ## v1.127.0 (2026-12-01)
 - Design task "Stabilizing an unstable plant": the 2-DOF PID is set up with b = c = 1, and the overshoot limit is now tight (at most 1.3 times that of the example + 2 %, at least 5 %; some 30 % before): the zeros of the PID that stabilizes the plant make the step response overshoot, and the set-point weights b and c lower it without changing the feedback. The example design adds c = 0 and the b with the shortest settling time among those with an overshoot of 5 % or less.
 - User manual (every language, and the manual as Markdown and PDF) and specification: this task. Development: a unit test checks that b = c = 1 misses the overshoot limit.

@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.1',
+    d: '2026-12-01',
+    en: [
+      'Fix: the menu "Exercises" had grown taller than the window and could not be shown whole. Its topics now stand side by side in columns (three on a wide window, each topic kept whole), and on a narrow or short window the list ends above the bottom of the window and scrolls. Every drop-down list of the menu bar now ends above the bottom of the window (above the bar at the bottom of a phone) and scrolls.',
+      'User manual as Markdown and PDF (the menu Exercises, retaken) and specification: the columns. Development: browser tests check the columns on a wide window and the scrolling list on a short one.',
+    ],
+    ja: [
+      '修正：「演習」メニューがウィンドウより高くなり、全体を表示できなかった。話題を列にして横に並べ（広いウィンドウでは 3 列。話題は列の途中で分けない）、狭いウィンドウや低いウィンドウでは、リストをウィンドウの下端までにしてスクロールするようにした。メニューバーのどのリストも、ウィンドウの下端（スマートフォンでは下のバーの上）までにしてスクロールする。',
+      'Markdown と PDF の利用者マニュアル（メニュー「演習」の図を撮り直した）・仕様書：列の並びを説明した。開発：広いウィンドウでの列と、低いウィンドウでのスクロールをブラウザのテストで確かめる。',
+    ],
+  },
+  {
     v: '1.127.0',
     d: '2026-12-01',
     en: [

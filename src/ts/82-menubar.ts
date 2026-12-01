@@ -65,7 +65,14 @@ function keepOnScreen(menu: HTMLElement, open: boolean) {
   const list = menu.querySelector<HTMLElement>('.vb-ddlist');
   if (!list) return;
   list.style.left = '';
-  if (!open || getComputedStyle(menu).position === 'static') return;
+  list.style.maxHeight = '';
+  if (!open) return;
+  // no lower than the bottom of the window (above the bar at the bottom of a phone): the rest scrolls
+  const bar = document.querySelector<HTMLElement>('.mnav'),
+    barH = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().height : 0,
+    room = (window.visualViewport?.height ?? window.innerHeight) - barH - 8 - list.getBoundingClientRect().top;
+  list.style.maxHeight = `${Math.max(160, room)}px`;
+  if (getComputedStyle(menu).position === 'static') return;
   const over = list.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
   if (over > 0) list.style.left = `${-over}px`;
 }
@@ -180,12 +187,17 @@ function exerciseMenu() {
     onOpen: () => check(items, chosen),
     focus: () => items.find(chosen),
   });
-  EXER_TOPICS.forEach(({ heading, items: kinds }, i) => {
-    if (i) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
-    const head = document.createElement('div');
+  // the topics side by side in columns (each topic kept whole); the list scrolls when they are taller than the screen
+  const cols = Object.assign(document.createElement('div'), { className: 'vb-ddcols' });
+  list.append(cols);
+  EXER_TOPICS.forEach(({ heading, items: kinds }) => {
+    const group = Object.assign(document.createElement('div'), { className: 'vb-ddgroup' }),
+      head = document.createElement('div');
+    group.setAttribute('role', 'group');
     head.className = 'vb-ddhead';
     i18nText(head, heading);
-    list.append(head);
+    group.append(head);
+    cols.append(group);
     kinds.forEach(({ card, v, label }) => {
       const id = EXER_SELECT[card],
         sel = byId<HTMLSelectElement>(id),
@@ -205,7 +217,7 @@ function exerciseMenu() {
       });
       if (label) i18nText(b, label);
       items.push(b);
-      list.append(b);
+      group.append(b);
     });
   });
 }

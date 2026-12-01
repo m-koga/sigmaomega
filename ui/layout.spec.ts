@@ -88,45 +88,60 @@ test('settings panel: four drop-down lists choose the one card shown, which is r
   expect(await shown()).toEqual(['spec']);
 });
 
+test('the menu "Exercises" fits the window: topics in columns when wide, the list scrolling when short', async ({
+  page,
+}) => {
+  const box = () =>
+    page.evaluate(() => {
+      const l = $('smenuList-exer'),
+        r = l.getBoundingClientRect(),
+        tops = new Set([...l.querySelectorAll<HTMLElement>('.vb-ddgroup')].map(g => Math.round(g.offsetLeft)));
+      return {
+        left: r.left,
+        right: r.right,
+        bottom: r.bottom,
+        cols: tops.size,
+        scrolls: l.scrollHeight > l.clientHeight,
+      };
+    });
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.click('#smenuBtn-exer');
+  let b = await box();
+  expect(b.cols).toBeGreaterThanOrEqual(3);
+  expect(b.scrolls).toBe(false);
+  expect(b.right).toBeLessThanOrEqual(1400);
+  expect(b.bottom).toBeLessThanOrEqual(900);
+  await page.keyboard.press('Escape');
+  // a short window: one column of topics within the window, scrolled to reach the last kind
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.click('#smenuBtn-exer');
+  b = await box();
+  expect(b.cols).toBe(1);
+  expect(b.scrolls).toBe(true);
+  expect(b.left).toBeGreaterThanOrEqual(0);
+  expect(b.right).toBeLessThanOrEqual(390);
+  expect(b.bottom).toBeLessThanOrEqual(600);
+  const last = page.locator('#smenuList-exer .vb-opt[data-v=sat]');
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(page.locator('.side > .card[data-card=task]')).toBeVisible();
+});
+
 test('the menu "Exercises" chooses the kind of exercise and shows its card', async ({ page }) => {
   const list = page.locator('#smenuList-exer');
   await page.click('#smenuBtn-exer');
-  // the topics in the order of learning, each heading numbered and followed by its kinds
-  const kids = await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v ?? e.className));
-  expect(kids).toEqual([
-    'vb-ddhead',
-    'physical',
-    'blocks',
-    'vb-ddsep',
-    'vb-ddhead',
-    'step',
-    'second',
-    'poles',
-    'pfrac',
-    'vb-ddsep',
-    'vb-ddhead',
-    'routh',
-    'sse',
-    'vb-ddsep',
-    'vb-ddhead',
-    'sine',
-    'asym',
-    'bode',
-    'nyquist',
-    'margins',
-    'vb-ddsep',
-    'vb-ddhead',
-    'locus',
-    'rlgain',
-    'vb-ddsep',
-    'vb-ddhead',
-    'time',
-    'margins',
-    'comp',
-    'dist',
-    'tdof',
-    'unstable',
-    'sat',
+  // the topics in the order of learning, each a group of its numbered heading and its kinds
+  const groups = await list
+    .locator('.vb-ddgroup')
+    .evaluateAll(gs => gs.map(g => [...g.children].map(e => (e as HTMLElement).dataset.v ?? e.className)));
+  const head = 'vb-ddhead';
+  expect(groups).toEqual([
+    [head, 'physical', 'blocks'],
+    [head, 'step', 'second', 'poles', 'pfrac'],
+    [head, 'routh', 'sse'],
+    [head, 'sine', 'asym', 'bode', 'nyquist', 'margins'],
+    [head, 'locus', 'rlgain'],
+    [head, 'time', 'margins', 'comp', 'dist', 'tdof', 'unstable', 'sat'],
   ]);
   await expect(list.locator('.vb-ddhead')).toHaveText(
     await page.evaluate(() =>

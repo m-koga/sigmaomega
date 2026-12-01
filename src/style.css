@@ -236,6 +236,7 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
   /* the lists open under the menu bar across the screen, so that none runs past an edge */
   .menubar .vb-dd.vb-dd{position:static}
   .menubar .vb-ddlist.vb-ddlist{left:12px;right:12px;top:calc(100% + 4px);min-width:0}
+  .menubar #smenuList-exer.vb-ddlist{width:auto}
   .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{height:40px;padding:0 9px}
   /* 16 px text in inputs so that iOS does not zoom in on focus */
   input[type=number],input[type=text],select,textarea{font-size:16px !important}
@@ -347,6 +348,14 @@ button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 .vb-ddhead{font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px 2px;white-space:nowrap}
 /* the topics of the menu "Exercises", numbered in the order of learning */
 #smenuList-exer{counter-reset:exer}
+/* the menu Exercises: the topics side by side in as many columns of at least 270 px as fit (each topic whole, the
+   items wrapped with a hanging check mark); the list itself scrolls (keepOnScreen) */
+#smenuList-exer{width:min(880px,calc(100vw - 24px))}
+.vb-ddlist{overflow-y:auto}
+.vb-ddcols{columns:270px;column-gap:8px}
+.vb-ddgroup{break-inside:avoid;padding-bottom:6px}
+#smenuList-exer .vb-opt{display:block;width:100%;white-space:normal;padding-left:calc(10px + 1.4em);text-indent:-1.4em}
+#smenuList-exer .vb-ddhead{white-space:normal}
 #smenuList-exer .vb-ddhead::before{counter-increment:exer;content:counter(exer) ". "}
 /* the kind of exercise shown after the heading of an exercise card (the other kinds hidden) */
 .card-sub{font-weight:400}

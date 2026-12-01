@@ -774,9 +774,9 @@ export const MANUAL_SHOTS: ManualShot[] = [
     target: '#smenuList-exer',
     pad: 50,
     marks: [
-      { sel: '#smenuList-exer .vb-ddhead >> nth=1', side: 'right', len: 14 },
-      { sel: '#smenuList-exer .vb-opt[data-card=ex][data-v=step]', side: 'right', len: 14 },
-      { sel: '#smenuList-exer .vb-opt[data-card=quiz][data-v=second]', side: 'right', len: 14 },
+      { sel: '#smenuList-exer .vb-ddhead >> nth=1', side: 'left', len: 14 },
+      { sel: '#smenuList-exer .vb-opt[data-card=ex][data-v=step]', side: 'left', len: 14 },
+      { sel: '#smenuList-exer .vb-opt[data-card=quiz][data-v=second]', side: 'left', len: 14 },
       { sel: '#smenuList-exer .vb-opt[data-card=task][data-v=time]', side: 'right', len: 14 },
     ],
   },

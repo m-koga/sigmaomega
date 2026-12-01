@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.127.0** (2026-12-01)
+**Version 1.127.1** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -1610,7 +1610,7 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 
 ![Menu "Exercises"](img/ref-exer.en.webp)
 
-**Figure 17.6** The menu **Exercises** opened: the kinds of exercise grouped by topic in the order of learning. Numbers: ① a topic, numbered in the order of learning, ② a kind of the estimation exercise, ③ a kind of the self-check exercises, ④ a kind of the design tasks.
+**Figure 17.6** The menu **Exercises** opened: the kinds of exercise grouped by topic in the order of learning, the topics in columns side by side (one column on a phone, where the list scrolls). Numbers: ① a topic, numbered in the order of learning, ② a kind of the estimation exercise, ③ a kind of the self-check exercises, ④ a kind of the design tasks.
 
 | Feature | What it does | How to use it | What to look at |
 |---|---|---|---|
