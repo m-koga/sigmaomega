@@ -114,7 +114,7 @@ const plantTsim = (p: { den: Poly; L: number }) =>
   [10, 20, 30, 50, 100, 200].find(x => x >= 8 * (p.den[p.den.length - 2] + p.L)) ?? 200;
 /** The grading of a controller on a task, from its own simulation: whether the closed loop is stable, every
  *  specification, the deviation and recovery after the disturbance and the velocity error constant are met */
-function gradeDesign(t: DesignTask, ctrl: Partial<State>, st: State = S) {
+export function gradeDesign(t: DesignTask, ctrl: Partial<State>, st: State = S) {
   const ts = taskState(t, ctrl, st),
     sim = simulate(ts),
     fr = freqResp(ts),

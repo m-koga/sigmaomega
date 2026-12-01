@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.4 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual), chapter 8: a worked example for every one of the 22 kinds of exercise. For a self-check exercise, a problem as on the card, each step of its solution with its numbers and the answers; for an estimation exercise, the values read off the plot and the estimates; for a design task, the problem and the grading right after "Set up the task" and with the example design (each specification with its measured value). The examples are made from the exercises of the simulator by npm run manual (scripts/manual-examples.ts), so they follow any change to the exercises; the examples of block diagram reduction, the gain on the root locus and the two design tasks with figures use the numbers of those figures.
+- Development: quizLabels (the names of the answers of an exercise) and gradeDesign (the grading of a design task) are exported for the manual.
+
 ## v1.127.3 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual), chapter 8: every one of the 22 kinds in the menu "Exercises" has its own description. Each estimation and self-check exercise gives its problem, what to answer (with the tolerance where it is not 2 %), how to solve it and how to check the answer in the simulator (the panel or tab to compare with); each design task gives what it asks, how to think about it and its example design.
 

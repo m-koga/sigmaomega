@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.4',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual), chapter 8: a worked example for every one of the 22 kinds of exercise. For a self-check exercise, a problem as on the card, each step of its solution with its numbers and the answers; for an estimation exercise, the values read off the plot and the estimates; for a design task, the problem and the grading right after "Set up the task" and with the example design (each specification with its measured value). The examples are made from the exercises of the simulator by npm run manual (scripts/manual-examples.ts), so they follow any change to the exercises; the examples of block diagram reduction, the gain on the root locus and the two design tasks with figures use the numbers of those figures.',
+      'Development: quizLabels (the names of the answers of an exercise) and gradeDesign (the grading of a design task) are exported for the manual.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）の 8 章：22 種類の演習すべてに具体例を加えた。自己採点の演習は、カードと同じ問題、数値を入れた解き方の各手順、答え。推定の演習は、図から読む値と推定値。設計課題は、問題と、「課題を設定」した直後と設計例での採点（各仕様と測った値）。例は npm run manual がシミュレーターの演習から作るので（scripts/manual-examples.ts）、演習を変えれば例も変わる。ブロック線図の等価変換・根軌跡上のゲインと、図のある 2 つの設計課題の例は、その図と同じ番号の問題を使う。',
+      '開発：マニュアルのために quizLabels（演習の答えの名前）と gradeDesign（設計課題の採点）を公開した。',
+    ],
+  },
+  {
     v: '1.127.3',
     d: '2026-12-01',
     en: [

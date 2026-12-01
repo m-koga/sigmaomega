@@ -169,6 +169,8 @@ const QZ_TEXT: Record<QuizKind, { hint: () => string; labels: (q: QuizLoop) => s
     labels: () => [T('Numerator of Y(s)/R(s)'), T('Denominator of Y(s)/R(s)')],
   },
 };
+/** The names of the answers of an exercise, as on its card (in the language of the page) */
+export const quizLabels = (kind: QuizKind, q: QuizLoop): string[] => QZ_TEXT[kind].labels(q);
 // A transfer function in TeX: N(s)/D(s), or N(s) when D is a constant 1
 function qzRatTeX(num: Poly, den: Poly): string {
   return den.length === 1 && den[0] === 1 ? polyTeX(num) : `\\dfrac{${polyTeX(num)}}{${polyTeX(den)}}`;

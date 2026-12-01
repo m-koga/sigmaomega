@@ -16,6 +16,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fresh } from '../tests/harness.ts';
 import { MANUAL_FIGURES, figureSvg } from './manual-figures.ts';
+import { exampleBlock } from './manual-examples.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 export const MANUAL_DIR = path.join(ROOT, 'docs', 'manual');
@@ -122,9 +123,11 @@ export function fillBlocks(md: string, l: MLang, a: App): string {
     specs: () => specsBlock(a, l),
     toc: () => tocBlock(md),
   };
-  return md.replace(/<!-- BEGIN:(\w+) -->\n[\s\S]*?<!-- END:\1 -->/g, (m, name: string) =>
-    blocks[name] ? `<!-- BEGIN:${name} -->\n${blocks[name]()}\n<!-- END:${name} -->` : m,
-  );
+  return md.replace(/<!-- BEGIN:(\w+) -->\n[\s\S]*?<!-- END:\1 -->/g, (m, name: string) => {
+    // the worked examples of chapter 8 (manual-examples.ts)
+    const body = blocks[name] ? blocks[name]() : exampleBlock(name, a, l);
+    return body === null ? m : `<!-- BEGIN:${name} -->\n${body}\n<!-- END:${name} -->`;
+  });
 }
 /** The app in a language, for the generated blocks */
 export function appIn(l: MLang): App {

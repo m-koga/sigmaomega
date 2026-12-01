@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.127.3">
+<meta name="version" content="1.127.4">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3328,6 +3328,18 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.127.4',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual), chapter 8: a worked example for every one of the 22 kinds of exercise. For a self-check exercise, a problem as on the card, each step of its solution with its numbers and the answers; for an estimation exercise, the values read off the plot and the estimates; for a design task, the problem and the grading right after "Set up the task" and with the example design (each specification with its measured value). The examples are made from the exercises of the simulator by npm run manual (scripts/manual-examples.ts), so they follow any change to the exercises; the examples of block diagram reduction, the gain on the root locus and the two design tasks with figures use the numbers of those figures.',
+      'Development: quizLabels (the names of the answers of an exercise) and gradeDesign (the grading of a design task) are exported for the manual.',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）の 8 章：22 種類の演習すべてに具体例を加えた。自己採点の演習は、カードと同じ問題、数値を入れた解き方の各手順、答え。推定の演習は、図から読む値と推定値。設計課題は、問題と、「課題を設定」した直後と設計例での採点（各仕様と測った値）。例は npm run manual がシミュレーターの演習から作るので（scripts/manual-examples.ts）、演習を変えれば例も変わる。ブロック線図の等価変換・根軌跡上のゲインと、図のある 2 つの設計課題の例は、その図と同じ番号の問題を使う。',
+      '開発：マニュアルのために quizLabels（演習の答えの名前）と gradeDesign（設計課題の採点）を公開した。',
+    ],
+  },
   {
     v: '1.127.3',
     d: '2026-12-01',
@@ -21948,6 +21960,8 @@ const QZ_TEXT = {
     labels: () => [T('Numerator of Y(s)/R(s)'), T('Denominator of Y(s)/R(s)')],
   },
 };
+/** The names of the answers of an exercise, as on its card (in the language of the page) */
+const quizLabels = (kind, q) => QZ_TEXT[kind].labels(q);
 // A transfer function in TeX: N(s)/D(s), or N(s) when D is a constant 1
 function qzRatTeX(num, den) {
   return den.length === 1 && den[0] === 1 ? polyTeX(num) : `\\dfrac{${polyTeX(num)}}{${polyTeX(den)}}`;
