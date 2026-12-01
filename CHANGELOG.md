@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.6 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual), chapter 8: the pictures of the exercises show only their plots (or the problem with its plot), not the whole card, so that they are printed larger; their marks point at the values to read (for the step response, where it starts, 63.2 % of the final value and the final value). Development: a screenshot of the manual can capture several parts of the page together (targets).
+
 ## v1.127.5 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual), chapter 8: the examples whose problem is a figure show the card of that exercise, with numbered marks on what to read: the estimation exercise from the Bode plot, the transfer function of a physical model, poles and step responses, the Nyquist criterion, the stability margins from the Bode plot and the construction rules of the root locus (six new screenshots; the figures of chapter 8 renumbered).
 

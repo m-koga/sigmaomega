@@ -349,6 +349,9 @@ interface ManualShot {
   name: string;
   code: string;
   target?: string;
+  /** parts of the page captured together (the smallest box around them, with pad or 12 px at the sides, 5 px
+   *  above and 8 px below): the plots of an exercise card without the rest of the card */
+  targets?: string[];
   width?: number;
   height?: number;
   /** a margin around the target [px], to capture it with what lies around it (a menu opened over the page) */
@@ -671,12 +674,11 @@ export const MANUAL_SHOTS: ManualShot[] = [
   {
     name: 'ex-step',
     code: `S.ex = { n: 5, kind: 'step' }; setSideCard('ex'); update(); emit('cardShown', 'ex');`,
-    target: '.side .card:visible',
+    targets: ['#cvEx'],
     marks: [
-      { sel: '#exN', side: 'right', len: 16 },
-      { sel: '#cvEx', side: 'right', len: 16 },
-      { sel: '#exK', side: 'right', len: 16 },
-      { sel: '#exCheck', side: 'bottom', len: 20 },
+      { sel: '#cvEx', data: [0.7, 0], side: 'top', len: 40 },
+      { sel: '#cvEx', data: [4.7, 1.428], side: 'top', len: 40 },
+      { sel: '#cvEx', data: [20, 2.26], side: 'bottom', len: 40 },
     ],
   },
   {
@@ -708,13 +710,11 @@ export const MANUAL_SHOTS: ManualShot[] = [
   {
     name: 'quiz-blocks',
     code: `S.quiz.kind = 'blocks'; S.quiz.n = 3; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#qzTask', '#qzDiag'],
+    pad: 30,
     marks: [
-      { sel: '#qzN', side: 'right', len: 16 },
-      { sel: '#qzDiag', side: 'right', len: 16 },
-      { sel: '#qzInputs', side: 'right', len: 16 },
-      { sel: '#qzCheck', side: 'bottom', len: 20 },
-      { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
+      { sel: '#qzTask', side: 'right', len: 10 },
+      { sel: '#qzDiag', side: 'right', len: 10 },
     ],
   },
   // the examples of chapter 8 whose problems are figures: the card of exercise 1 of each kind (its numbers in the text)
@@ -722,9 +722,10 @@ export const MANUAL_SHOTS: ManualShot[] = [
     name: 'ex-bode',
     code: `S.ex.n = 1; const k = document.getElementById('exKind'); k.value = 'bode'; k.dispatchEvent(new Event('change'));
       setSideCard('ex'); update(); emit('cardShown', 'ex');`,
-    target: '.side .card:visible',
+    targets: ['#cvEx', '#cvEx2'],
+    height: 1400,
     marks: [
-      { sel: '#cvEx', data: [0.02, 8.53], side: 'top', len: 30 },
+      { sel: '#cvEx', data: [0.02, 8.53], side: 'bottom', len: 30 },
       { sel: '#cvEx', data: [0.2941, 5.52], side: 'top', len: 30 },
       { sel: '#cvEx2', data: [0.2941, -55.95], side: 'bottom', len: 30 },
     ],
@@ -732,37 +733,38 @@ export const MANUAL_SHOTS: ManualShot[] = [
   {
     name: 'quiz-physical',
     code: `S.quiz.kind = 'physical'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#qzTask'],
+    pad: 30,
     marks: [
-      { sel: '#qzTask figure', side: 'right', len: 16 },
-      { sel: '#qzTask ul', side: 'right', len: 16 },
-      { sel: '#qzInputs', side: 'right', len: 16 },
+      { sel: '#qzTask figure', side: 'right', len: 10 },
+      { sel: '#qzTask ul', side: 'right', len: 10 },
     ],
   },
   {
     name: 'quiz-poles',
     code: `S.quiz.kind = 'poles'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#cvQz', '#cvQz2'],
+    height: 1400,
     marks: [
-      { sel: '#cvQz', data: [-0.15, 0.9887], side: 'right', len: 30 },
-      { sel: '#cvQz2', side: 'right', len: 16 },
-      { sel: '#qzInputs', side: 'right', len: 16 },
+      { sel: '#cvQz', data: [-0.15, 0.9887], side: 'top', len: 30 },
+      { sel: '#cvQz2', data: [3.18, 1.62], side: 'top', len: 30 },
     ],
   },
   {
     name: 'quiz-nyquist',
     code: `S.quiz.kind = 'nyquist'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#qzTask', '#cvQz'],
+    pad: 30,
     marks: [
-      { sel: '#qzTask', side: 'right', len: 16 },
+      { sel: '#qzTask', side: 'right', len: 10 },
       { sel: '#cvQz', data: [-1, 0], side: 'bottom', len: 30 },
-      { sel: '#qzInputs', side: 'right', len: 16 },
     ],
   },
   {
     name: 'quiz-margins',
     code: `S.quiz.kind = 'margins'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#cvQz', '#cvQz2'],
+    height: 1400,
     marks: [
       { sel: '#cvQz', data: [0.9843, 0], side: 'top', len: 30 },
       { sel: '#cvQz2', data: [0.9843, -155], side: 'top', len: 30 },
@@ -773,23 +775,22 @@ export const MANUAL_SHOTS: ManualShot[] = [
   {
     name: 'quiz-locus',
     code: `S.quiz.kind = 'locus'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#qzTask', '#cvQz'],
+    pad: 30,
     marks: [
-      { sel: '#qzTask', side: 'right', len: 16 },
-      { sel: '#cvQz', side: 'right', len: 16 },
-      { sel: '#qzInputs', side: 'right', len: 16 },
+      { sel: '#qzTask', side: 'right', len: 10 },
+      { sel: '#cvQz', data: [-4, 0], side: 'top', len: 30 },
     ],
   },
   // the exercise on the gain on the root locus: the locus with the line of ζ, the answer where they meet
   {
     name: 'quiz-rlgain',
     code: `S.quiz.kind = 'rlgain'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
-    target: '.side .card:visible',
+    targets: ['#qzTask', '#cvQz'],
+    pad: 30,
     marks: [
-      { sel: '#qzTask', side: 'right', len: 16 },
-      { sel: '#cvQz', data: [-0.2873, 0.6583], side: 'right', len: 40 },
-      { sel: '#qzInputs', side: 'right', len: 16 },
-      { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
+      { sel: '#qzTask', side: 'right', len: 10 },
+      { sel: '#cvQz', data: [-0.2873, 0.6583], side: 'right', len: 30 },
     ],
   },
   // the 2-DOF design task: the example PID with b = c = 1 (held, grey) and with its weights (blue)
@@ -1207,6 +1208,18 @@ async function takeShots(only?: string[]) {
             height: Math.min(vp.height - y, b.height + 2 * s.pad),
           },
         });
+      } else if (s.targets) {
+        await page.locator(s.targets[0]).first().scrollIntoViewIfNeeded();
+        const bs = await Promise.all(s.targets.map(async t => (await page.locator(t).first().boundingBox())!)),
+          pad = s.pad ?? 12,
+          vp = page.viewportSize()!,
+          x = Math.max(0, Math.min(...bs.map(b => b.x)) - pad),
+          // above and below only a little: the pad is for the numbers beside the parts
+          y = Math.max(0, Math.min(...bs.map(b => b.y)) - 5),
+          r = Math.min(vp.width, Math.max(...bs.map(b => b.x + b.width)) + pad),
+          btm = Math.min(vp.height, Math.max(...bs.map(b => b.y + b.height)) + 8);
+        box = { x, y };
+        await page.screenshot({ path: png, animations: 'disabled', clip: { x, y, width: r - x, height: btm - y } });
       } else if (s.target) {
         const loc = page.locator(s.target).first();
         await loc.scrollIntoViewIfNeeded();

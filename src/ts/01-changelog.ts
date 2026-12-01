@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.6',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual), chapter 8: the pictures of the exercises show only their plots (or the problem with its plot), not the whole card, so that they are printed larger; their marks point at the values to read (for the step response, where it starts, 63.2 % of the final value and the final value). Development: a screenshot of the manual can capture several parts of the page together (targets).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）の 8 章：演習の図を、カード全体ではなくグラフ（または問題とグラフ）だけにして、大きく印刷されるようにした。番号は読む値を指す（ステップ応答では、動き始め・最終値の 63.2 %・最終値）。開発：マニュアルのスクリーンショットで、ページの複数の部分をまとめて撮れるようにした（targets）。',
+    ],
+  },
+  {
     v: '1.127.5',
     d: '2026-12-01',
     en: [

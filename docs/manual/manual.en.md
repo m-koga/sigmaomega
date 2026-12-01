@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.127.5** (2026-12-01)
+**Version 1.127.6** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -601,7 +601,7 @@ The hidden plant is $P(s)=\dfrac{2.26}{4s+1}e^{-0.7s}$. The response starts to m
 
 ![Estimation exercise (step response)](img/ex-step.en.webp)
 
-**Figure 8.1** The card of the estimation exercise "Step response". Read *K*, *T* and *L* off the plot and enter them. Numbers: ① exercise number, ② step response of the hidden plant, ③ estimates entered, ④ Check.
+**Figure 8.1** The plot of the estimation exercise "Step response" (exercise number 5). Numbers: ① the response starts to move at *t* = 0.7 s (*L*), ② it reaches 63.2 % of the final value (*y* = 1.43) at *t* = 4.7 s (*L* + *T*), ③ the final value 2.26 (*K*).
 
 #### Estimating the plant from its Bode plot
 
@@ -630,7 +630,7 @@ The hidden plant is $Ke^{-Ls}/(Ts+1)$. The low-frequency gain 8.53 dB gives *K* 
 
 ![Estimation exercise (Bode plot)](img/ex-bode.en.webp)
 
-**Figure 8.2** The estimation exercise "Bode plot" (exercise number 1). Numbers: ① the low-frequency gain 8.53 dB (*K* = 2.67), ② the break where the gain is 3 dB down, ω = 0.294 rad/s (*T* = 3.4 s), ③ the phase there, −56.0° (−45° for the lag alone; the difference is the lag of the dead time *L* = 0.65 s).
+**Figure 8.2** The plots of the estimation exercise "Bode plot" (exercise number 1). Numbers: ① the low-frequency gain 8.53 dB (*K* = 2.67), ② the break where the gain is 3 dB down, ω = 0.294 rad/s (*T* = 3.4 s), ③ the phase there, −56.0° (−45° for the lag alone; the difference is the lag of the dead time *L* = 0.65 s).
 
 | Topic | Kind | What you answer |
 |---|---|---|
@@ -683,7 +683,7 @@ $$K=\dfrac{1}{k}=0.25,\quad \omega_n=\sqrt{\dfrac{k}{m}}=2,\quad \zeta=\dfrac{c}
 
 ![The exercise on the transfer function of a physical model](img/quiz-physical.en.webp)
 
-**Figure 8.3** The self-check exercise "Transfer function of a physical model" (exercise number 1). Numbers: ① the figure and the equation of the model, ② the values of the parameters, ③ answers entered.
+**Figure 8.3** The problem of the self-check exercise "Transfer function of a physical model" (exercise number 1). Numbers: ① the figure and the equation of the model, ② the values of the parameters.
 
 #### Block diagram reduction
 
@@ -720,7 +720,7 @@ $$\dfrac{Y(s)}{R(s)}=\dfrac{3}{s^{2} + 13s + 40}$$
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
-**Figure 8.4** The self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① exercise number, ② block diagram, ③ numerator and denominator entered, ④ Check, ⑤ Show the steps.
+**Figure 8.4** The problem of the self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① the blocks, ② the block diagram (two loops in series: *G*<sub>1</sub> with *H*<sub>1</sub>, *G*<sub>2</sub> with *H*<sub>2</sub>).
 
 #### Transient response of a second-order system
 
@@ -779,7 +779,7 @@ $$t_s\approx\dfrac{4}{\zeta\omega_n}=2.5\ {\rm s}$$
 
 ![The exercise on poles and step responses](img/quiz-poles.en.webp)
 
-**Figure 8.5** The self-check exercise "Poles and step responses" (exercise number 1). Numbers: ① the poles drawn, −0.15 ± *j*0.989, ② the four numbered step responses (the answer is 1), ③ answer entered.
+**Figure 8.5** The plots of the self-check exercise "Poles and step responses" (exercise number 1). Numbers: ① the poles drawn, −0.15 ± *j*0.989, ② the response of their system, 1 (an overshoot of 62 %, an oscillation that decays slowly).
 
 #### Partial fractions and the step response
 
@@ -967,7 +967,7 @@ $$L(s)=\dfrac{9.3}{(s-1)(s+6)}$$
 
 ![The exercise on the Nyquist stability criterion](img/quiz-nyquist.en.webp)
 
-**Figure 8.6** The self-check exercise "Nyquist stability criterion" (exercise number 1). Numbers: ① the problem *L*(*s*) (one pole in the right half-plane: *P* = 1), ② the point −1 (encircled once counterclockwise: *N* = −1, *Z* = 0), ③ answers entered.
+**Figure 8.6** The problem and plot of the self-check exercise "Nyquist stability criterion" (exercise number 1). Numbers: ① the problem *L*(*s*) (one pole in the right half-plane: *P* = 1), ② the point −1 (encircled once counterclockwise: *N* = −1, *Z* = 0).
 
 #### Stability margins from the Bode plot
 
@@ -998,7 +998,7 @@ $$L(s)=\dfrac{8.5}{2.621s^{3} + 8.982s^{2} + 6.19s + 1}$$
 
 ![The exercise on the stability margins from the Bode plot](img/quiz-margins.en.webp)
 
-**Figure 8.7** The self-check exercise "Stability margins from the Bode plot" (exercise number 1). Numbers: ① the gain crossover (0 dB at ω = 0.984 rad/s), ② the phase there, −155° (phase margin 25.0°), ③ the phase crossover (−180° at ω = 1.54 rad/s), ④ the gain there, −7.53 dB (gain margin 7.53 dB).
+**Figure 8.7** The plots of the self-check exercise "Stability margins from the Bode plot" (exercise number 1). Numbers: ① the gain crossover (0 dB at ω = 0.984 rad/s), ② the phase there, −155° (phase margin 25.0°), ③ the phase crossover (−180° at ω = 1.54 rad/s), ④ the gain there, −7.53 dB (gain margin 7.53 dB).
 
 #### Construction rules of the root locus
 
@@ -1031,7 +1031,7 @@ $$\sigma=\dfrac{-7-(0)}{4}=-1.75$$
 
 ![The exercise on the construction rules of the root locus](img/quiz-locus.en.webp)
 
-**Figure 8.8** The self-check exercise "Construction rules of the root locus" (exercise number 1). Numbers: ① the problem *L*(*s*), ② the poles (×), ③ answers entered.
+**Figure 8.8** The problem and plot of the self-check exercise "Construction rules of the root locus" (exercise number 1). Numbers: ① the problem *L*(*s*), ② one of the poles (×), −4. The poles are 0, −1, −2 and −4, with no zeros.
 
 #### Gain on the root locus
 
@@ -1064,7 +1064,7 @@ $$\begin{gathered}K=|s||(s+1)||(s+3)||(s+4)|\\=0.7182\cdot0.9702\cdot2.791\cdot3
 
 ![The gain on the root locus exercise](img/quiz-rlgain.en.webp)
 
-**Figure 8.9** The self-check exercise "Gain on the root locus" (exercise number 1): the root locus (blue) of *L*(*s*) = *K*/(*s*(*s*+1)(*s*+3)(*s*+4)) and the line of ζ = 0.4 (dashed). Numbers: ① the problem *L*(*s*) and ζ, ② where the locus meets the line (the answer: the pole −0.287 + *j*0.658 with *K* = 7.33), ③ answers entered, ④ Show the steps.
+**Figure 8.9** The problem and plot of the self-check exercise "Gain on the root locus" (exercise number 1): the root locus (blue) of *L*(*s*) and the line of ζ = 0.4 (dashed). Numbers: ① the problem *L*(*s*) and ζ, ② where the locus meets the line (the answer: the pole −0.287 + *j*0.658 with *K* = 7.33).
 
 ### 8.3 Design tasks
 
