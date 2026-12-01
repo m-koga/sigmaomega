@@ -17,6 +17,22 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.124.0',
+    d: '2026-12-01',
+    en: [
+      'Three new self-check exercises: "Transfer function of a physical model" (the figure, equations and parameter values of a mass–spring–damper, RLC circuit, two water tanks or DC motor are given; derive P(s) and enter its DC gain with ωn and ζ, its time constants or the coefficients of its denominator; "Use this plant" sets the model with those parameters), "Asymptotes of the Bode plot" (the slopes at low and high frequencies, the gain of the low-frequency asymptote at ω = 1 rad/s and the break frequencies) and "Steady-state response to a sine input" (the amplitude ratio |G(jω)|, the output amplitude and the phase shift for A sin ωt). Each has its steps of the solution.',
+      'A new design task "Lead and lag compensator": a type 1 plant K/(s(T1 s + 1)) or K/(s(T1 s + 1)(T2 s + 1)) with a velocity error constant Kv (the error to a unit ramp 1/Kv, graded from the Kv of the loop) and a phase margin to meet; the example design is a lead compensator from the card "Compensator design".',
+      'The menu "Exercises" lists them under their topics: 1. Transfer functions and block diagrams (physical model), 4. Frequency response (sine input, asymptotes) and 6. Controller design (lead and lag compensator).',
+      'User manual (every language, and the manual as Markdown and PDF), specification and README: the new exercises and task. Development: the rational functions of the answers moved to 06-rational.ts; unit tests check the answers against P(s), the roots, G(jω) and the compensator task; a browser test solves each new kind.',
+    ],
+    ja: [
+      '自己採点の演習を 3 種類追加した。「物理モデルの伝達関数」（質量・ばね・ダンパ系、RLC 回路、2 つの水槽、直流モータの図・式・パラメータの値から P(s) を導き、直流ゲインと ωn・ζ、時定数、または分母の係数を入力する。「この制御対象を使う」でそのパラメータのモデルを設定する）、「ボード線図の折れ線近似」（低周波数域と高周波数域の傾き、低周波数域の漸近線の ω = 1 rad/s でのゲイン、折れ点周波数）、「正弦波入力の定常応答」（A sin ωt に対する振幅比 |G(jω)|、出力の振幅、位相のずれ）。どれも解き方の手順を表示できる。',
+      '設計課題「位相進み・遅れ補償器」を追加した。1 型の制御対象 K/(s(T1 s + 1)) または K/(s(T1 s + 1)(T2 s + 1)) に対して、速度偏差定数 Kv（単位ランプに対する定常偏差は 1/Kv。ループの Kv で採点）と位相余裕を満たす。設計例はカード「補償器の設計」の位相進み補償器。',
+      '「演習」メニューでは、それぞれの話題に並べた：1. 伝達関数とブロック線図（物理モデル）、4. 周波数応答（正弦波入力、折れ線近似）、6. 制御器の設計（位相進み・遅れ補償器）。',
+      '利用者マニュアル（全言語、Markdown と PDF の版も）・仕様書・README：新しい演習と課題を説明した。開発：答えの有理関数を 06-rational.ts に移した。単体テストで答えを P(s)・根・G(jω) と比べ、補償器の課題を確かめる。ブラウザのテストで新しい種類をそれぞれ解く。',
+    ],
+  },
+  {
     v: '1.123.0',
     d: '2026-12-01',
     en: [

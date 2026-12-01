@@ -8,16 +8,20 @@ import { S } from './11-state.ts';
 import { freqResp } from './15-frequency.ts';
 import { mulberry32, simulate, stepMetrics } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
+import { errorConstants } from './22-steady-state-error.ts';
 import { tuneGains, tuneRule } from './24-tuning.ts';
+import { compDesign } from './25-compensator.ts';
 import { evalSpecs } from './27-specs.ts';
 
-/** The kinds of design task: specifications of the step response (PID), or stability margins with a settling time (PI) */
-export const DESIGN_KINDS = ['time', 'margins'] as const;
+/** The kinds of design task: specifications of the step response (PID), stability margins with a settling time (PI),
+ *  or a velocity error constant with a phase margin (a lead compensator) */
+export const DESIGN_KINDS = ['time', 'margins', 'comp'] as const;
 export type DesignKind = (typeof DESIGN_KINDS)[number];
 /** The specifications of each kind, in the order shown */
 export const DESIGN_SPECS: Record<DesignKind, SpecKey[]> = {
   time: ['os', 'ts', 'sse'],
   margins: ['pm', 'gm', 'ts'],
+  comp: ['pm'],
 };
 /** A design task: the plant num/den with dead time L (TeX of P(s)), the limits of its specifications, and the
  *  reference design (a PID or PI controller from the IMC rule) that meets them */
@@ -29,7 +33,9 @@ export interface DesignTask {
   /** the simulation time [s] of the task (long enough for the settling and the steady-state error) */
   Tsim: number;
   specs: Partial<Record<SpecKey, number>>;
-  ref: { mode: 'PID' | 'PI'; Kp: number; Ki: number; Kd: number };
+  /** the smallest velocity error constant Kv (the steady-state error to a unit ramp is 1/Kv), for a compensator */
+  kv?: number;
+  ref: { mode: 'PID' | 'PI' | 'lead'; Kp: number; Ki: number; Kd: number; Kc?: number; T1?: number; alpha?: number };
 }
 const dtSig2 = (x: number) => Number(x.toPrecision(2));
 const lag = (T: number) => (T === 1 ? '(s+1)' : `(${T}s+1)`);
@@ -51,6 +57,28 @@ function taskPlant(r: () => number): { num: Poly; den: Poly; L: number; tex: str
     L: 0,
     tex: `\\dfrac{${K}}{${Ts.map(lag).join('')}}`,
   };
+}
+// A compensator task: K/(s(Ts + 1)) or K/(s(T1 s + 1)(T2 s + 1)); the gain Kc = Kv/K for the velocity error, and the
+// phase margin that Kc P lacks added by a lead (the reference design, 25-compensator.ts)
+function compTask(r: () => number, st: State): DesignTask | null {
+  const K = [1, 2, 5][Math.floor(3 * r())],
+    T1 = [0.1, 0.2, 0.5, 1][Math.floor(4 * r())],
+    Ts = r() < 0.5 ? [T1] : [T1, dtSig2(T1 / (5 + 5 * r()))],
+    pm = r() < 0.5 ? 45 : 50,
+    kv = [5, 10, 20, 50][Math.floor(4 * r())],
+    num = [K],
+    den = Ts.reduce<Poly>((p, T) => pMul(p, [T, 1]), [1, 0]),
+    tex = `\\dfrac{${K}}{s${Ts.map(lag).join('')}}`,
+    Tsim = [10, 20, 30].find(x => x >= 20 * Ts[0]) ?? 30;
+  const base = taskState({ num, den, L: 0, Tsim }, { mode: 'P', Kp: 1 }, st),
+    d = compDesign({ method: 'lead', pm, kc: kv / K, theta: 10, wc: null }, base);
+  if (d.err || d.T1 === undefined || d.alpha === undefined || d.pm === null || d.pm < pm) return null;
+  const ref = { mode: 'lead', Kp: 1, Ki: 0, Kd: 0, Kc: kv / K, T1: dtSig2(d.T1), alpha: dtSig2(d.alpha) } as const,
+    ts = taskState({ num, den, L: 0, Tsim }, { mode: 'lead', Kc: ref.Kc, T1: ref.T1, alpha: ref.alpha }, st),
+    fr = freqResp(ts);
+  if (fr.pm === null || fr.pm < pm || !computePZ(ts).cl.every(z => z[0] < 0) || errorConstants(ts).Kv < kv - 1e-9)
+    return null;
+  return { num, den, L: 0, tex, Tsim, specs: { pm }, kv, ref };
 }
 /** The settings of a task with a controller: the plant as an entered transfer function, a unit step reference, no
  *  disturbance, noise or saturation */
@@ -84,7 +112,16 @@ const roundDown = (x: number, step: number) => Math.floor(x / step) * step;
 /** Design task n of a kind (the same number always gives the same task); null in the rare case that no reference
  *  design was found */
 export function designTask(kind: DesignKind, n: number, st: State = S): DesignTask | null {
-  const r = mulberry32(Math.floor(Math.abs(n)) * (kind === 'time' ? 2654435769 : 2246822507) + 11);
+  const r = mulberry32(
+    Math.floor(Math.abs(n)) * (kind === 'time' ? 2654435769 : kind === 'margins' ? 2246822507 : 3266489917) + 11,
+  );
+  if (kind === 'comp') {
+    for (let tries = 0; tries < 12; tries++) {
+      const t = compTask(r, st);
+      if (t) return t;
+    }
+    return null;
+  }
   for (let tries = 0; tries < 8; tries++) {
     const p0 = taskPlant(r),
       // a simulation time of about 8 times the sum of the time constants and the dead time

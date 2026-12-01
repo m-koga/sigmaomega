@@ -8,8 +8,9 @@ import { routhArray } from './18-routh.ts';
 import { nyquistCount } from './20-nyquist-criterion.ts';
 import { locusRules } from './21-root-locus-rules.ts';
 import { errorConstants } from './22-steady-state-error.ts';
-import { BLOCK_TEMPLATES, quizAnswers, quizState, routhAnswers, secondPoles } from './32-quiz.ts';
-import type { Rat } from './32-quiz.ts';
+import { PHYSICAL_PLANTS } from './09-physical-models.ts';
+import { BLOCK_TEMPLATES, quizAnswers, quizState, routhAnswers, secondPoles, sineGain } from './32-quiz.ts';
+import type { Rat } from './06-rational.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 
 /** One step: a sentence (an English key of the dictionary, with its values) and, if any, a formula as TeX */
@@ -210,6 +211,71 @@ const STEPS: Record<QuizKind, (q: QuizLoop, st: State) => QuizStep[]> = {
       {
         t: 'Cancel the common factors, if any (also a common factor of all the coefficients):',
         tex: `\\dfrac{Y(s)}{R(s)}=${stRat([q.num, q.den])}`,
+      },
+    ];
+  },
+  physical: (q, st): QuizStep[] => {
+    const { model, params } = q.phys!,
+      pl = PHYSICAL_PLANTS[model],
+      a = quizAnswers('physical', q).map(x => nT(x.v as number)),
+      p = (k: NumKey) => nT(params[k] ?? NaN);
+    const read: Record<typeof model, string> = {
+      msd: `K=\\dfrac{1}{k}=${a[0]},\\quad \\omega_n=\\sqrt{\\dfrac{k}{m}}=${a[1]},\\quad \\zeta=\\dfrac{c}{2\\sqrt{mk}}=${a[2]}`,
+      rlc: `K=${a[0]},\\quad \\omega_n=\\dfrac{1}{\\sqrt{LC}}=${a[1]},\\quad \\zeta=\\dfrac{R}{2}\\sqrt{\\dfrac{C}{L}}=${a[2]}`,
+      tanks: `K=R_2=${a[0]},\\quad T_1=A_1R_1=${p('tankA1')}\\cdot${p('tankR1')}=${a[1]},\\quad T_2=A_2R_2=${p('tankA2')}\\cdot${p('tankR2')}=${a[2]}`,
+      motorW: `a_2=JL_a=${a[0]},\\quad a_1=JR_a+bL_a=${a[1]},\\quad a_0=bR_a+K_m^2=${a[2]},\\quad K=\\dfrac{K_m}{a_0}=${a[3]}`,
+    };
+    return [
+      {
+        t: 'Transfer function from the equations (Laplace transform with zero initial values):',
+        tex: `\\begin{gathered}${(pl.tfTeX ?? []).join('\\\\')}\\end{gathered}`,
+      },
+      { t: 'With the values of the parameters:', tex: `P(s)=${pl.texNum?.({ ...st, ...params }) ?? ''}` },
+      { t: 'Read the quantities asked from the transfer function:', tex: read[model] },
+    ];
+  },
+  asym: (q): QuizStep[] => {
+    const { K, m, zeros, poles } = q.asy!,
+      ans = quizAnswers('asym', q),
+      ev = [...zeros.map(w => ({ w, d: 20 })), ...poles.map(w => ({ w, d: -20 }))].sort((x, y) => x.w - y.w);
+    let slope = -20 * m;
+    const after = ev.map(e => `\\omega=${nT(e.w)}:\\ ${(slope += e.d)}`).join(',\\quad ');
+    return [
+      {
+        t: 'Write each factor as (s/ωb + 1) = (Ts + 1) with T = 1/ωb: the break frequencies are {b} rad/s.',
+        v: { b: stList(ans[2].v as number[]) },
+        tex: q.tex,
+      },
+      {
+        t: 'Below the lowest break frequency, L(jω) ≈ K/(jω)^m: the asymptote falls by 20m = {s} dB/dec and passes 20 log₁₀ K = {g} dB at ω = 1 rad/s.',
+        v: { s: String(20 * m), g: stN(20 * Math.log10(K)) },
+      },
+      {
+        t: 'At each break frequency the slope changes by −20 dB/dec for a pole and by +20 dB/dec for a zero. The slope after each [dB/dec]:',
+        tex: after,
+      },
+      { t: 'Above the highest break frequency the slope is {s} dB/dec.', v: { s: stN(ans[3].v as number) } },
+    ];
+  },
+  sine: (q): QuizStep[] => {
+    const { w, A, breaks } = q.sine!,
+      g = sineGain(q),
+      mag = breaks
+        ? `\\dfrac{${nT(q.num[0])}}{${breaks.map(b => `\\sqrt{1+(${nT(w)}/${nT(b)})^2}`).join('')}}`
+        : `\\dfrac{${nT(q.num[0])}}{\\sqrt{(${nT(q.wn! ** 2)}-${nT(w)}^2)^2+(${nT(2 * q.zeta! * q.wn!)}\\cdot${nT(w)})^2}}`,
+      ph = breaks
+        ? breaks.map(b => `-\\arctan\\dfrac{${nT(w)}}{${nT(b)}}`).join('')
+        : `-\\angle\\left(${nT(q.wn! ** 2)}-${nT(w)}^2+j\\,${nT(2 * q.zeta! * q.wn!)}\\cdot${nT(w)}\\right)`;
+    return [
+      {
+        t: 'In the steady state the output of a stable system is a sine of the same frequency, scaled by |G(jω)| and shifted by ∠G(jω):',
+        tex: 'y(t)=A\\,|G(j\\omega)|\\sin\\bigl(\\omega t+\\angle G(j\\omega)\\bigr)',
+      },
+      { t: 'Put s = jω with ω = {w} rad/s:', v: { w: stN(w) }, tex: `|G(j\\omega)|=${mag}=${nT(g.mag)}` },
+      { t: 'The phase:', tex: `\\angle G(j\\omega)=${ph}=${nT(g.ph)}^\\circ` },
+      {
+        t: 'The output:',
+        tex: `y(t)=${nT(A)}\\cdot${nT(g.mag)}\\,\\sin(${nT(w)}t${g.ph < 0 ? '' : '+'}${nT((g.ph * Math.PI) / 180)})=${nT(A * g.mag)}\\sin(${nT(w)}t${g.ph < 0 ? '' : '+'}${nT((g.ph * Math.PI) / 180)})`,
       },
     ];
   },

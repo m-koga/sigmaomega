@@ -116,7 +116,13 @@ CARD_GROUPS.forEach(g => {
 // Every kind is listed exactly once (ui/layout.spec.ts checks it, also for a new kind of QUIZ_DEFS)
 type ExerItem = { card: 'ex' | 'quiz' | 'task'; v: string; label?: string };
 const EXER_TOPICS: { heading: string; items: ExerItem[] }[] = [
-  { heading: 'Transfer functions and block diagrams', items: [{ card: 'quiz', v: 'blocks' satisfies QuizKind }] },
+  {
+    heading: 'Transfer functions and block diagrams',
+    items: [
+      { card: 'quiz', v: 'physical' satisfies QuizKind },
+      { card: 'quiz', v: 'blocks' satisfies QuizKind },
+    ],
+  },
   {
     heading: 'Transient response',
     items: [
@@ -135,6 +141,8 @@ const EXER_TOPICS: { heading: string; items: ExerItem[] }[] = [
   {
     heading: 'Frequency response',
     items: [
+      { card: 'quiz', v: 'sine' satisfies QuizKind },
+      { card: 'quiz', v: 'asym' satisfies QuizKind },
       { card: 'ex', v: 'bode', label: 'Estimating the plant from its Bode plot' },
       { card: 'quiz', v: 'nyquist' satisfies QuizKind },
       { card: 'quiz', v: 'margins' satisfies QuizKind },
@@ -146,6 +154,7 @@ const EXER_TOPICS: { heading: string; items: ExerItem[] }[] = [
     items: [
       { card: 'task', v: 'time', label: 'Design task: specifications of the step response' },
       { card: 'task', v: 'margins', label: 'Design task: stability margins and settling time' },
+      { card: 'task', v: 'comp', label: 'Design task: lead and lag compensator' },
     ],
   },
 ];

@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.123.0** (2026-12-01)
+**Version 1.124.0** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -193,7 +193,7 @@ Table 3.1 lists the menus of the menu bar.
 | Plots to show | Shows or hides the panels (several at once; **All** shows every panel of the list) |
 | System setup | Cards for the plant, the controller, the reference, disturbance and noise, and the actuator saturation |
 | Analysis & design | Cards **Design specifications**, **Auto-tuning**, **Lead and lag compensator design**, **Feedforward and cascade control**, **Parameter sweep**; below them, the panels **Routh–Hurwitz test** and **Steady-state error** are shown or hidden |
-| Exercises | Every kind of the **Estimation exercise** (two kinds), the **Self-check exercises** (eight kinds) and the **Design tasks** (two kinds), grouped by six topics in the order of learning (1. Transfer functions and block diagrams to 6. Controller design); choosing one shows its card |
+| Exercises | Every kind of the **Estimation exercise** (two kinds), the **Self-check exercises** (11 kinds) and the **Design tasks** (three kinds), grouped by six topics in the order of learning (1. Transfer functions and block diagrams to 6. Controller design); choosing one shows its card |
 | View settings | **Plot arrangement**: how the panels are arranged (chapter 6); **Metrics display**: metrics as cards or as a table |
 | Help | The user manual in the app |
 
@@ -592,6 +592,9 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 | Nyquist stability criterion | *P*, the clockwise encirclements *N* of −1 by a drawn Nyquist plot, and *Z* = *N* + *P* |
 | Poles and step responses | which of four step responses goes with the drawn poles |
 | Block diagram reduction | the numerator and denominator of *Y*(*s*)/*R*(*s*) of a block diagram |
+| Transfer function of a physical model | *P*(*s*) of a mass–spring–damper, RLC circuit, two water tanks or DC motor from its figure, equations and parameters: the DC gain with ω<sub>n</sub> and ζ, the time constants, or the coefficients of the denominator |
+| Asymptotes of the Bode plot | the slopes at low and high frequencies, the gain of the low-frequency asymptote at ω = 1 rad/s and the break frequencies of a given *L*(*s*) |
+| Steady-state response to a sine input | the amplitude ratio \|*G*(*j*ω)\|, the output amplitude and the phase shift for *u*(*t*) = *A* sin ω*t* |
 
 **Table 8.1** The kinds of self-check exercise
 
@@ -599,6 +602,9 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 - **Show the steps** shows the solution step by step with the numbers of the problem (the button becomes **Next step**).
 - **Use this plant** makes the loop the plant, so the answer can be checked on the simulator's Bode plot, Routh table and pole-zero map.
 - **Block diagram reduction** (Figure 8.2) shows a block diagram with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), …. Enter the numerator and denominator as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; common factors and constants need not cancel. The steps reduce the diagram with the rules *G*<sub>1</sub>*G*<sub>2</sub>, *G*<sub>1</sub> + *G*<sub>2</sub>, *G*/(1 + *GH*) and by moving summing points.
+- **Transfer function of a physical model** shows the same figure and equations as the card of the physical model (section 4.1) with numbers for the parameters; **Use this plant** sets that model with those parameters, so the answer can be compared with the card.
+- **Asymptotes of the Bode plot** asks for the straight lines of the gain: −20 dB/dec for each pole at the origin at low frequencies, a change of −20 dB/dec at each pole and +20 dB/dec at each zero. Compare with the asymptotes drawn on the Bode plot after **Use this plant**.
+- **Steady-state response to a sine input** uses *y*(*t*) → *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)); with **Use this plant** and a sine reference the response can be seen in the time response.
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
@@ -606,12 +612,12 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 
 ### 8.3 Design tasks
 
-The card **Design tasks** makes a plant and specifications from the **Exercise number**: **Specifications of the step response** (overshoot, settling time, steady-state error) or **Stability margins and settling time**.
+The card **Design tasks** makes a plant and specifications from the **Exercise number**: **Specifications of the step response** (overshoot, settling time, steady-state error) or **Stability margins and settling time**, or **Lead and lag compensator** (a type 1 plant with a velocity error constant *K*<sub>v</sub> and a phase margin to meet; the error to a unit ramp is 1/*K*<sub>v</sub>).
 
 1. **Set up the task** sets the plant, a unit step reference, the simulation time and the specifications (shown on the plots as with **Design specifications**).
 2. Design with any kind of controller; the aids of chapter 7 (auto-tuning, compensator design, sweep) can be used.
 3. **Grade** checks the closed loop against each specification.
-4. Every task is made so that a reference design (a PID or PI controller by the IMC rule) meets it; **Show an example design** sets that controller.
+4. Every task is made so that a reference design (a PID or PI controller by the IMC rule, or a lead compensator designed as in section 7.3) meets it; **Show an example design** sets that controller.
 
 ![The design task card](img/task-card.en.webp)
 
@@ -1384,17 +1390,17 @@ Table 12.1 suggests features for each week of a classical control course.
 | Week | Topic | Features |
 |---|---|---|
 | 1 | The idea of feedback | Block diagram, time response, comparison with the plant alone |
-| 2 | Transfer functions and block diagrams | Entering transfer functions, loop transfer functions, block diagram reduction exercise |
+| 2 | Transfer functions and block diagrams | Entering transfer functions, loop transfer functions, physical models, exercises on the transfer function of a physical model and block diagram reduction |
 | 3 | First- and second-order responses | First- and second-order lags, second-order approximation, physical models, estimation exercise (step response) |
 | 4 | Poles and response | Pole-zero map, modes, dragging poles, poles and step responses exercise |
 | 5 | Stability tests | Routh–Hurwitz, Routh table exercise, unstable plants (exercise 4; magnetic levitation and inverted pendulum, exercises 7 and 8) |
 | 6 | Steady-state error | Steady-state error panel, kinds of reference, steady-state error exercise, a type 1 plant (DC motor, exercise 6) |
-| 7 | Frequency response | Bode plot, sine input, asymptotes, estimation exercise (Bode plot) |
+| 7 | Frequency response | Bode plot, sine input, asymptotes, exercises on the sine response and the asymptotes, estimation exercise (Bode plot) |
 | 8 | Nyquist criterion | Nyquist plot, contour mapping, Nyquist exercise |
 | 9 | Stability margins | Stability margins, Nichols chart, frequency and time response, margins exercise |
 | 10 | Root locus | Root locus, construction rules, parameter root locus, root locus exercise |
 | 11 | PID control | PID, auto-tuning, sweep (exercises 1 and 2), pole-zero cancellation (water tanks, exercise 9) |
-| 12 | Compensator design | Lead and lag compensator design (frequency response and root locus) |
+| 12 | Compensator design | Lead and lag compensator design (frequency response and root locus), design task "Lead and lag compensator" |
 | 13 | 2-DOF control and feedforward | 2-DOF PID (exercise 3), feedforward and cascade |
 | 14 | Limits of control | Dead time, non-minimum phase, gain and phase (exercise 5), saturation and anti-windup |
 | 15 | Final design exercise | Design tasks, design specifications |
@@ -1596,8 +1602,8 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 |---|---|---|---|
 | ① Topics (1. Transfer functions and block diagrams to 6. Controller design) | Orders the exercises as they are learned | Work down from the first topic | The course plan in Table 12.1 |
 | ② **Estimation exercise** (estimating the plant from its step response or its Bode plot) | Estimates the parameters of a hidden plant read off a plot | Choose the **Exercise number**, enter the estimates and press **Check** | ✓ within 10 %; how to estimate in section 8.1 |
-| ③ **Self-check exercises** (8 kinds) | Problems on margins, Routh tables, root loci, steady-state errors, second-order systems, Nyquist, poles and responses, block diagrams | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.1) |
-| ④ **Design tasks** (2 kinds) | Designs a controller for the plant and specifications of a number | **Set up the task** → adjust the controller → **Grade** | **Show an example design** gives a reference design (section 8.3) |
+| ③ **Self-check exercises** (11 kinds) | Problems on physical models, block diagrams, second-order systems, poles and responses, Routh tables, steady-state errors, sine inputs, Bode asymptotes, Nyquist, margins and root loci | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.1) |
+| ④ **Design tasks** (3 kinds) | Designs a controller for the plant and specifications of a number | **Set up the task** → adjust the controller → **Grade** | **Show an example design** gives a reference design (section 8.3) |
 | **Exercise number**, **New exercise** | Fixes the problem by a number | Enter a number, or pick one at random with **New exercise** | The same number gives everyone the same problem |
 | **Use this plant** | Makes the system of the exercise the plant of the simulator | Press it after checking | The answer can be checked on the other plots |
 

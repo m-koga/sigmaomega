@@ -45,3 +45,18 @@ test('a weak controller fails; the plant check; the specifications of the card',
     (assert.equal(sp[k].on, t.specs[k] !== undefined, k),
       t.specs[k] !== undefined && assert.equal(sp[k].v, t.specs[k]));
 });
+
+test('compensator tasks: a type 1 plant, Kv and the phase margin met by the lead of the reference design', () => {
+  for (let n = 1; n <= 25; n++) {
+    const t = a.designTask('comp', n);
+    assert.ok(t, `task ${n}`);
+    assert.equal(t!.den[t!.den.length - 1], 0, 'a pole at the origin');
+    const st = a.taskState(t!, { mode: 'lead', Kc: t!.ref.Kc, T1: t!.ref.T1, alpha: t!.ref.alpha }),
+      fr = a.freqResp(st);
+    assert.ok(t!.ref.alpha! < 1 && fr.pm! >= t!.specs.pm!, `${n}: PM ${fr.pm}`);
+    assert.ok(a.errorConstants(st).Kv >= t!.kv! - 1e-9, `${n}: Kv`);
+    // the gain alone (the lead taken away) misses the phase margin: the task needs a compensator
+    const k = a.freqResp(a.taskState(t!, { mode: 'P', Kp: t!.ref.Kc }));
+    assert.ok(k.pm === null || k.pm < t!.specs.pm!, `${n}: PM of Kc P ${k.pm}`);
+  }
+});

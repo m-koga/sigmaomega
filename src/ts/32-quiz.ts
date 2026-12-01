@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the problems of each kind, their answers and the checking ================= */
 import { on } from './05-hooks.ts';
-import { numStr, pAddDesc, pMul, polyval, trimPoly } from './03-math.ts';
+import { pMul, polyval, trimPoly } from './03-math.ts';
+import { PHYSICAL_PLANTS } from './09-physical-models.ts';
 import { S } from './11-state.ts';
 import { freqResp } from './15-frequency.ts';
 import { mulberry32 } from './16-simulation.ts';
@@ -10,6 +11,8 @@ import { hurwitzK, positiveKRanges, routhArray } from './18-routh.ts';
 import { nyquistCount } from './20-nyquist-criterion.ts';
 import { locusRules } from './21-root-locus-rules.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
+import { ONE, cancelWhole, rAdd, rDiv, rFb, rMul } from './06-rational.ts';
+import type { Rat } from './06-rational.ts';
 
 /** The kinds of self-check exercise */
 /** A kind of exercise (a key of QUIZ_DEFS) */
@@ -31,7 +34,15 @@ export interface QuizLoop {
   /** block diagram reduction: the arrangement (BLOCK_TEMPLATES) and its blocks; num/den is then Y(s)/R(s) */
   tpl?: number;
   blocks?: QuizBlock[];
+  /** transfer function of a physical model: the model (a key of PHYSICAL_PLANTS) and its parameters */
+  phys?: { model: PhysQuizModel; params: Partial<Record<NumKey, number>> };
+  /** Bode asymptotes: the gain K, the poles at the origin and the break frequencies of the zeros and of the poles */
+  asy?: { K: number; m: number; zeros: number[]; poles: number[] };
+  /** steady-state sine response: the angular frequency and the amplitude of the input u = A sin ωt */
+  sine?: { w: number; A: number; breaks?: number[] };
 }
+/** The physical models of the exercise on their transfer functions */
+type PhysQuizModel = 'msd' | 'rlc' | 'tanks' | 'motorW';
 /** A block of a block-diagram exercise: G1, G2, G3, H1 or H2 and its transfer function */
 interface QuizBlock {
   name: string;
@@ -215,14 +226,6 @@ export function secondStep(zeta: number, wn: number, t: number): number {
   const [[p1], [p2]] = secondPoles(zeta, wn);
   return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
 }
-/* ---- Block diagram reduction: transfer functions as [numerator, denominator] ---- */
-export type Rat = [Poly, Poly];
-const rMul = (a: Rat, b: Rat): Rat => [pMul(a[0], b[0]), pMul(a[1], b[1])];
-const rAdd = (a: Rat, b: Rat): Rat => [pAddDesc(pMul(a[0], b[1]), pMul(b[0], a[1])), pMul(a[1], b[1])];
-const rDiv = (a: Rat, b: Rat): Rat => [pMul(a[0], b[1]), pMul(a[1], b[0])];
-export const ONE: Rat = [[1], [1]];
-/** Negative feedback of G with H in the feedback path: G/(1 + GH) */
-const rFb = (g: Rat, h: Rat): Rat => [pMul(g[0], h[1]), pAddDesc(pMul(g[1], h[1]), pMul(g[0], h[0]))];
 /** The arrangements of the blocks and Y/R of each (the blocks they use, in order):
  *  0 series in a loop G1G2/(1 + G1G2H1); 1 parallel in a loop (G1 + G2)/(1 + (G1 + G2)H1);
  *  2 a minor loop inside a unity loop: G1·[G2/(1 + G2H1)] with unity feedback; 3 two loops in series
@@ -245,27 +248,6 @@ function blockOf(r: () => number, fwd: boolean): Rat {
   if (fwd) return u < 0.6 ? [[K], [1, a]] : u < 0.8 ? [[K], [1, 0]] : [[K], [1]];
   return u < 0.4 ? [[1], [1]] : u < 0.7 ? [[K], [1]] : [[1], [1, a]];
 }
-// p divided by (s + a), or null when it does not divide exactly (whole coefficients: synthetic division)
-function divLinear(p: Poly, a: number): Poly | null {
-  const q: number[] = [];
-  let r = 0;
-  for (const c of p) {
-    r = c - a * r;
-    q.push(r);
-  }
-  return Math.abs(q.pop() ?? 1) < 1e-9 ? q : null;
-}
-/** N/D with the common factors (s + a) cancelled: the poles of the blocks are whole a from 0 to 5, so are these */
-export function cancelWhole([n, d]: Rat): Rat {
-  for (let a = 0; a <= 12; a++)
-    for (;;) {
-      const qn = n.length > 1 ? divLinear(n, a) : null,
-        qd = qn && d.length > 1 ? divLinear(d, a) : null;
-      if (!qn || !qd) break;
-      [n, d] = [qn, qd];
-    }
-  return [n, d];
-}
 // Block diagram reduction: an arrangement and its blocks at random; num/den is Y/R in whole coefficients
 function blocksLoop(r: () => number): QuizLoop {
   const tpl = Math.min(BLOCK_TEMPLATES.length - 1, Math.floor(BLOCK_TEMPLATES.length * r())),
@@ -284,33 +266,6 @@ function blocksLoop(r: () => number): QuizLoop {
     tpl,
     blocks: t.blocks.map(name => ({ name, num: b[name][0], den: b[name][1] })),
   };
-}
-/** Whether n1/d1 and n2/d2 are the same rational function (n1 d2 = n2 d1 within a relative tolerance) */
-export function sameRational(n1: Poly, d1: Poly, n2: Poly, d2: Poly, tol = 1e-6): boolean {
-  if (d1.every(v => Math.abs(v) < 1e-14) || d2.every(v => Math.abs(v) < 1e-14)) return false;
-  const a = pMul(n1, d2),
-    c = pMul(n2, d1),
-    diff = pAddDesc(
-      a,
-      c.map(v => -v),
-    ),
-    scale = Math.max(1e-14, ...a.map(Math.abs), ...c.map(Math.abs));
-  return diff.every(v => Math.abs(v) <= tol * scale);
-}
-/** A polynomial as plain text: 2s^2 + 3s + 1 */
-export function polyText(p: Poly): string {
-  const t = trimPoly(p),
-    n = t.length - 1,
-    parts: string[] = [];
-  t.forEach((c, i) => {
-    const k = n - i;
-    if (Math.abs(c) < 1e-12) return;
-    const mag = Math.abs(c),
-      coef = k > 0 && Math.abs(mag - 1) < 1e-12 ? '' : numStr(mag),
-      term = coef + (k === 0 ? '' : k === 1 ? 's' : `s^${k}`);
-    parts.push((c < 0 ? (parts.length ? ' − ' : '−') : parts.length ? ' + ' : '') + term);
-  });
-  return parts.join('') || '0';
 }
 // The largest K > 0 for which D(s) + K is stable (from the Hurwitz determinants), or Infinity
 function routhStableK(den: Poly): number {
@@ -384,6 +339,143 @@ const locusAnswers = (q: QuizLoop, st: State): QuizAnswer[] => {
     { key: 'ck', v: cross ? cross.k : null, rel: 0.03 },
   ];
 };
+/* ---- Transfer functions of physical models, Bode asymptotes, the steady-state response to a sine ---- */
+const pick = <V>(r: () => number, xs: readonly V[]): V => xs[Math.min(xs.length - 1, Math.floor(xs.length * r()))];
+// a physical model with parameters at random (a damping ratio of 0.1 … 1 for the second-order ones)
+function physicalLoop(r: () => number): QuizLoop {
+  const model = pick(r, ['msd', 'rlc', 'tanks', 'motorW'] as const),
+    zeta = Math.round((0.1 + 0.9 * r()) * 20) / 20;
+  let params: Partial<Record<NumKey, number>>;
+  if (model === 'msd') {
+    const mass = pick(r, [0.5, 1, 2, 4]),
+      spring = pick(r, [1, 2, 4, 8, 10]);
+    params = { mass, spring, damp: Math.max(0.1, qzSig2(2 * zeta * Math.sqrt(mass * spring))) };
+  } else if (model === 'rlc') {
+    const indL = pick(r, [0.1, 0.2, 0.5, 1]),
+      capC = pick(r, [0.01, 0.02, 0.05, 0.1]);
+    params = { indL, capC, resR: Math.max(0.1, qzSig2(2 * zeta * Math.sqrt(indL / capC))) };
+  } else if (model === 'tanks')
+    params = {
+      tankA1: pick(r, [0.5, 1, 2, 4]),
+      tankA2: pick(r, [0.5, 1, 2, 4]),
+      tankR1: pick(r, [0.5, 1, 2]),
+      tankR2: pick(r, [0.5, 1, 2]),
+    };
+  else
+    params = {
+      motJ: pick(r, [0.01, 0.02, 0.05, 0.1]),
+      motB: pick(r, [0.01, 0.02, 0.05, 0.1]),
+      motK: pick(r, [0.1, 0.2, 0.5, 1]),
+      motR: pick(r, [0.5, 1, 2, 5]),
+      motL: pick(r, [0.01, 0.05, 0.1, 0.5]),
+    };
+  const tf = PHYSICAL_PLANTS[model].tf({ ...S, ...params });
+  return { num: tf.num, den: tf.den, phys: { model, params } };
+}
+const physAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const { model, params: p } = q.phys!,
+    v = (k: NumKey) => p[k] ?? NaN,
+    rel = { rel: 0.02, abs: 1e-6 };
+  if (model === 'msd' || model === 'rlc') {
+    const [K, wn, zeta] =
+      model === 'msd'
+        ? [1 / v('spring'), Math.sqrt(v('spring') / v('mass')), v('damp') / (2 * Math.sqrt(v('mass') * v('spring')))]
+        : [1, 1 / Math.sqrt(v('indL') * v('capC')), (v('resR') / 2) * Math.sqrt(v('capC') / v('indL'))];
+    return [
+      { key: 'K', v: K, ...rel },
+      { key: 'wn', v: wn, ...rel },
+      { key: 'zeta', v: zeta, rel: 0.02, abs: 0.01 },
+    ];
+  }
+  if (model === 'tanks')
+    return [
+      { key: 'K', v: v('tankR2'), ...rel },
+      { key: 'T1', v: v('tankA1') * v('tankR1'), ...rel },
+      { key: 'T2', v: v('tankA2') * v('tankR2'), ...rel },
+    ];
+  const [J, b, Km, Ra, La] = (['motJ', 'motB', 'motK', 'motR', 'motL'] as const).map(v);
+  return [
+    { key: 'a2', v: J * La, ...rel },
+    { key: 'a1', v: J * Ra + b * La, ...rel },
+    { key: 'a0', v: b * Ra + Km * Km, ...rel },
+    { key: 'K', v: Km / (b * Ra + Km * Km), ...rel },
+  ];
+};
+const BREAKS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
+/** The factor (s/ωb + 1) as (Ts + 1) with T = 1/ωb, in TeX */
+const lagTeX = (wb: number) => `(${wb === 1 ? '' : Number((1 / wb).toPrecision(3))}s+1)`;
+// Bode asymptotes: K(s/z + 1)/(s^m (s/p1 + 1)(s/p2 + 1)) (the zero half of the time), the break frequencies distinct
+function asymLoop(r: () => number): QuizLoop {
+  const m = Math.floor(2 * r()),
+    K = pick(r, [1, 2, 5, 10, 20, 50, 100]),
+    used: number[] = [],
+    next = () => {
+      let w = pick(r, BREAKS);
+      while (used.includes(w)) w = pick(r, BREAKS);
+      used.push(w);
+      return w;
+    },
+    poles = [next(), next()].sort((a, b) => a - b),
+    zeros = r() < 0.5 ? [next()] : [];
+  const num = zeros.reduce<Poly>((p, z) => pMul(p, [1 / z, 1]), [K]),
+    den = poles.reduce<Poly>((p, w) => pMul(p, [1 / w, 1]), m ? [1, 0] : [1]);
+  const tex = `L(s)=\\dfrac{${K === 1 && zeros.length ? '' : K}${zeros.map(lagTeX).join('')}}{${m ? 's' : ''}${poles.map(lagTeX).join('')}}`;
+  return { num, den, tex, asy: { K, m, zeros, poles } };
+}
+const asymAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const { K, m, zeros, poles } = q.asy!;
+  return [
+    { key: 'slope0', v: -20 * m, abs: 0 },
+    { key: 'g1', v: 20 * Math.log10(K), abs: 0.5 },
+    { key: 'breaks', v: [...zeros, ...poles].sort((a, b) => a - b), rel: 0.02 },
+    { key: 'slope1', v: -20 * (m + poles.length - zeros.length), abs: 0 },
+  ];
+};
+// The steady-state response to A sin ωt: K/(Ts + 1), K/((T1 s + 1)(T2 s + 1)) or K ωn²/(s² + 2ζωn s + ωn²)
+function sineLoop(r: () => number): QuizLoop {
+  const type = Math.floor(3 * r()),
+    K = pick(r, [1, 2, 5, 10]),
+    A = pick(r, [0.5, 1, 2]);
+  if (type === 2) {
+    const wn = pick(r, [1, 2, 5, 10]),
+      zeta = pick(r, [0.2, 0.3, 0.5, 0.7]),
+      w = qzSig2(wn * pick(r, [0.5, 1, 2]));
+    return {
+      num: [K * wn * wn],
+      den: [1, 2 * zeta * wn, wn * wn],
+      tex: `G(s)=\\dfrac{${K * wn * wn}}{s^2+${Number((2 * zeta * wn).toPrecision(3))}s+${wn * wn}}`,
+      sine: { w, A },
+      zeta,
+      wn,
+    };
+  }
+  const ws = type === 0 ? [pick(r, [0.5, 1, 2, 5])] : [pick(r, [0.2, 0.5, 1]), pick(r, [2, 5, 10])],
+    w = qzSig2(ws[0] * pick(r, [0.5, 1, 2, 5]));
+  return {
+    num: [K],
+    den: ws.reduce<Poly>((p, b) => pMul(p, [1 / b, 1]), [1]),
+    tex: `G(s)=\\dfrac{${K}}{${ws.map(lagTeX).join('')}}`,
+    sine: { w, A, breaks: ws },
+  };
+}
+/** The gain and the phase [deg] of G(jω) of the sine exercise (the phase continuous from 0 at ω = 0) */
+export function sineGain(q: QuizLoop): { mag: number; ph: number } {
+  const { w, breaks } = q.sine!,
+    z = polyval(q.num, [0, w]),
+    p = polyval(q.den, [0, w]),
+    ph = breaks
+      ? -breaks.reduce((a, b) => a + Math.atan(w / b), 0)
+      : -Math.atan2(2 * q.zeta! * q.wn! * w, q.wn! ** 2 - w * w);
+  return { mag: Math.hypot(z[0], z[1]) / Math.hypot(p[0], p[1]), ph: (ph * 180) / Math.PI };
+}
+const sineAnswers = (q: QuizLoop): QuizAnswer[] => {
+  const g = sineGain(q);
+  return [
+    { key: 'mag', v: g.mag, rel: 0.02 },
+    { key: 'amp', v: q.sine!.A * g.mag, rel: 0.02 },
+    { key: 'ph', v: g.ph, abs: 2 },
+  ];
+};
 /** A kind of self-check exercise: its name in the menu (English; translated), a multiplier of the exercise number
  *  (so that the kinds differ for the same number), the maker of its problem from a random source, and its answers in
  *  the order of its inputs */
@@ -421,6 +513,14 @@ export const QUIZ_DEFS = {
     make: polesLoop,
     answers: (q: QuizLoop): QuizAnswer[] => [{ key: 'match', v: q.target! + 1, abs: 0 }],
   },
+  physical: {
+    title: 'Transfer function of a physical model',
+    seed: 2971215073,
+    make: physicalLoop,
+    answers: physAnswers,
+  },
+  asym: { title: 'Asymptotes of the Bode plot', seed: 433494437, make: asymLoop, answers: asymAnswers },
+  sine: { title: 'Steady-state response to a sine input', seed: 1836311903, make: sineLoop, answers: sineAnswers },
   blocks: {
     title: 'Block diagram reduction',
     seed: 2654435789,

@@ -108,8 +108,8 @@ interface State extends ParamValues {
   ex: { n: number; kind: 'step' | 'bode' };
   /** the self-check exercise: its kind and number */
   quiz: { n: number; kind: import('./32-quiz.ts').QuizKind };
-  /** design task: its number and kind (specifications of the step response, or stability margins) */
-  task: { n: number; kind: 'time' | 'margins' };
+  /** design task: its number and kind (specifications of the step response, stability margins, or a compensator) */
+  task: { n: number; kind: import('./34-design-task.ts').DesignKind };
   sweep: { on: boolean; p: NumKey; vals: number[] };
   /** frequency range of the Bode plot set by hand [rad/s]; sig: what the automatic range depended on then */
   wr: { on: boolean; lo: number; hi: number; sig: string };

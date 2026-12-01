@@ -29,6 +29,9 @@ const QUIZ_PLOTS: Record<QuizKind, { draw: (q: QuizLoop) => void; two: boolean }
   nyquist: { draw: q => drawQuizNyquist(q), two: false },
   poles: { draw: q => drawQuizPoles(q), two: true },
   blocks: null,
+  physical: null,
+  asym: null,
+  sine: null,
 };
 /** The plots of the exercise while its card is shown (the canvases of a kind without plots hidden) */
 export function drawQuiz() {

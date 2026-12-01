@@ -290,6 +290,46 @@ test('self-check exercises: the steps of the solution are shown one at a time', 
   await expect(btn).toBeEnabled();
 });
 
+test('self-check exercises: physical model, asymptotes of the Bode plot, sine input; the compensator task', async ({
+  page,
+}) => {
+  const fill = async () => {
+    const ans = await page.evaluate(() => quizAnswers(S.quiz.kind, quizLoop(S.quiz.kind, S.quiz.n)).map(a => a.v));
+    for (const [i, v] of ans.entries()) await page.fill(`#qzIn${i}`, Array.isArray(v) ? v.join(', ') : String(v));
+  };
+  const allRight = async () => {
+    await page.click('#qzCheck');
+    await expect(page.locator('#qzOut')).toContainText(await page.evaluate(() => T('All right: well done!')));
+  };
+  // a physical model: its figure and parameters are the task; the model is used with those parameters
+  await openExercise(page, 'physical');
+  await expect(page.locator('#qzTask svg, #qzTask img').first()).toBeVisible();
+  await expect(page.locator('#qzTask li').first()).toBeVisible();
+  await fill();
+  await allRight();
+  await page.click('#qzShow');
+  await page.click('#qzUse');
+  const q = await page.evaluate(() => quizLoop('physical', S.quiz.n).phys!);
+  expect(await page.evaluate(() => S.plant)).toBe(q.model);
+  // asymptotes (the break frequencies as a list) and a sine input
+  for (const k of ['asym', 'sine']) {
+    await openExercise(page, k);
+    await expect(page.locator('#qzTask mjx-container').first()).toBeVisible();
+    await fill();
+    await allRight();
+  }
+  // the compensator task: Kv among the specifications, met by the example (a lead compensator)
+  await openExercise(page, 'comp', 'task');
+  await expect(page.locator('#dtTask li')).toContainText([/Kv|K_v|K\s*v/]);
+  await page.click('#dtStart');
+  await page.click('#dtExample');
+  expect(await page.evaluate(() => S.mode)).toBe('lead');
+  await page.click('#dtGrade');
+  await expect(page.locator('#dtOut')).toContainText(
+    await page.evaluate(() => T('Passed: every specification is met.')),
+  );
+});
+
 test('design tasks: set up, graded, an example design passes, and a changed plant is refused', async ({ page }) => {
   await openExercise(page, 'margins', 'task');
   await expect(page.locator('.side > .card[data-card=task]')).toBeVisible();

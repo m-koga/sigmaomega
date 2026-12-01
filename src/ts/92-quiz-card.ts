@@ -5,8 +5,11 @@ import { on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr, polyTeX } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
+import { PHYSICAL_PLANTS } from './09-physical-models.ts';
+import { paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { QUIZ_KINDS, polyText, quizAnswers, quizBode, quizLoop, quizOk, sameRational } from './32-quiz.ts';
+import { polyText, sameRational } from './06-rational.ts';
+import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { quizSteps } from './33-quiz-steps.ts';
 import { $, byId } from './40-dom.ts';
@@ -107,6 +110,42 @@ const QZ_TEXT: Record<QuizKind, { hint: () => string; labels: (q: QuizLoop) => s
       ),
     labels: () => [T('Number of the matching step response')],
   },
+  physical: {
+    hint: () =>
+      T(
+        'Find the transfer function P(s) = Y(s)/U(s) of the physical model below from its equations (Laplace transform with zero initial values), put in the values of its parameters, and enter the quantities asked. Right within 2 %.',
+      ),
+    labels: q =>
+      q.phys?.model === 'tanks'
+        ? [T('DC gain K = P(0)'), T('Time constant T1 = A1R1 [s]'), T('Time constant T2 = A2R2 [s]')]
+        : q.phys?.model === 'motorW'
+          ? [
+              T('a₂ of P(s) = Km/(a₂s² + a₁s + a₀)'),
+              T('a₁ of P(s) = Km/(a₂s² + a₁s + a₀)'),
+              T('a₀ of P(s) = Km/(a₂s² + a₁s + a₀)'),
+              T('DC gain K = P(0)'),
+            ]
+          : [T('DC gain K = P(0)'), T('Natural frequency ωn [rad/s]'), T('Damping ratio ζ')],
+  },
+  asym: {
+    hint: () =>
+      T(
+        'Draw the straight-line approximation (asymptotes) of the gain of the Bode plot of L(s) below: enter the slope of its lowest-frequency part, the gain of that part at ω = 1 rad/s, the break frequencies (separated by commas) and the slope of its highest-frequency part. Right within 0.5 dB and 2 %.',
+      ),
+    labels: () => [
+      T('Slope at low frequencies [dB/dec]'),
+      T('Gain of the low-frequency asymptote at ω = 1 rad/s [dB]'),
+      T('Break frequencies [rad/s]'),
+      T('Slope at high frequencies [dB/dec]'),
+    ],
+  },
+  sine: {
+    hint: () =>
+      T(
+        'The input u(t) below is applied to the stable system G(s). In the steady state the output is a sine of the same frequency: find the amplitude ratio |G(jω)|, the amplitude of the output and its phase shift ∠G(jω) (negative when the output lags). Right within 2 % (2° for the phase).',
+      ),
+    labels: () => [T('Amplitude ratio |G(jω)|'), T('Amplitude of the output'), T('Phase shift ∠G(jω) [°]')],
+  },
   blocks: {
     hint: () =>
       T(
@@ -118,6 +157,16 @@ const QZ_TEXT: Record<QuizKind, { hint: () => string; labels: (q: QuizLoop) => s
 // A transfer function in TeX: N(s)/D(s), or N(s) when D is a constant 1
 function qzRatTeX(num: Poly, den: Poly): string {
   return den.length === 1 && den[0] === 1 ? polyTeX(num) : `\\dfrac{${polyTeX(num)}}{${polyTeX(den)}}`;
+}
+// The physical model of the exercise: its figure, what it is, and the values of its parameters
+function physTaskHTML(q: QuizLoop): string {
+  const { model, params } = q.phys!,
+    pl = PHYSICAL_PLANTS[model];
+  return (
+    `<figure class="plant-fig">${pl.figure ?? ''}</figure><div class="hint">${pl.model ? T(pl.model) : ''}</div><ul class="qz-params">` +
+    (Object.keys(params) as NumKey[]).map(k => `<li>${T(paramDef(k).label)} = ${numStr(params[k]!)}</li>`).join('') +
+    '</ul>'
+  );
 }
 // The task: nothing for the margins (the loop is hidden), the characteristic equation, or L(s)
 function taskTeX(q: QuizLoop): string {
@@ -131,6 +180,8 @@ function taskTeX(q: QuizLoop): string {
     const w2 = (q.wn ?? 1) ** 2;
     return `\\[T(s)=\\dfrac{${numStr(w2, true)}}{${polyTeX([1, q.den[1], w2])}}\\]`;
   }
+  if (S.quiz.kind === 'physical') return physTaskHTML(q);
+  if (S.quiz.kind === 'sine') return `\\[${q.tex}\\]\\[u(t)=${numStr(q.sine!.A)}\\sin ${numStr(q.sine!.w)}t\\]`;
   if (S.quiz.kind === 'routh') {
     const chr = q.den.map((v, i) => (i === q.den.length - 1 ? v + (q.k0 ?? 0) : v));
     return `\\[1+\\dfrac{K}{D(s)}=0\\]\\[D(s)=${q.tex}\\]\\[K=${numStr(q.k0 ?? 0, true)}:\\quad ${polyTeX(chr)}=0\\]`;
@@ -177,6 +228,10 @@ function relabelQuiz() {
   qzLang = LANG;
   $('qzHint').textContent = QZ_TEXT[S.quiz.kind].hint();
   if (S.quiz.kind === 'blocks') $('qzDiag').innerHTML = blockQuizSVG(q.tpl ?? 0);
+  if (S.quiz.kind === 'physical') {
+    $('qzTask').innerHTML = taskTeX(q);
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('qzTask')]).catch(() => {});
+  }
   QZ_TEXT[S.quiz.kind].labels(q).forEach((l, i) => {
     const el = document.querySelector(`label[for="qzIn${i}"]`);
     if (el) el.textContent = l;
@@ -273,6 +328,17 @@ function showQuizAnswer() {
 // "Use this plant": the loop of the exercise as the plant, with P control (K_P = 1, or the K of the Routh table)
 function useQuizPlant() {
   const q = qzLoop();
+  if (q.phys) {
+    S.plant = q.phys.model;
+    Object.assign(S, q.phys.params);
+    S.mode = 'P';
+    S.Kp = 1;
+    buildPlant();
+    $('mode').value = 'P';
+    renderTeX();
+    update();
+    return;
+  }
   S.plant = 'custom';
   S.cNum = q.num;
   S.cDen = q.den;

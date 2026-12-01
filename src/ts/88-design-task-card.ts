@@ -6,6 +6,7 @@ import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { SPECS } from './10-definitions.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
+import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, samePlant, taskSpecs } from './34-design-task.ts';
 import type { DesignKind, DesignTask } from './34-design-task.ts';
@@ -24,10 +25,16 @@ const DT_HINT: Record<DesignKind, string> = {
   time: 'Design a controller for the plant below so that its unit step response meets the specifications. Press "Set up the task" (it sets the plant, a unit step reference, the simulation time and the specifications), tune the controller in System setup › Controller C(s), then press "Grade". Any controller may be used.',
   margins:
     'Design a controller for the plant below with the stability margins and the settling time below. Press "Set up the task" (it sets the plant, a unit step reference, the simulation time and the specifications), tune the controller in System setup › Controller C(s), then press "Grade". Any controller may be used.',
+  comp: 'Design a compensator for the plant below: the velocity error constant Kv (the steady-state error to a unit ramp is 1/Kv) and the phase margin must meet the specifications. Choose the gain for Kv first, then add phase with a lead (or lower the gain at high frequencies with a lag). Press "Set up the task", design the controller (Analysis & design › Lead and lag compensator design helps), then press "Grade". Any controller may be used.',
 };
 // the unit after a number (none, ° without a space, or with a space) and a limit with its unit: "≤ 10 %"
 const unitText = (k: SpecKey) => (!SPECS[k].unit ? '' : SPECS[k].unit === '°' ? '°' : ' ' + SPECS[k].unit);
 const limitText = (k: SpecKey, v: number) => `${T(SPECS[k].label)} ${numStr(v)}${unitText(k)}`;
+const kvText = (kv: number) =>
+  T('Velocity error constant Kv ≥ {kv} (steady-state error to a unit ramp ≤ {e})', {
+    kv: numStr(kv),
+    e: numStr(1 / kv),
+  });
 // The plant and the specifications of the task
 function taskHTML(t: DesignTask | null): string {
   if (!t) return `<span class="err">${T('No task with this number: choose another.')}</span>`;
@@ -37,6 +44,7 @@ function taskHTML(t: DesignTask | null): string {
       .filter(k => t.specs[k] !== undefined)
       .map(k => `<li>${limitText(k, t.specs[k]!)}</li>`)
       .join('') +
+    (t.kv === undefined ? '' : `<li>${kvText(t.kv)}</li>`) +
     '</ul>'
   );
 }
@@ -84,6 +92,10 @@ function setUpTask() {
   S.Kp = 1;
   S.Ki = 0;
   S.Kd = 0;
+  // a compensator starts as a gain of 1 (a lead with α = 1)
+  S.Kc = 1;
+  S.T1 = 1;
+  S.alpha = 1;
   setPrevPlant('custom');
   emit('settingsReplaced');
   $('mode').value = S.mode;
@@ -110,7 +122,13 @@ function gradeTask() {
         v = e.value === null ? (e.none ? T(e.none) : '—') : `${numStr(e.value)}${unitText(k)}`;
       return { ok, html: `${ok ? '✓' : '✗'} ${limitText(k, t.specs[k]!)}${T(': ')}${v}` };
     }),
-    n = rows.filter(r => r.ok).length;
+    kv = errorConstants(S).Kv;
+  if (t.kv !== undefined)
+    rows.push({
+      ok: stable && kv >= t.kv - 1e-9,
+      html: `${stable && kv >= t.kv - 1e-9 ? '✓' : '✗'} ${kvText(t.kv)}${T(': ')}${isFinite(kv) ? numStr(kv) : '∞'}`,
+    });
+  const n = rows.filter(r => r.ok).length;
   $('dtOut').innerHTML =
     (stable ? '' : `<span class="err">${T('The closed loop is unstable.')}</span><br>`) +
     rows.map(r => r.html).join('<br>') +
@@ -126,10 +144,19 @@ function exampleTask() {
   S.Ki = t.ref.Ki;
   S.Kd = t.ref.Kd;
   S.N = 10;
+  if (t.ref.mode === 'lead') Object.assign(S, { Kc: t.ref.Kc, T1: t.ref.T1, alpha: t.ref.alpha });
   buildStatic();
   $('mode').value = S.mode;
   renderTeX();
   update();
+  if (t.ref.mode === 'lead') {
+    $('dtOut').innerHTML = T('An example that meets the task (lead compensator): Kc = {kc}, T1 = {t1}, α = {a}.', {
+      kc: numStr(t.ref.Kc ?? 0),
+      t1: numStr(t.ref.T1 ?? 0),
+      a: numStr(t.ref.alpha ?? 0),
+    });
+    return;
+  }
   $('dtOut').innerHTML = T('An example that meets the task ({mode}, IMC rule): K_P = {kp}, K_I = {ki}, K_D = {kd}.', {
     mode: t.ref.mode,
     kp: numStr(t.ref.Kp),

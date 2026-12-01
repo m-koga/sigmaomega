@@ -177,3 +177,65 @@ test('poles and step responses: four different systems, the answer is the one dr
     assert.ok(Math.abs(a.secondStep(z, w, 200) - 1) < 1e-9);
   }
 });
+
+test('transfer function of a physical model: the answers against P(s) of the model with those parameters', () => {
+  for (let n = 1; n <= 40; n++) {
+    const q = a.quizLoop('physical', n),
+      ans = a.quizAnswers('physical', q),
+      { num, den } = q,
+      dc = num[num.length - 1] / den[den.length - 1],
+      m = q.phys!.model;
+    if (m === 'motorW') {
+      ['a2', 'a1', 'a0'].forEach((k, i) => assert.ok(near(val(ans, k) as number, den[i], 1e-9), `${n} ${k}`));
+      assert.ok(near(val(ans, 'K') as number, dc, 1e-9));
+    } else if (m === 'tanks') {
+      assert.ok(near(val(ans, 'K') as number, dc, 1e-9));
+      const T = [val(ans, 'T1') as number, val(ans, 'T2') as number];
+      assert.ok(near(T[0] * T[1], den[0] / den[2], 1e-9) && near(T[0] + T[1], den[1] / den[2], 1e-9), `${n} tanks`);
+    } else {
+      const wn = val(ans, 'wn') as number,
+        z = val(ans, 'zeta') as number;
+      assert.ok(near(val(ans, 'K') as number, dc, 1e-9), `${n} K`);
+      assert.ok(near(wn * wn, den[2] / den[0], 1e-9) && near(2 * z * wn, den[1] / den[0], 1e-9), `${n} ${m}`);
+      assert.ok(z > 0.04 && z < 1.3, `${n} ζ = ${z}`);
+    }
+  }
+});
+
+test('asymptotes of the Bode plot: the break frequencies are the roots, the slopes and the gain at ω = 1 follow', () => {
+  for (let n = 1; n <= 40; n++) {
+    const q = a.quizLoop('asym', n),
+      ans = a.quizAnswers('asym', q),
+      roots = (p: number[]) => (p.length > 1 ? a.polyRoots(p).map((z: number[]) => -z[0]) : []),
+      breaks = [...roots(q.num), ...roots(q.den)].filter(w => w > 1e-9).sort((x, y) => x - y),
+      origin = roots(q.den).filter(w => Math.abs(w) < 1e-9).length;
+    assert.deepEqual(
+      plain((val(ans, 'breaks') as number[]).map(w => +w.toPrecision(6))),
+      breaks.map(w => +w.toPrecision(6)),
+    );
+    assert.equal(val(ans, 'slope0'), -20 * origin);
+    assert.equal(val(ans, 'slope1'), -20 * (q.den.length - q.num.length));
+    // the low-frequency asymptote K/ω^m at ω = 1 is the gain at a frequency far below the breaks, moved to ω = 1
+    const w = Math.min(...breaks) / 1e4,
+      g = a.polyval(q.num, [0, w]),
+      p = a.polyval(q.den, [0, w]),
+      db = 20 * Math.log10(Math.hypot(g[0], g[1]) / Math.hypot(p[0], p[1])) + 20 * origin * Math.log10(w);
+    assert.ok(Math.abs(db - (val(ans, 'g1') as number)) < 0.01, `${n}: ${db}`);
+  }
+});
+
+test('steady-state response to a sine: |G(jω)|, A|G(jω)| and the phase, also from a simulation', () => {
+  for (let n = 1; n <= 30; n++) {
+    const q = a.quizLoop('sine', n),
+      ans = a.quizAnswers('sine', q),
+      { w, A } = q.sine!,
+      g = a.polyval(q.num, [0, w]),
+      p = a.polyval(q.den, [0, w]),
+      mag = Math.hypot(g[0], g[1]) / Math.hypot(p[0], p[1]),
+      ph = (Math.atan2(g[1] * p[0] - g[0] * p[1], g[0] * p[0] + g[1] * p[1]) * 180) / Math.PI;
+    assert.ok(near(val(ans, 'mag') as number, mag, 1e-9));
+    assert.ok(near(val(ans, 'amp') as number, A * mag, 1e-9));
+    const d = (val(ans, 'ph') as number) - ph;
+    assert.ok(Math.abs(d - 360 * Math.round(d / 360)) < 1e-6 && (val(ans, 'ph') as number) <= 0, `${n} phase`);
+  }
+});

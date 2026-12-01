@@ -95,6 +95,7 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
   const kids = await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v ?? e.className));
   expect(kids).toEqual([
     'vb-ddhead',
+    'physical',
     'blocks',
     'vb-ddsep',
     'vb-ddhead',
@@ -107,6 +108,8 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
     'sse',
     'vb-ddsep',
     'vb-ddhead',
+    'sine',
+    'asym',
     'bode',
     'nyquist',
     'margins',
@@ -117,6 +120,7 @@ test('the menu "Exercises" chooses the kind of exercise and shows its card', asy
     'vb-ddhead',
     'time',
     'margins',
+    'comp',
   ]);
   await expect(list.locator('.vb-ddhead')).toHaveText(
     await page.evaluate(() =>
