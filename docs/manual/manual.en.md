@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.128.3** (2026-12-01)
+**Version 1.128.4** (2026-12-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

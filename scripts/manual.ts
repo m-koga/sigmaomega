@@ -7,6 +7,7 @@
 // the reference signals and the design specifications. Math is TeX between $ … $ (inline) or $$ … $$ (own lines),
 // as GitHub shows it; the PDF typesets it with MathJax.
 //   npm run manual                 fill the blocks and write the PDFs (Chrome)
+//   npm run manual -- --cover=light  a cover on white paper (the default is dark)
 //   npm run manual -- --shots      take the screenshots of docs/manual/img first (needs Python 3 with Pillow)
 //   node scripts/manual.ts --check exit 1 when a block is out of date (tests/manual.test.ts does the same)
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium.
@@ -18,6 +19,8 @@ import { fresh } from '../tests/harness.ts';
 import { MANUAL_FIGURES, figureSvg } from './manual-figures.ts';
 import { exampleBlock } from './manual-examples.ts';
 import { COVER_CSS, splitCover } from './manual-cover.ts';
+// the look of the cover of the PDF: npm run manual -- --cover=light
+const COVER_THEME = process.argv.includes('--cover=light') ? 'light' : 'dark';
 
 const ROOT = path.join(import.meta.dirname, '..');
 export const MANUAL_DIR = path.join(ROOT, 'docs', 'manual');
@@ -324,7 +327,7 @@ async function writePdfs() {
   for (const l of MANUAL_LANGS) {
     const md = fs.readFileSync(manualPath(l), 'utf8'),
       title = (md.match(/^# (.*)$/m) ?? ['', 'SigmaOmega'])[1];
-    const { cover, body } = splitCover(md);
+    const { cover, body } = splitCover(md, COVER_THEME);
     // the page is written next to the Markdown, so that the relative paths of the pictures hold
     const html = `<!DOCTYPE html><html lang="${l}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>${CSS}${COVER_CSS}</style>

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.4 (2026-12-02)
+- Development: a light cover on white paper for the PDF user manual, for printing (npm run manual -- --cover=light).
+
 ## v1.128.3 (2026-12-01)
 - Development: a designed cover for the PDF user manual: the icon, the name, a picture of poles on the s-plane with their step responses, the title, the version and the author on a dark full-page background, without the footer.
 

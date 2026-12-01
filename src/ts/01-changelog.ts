@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.4',
+    d: '2026-12-02',
+    en: [
+      'Development: a light cover on white paper for the PDF user manual, for printing (npm run manual -- --cover=light).',
+    ],
+    ja: [
+      '開発：印刷向けに、白地の明るい表紙を PDF の利用者マニュアルに選べるようにした（npm run manual -- --cover=light）。',
+    ],
+  },
+  {
     v: '1.128.3',
     d: '2026-12-01',
     en: [
