@@ -714,6 +714,33 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
     ],
   },
+  // the exercise on the gain on the root locus: the locus with the line of ζ, the answer where they meet
+  {
+    name: 'quiz-rlgain',
+    code: `S.quiz.kind = 'rlgain'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#qzTask', side: 'right', len: 16 },
+      { sel: '#cvQz', data: [-0.2873, 0.6583], side: 'right', len: 40 },
+      { sel: '#qzInputs', side: 'right', len: 16 },
+      { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
+    ],
+  },
+  // the 2-DOF design task: the example PID with b = c = 1 (held, grey) and with its weights (blue)
+  {
+    name: 'task-tdof',
+    code: `S.task = { n: 1, kind: 'tdof' }; setSideCard('task'); update(); emit('cardShown', 'task');
+      document.getElementById('dtExample').click(); S.bw = 1; S.cw = 1; emit('settingsReplaced');
+      shownPanels = new Set(['time']); panelsChanged(); update();
+      document.getElementById('hold').click(); S.bw = 0; S.cw = 0; emit('settingsReplaced'); update();
+      document.getElementById('itab-metrics').click();`,
+    target: '#panel-time',
+    marks: [
+      { sel: '#cvY', data: [1.63, 1.508], side: 'right', len: 50 },
+      { sel: '#cvY', data: [2.83, 1.095], side: 'bottom', len: 50 },
+      { sel: '#cvY', data: [51.48, 1.109], side: 'top', len: 40 },
+    ],
+  },
   // chapter 17 (feature reference): one picture for each section, its numbers written in the rows of the table
   {
     name: 'ref-header',

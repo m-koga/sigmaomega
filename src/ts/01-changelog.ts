@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.2',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual), chapter 8 rewritten for the 22 kinds of exercise: a table of the exercises by topic as in the menu, the self-check exercises in the order of the topics with what they share and notes on the new kinds, and every design task in one table (plant and conditions, specifications, example design) with how to think about each. New figures: the exercise "Gain on the root locus" (the locus, the line of ζ and the answer where they meet) and the time response of the design task "Two-degree-of-freedom control" (b = c = 1 against the example weights, the same response to the disturbance).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）：22 種類になった演習に合わせて 8 章を書き直した。メニューと同じ話題ごとの演習の表、話題の順に並べた自己採点の演習（共通の操作と、新しい種類の注意）、設計課題をすべて 1 つにまとめた表（制御対象と条件、仕様、設計例）と課題ごとの考え方。図を追加した：演習「根軌跡上のゲイン」（根軌跡、ζ の直線と、その交点の答え）と、設計課題「2自由度制御」の時間応答（b = c = 1 と設計例の重みの比較。外乱への応答は同じ）。',
+    ],
+  },
+  {
     v: '1.127.1',
     d: '2026-12-01',
     en: [

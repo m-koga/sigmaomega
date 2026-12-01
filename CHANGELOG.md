@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.2 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual), chapter 8 rewritten for the 22 kinds of exercise: a table of the exercises by topic as in the menu, the self-check exercises in the order of the topics with what they share and notes on the new kinds, and every design task in one table (plant and conditions, specifications, example design) with how to think about each. New figures: the exercise "Gain on the root locus" (the locus, the line of ζ and the answer where they meet) and the time response of the design task "Two-degree-of-freedom control" (b = c = 1 against the example weights, the same response to the disturbance).
+
 ## v1.127.1 (2026-12-01)
 - Fix: the menu "Exercises" had grown taller than the window and could not be shown whole. Its topics now stand side by side in columns (three on a wide window, each topic kept whole), and on a narrow or short window the list ends above the bottom of the window and scrolls. Every drop-down list of the menu bar now ends above the bottom of the window (above the bar at the bottom of a phone) and scrolls.
 - User manual as Markdown and PDF (the menu Exercises, retaken) and specification: the columns. Development: browser tests check the columns on a wide window and the scrolling list on a short one.

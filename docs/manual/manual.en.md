@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.127.1** (2026-12-01)
+**Version 1.127.2** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -561,7 +561,26 @@ In **Analysis & design › Parameter sweep**, choose one parameter of the plant 
 
 ## 8. Exercises and design tasks
 
-The menu **Exercises** opens three cards for students to work on their own. Rather than by card, the menu lists every kind by topic in the order of learning (1. transfer functions and block diagrams, 2. transient response, 3. stability and steady-state error, 4. frequency response, 5. root locus, 6. controller design), so that students can work down it with the course (Table 12.1). Each makes its problem from the **Exercise number** with a random generator, so the same number gives the same problem: a teacher can give everyone the same problem by its number, and save it in a scenario. **New exercise** picks a number at random.
+The menu **Exercises** opens three cards for students to work on their own:
+
+- **Estimation exercise** (two kinds): estimate the parameters of a hidden plant read off a plot (section 8.1).
+- **Self-check exercises** (13 kinds): enter the answers to have them checked, and see the solution step by step (section 8.2).
+- **Design tasks** (seven kinds): tune a controller yourself and have it graded against specifications (section 8.3).
+
+Rather than by card, the menu lists every kind under six topics in the order of learning (Table 8.1; on a wide screen the topics stand side by side in columns, section 17.6), so that students can work down it with the course (Table 12.1).
+
+| Topic | Estimation exercise | Self-check exercises | Design tasks |
+|---|---|---|---|
+| 1. Transfer functions and block diagrams | | Transfer function of a physical model, Block diagram reduction | |
+| 2. Transient response | Estimating the plant from its step response | Transient response of a second-order system, Poles and step responses, Partial fractions and the step response | |
+| 3. Stability and steady-state error | | Routh table, Steady-state error | |
+| 4. Frequency response | Estimating the plant from its Bode plot | Steady-state response to a sine input, Asymptotes of the Bode plot, Nyquist stability criterion, Stability margins from the Bode plot | |
+| 5. Root locus | | Construction rules of the root locus, Gain on the root locus | |
+| 6. Controller design | | | Specifications of the step response, Stability margins and settling time, Lead and lag compensator, Disturbance rejection, Two-degree-of-freedom control, Stabilizing an unstable plant, Saturation and anti-windup |
+
+**Table 8.1** The exercises by topic (the order of the menu **Exercises**)
+
+Every card makes its problem from the **Exercise number** with a random generator, so the same number gives the same problem: a teacher can give everyone the same problem by its number, and save it in a scenario (chapter 9). **New exercise** picks a number at random.
 
 ### 8.1 Estimation exercise
 
@@ -577,65 +596,87 @@ The menu **Exercises** opens three cards for students to work on their own. Rath
 
 > **How to estimate** (step response): *K* is the final value (the response to a unit step settles at *K*), *L* the time when the response starts to move, and *T* the time when it reaches 63.2 % of the final value minus *L*. On a Bode plot, read *K* from the low-frequency gain 20 log<sub>10</sub>*K*, and *T* from the frequency 1/*T* where the gain is 3 dB down (and the phase −45°).
 
-
 ### 8.2 Self-check exercises
 
-The card **Self-check exercises** gives problems that check your own answers. Table 8.1 lists the kinds.
+The card **Self-check exercises** gives problems that check your own answers. Table 8.2 lists the kinds in the order of the topics. Every kind works the same way:
 
-| Kind | What you answer |
-|---|---|
-| Stability margins from the Bode plot | the gain and phase margins and their crossover frequencies, read from the Bode plot of a hidden loop (hover to read values) |
-| Routh table | the first column of the Routh table for a given *K*, its sign changes, and the largest stable *K* |
-| Construction rules of the root locus | the center and angles of the asymptotes, breakaway and break-in points, imaginary-axis crossings of a drawn locus |
-| Steady-state error | the type of a given *L*(*s*) and the errors for a unit step, ramp and parabola (∞ for unbounded) |
-| Transient response of a second-order system | ζ and ω<sub>n</sub> of a given closed loop, the overshoot, peak time and settling time 4/(ζω<sub>n</sub>) |
-| Nyquist stability criterion | *P*, the clockwise encirclements *N* of −1 by a drawn Nyquist plot, and *Z* = *N* + *P* |
-| Poles and step responses | which of four step responses goes with the drawn poles |
-| Block diagram reduction | the numerator and denominator of *Y*(*s*)/*R*(*s*) of a block diagram |
-| Transfer function of a physical model | *P*(*s*) of a mass–spring–damper, RLC circuit, two water tanks or DC motor from its figure, equations and parameters: the DC gain with ω<sub>n</sub> and ζ, the time constants, or the coefficients of the denominator |
-| Asymptotes of the Bode plot | the slopes at low and high frequencies, the gain of the low-frequency asymptote at ω = 1 rad/s and the break frequencies of a given *L*(*s*) |
-| Partial fractions and the step response | the coefficients *A*<sub>0</sub>, *A*<sub>1</sub>, *A*<sub>2</sub> of *y*(*t*) = *A*<sub>0</sub> + *A*<sub>1</sub>e<sup>−*at*</sup> + *A*<sub>2</sub>e<sup>−*bt*</sup> for a given *G*(*s*), and *y*(1) |
-| Gain on the root locus | the closed-loop pole σ + *j*ω<sub>d</sub> where a drawn root locus meets the line of a given ζ, and its gain *K* |
-| Steady-state response to a sine input | the amplitude ratio \|*G*(*j*ω)\|, the output amplitude and the phase shift for *u*(*t*) = *A* sin ω*t* |
-
-**Table 8.1** The kinds of self-check exercise
-
-- **Check** marks each answer ✓ or ✗; **Show the answer** gives all values.
+- **Check** marks each answer ✓ or ✗; the tolerance is given in the text of the card (mostly 2 %).
+- **Show the answer** gives all values.
 - **Show the steps** shows the solution step by step with the numbers of the problem (the button becomes **Next step**).
-- **Use this plant** makes the loop the plant, so the answer can be checked on the simulator's Bode plot, Routh table and pole-zero map.
+- **Use this plant**, after the answer or the last step, makes the system of the problem the plant, so the answer can be checked on the simulator's Bode plot, Routh table, pole-zero map and so on.
+- An answer of several values (break frequencies, angles of asymptotes, …) is entered with commas between them, in any order.
+
+| Topic | Kind | What you answer |
+|---|---|---|
+| 1 | Transfer function of a physical model | *P*(*s*) of a mass–spring–damper, RLC circuit, two water tanks or DC motor from its figure, equations and parameters: the DC gain with ω<sub>n</sub> and ζ, the time constants, or the coefficients of the denominator |
+| 1 | Block diagram reduction | the numerator and denominator of *Y*(*s*)/*R*(*s*) of a block diagram |
+| 2 | Transient response of a second-order system | ζ and ω<sub>n</sub> of a given closed loop, the overshoot, peak time and settling time 4/(ζω<sub>n</sub>) |
+| 2 | Poles and step responses | which of four step responses goes with the drawn poles |
+| 2 | Partial fractions and the step response | the coefficients *A*<sub>0</sub>, *A*<sub>1</sub>, *A*<sub>2</sub> of *y*(*t*) = *A*<sub>0</sub> + *A*<sub>1</sub>e<sup>−*at*</sup> + *A*<sub>2</sub>e<sup>−*bt*</sup> for a given *G*(*s*), and *y*(1) |
+| 3 | Routh table | the first column of the Routh table for a given *K*, its sign changes, and the largest stable *K* |
+| 3 | Steady-state error | the type of a given *L*(*s*) and the errors for a unit step, ramp and parabola (∞ for unbounded) |
+| 4 | Steady-state response to a sine input | the amplitude ratio \|*G*(*j*ω)\|, the output amplitude and the phase shift for *u*(*t*) = *A* sin ω*t* |
+| 4 | Asymptotes of the Bode plot | the slopes at low and high frequencies, the gain of the low-frequency asymptote at ω = 1 rad/s and the break frequencies of a given *L*(*s*) |
+| 4 | Nyquist stability criterion | *P*, the clockwise encirclements *N* of −1 by a drawn Nyquist plot, and *Z* = *N* + *P* |
+| 4 | Stability margins from the Bode plot | the gain and phase margins and their crossover frequencies, read from the Bode plot of a hidden loop (hover to read values) |
+| 5 | Construction rules of the root locus | the center and angles of the asymptotes, breakaway and break-in points, imaginary-axis crossings of a drawn locus |
+| 5 | Gain on the root locus | the closed-loop pole σ + *j*ω<sub>d</sub> where a drawn root locus meets the line of a given ζ, and its gain *K* |
+
+**Table 8.2** The kinds of self-check exercise (in the order of the topics)
+
+Some kinds are worth a note:
+
+- **Transfer function of a physical model** shows the same figure and equations as the card of the physical model (section 4.1) with numbers for the parameters. Take the Laplace transform of the equations with zero initial values to find *P*(*s*) = *Y*(*s*)/*U*(*s*). **Use this plant** sets that model with those parameters, so the answer can be compared with the formulas of the card.
 - **Block diagram reduction** (Figure 8.2) shows a block diagram with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), …. Enter the numerator and denominator as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; common factors and constants need not cancel. The steps reduce the diagram with the rules *G*<sub>1</sub>*G*<sub>2</sub>, *G*<sub>1</sub> + *G*<sub>2</sub>, *G*/(1 + *GH*) and by moving summing points.
-- **Transfer function of a physical model** shows the same figure and equations as the card of the physical model (section 4.1) with numbers for the parameters; **Use this plant** sets that model with those parameters, so the answer can be compared with the card.
-- **Asymptotes of the Bode plot** asks for the straight lines of the gain: −20 dB/dec for each pole at the origin at low frequencies, a change of −20 dB/dec at each pole and +20 dB/dec at each zero. Compare with the asymptotes drawn on the Bode plot after **Use this plant**.
-- **Gain on the root locus** draws the locus with the line of ζ: find the point where the angles from the poles add up to 180° (the angle condition), then *K* as the product of the distances from the poles (the magnitude condition). **Use this plant** sets that *K*, so the closed-loop poles can be checked on the pole-zero map.
-- **Partial fractions and the step response** asks for *Y*(*s*) = *G*(*s*)/*s* = *A*<sub>0</sub>/*s* + *A*<sub>1</sub>/(*s* + *a*) + *A*<sub>2</sub>/(*s* + *b*); each coefficient is found by multiplying by its factor and putting *s* at that pole. The tab **Modes** under the time response shows the same terms.
-- **Steady-state response to a sine input** uses *y*(*t*) → *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)); **Use this plant** also makes *A* sin ω*t* the reference of the plant alone and shows the tab **Sine input** under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers.
+- **Partial fractions and the step response** expands *Y*(*s*) = *G*(*s*)/*s* = *A*<sub>0</sub>/*s* + *A*<sub>1</sub>/(*s* + *a*) + *A*<sub>2</sub>/(*s* + *b*); each coefficient is found by multiplying by its factor and putting *s* at that pole (the residue). *A*<sub>0</sub> is the final value *G*(0), and *A*<sub>0</sub> + *A*<sub>1</sub> + *A*<sub>2</sub> = *y*(0) = 0 checks the result. The tab **Modes** under the time response shows the same terms.
+- **Steady-state response to a sine input** uses *y*(*t*) → *A*\|*G*(*j*ω)\| sin(ω*t* + ∠*G*(*j*ω)). **Use this plant** makes *A* sin ω*t* the reference of the plant alone and opens the tab **Sine input** under the Bode plot, so the simulated amplitude ratio and phase shift can be compared with the answers.
+- **Asymptotes of the Bode plot**: the slope at low frequencies is −20 dB/dec for each pole at the origin, and it changes by −20 dB/dec at each pole and by +20 dB/dec at each zero. Compare with the asymptotes drawn on the Bode plot after **Use this plant**.
+- **Gain on the root locus** (Figure 8.3) draws the locus with the line of ζ. Find the point of the line where the angles from the poles add up to 180° (the angle condition), then *K* as the product of the distances from the poles to it (the magnitude condition). **Use this plant** sets P control with that *K*, so the pole-zero map shows the closed-loop poles on the line.
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
 **Figure 8.2** The self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① exercise number, ② block diagram, ③ numerator and denominator entered, ④ Check, ⑤ Show the steps.
 
+![The gain on the root locus exercise](img/quiz-rlgain.en.webp)
+
+**Figure 8.3** The self-check exercise "Gain on the root locus" (exercise number 1): the root locus (blue) of *L*(*s*) = *K*/(*s*(*s*+1)(*s*+3)(*s*+4)) and the line of ζ = 0.4 (dashed). Numbers: ① the problem *L*(*s*) and ζ, ② where the locus meets the line (the answer: the pole −0.287 + *j*0.658 with *K* = 7.33), ③ answers entered, ④ Show the steps.
+
 ### 8.3 Design tasks
 
-The card **Design tasks** makes a plant and specifications from the **Exercise number**: **Specifications of the step response** (overshoot, settling time, steady-state error) or **Stability margins and settling time**, or **Lead and lag compensator** (a type 1 plant with a velocity error constant *K*<sub>v</sub> and a phase margin to meet; the error to a unit ramp is 1/*K*<sub>v</sub>).
+The card **Design tasks** makes a plant and specifications from the **Exercise number**. Table 8.3 lists the kinds.
 
-1. **Set up the task** sets the plant, a unit step reference, the simulation time and the specifications (shown on the plots as with **Design specifications**).
-2. Design with any kind of controller; the aids of chapter 7 (auto-tuning, compensator design, sweep) can be used.
-3. **Grade** checks the closed loop against each specification.
-4. Four more kinds set conditions besides the plant (Table 8.2); for them, the controller, the set-point weights and the anti-windup may be changed after **Set up the task**, the disturbance and the saturation may not.
-5. Every task is made so that a reference design (a PID or PI controller by the IMC rule, or a lead compensator designed as in section 7.3, or the designs of Table 8.2) meets it; **Show an example design** sets that controller.
+| Kind | Plant and conditions | Specifications | Example design |
+|---|---|---|---|
+| Specifications of the step response | a first-order lag with dead time, or a second- or third-order lag | overshoot, settling time, steady-state error | PID (IMC rule) |
+| Stability margins and settling time | as above | phase margin, gain margin, settling time | PI (IMC rule) |
+| Lead and lag compensator | a type 1 plant (a pole at the origin) | phase margin, velocity error constant *K*<sub>v</sub> (the error to a unit ramp is 1/*K*<sub>v</sub>) | lead compensator (section 7.3) |
+| Disturbance rejection | a step disturbance at the plant input after the reference has settled | the largest deviation and the recovery time after the disturbance, phase margin | PID (CHR rule for disturbances) |
+| Two-degree-of-freedom control | the same disturbance; the 2-DOF PID on with *b* = *c* = 1 | overshoot to the reference, deviation and recovery time | the same PID with the weights *b* and *c* = 0 |
+| Stabilizing an unstable plant | magnetic levitation or the inverted pendulum with given parameters; the 2-DOF PID on with *b* = *c* = 1 | overshoot, settling time, phase margin | PID with three closed-loop poles at −2*a*, with the weights *b* and *c* = 0 |
+| Saturation and anti-windup | \|*u*\| ≤ *u*<sub>max</sub>, the anti-windup off | overshoot, settling time | PI (IMC rule) with the anti-windup |
+
+**Table 8.3** The kinds of design task (*a*: the size of the unstable pole)
+
+1. **Set up the task** sets the plant, a unit step reference, the simulation time, the specifications and the conditions of Table 8.3 (disturbance, saturation, 2-DOF PID). The specifications are shown on the plots as with **Design specifications**.
+2. Design the controller, of any kind; the aids of chapter 7 (auto-tuning, compensator design, sweep) can be used. The 2-DOF weights and the anti-windup may be changed freely.
+3. **Grade** checks the closed loop against each specification and shows ✓ or ✗ with the measured value; an unstable closed loop fails all of them. It refuses when the plant, the reference, the simulation time, the disturbance or the saturation is not that of the task.
+4. Every task is given only after its example design of Table 8.3 has been checked to meet it; **Show an example design** sets that controller.
 
 ![The design task card](img/task-card.en.webp)
 
-**Figure 8.3** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01. Numbers: ① exercise number, ② plant and specifications, ③ Set up the task, ④ Grade, ⑤ Show an example design.
+**Figure 8.4** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01. Numbers: ① exercise number, ② plant and specifications, ③ Set up the task, ④ Grade, ⑤ Show an example design.
 
-| Kind | Conditions besides the plant | What is graded | Example design |
-|---|---|---|---|
-| Disturbance rejection | a step disturbance at the plant input after the reference has settled | the largest deviation and the recovery time after the disturbance, the phase margin | PID (CHR rule for disturbances) |
-| Two-degree-of-freedom control | the same disturbance; the 2-DOF PID on | the overshoot to the reference, the deviation and the recovery time | the same PID with the weights *b* and *c* = 0 |
-| Stabilizing an unstable plant | magnetic levitation or the inverted pendulum with given parameters; the 2-DOF PID on | overshoot, settling time, phase margin | PID with three closed-loop poles at −2*a*, with the weights *b* and *c* = 0 |
-| Saturation and anti-windup | \|*u*\| ≤ *u*<sub>max</sub>, the anti-windup off | overshoot, settling time | PI (IMC rule) with the anti-windup |
+How to think about each task:
 
-**Table 8.2** The design tasks with conditions besides the plant
+- **Lead and lag compensator**: choose the gain *K*<sub>c</sub> for the specification of *K*<sub>v</sub> first. With that gain the phase margin is short: add phase near the crossover with a lead, or lower the gain at high frequencies with a lag. The tasks are made so that the gain alone does not pass.
+- **Disturbance rejection**: the disturbance reaches the output through *P*/(1 + *CP*). A higher gain makes the deviation smaller but takes phase margin; the integral brings the deviation back to 0.
+- **Two-degree-of-freedom control** (Figure 8.5): a PID tuned for the disturbance overshoots the reference much. The weights *b* and *c* change only the path of the reference *C*<sub>r</sub>(*s*), not the feedback *C*(*s*), so they lower the overshoot and leave the response to the disturbance as it is. With *b* = *c* = 1 the task does not pass.
+- **Stabilizing an unstable plant**: *P*(*s*) = *b*/(*s*<sup>2</sup> − *a*<sup>2</sup>) has the pole *a* in the right half-plane; the derivative term is needed to stabilize it. The zeros of the stabilizing PID make the step response overshoot much, and the 2-DOF weights lower it.
+- **Saturation and anti-windup**: while the input is saturated the integral keeps growing (windup), and the response overshoots and settles late. The anti-windup of the card **Reference, disturbance & noise** stops the integration while the input is saturated. The example PI does not pass without it.
+
+![The time response of the 2-DOF design task](img/task-tdof.en.webp)
+
+**Figure 8.5** The time response of the design task "Two-degree-of-freedom control" (exercise number 1): grey, the PID with *b* = *c* = 1; blue, the example design (*b* = 0, *c* = 0). Numbers: ① an overshoot of about 51 % with *b* = *c* = 1, ② about 10 % with the weights (at most 15 % asked), ③ the same response to the disturbance at *t* = 50 s (the feedback is unchanged).
 
 
 ## 9. Saving and sharing
@@ -1616,7 +1657,7 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 |---|---|---|---|
 | ① Topics (1. Transfer functions and block diagrams to 6. Controller design) | Orders the exercises as they are learned | Work down from the first topic | The course plan in Table 12.1 |
 | ② **Estimation exercise** (estimating the plant from its step response or its Bode plot) | Estimates the parameters of a hidden plant read off a plot | Choose the **Exercise number**, enter the estimates and press **Check** | ✓ within 10 %; how to estimate in section 8.1 |
-| ③ **Self-check exercises** (13 kinds) | Problems on physical models, block diagrams, second-order systems, poles and responses, partial fractions, Routh tables, steady-state errors, sine inputs, Bode asymptotes, Nyquist, margins, root loci and the gain on the locus | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.1) |
+| ③ **Self-check exercises** (13 kinds) | Problems on physical models, block diagrams, second-order systems, poles and responses, partial fractions, Routh tables, steady-state errors, sine inputs, Bode asymptotes, Nyquist, margins, root loci and the gain on the locus | Choose the kind and number, enter the answers and press **Check** | **Show the steps** gives the solution step by step (Table 8.2) |
 | ④ **Design tasks** (7 kinds) | Designs a controller for the plant and specifications of a number | **Set up the task** → adjust the controller → **Grade** | **Show an example design** gives a reference design (section 8.3) |
 | **Exercise number**, **New exercise** | Fixes the problem by a number | Enter a number, or pick one at random with **New exercise** | The same number gives everyone the same problem |
 | **Use this plant** | Makes the system of the exercise the plant of the simulator | Press it after checking | The answer can be checked on the other plots |
