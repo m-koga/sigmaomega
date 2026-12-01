@@ -717,6 +717,69 @@ export const MANUAL_SHOTS: ManualShot[] = [
       { sel: '#qzStepsBtn', side: 'bottom', len: 20 },
     ],
   },
+  // the examples of chapter 8 whose problems are figures: the card of exercise 1 of each kind (its numbers in the text)
+  {
+    name: 'ex-bode',
+    code: `S.ex.n = 1; const k = document.getElementById('exKind'); k.value = 'bode'; k.dispatchEvent(new Event('change'));
+      setSideCard('ex'); update(); emit('cardShown', 'ex');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#cvEx', data: [0.02, 8.53], side: 'top', len: 30 },
+      { sel: '#cvEx', data: [0.2941, 5.52], side: 'top', len: 30 },
+      { sel: '#cvEx2', data: [0.2941, -55.95], side: 'bottom', len: 30 },
+    ],
+  },
+  {
+    name: 'quiz-physical',
+    code: `S.quiz.kind = 'physical'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#qzTask figure', side: 'right', len: 16 },
+      { sel: '#qzTask ul', side: 'right', len: 16 },
+      { sel: '#qzInputs', side: 'right', len: 16 },
+    ],
+  },
+  {
+    name: 'quiz-poles',
+    code: `S.quiz.kind = 'poles'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#cvQz', data: [-0.15, 0.9887], side: 'right', len: 30 },
+      { sel: '#cvQz2', side: 'right', len: 16 },
+      { sel: '#qzInputs', side: 'right', len: 16 },
+    ],
+  },
+  {
+    name: 'quiz-nyquist',
+    code: `S.quiz.kind = 'nyquist'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#qzTask', side: 'right', len: 16 },
+      { sel: '#cvQz', data: [-1, 0], side: 'bottom', len: 30 },
+      { sel: '#qzInputs', side: 'right', len: 16 },
+    ],
+  },
+  {
+    name: 'quiz-margins',
+    code: `S.quiz.kind = 'margins'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#cvQz', data: [0.9843, 0], side: 'top', len: 30 },
+      { sel: '#cvQz2', data: [0.9843, -155], side: 'top', len: 30 },
+      { sel: '#cvQz2', data: [1.537, -180], side: 'bottom', len: 30 },
+      { sel: '#cvQz', data: [1.537, -7.525], side: 'bottom', len: 30 },
+    ],
+  },
+  {
+    name: 'quiz-locus',
+    code: `S.quiz.kind = 'locus'; S.quiz.n = 1; setSideCard('quiz'); update(); emit('cardShown', 'quiz');`,
+    target: '.side .card:visible',
+    marks: [
+      { sel: '#qzTask', side: 'right', len: 16 },
+      { sel: '#cvQz', side: 'right', len: 16 },
+      { sel: '#qzInputs', side: 'right', len: 16 },
+    ],
+  },
   // the exercise on the gain on the root locus: the locus with the line of ζ, the answer where they meet
   {
     name: 'quiz-rlgain',

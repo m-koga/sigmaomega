@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.127.5 (2026-12-01)
+- User manual as Markdown and PDF (docs/manual), chapter 8: the examples whose problem is a figure show the card of that exercise, with numbered marks on what to read: the estimation exercise from the Bode plot, the transfer function of a physical model, poles and step responses, the Nyquist criterion, the stability margins from the Bode plot and the construction rules of the root locus (six new screenshots; the figures of chapter 8 renumbered).
+
 ## v1.127.4 (2026-12-01)
 - User manual as Markdown and PDF (docs/manual), chapter 8: a worked example for every one of the 22 kinds of exercise. For a self-check exercise, a problem as on the card, each step of its solution with its numbers and the answers; for an estimation exercise, the values read off the plot and the estimates; for a design task, the problem and the grading right after "Set up the task" and with the example design (each specification with its measured value). The examples are made from the exercises of the simulator by npm run manual (scripts/manual-examples.ts), so they follow any change to the exercises; the examples of block diagram reduction, the gain on the root locus and the two design tasks with figures use the numbers of those figures.
 - Development: quizLabels (the names of the answers of an exercise) and gradeDesign (the grading of a design task) are exported for the manual.

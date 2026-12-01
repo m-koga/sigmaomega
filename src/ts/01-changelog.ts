@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.127.5',
+    d: '2026-12-01',
+    en: [
+      'User manual as Markdown and PDF (docs/manual), chapter 8: the examples whose problem is a figure show the card of that exercise, with numbered marks on what to read: the estimation exercise from the Bode plot, the transfer function of a physical model, poles and step responses, the Nyquist criterion, the stability margins from the Bode plot and the construction rules of the root locus (six new screenshots; the figures of chapter 8 renumbered).',
+    ],
+    ja: [
+      'Markdown と PDF の利用者マニュアル（docs/manual）の 8 章：図を読む問題の例に、その演習のカードの図を加え、読む箇所に番号を付けた。ボード線図からの推定、物理モデルの伝達関数、極とステップ応答、ナイキストの安定判別、ボード線図から安定余裕を読む、根軌跡の作図規則（スクリーンショット 6 枚を追加。8 章の図の番号を振り直した）。',
+    ],
+  },
+  {
     v: '1.127.4',
     d: '2026-12-01',
     en: [

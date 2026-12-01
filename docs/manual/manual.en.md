@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.127.4** (2026-12-01)
+**Version 1.127.5** (2026-12-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -628,6 +628,10 @@ The card **Self-check exercises** gives problems that check your own answers. Ta
 The hidden plant is $Ke^{-Ls}/(Ts+1)$. The low-frequency gain 8.53 dB gives *K* = 2.67, and the break where the gain is 3 dB down, at ω = 0.2941 rad/s, gives *T* = 3.4 s. The phase there would be −45° for the lag alone, but it is -55.95°: the extra lag ω*L* gives *L* = 0.65 s.
 <!-- END:exe_bode -->
 
+![Estimation exercise (Bode plot)](img/ex-bode.en.webp)
+
+**Figure 8.2** The estimation exercise "Bode plot" (exercise number 1). Numbers: ① the low-frequency gain 8.53 dB (*K* = 2.67), ② the break where the gain is 3 dB down, ω = 0.294 rad/s (*T* = 3.4 s), ③ the phase there, −56.0° (−45° for the lag alone; the difference is the lag of the dead time *L* = 0.65 s).
+
 | Topic | Kind | What you answer |
 |---|---|---|
 | 1 | Transfer function of a physical model | *P*(*s*) of a mass–spring–damper, RLC circuit, two water tanks or DC motor from its figure, equations and parameters: the DC gain with ω<sub>n</sub> and ζ, the time constants, or the coefficients of the denominator |
@@ -677,9 +681,13 @@ $$K=\dfrac{1}{k}=0.25,\quad \omega_n=\sqrt{\dfrac{k}{m}}=2,\quad \zeta=\dfrac{c}
 **Answers** DC gain K = P(0) = 0.25, Natural frequency ωn [rad/s] = 2, Damping ratio ζ = 0.4
 <!-- END:exq_physical -->
 
+![The exercise on the transfer function of a physical model](img/quiz-physical.en.webp)
+
+**Figure 8.3** The self-check exercise "Transfer function of a physical model" (exercise number 1). Numbers: ① the figure and the equation of the model, ② the values of the parameters, ③ answers entered.
+
 #### Block diagram reduction
 
-- **Problem**: one of five block diagrams with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), … (Figure 8.2).
+- **Problem**: one of five block diagrams with series, parallel and feedback connections, minor loops and feedforward paths, and its blocks *G*<sub>1</sub>(*s*), *G*<sub>2</sub>(*s*), … (Figure 8.4).
 - **Answers**: the numerator and denominator of *Y*(*s*)/*R*(*s*), as polynomials in *s* written as for a transfer function (e.g. `(s+1)(s+2)+3` or `[1 3 5]`). Any equivalent form is right; nothing needs to cancel.
 - **How**: reduce from the inside with the rules *G*<sub>1</sub>*G*<sub>2</sub> (series), *G*<sub>1</sub> + *G*<sub>2</sub> (parallel) and *G*/(1 + *GH*) (feedback); move a summing point before reducing a feedforward path.
 - **Check**: the steps show the order of the reduction and each formula (**Use this plant** is not offered for this kind).
@@ -689,7 +697,7 @@ $$K=\dfrac{1}{k}=0.25,\quad \omega_n=\sqrt{\dfrac{k}{m}}=2,\quad \zeta=\dfrac{c}
 
 **Problem**
 
-The blocks (the diagram is Figure 8.2): $G_1(s)=\dfrac{3}{s + 5}$, $H_1(s)=1$, $G_2(s)=\dfrac{1}{s}$, $H_2(s)=5$
+The blocks (the diagram is in the figure below): $G_1(s)=\dfrac{3}{s + 5}$, $H_1(s)=1$, $G_2(s)=\dfrac{1}{s}$, $H_2(s)=5$
 
 **Step 1.** Reduce each loop with the feedback rule G/(1 + GH):
 
@@ -712,7 +720,7 @@ $$\dfrac{Y(s)}{R(s)}=\dfrac{3}{s^{2} + 13s + 40}$$
 
 ![The block diagram reduction exercise](img/quiz-blocks.en.webp)
 
-**Figure 8.2** The self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① exercise number, ② block diagram, ③ numerator and denominator entered, ④ Check, ⑤ Show the steps.
+**Figure 8.4** The self-check exercise "Block diagram reduction" (exercise number 3). Numbers: ① exercise number, ② block diagram, ③ numerator and denominator entered, ④ Check, ⑤ Show the steps.
 
 #### Transient response of a second-order system
 
@@ -768,6 +776,10 @@ $$t_s\approx\dfrac{4}{\zeta\omega_n}=2.5\ {\rm s}$$
 
 **Answers** Number of the matching step response = 1
 <!-- END:exq_poles -->
+
+![The exercise on poles and step responses](img/quiz-poles.en.webp)
+
+**Figure 8.5** The self-check exercise "Poles and step responses" (exercise number 1). Numbers: ① the poles drawn, −0.15 ± *j*0.989, ② the four numbered step responses (the answer is 1), ③ answer entered.
 
 #### Partial fractions and the step response
 
@@ -953,6 +965,10 @@ $$L(s)=\dfrac{9.3}{(s-1)(s+6)}$$
 **Answers** Open-loop poles in the right half-plane P = 1, Clockwise encirclements of −1 N = -1, Closed-loop poles in the right half-plane Z = 0
 <!-- END:exq_nyquist -->
 
+![The exercise on the Nyquist stability criterion](img/quiz-nyquist.en.webp)
+
+**Figure 8.6** The self-check exercise "Nyquist stability criterion" (exercise number 1). Numbers: ① the problem *L*(*s*) (one pole in the right half-plane: *P* = 1), ② the point −1 (encircled once counterclockwise: *N* = −1, *Z* = 0), ③ answers entered.
+
 #### Stability margins from the Bode plot
 
 - **Problem**: the Bode plot of a hidden loop (with lines at 0 dB and −180°); hovering reads ω, the gain and the phase.
@@ -979,6 +995,10 @@ $$L(s)=\dfrac{8.5}{2.621s^{3} + 8.982s^{2} + 6.19s + 1}$$
 
 **Answers** Gain margin [dB] = 7.525, Phase crossover frequency ωpc [rad/s] = 1.537, Phase margin [°] = 25.01, Gain crossover frequency ωgc [rad/s] = 0.9843
 <!-- END:exq_margins -->
+
+![The exercise on the stability margins from the Bode plot](img/quiz-margins.en.webp)
+
+**Figure 8.7** The self-check exercise "Stability margins from the Bode plot" (exercise number 1). Numbers: ① the gain crossover (0 dB at ω = 0.984 rad/s), ② the phase there, −155° (phase margin 25.0°), ③ the phase crossover (−180° at ω = 1.54 rad/s), ④ the gain there, −7.53 dB (gain margin 7.53 dB).
 
 #### Construction rules of the root locus
 
@@ -1009,9 +1029,13 @@ $$\sigma=\dfrac{-7-(0)}{4}=-1.75$$
 **Answers** Centroid of the asymptotes σ = -1.75, Angles of the asymptotes [°] = 45, 135, -135, -45, Breakaway and break-in points = -3.326, -0.3927, Imaginary-axis crossing ω [rad/s] = 1.069, Gain K at the crossing = 14.69
 <!-- END:exq_locus -->
 
+![The exercise on the construction rules of the root locus](img/quiz-locus.en.webp)
+
+**Figure 8.8** The self-check exercise "Construction rules of the root locus" (exercise number 1). Numbers: ① the problem *L*(*s*), ② the poles (×), ③ answers entered.
+
 #### Gain on the root locus
 
-- **Problem**: the root locus (*K* from 0 to ∞) of *L*(*s*) = *K*/(*s*(*s* + *a*)(*s* + *b*)) or *K*/(*s*(*s* + *a*)(*s* + *b*)(*s* + *c*)) and the line of a damping ratio ζ (Figure 8.3).
+- **Problem**: the root locus (*K* from 0 to ∞) of *L*(*s*) = *K*/(*s*(*s* + *a*)(*s* + *b*)) or *K*/(*s*(*s* + *a*)(*s* + *b*)(*s* + *c*)) and the line of a damping ratio ζ (Figure 8.9).
 - **Answers**: the closed-loop pole *s* = σ + *j*ω<sub>d</sub> where the line meets the locus (nearest to the origin), and its gain *K* (within 3 %).
 - **How**: the line of ζ makes the angle arccos ζ with the negative real axis. Find the point of the line where the angles of the vectors from the poles add up to 180° (the angle condition); *K* is the product of the distances from the poles to it (the magnitude condition \|*L*(*s*)\| = 1).
 - **Check**: **Use this plant** sets P control with that *K*, so the pole-zero map shows the closed-loop poles on the line of ζ.
@@ -1040,7 +1064,7 @@ $$\begin{gathered}K=|s||(s+1)||(s+3)||(s+4)|\\=0.7182\cdot0.9702\cdot2.791\cdot3
 
 ![The gain on the root locus exercise](img/quiz-rlgain.en.webp)
 
-**Figure 8.3** The self-check exercise "Gain on the root locus" (exercise number 1): the root locus (blue) of *L*(*s*) = *K*/(*s*(*s*+1)(*s*+3)(*s*+4)) and the line of ζ = 0.4 (dashed). Numbers: ① the problem *L*(*s*) and ζ, ② where the locus meets the line (the answer: the pole −0.287 + *j*0.658 with *K* = 7.33), ③ answers entered, ④ Show the steps.
+**Figure 8.9** The self-check exercise "Gain on the root locus" (exercise number 1): the root locus (blue) of *L*(*s*) = *K*/(*s*(*s*+1)(*s*+3)(*s*+4)) and the line of ζ = 0.4 (dashed). Numbers: ① the problem *L*(*s*) and ζ, ② where the locus meets the line (the answer: the pole −0.287 + *j*0.658 with *K* = 7.33), ③ answers entered, ④ Show the steps.
 
 ### 8.3 Design tasks
 
@@ -1065,7 +1089,7 @@ The card **Design tasks** makes a plant and specifications from the **Exercise n
 
 ![The design task card](img/task-card.en.webp)
 
-**Figure 8.4** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01. Numbers: ① exercise number, ② plant and specifications, ③ Set up the task, ④ Grade, ⑤ Show an example design.
+**Figure 8.10** The design task "Specifications of the step response" (exercise number 2): design a controller for the plant 2e<sup>−2.5*s*</sup>/(5*s*+1) with an overshoot of at most 23 %, a settling time of at most 14 s and a steady-state error of at most 0.01. Numbers: ① exercise number, ② plant and specifications, ③ Set up the task, ④ Grade, ⑤ Show an example design.
 
 Each task follows: what it asks, how to think about it, and its example design.
 
@@ -1176,7 +1200,7 @@ a step disturbance *d* = 0.5 at the plant input at 20 s
 #### Two-degree-of-freedom control
 
 - **Task**: the disturbance of the task above, plus a limit on the overshoot to the reference. **Set up the task** turns on the 2-DOF PID with *b* = *c* = 1.
-- **How**: a PID tuned for the disturbance overshoots the reference much. The set-point weights *b* (proportional) and *c* (derivative) change only the path of the reference *C*<sub>r</sub>(*s*), not the feedback *C*(*s*), so they lower the overshoot and leave the response to the disturbance as it is (Figure 8.5). With *b* = *c* = 1 the task does not pass.
+- **How**: a PID tuned for the disturbance overshoots the reference much. The set-point weights *b* (proportional) and *c* (derivative) change only the path of the reference *C*<sub>r</sub>(*s*), not the feedback *C*(*s*), so they lower the overshoot and leave the response to the disturbance as it is (Figure 8.11). With *b* = *c* = 1 the task does not pass.
 - **Example design**: the PID for the disturbance with the *b* that gives the smallest overshoot and *c* = 0.
 
 <!-- BEGIN:ext_tdof -->
@@ -1203,7 +1227,7 @@ a step disturbance *d* = 0.5 at the plant input at 50 s, the 2-DOF PID on with *
 
 ![The time response of the 2-DOF design task](img/task-tdof.en.webp)
 
-**Figure 8.5** The time response of the design task "Two-degree-of-freedom control" (exercise number 1): grey, the PID with *b* = *c* = 1; blue, the example design (*b* = 0, *c* = 0). Numbers: ① an overshoot of about 51 % with *b* = *c* = 1, ② about 10 % with the weights (at most 15 % asked), ③ the same response to the disturbance at *t* = 50 s (the feedback is unchanged).
+**Figure 8.11** The time response of the design task "Two-degree-of-freedom control" (exercise number 1): grey, the PID with *b* = *c* = 1; blue, the example design (*b* = 0, *c* = 0). Numbers: ① an overshoot of about 51 % with *b* = *c* = 1, ② about 10 % with the weights (at most 15 % asked), ③ the same response to the disturbance at *t* = 50 s (the feedback is unchanged).
 
 #### Stabilizing an unstable plant
 
