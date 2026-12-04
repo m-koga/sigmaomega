@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Modes of the response to the reference: partial fractions of Y(s) = G_yr(s) R(s) and the term of each pole ================= */
 import { cadd, cdiv, cmul, groupRoots, pMul, pade3, polyRoots, trimPoly } from './03-math.ts';
+import { refKind } from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { loopTFs } from './17-loop.ts';
 
@@ -24,23 +25,7 @@ export interface ModeResult {
 }
 // The Laplace transform of the reference from t0 on: [numerator, denominator], or null for the other references
 function refTransform(st: State): [Poly, Poly] | null {
-  const R = st.R;
-  switch (st.refType) {
-    case 'step':
-      return [[R], [1, 0]];
-    case 'ramp':
-      return [[R], [1, 0, 0]];
-    case 'parab':
-      return [[R], [1, 0, 0, 0]];
-    case 'impulse':
-      return [[R], [1]];
-    case 'sine': {
-      const w = (2 * Math.PI) / st.rPer;
-      return [[R * w], [1, 0, w * w]];
-    }
-    default:
-      return null;
-  }
+  return refKind(st).transform?.(st) ?? null;
 }
 /** G_yr(s) as a rational function (a dead time replaced by its third-order Padé approximation) */
 function gyrRational(st: State = S): { num: Poly; den: Poly; approx: boolean } {

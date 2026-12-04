@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design specifications ================= */
-import { SPECS, SPEC_KEYS } from './10-definitions.ts';
+import { SPECS, SPEC_KEYS, stepLike } from './10-definitions.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
 import { stepMetrics } from './16-simulation.ts';
 
@@ -83,7 +83,7 @@ export function evalSpecs(
   pz: PZResult | null = lastPZ,
   st: State = S,
 ): SpecEval {
-  const timeOK = !!sim && (st.refType === 'step' || st.refType === 'trap'),
+  const timeOK = !!sim && stepLike(st),
     diverged = timeOK && sim.diverged,
     c: SpecContext = { mt: timeOK && !diverged ? stepMetrics(sim, st) : null, diverged, fr, pz };
   return Object.fromEntries(

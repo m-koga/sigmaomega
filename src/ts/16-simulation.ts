@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Simulation ================= */
 import { pAddDesc, pMul, pade3, polyRoots } from './03-math.ts';
-import { PLANTS, hasTerm } from './10-definitions.ts';
+import { PLANTS, hasTerm, refKind } from './10-definitions.ts';
 import { S, ctrlRational, isTFMode, refValue } from './11-state.ts';
 import { evalCP, evalT, freqRange, spWeights } from './15-frequency.ts';
 
@@ -168,7 +168,7 @@ const SIM_POINTS = 4000;
 export function simSteps(tf: TF, st: State): { dt: number; m: number; h: number } {
   const dt = st.Tsim / SIM_POINTS;
   const wh = crossoverHigh(tf, st),
-    wr = st.refType === 'sine' || st.refType === 'square' ? (2 * Math.PI) / st.rPer : 0,
+    wr = refKind(st).periodic ? (2 * Math.PI) / st.rPer : 0,
     wc = ctrlFastest(st),
     lim = 0.02 * Math.min(1, Math.max(minDamping(tf, st), 0.05) / 0.7);
   const m = Math.max(1, Math.min(100, Math.ceil((dt * Math.max(wh, wr, wc)) / lim)));
@@ -275,7 +275,7 @@ export function simulate(st: State = S) {
   let rAbs = 0;
   for (let i = 0; i <= NS; i += 4) rAbs = Math.max(rAbs, Math.abs(refValue(i * dt, st)));
   // an impulse A δ(t − t0): a pulse of area A over the substep that contains t0 (r and u are recorded without it)
-  const imp = st.refType === 'impulse';
+  const imp = refKind(st).metrics === 'impulse';
   if (imp) rAbs = Math.max(rAbs, Math.abs(st.R));
   const lim = 1e3 * (rAbs + Math.abs(st.dOn ? st.d : 0) + 1);
   outer: for (let i = 0; i <= NS; i++) {
@@ -317,7 +317,7 @@ export function simulatePlant(st: State = S) {
     { dt, m, h } = simSteps(tf, st),
     ps = discretize(makeSS(tf.num, tf.den), h),
     delay = delayLine(tf.L / h),
-    imp = st.refType === 'impulse';
+    imp = refKind(st).metrics === 'impulse';
   let x: number[] = new Array(ps.n).fill(0),
     rAbs = imp ? Math.abs(st.R) : 0;
   for (let i = 0; i <= NS; i += 4) rAbs = Math.max(rAbs, Math.abs(refValue(i * dt, st)));

@@ -4,7 +4,7 @@
 import { on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { SPEC_KEYS, paramSym } from './10-definitions.ts';
+import { SPEC_KEYS, paramSym, stepLike } from './10-definitions.ts';
 import { S, lastSweep } from './11-state.ts';
 import { specIcon } from './27-specs.ts';
 import { SWEEP_COLORS, plainLabel, sweepDefaults, sweepParams } from './28-sweep.ts';
@@ -38,7 +38,7 @@ function renderSweepTable() {
     return;
   }
   const p = S.sweep.p,
-    time = S.refType === 'step' || S.refType === 'trap';
+    time = stepLike(S);
   const f = (v: number | null | undefined, d: number, u = '') =>
     v === null || v === undefined || !isFinite(v) ? '—' : (+v.toFixed(d)).toString() + u;
   const cell = (k: SpecKey, r: SweepRun, txt: string) => `<td>${specIcon(k, r.ev)}${txt}</td>`;

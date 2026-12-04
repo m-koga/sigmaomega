@@ -13,6 +13,7 @@ import {
   TDOF,
   ctrlDefault,
   entriesOf,
+  refKind,
   specDefaults,
 } from './10-definitions.ts';
 
@@ -89,25 +90,6 @@ export function ctrlRational(st: State = S): Rational {
   return CONTROLLERS[st.mode].rational(st);
 }
 export function refValue(t: number, st: State = S): number {
-  const R = st.R,
-    tau = t - st.rT0;
-  if (tau < 0) return 0;
-  switch (st.refType) {
-    case 'ramp':
-      return R * tau;
-    case 'parab':
-      return 0.5 * R * tau * tau;
-    case 'trap':
-      return R * Math.min(tau / st.rW, 1);
-    case 'pulse':
-      return tau < st.rW ? R : 0;
-    case 'square':
-      return tau % st.rPer < st.rPer / 2 ? R : 0;
-    case 'sine':
-      return R * Math.sin((2 * Math.PI * tau) / st.rPer);
-    case 'impulse':
-      return 0; // the impulse itself is applied by the simulation (16-simulation.ts)
-    default:
-      return R;
-  }
+  const tau = t - st.rT0;
+  return tau < 0 ? 0 : refKind(st).value(tau, st);
 }

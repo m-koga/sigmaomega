@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.9 (2026-12-04)
+- Development: a new kind of reference is one entry of REF_TYPES. Each entry now holds its value, its Laplace transform (for the modes of the response), the kind of metrics of the time response and whether it is periodic, which the reference value, the modes, the simulation, the metrics, the specifications and the sweep used to find by comparing names. A unit test checks every entry, with its Laplace transform against its values.
+
 ## v1.128.8 (2026-12-04)
 - Development: browser tests for parts that no test ran (found with npm run coverage, unit and browser tests together): the Nyquist contour round a pole at the origin; L(jω) through −1 and a zero controller gain in the Nyquist criterion, the pole-zero map and the rules of the root locus; the notes of the sine input (too few periods, a disturbance, the curve hidden, an unstable closed loop or plant, a pole on the imaginary axis); a pole in the right half-plane in the gain and phase tab; the mouse reading and another language in the stability margins exercise; the number of an exercise typed or picked by "New exercise"; the CSV of the Nichols chart.
 

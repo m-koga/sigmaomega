@@ -195,27 +195,53 @@ export const REFP = {
   rPer: { label: 'Period \\(T_p\\) [s]', min: 0.2, max: 50, step: 0.1, val: 5, hard: [1e-6, 1e5] },
   rW: { label: '', min: 0.1, max: 50, step: 0.1, val: 2, hard: [1e-6, 1e5] },
 } satisfies ParamDefs;
-/** Kind of reference: name, label of its amplitude R, label of its width W, extra parameters, formula */
+/** Kind of reference, with everything the program needs to know of it, so that a new kind is one entry of REF_TYPES
+ *  (and its words in src/i18n.json): name, label of its amplitude R, label of its width W, extra parameters,
+ *  formula, its value, its Laplace transform, and the metrics shown for the time response */
 interface RefType {
   name: string;
   R: string;
   W?: string;
   p: NumKey[];
   tex: string;
+  /** r(t0 + tau) for tau ≥ 0 (r = 0 before t0) */
+  value: (tau: number, st: State) => number;
+  /** the Laplace transform of r(t0 + tau) as [numerator, denominator] (descending powers), when it is rational:
+   *  the modes of the response (31-modes.ts) are found from it */
+  transform?: (st: State) => [Poly, Poly];
+  /** the metrics of the time response: of a step (rise and settling time, overshoot), of the error to a ramp or a
+   *  parabola, of an impulse, of a sine (amplitude ratio and phase), or the error only */
+  metrics: 'step' | 'ramp' | 'parab' | 'impulse' | 'sine' | 'error';
+  /** periodic, with the period rPer: the time step of the simulation follows its frequency */
+  periodic?: boolean;
 }
 export const REF_TYPES: Record<string, RefType> = {
-  step: { name: 'Step', R: 'amplitude \\(r_0\\)', p: ['rT0'], tex: 'r(t)=r_0\\quad(t\\ge t_0)' },
+  step: {
+    name: 'Step',
+    R: 'amplitude \\(r_0\\)',
+    p: ['rT0'],
+    tex: 'r(t)=r_0\\quad(t\\ge t_0)',
+    value: (_, st) => st.R,
+    transform: st => [[st.R], [1, 0]],
+    metrics: 'step',
+  },
   ramp: {
     name: 'Ramp (constant velocity)',
     R: 'slope \\(v\\) [1/s]',
     p: ['rT0'],
     tex: 'r(t)=v\\,(t-t_0)\\quad(t\\ge t_0)',
+    value: (tau, st) => st.R * tau,
+    transform: st => [[st.R], [1, 0, 0]],
+    metrics: 'ramp',
   },
   parab: {
     name: 'Parabola (constant acceleration)',
     R: 'acceleration \\(a\\) [1/s\\(^2\\)]',
     p: ['rT0'],
     tex: 'r(t)=\\tfrac{a}{2}(t-t_0)^2\\quad(t\\ge t_0)',
+    value: (tau, st) => 0.5 * st.R * tau * tau,
+    transform: st => [[st.R], [1, 0, 0, 0]],
+    metrics: 'parab',
   },
   trap: {
     name: 'Trapezoid (ramp, then hold)',
@@ -223,6 +249,8 @@ export const REF_TYPES: Record<string, RefType> = {
     W: 'Ramp time \\(T_w\\) [s]',
     p: ['rT0', 'rW'],
     tex: 'r(t)=r_0\\min\\{(t-t_0)/T_w,\\,1\\}\\quad(t\\ge t_0)',
+    value: (tau, st) => st.R * Math.min(tau / st.rW, 1),
+    metrics: 'step',
   },
   pulse: {
     name: 'Pulse (single)',
@@ -230,26 +258,46 @@ export const REF_TYPES: Record<string, RefType> = {
     W: 'Width \\(T_w\\) [s]',
     p: ['rT0', 'rW'],
     tex: 'r(t)=r_0\\quad(t_0\\le t<t_0+T_w)',
+    value: (tau, st) => (tau < st.rW ? st.R : 0),
+    metrics: 'error',
   },
   square: {
     name: 'Square wave',
     R: 'amplitude \\(r_0\\) (alternates between 0 and \\(r_0\\))',
     p: ['rT0', 'rPer'],
     tex: 'r(t)=\\begin{cases}r_0&(0\\le\\tau<T_p/2)\\\\0&(T_p/2\\le\\tau<T_p)\\end{cases},\\ \\tau=(t-t_0)\\bmod T_p',
+    value: (tau, st) => (tau % st.rPer < st.rPer / 2 ? st.R : 0),
+    metrics: 'error',
+    periodic: true,
   },
   impulse: {
     name: 'Impulse',
     R: 'area \\(A\\)',
     p: ['rT0'],
     tex: 'r(t)=A\\,\\delta(t-t_0)',
+    // the impulse itself is applied by the simulation (16-simulation.ts): r is 0 as a signal
+    value: () => 0,
+    transform: st => [[st.R], [1]],
+    metrics: 'impulse',
   },
   sine: {
     name: 'Sine wave',
     R: 'amplitude \\(A\\)',
     p: ['rT0', 'rPer'],
     tex: 'r(t)=A\\sin\\dfrac{2\\pi(t-t_0)}{T_p}\\quad(t\\ge t_0)',
+    value: (tau, st) => st.R * Math.sin((2 * Math.PI * tau) / st.rPer),
+    transform: st => {
+      const w = (2 * Math.PI) / st.rPer;
+      return [[st.R * w], [1, 0, w * w]];
+    },
+    metrics: 'sine',
+    periodic: true,
   },
 };
+/** The kind of the reference of a state (a step for an unknown name, as in a saved scenario of a later version) */
+export const refKind = (st: State): RefType => REF_TYPES[st.refType] ?? REF_TYPES.step;
+/** Whether the time response has the metrics of a step (rise and settling time, overshoot): a step or a trapezoid */
+export const stepLike = (st: State) => refKind(st).metrics === 'step';
 export const INPUTS = {
   noise: {
     label: 'Measurement noise std. dev. \\(\\sigma_n\\)',

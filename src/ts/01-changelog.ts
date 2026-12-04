@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.9',
+    d: '2026-12-04',
+    en: [
+      'Development: a new kind of reference is one entry of REF_TYPES. Each entry now holds its value, its Laplace transform (for the modes of the response), the kind of metrics of the time response and whether it is periodic, which the reference value, the modes, the simulation, the metrics, the specifications and the sweep used to find by comparing names. A unit test checks every entry, with its Laplace transform against its values.',
+    ],
+    ja: [
+      '開発：新しい目標値の種類を REF_TYPES の 1 項目で追加できるようにした。各項目が、値、ラプラス変換（応答のモードに使う）、時間応答の指標の種類、周期的かどうかを持ち、目標値の値、モード、シミュレーション、指標、設計仕様、掃引は、これまでのように種類の名前を比べずにそれを使う。単体テストが各項目を、ラプラス変換と値の一致も含めて確かめる。',
+    ],
+  },
+  {
     v: '1.128.8',
     d: '2026-12-04',
     en: [

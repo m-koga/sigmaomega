@@ -3,7 +3,7 @@
 /* ================= Parameter sweep ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { MODE_PARAMS, PID_MODES, PLANTS, hardRange, paramDef, paramSym } from './10-definitions.ts';
+import { MODE_PARAMS, PID_MODES, PLANTS, hardRange, paramDef, paramSym, stepLike } from './10-definitions.ts';
 import { S, lastSweep } from './11-state.ts';
 import { bodeRange, freqResp } from './15-frequency.ts';
 import { simulate, stepMetrics } from './16-simulation.ts';
@@ -62,7 +62,7 @@ export function sweepRuns(st: State = S): SweepRun[] | null {
       fr = freqResp(run),
       frB = rng ? freqResp(run, rng) : null,
       pz = computePZ(run);
-    const mt = (run.refType === 'step' || run.refType === 'trap') && !sim.diverged ? stepMetrics(sim, run) : null;
+    const mt = stepLike(run) && !sim.diverged ? stepMetrics(sim, run) : null;
     return {
       v,
       sim,

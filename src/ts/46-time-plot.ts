@@ -4,6 +4,7 @@
 import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
+import { refKind, stepLike } from './10-definitions.ts';
 import { S, ghosts, lastPZ, lastSim, lastSweep, refValue } from './11-state.ts';
 import { distMetrics, twoDof } from './15-frequency.ts';
 import { impulseMetrics, metricWindow, simulatePlant, sineMetrics, stepMetrics } from './16-simulation.ts';
@@ -72,7 +73,8 @@ export function drawTime(sim: SimResult) {
   $('plantBanner').style.display = 'none';
   const tmax = S.Tsim;
   const vl: PlotLine[] = S.dOn && S.td < tmax ? [{ v: S.td, color: COLORS.alert, label: T('Disturbance') }] : [];
-  if (S.refType === 'impulse' && S.rT0 < tmax) vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
+  if (refKind(S).metrics === 'impulse' && S.rT0 < tmax)
+    vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
   const approx = [...so2Series(sim), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
@@ -131,7 +133,9 @@ function drawPlantOnly() {
   const run = plantRun!.run,
     tmax = S.Tsim,
     vl: PlotLine[] =
-      S.refType === 'impulse' && S.rT0 < tmax ? [{ v: S.rT0, color: COLORS.reference, label: T('Impulse') }] : [],
+      refKind(S).metrics === 'impulse' && S.rT0 < tmax
+        ? [{ v: S.rT0, color: COLORS.reference, label: T('Impulse') }]
+        : [],
     U = run.T.map(t => refValue(t));
   const r = { lo: 0, hi: 0 };
   stretch(r, run.Y);
@@ -176,7 +180,7 @@ export function plantMetrics(run: ReturnType<typeof simulatePlant>): Metric[] {
     sim = { T: run.T, Y: run.Y, R: run.T.map(() => yEnd), U: [], iae: 0, diverged: run.diverged, substeps: 1 };
   if (run.diverged) return [[T('Final value'), '—']];
   const ymax: Metric = [T('Max |y|'), f(Math.max(...run.Y.map(Math.abs)), 4)];
-  if (S.refType === 'step' || S.refType === 'trap') {
+  if (stepLike(S)) {
     const mt = stepMetrics(sim, { ...st, R: yEnd });
     return [
       [T('Final value'), f(yEnd, 4)],
@@ -187,7 +191,7 @@ export function plantMetrics(run: ReturnType<typeof simulatePlant>): Metric[] {
       ymax,
     ];
   }
-  if (S.refType === 'impulse') {
+  if (refKind(S).metrics === 'impulse') {
     const im = impulseMetrics(sim, st);
     return [
       [T('Peak of y'), im ? f(im.peak, 4) : '—'],
@@ -257,7 +261,7 @@ function inputRange(sim: SimResult): { ymin?: number; ymax?: number } {
 export function specMarks(): { bands: PlotOptions['bands']; segs: PlotOptions['segs'] } {
   const bands: PlotOptions['bands'] = [],
     segs: PlotOptions['segs'] = [];
-  if (S.spec.show && (S.refType === 'step' || S.refType === 'trap') && Math.abs(S.R) > 0) {
+  if (S.spec.show && stepLike(S) && Math.abs(S.R) > 0) {
     const r0 = S.R,
       lo = Math.min(r0 * 0.98, r0 * 1.02),
       hi = Math.max(r0 * 0.98, r0 * 1.02);
@@ -283,7 +287,7 @@ export function specMarks(): { bands: PlotOptions['bands']; segs: PlotOptions['s
 function timeMetrics(sim: SimResult): Metric[] {
   const f = fmtNum,
     ev = evalSpecs(),
-    ty = S.refType;
+    ty = refKind(S).metrics;
   const pre = S.dOn ? T(' (before disturbance)') : '';
   const iae: Metric = ['IAE ∫|e|dt', sim.diverged ? '—' : f(sim.iae, 3)];
   const umax: Metric = [T('Max |u|'), sim.diverged ? '—' : f(Math.max(...sim.U.map(Math.abs)), 2)];
@@ -296,7 +300,7 @@ function timeMetrics(sim: SimResult): Metric[] {
     for (let i = 0; i <= win.last; i++) emaxAll = Math.max(emaxAll, Math.abs(sim.R[i] - sim.Y[i]));
   }
   let cards: Metric[];
-  if (ty === 'step' || ty === 'trap') {
+  if (ty === 'step') {
     const mt = stepMetrics(sim);
     cards = [
       [T('Rise time (10–90%)'), specIcon('tr', ev) + (mt ? f(mt.rise, 2, ' s') : '—')],

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.128.8">
+<meta name="version" content="1.128.9">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3329,6 +3329,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.9',
+    d: '2026-12-04',
+    en: [
+      'Development: a new kind of reference is one entry of REF_TYPES. Each entry now holds its value, its Laplace transform (for the modes of the response), the kind of metrics of the time response and whether it is periodic, which the reference value, the modes, the simulation, the metrics, the specifications and the sweep used to find by comparing names. A unit test checks every entry, with its Laplace transform against its values.',
+    ],
+    ja: [
+      '開発：新しい目標値の種類を REF_TYPES の 1 項目で追加できるようにした。各項目が、値、ラプラス変換（応答のモードに使う）、時間応答の指標の種類、周期的かどうかを持ち、目標値の値、モード、シミュレーション、指標、設計仕様、掃引は、これまでのように種類の名前を比べずにそれを使う。単体テストが各項目を、ラプラス変換と値の一致も含めて確かめる。',
+    ],
+  },
+  {
     v: '1.128.8',
     d: '2026-12-04',
     en: [
@@ -6242,7 +6252,19 @@ const REFP = {
   rPer: { label: 'Period \\(T_p\\) [s]', min: 0.2, max: 50, step: 0.1, val: 5, hard: [1e-6, 1e5] },
   rW: { label: '', min: 0.1, max: 50, step: 0.1, val: 2, hard: [1e-6, 1e5] },
 };
-/** Kind of reference: name, label of its amplitude R, label of its width W, extra parameters, formula */
+/** Kind of reference, with everything the program needs to know of it, so that a new kind is one entry of REF_TYPES
+ *  (and its words in src/i18n.json): name, label of its amplitude R, label of its width W, extra parameters,
+ *  formula, its value, its Laplace transform, and the metrics shown for the time response */
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -6251,18 +6273,32 @@ const REFP = {
 
 
 const REF_TYPES = {
-  step: { name: 'Step', R: 'amplitude \\(r_0\\)', p: ['rT0'], tex: 'r(t)=r_0\\quad(t\\ge t_0)' },
+  step: {
+    name: 'Step',
+    R: 'amplitude \\(r_0\\)',
+    p: ['rT0'],
+    tex: 'r(t)=r_0\\quad(t\\ge t_0)',
+    value: (_, st) => st.R,
+    transform: st => [[st.R], [1, 0]],
+    metrics: 'step',
+  },
   ramp: {
     name: 'Ramp (constant velocity)',
     R: 'slope \\(v\\) [1/s]',
     p: ['rT0'],
     tex: 'r(t)=v\\,(t-t_0)\\quad(t\\ge t_0)',
+    value: (tau, st) => st.R * tau,
+    transform: st => [[st.R], [1, 0, 0]],
+    metrics: 'ramp',
   },
   parab: {
     name: 'Parabola (constant acceleration)',
     R: 'acceleration \\(a\\) [1/s\\(^2\\)]',
     p: ['rT0'],
     tex: 'r(t)=\\tfrac{a}{2}(t-t_0)^2\\quad(t\\ge t_0)',
+    value: (tau, st) => 0.5 * st.R * tau * tau,
+    transform: st => [[st.R], [1, 0, 0, 0]],
+    metrics: 'parab',
   },
   trap: {
     name: 'Trapezoid (ramp, then hold)',
@@ -6270,6 +6306,8 @@ const REF_TYPES = {
     W: 'Ramp time \\(T_w\\) [s]',
     p: ['rT0', 'rW'],
     tex: 'r(t)=r_0\\min\\{(t-t_0)/T_w,\\,1\\}\\quad(t\\ge t_0)',
+    value: (tau, st) => st.R * Math.min(tau / st.rW, 1),
+    metrics: 'step',
   },
   pulse: {
     name: 'Pulse (single)',
@@ -6277,26 +6315,46 @@ const REF_TYPES = {
     W: 'Width \\(T_w\\) [s]',
     p: ['rT0', 'rW'],
     tex: 'r(t)=r_0\\quad(t_0\\le t<t_0+T_w)',
+    value: (tau, st) => (tau < st.rW ? st.R : 0),
+    metrics: 'error',
   },
   square: {
     name: 'Square wave',
     R: 'amplitude \\(r_0\\) (alternates between 0 and \\(r_0\\))',
     p: ['rT0', 'rPer'],
     tex: 'r(t)=\\begin{cases}r_0&(0\\le\\tau<T_p/2)\\\\0&(T_p/2\\le\\tau<T_p)\\end{cases},\\ \\tau=(t-t_0)\\bmod T_p',
+    value: (tau, st) => (tau % st.rPer < st.rPer / 2 ? st.R : 0),
+    metrics: 'error',
+    periodic: true,
   },
   impulse: {
     name: 'Impulse',
     R: 'area \\(A\\)',
     p: ['rT0'],
     tex: 'r(t)=A\\,\\delta(t-t_0)',
+    // the impulse itself is applied by the simulation (16-simulation.ts): r is 0 as a signal
+    value: () => 0,
+    transform: st => [[st.R], [1]],
+    metrics: 'impulse',
   },
   sine: {
     name: 'Sine wave',
     R: 'amplitude \\(A\\)',
     p: ['rT0', 'rPer'],
     tex: 'r(t)=A\\sin\\dfrac{2\\pi(t-t_0)}{T_p}\\quad(t\\ge t_0)',
+    value: (tau, st) => st.R * Math.sin((2 * Math.PI * tau) / st.rPer),
+    transform: st => {
+      const w = (2 * Math.PI) / st.rPer;
+      return [[st.R * w], [1, 0, w * w]];
+    },
+    metrics: 'sine',
+    periodic: true,
   },
 };
+/** The kind of the reference of a state (a step for an unknown name, as in a saved scenario of a later version) */
+const refKind = (st) => REF_TYPES[st.refType] ?? REF_TYPES.step;
+/** Whether the time response has the metrics of a step (rise and settling time, overshoot): a step or a trapezoid */
+const stepLike = (st) => refKind(st).metrics === 'step';
 const INPUTS = {
   noise: {
     label: 'Measurement noise std. dev. \\(\\sigma_n\\)',
@@ -6533,6 +6591,7 @@ function sideCardOf(scard, stab) {
 
 
 
+
 const S = {}; // filled by defaults()
 function defaults() {
   entriesOf({ ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...SAT, ...TDOF }).forEach(([k, d]) => (S[k] = d.val));
@@ -6606,27 +6665,8 @@ function ctrlRational(st = S) {
   return CONTROLLERS[st.mode].rational(st);
 }
 function refValue(t, st = S) {
-  const R = st.R,
-    tau = t - st.rT0;
-  if (tau < 0) return 0;
-  switch (st.refType) {
-    case 'ramp':
-      return R * tau;
-    case 'parab':
-      return 0.5 * R * tau * tau;
-    case 'trap':
-      return R * Math.min(tau / st.rW, 1);
-    case 'pulse':
-      return tau < st.rW ? R : 0;
-    case 'square':
-      return tau % st.rPer < st.rPer / 2 ? R : 0;
-    case 'sine':
-      return R * Math.sin((2 * Math.PI * tau) / st.rPer);
-    case 'impulse':
-      return 0; // the impulse itself is applied by the simulation (16-simulation.ts)
-    default:
-      return R;
-  }
+  const tau = t - st.rT0;
+  return tau < 0 ? 0 : refKind(st).value(tau, st);
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
@@ -7173,7 +7213,7 @@ const SIM_POINTS = 4000;
 function simSteps(tf, st) {
   const dt = st.Tsim / SIM_POINTS;
   const wh = crossoverHigh(tf, st),
-    wr = st.refType === 'sine' || st.refType === 'square' ? (2 * Math.PI) / st.rPer : 0,
+    wr = refKind(st).periodic ? (2 * Math.PI) / st.rPer : 0,
     wc = ctrlFastest(st),
     lim = 0.02 * Math.min(1, Math.max(minDamping(tf, st), 0.05) / 0.7);
   const m = Math.max(1, Math.min(100, Math.ceil((dt * Math.max(wh, wr, wc)) / lim)));
@@ -7280,7 +7320,7 @@ function simulate(st = S) {
   let rAbs = 0;
   for (let i = 0; i <= NS; i += 4) rAbs = Math.max(rAbs, Math.abs(refValue(i * dt, st)));
   // an impulse A δ(t − t0): a pulse of area A over the substep that contains t0 (r and u are recorded without it)
-  const imp = st.refType === 'impulse';
+  const imp = refKind(st).metrics === 'impulse';
   if (imp) rAbs = Math.max(rAbs, Math.abs(st.R));
   const lim = 1e3 * (rAbs + Math.abs(st.dOn ? st.d : 0) + 1);
   outer: for (let i = 0; i <= NS; i++) {
@@ -7322,7 +7362,7 @@ function simulatePlant(st = S) {
     { dt, m, h } = simSteps(tf, st),
     ps = discretize(makeSS(tf.num, tf.den), h),
     delay = delayLine(tf.L / h),
-    imp = st.refType === 'impulse';
+    imp = refKind(st).metrics === 'impulse';
   let x = new Array(ps.n).fill(0),
     rAbs = imp ? Math.abs(st.R) : 0;
   for (let i = 0; i <= NS; i += 4) rAbs = Math.max(rAbs, Math.abs(refValue(i * dt, st)));
@@ -9243,7 +9283,7 @@ function evalSpecs(
   pz = lastPZ,
   st = S,
 ) {
-  const timeOK = !!sim && (st.refType === 'step' || st.refType === 'trap'),
+  const timeOK = !!sim && stepLike(st),
     diverged = timeOK && sim.diverged,
     c = { mt: timeOK && !diverged ? stepMetrics(sim, st) : null, diverged, fr, pz };
   return Object.fromEntries(
@@ -9348,7 +9388,7 @@ function sweepRuns(st = S) {
       fr = freqResp(run),
       frB = rng ? freqResp(run, rng) : null,
       pz = computePZ(run);
-    const mt = (run.refType === 'step' || run.refType === 'trap') && !sim.diverged ? stepMetrics(sim, run) : null;
+    const mt = stepLike(run) && !sim.diverged ? stepMetrics(sim, run) : null;
     return {
       v,
       sim,
@@ -9614,6 +9654,7 @@ function secondStep(zeta, wn, t) {
 
 
 
+
 /** The term of a pole p (and of its conjugate when p is complex) in y(t):
  *  Σₖ c[k−1] t^{k−1}/(k−1)! e^{pt} (twice its real part for a complex pole); kind 'input' for the poles of R(s) (the
  *  forced response: a constant, a ramp, a sine), 'loop' for the closed-loop poles (the transient) */
@@ -9633,23 +9674,7 @@ function secondStep(zeta, wn, t) {
 
 // The Laplace transform of the reference from t0 on: [numerator, denominator], or null for the other references
 function refTransform(st) {
-  const R = st.R;
-  switch (st.refType) {
-    case 'step':
-      return [[R], [1, 0]];
-    case 'ramp':
-      return [[R], [1, 0, 0]];
-    case 'parab':
-      return [[R], [1, 0, 0, 0]];
-    case 'impulse':
-      return [[R], [1]];
-    case 'sine': {
-      const w = (2 * Math.PI) / st.rPer;
-      return [[R * w], [1, 0, w * w]];
-    }
-    default:
-      return null;
-  }
+  return refKind(st).transform?.(st) ?? null;
 }
 /** G_yr(s) as a rational function (a dead time replaced by its third-order Padé approximation) */
 function gyrRational(st = S) {
@@ -12646,6 +12671,7 @@ async function saveCanvasPNG(cv) {
 
 
 
+
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun = null;
 /** The response of the plant alone to r(t) with the current settings (also for the sine input tab) */
@@ -12702,7 +12728,8 @@ function drawTime(sim) {
   $('plantBanner').style.display = 'none';
   const tmax = S.Tsim;
   const vl = S.dOn && S.td < tmax ? [{ v: S.td, color: COLORS.alert, label: T('Disturbance') }] : [];
-  if (S.refType === 'impulse' && S.rT0 < tmax) vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
+  if (refKind(S).metrics === 'impulse' && S.rT0 < tmax)
+    vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
   const approx = [...so2Series(sim), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
@@ -12761,7 +12788,9 @@ function drawPlantOnly() {
   const run = plantRun.run,
     tmax = S.Tsim,
     vl =
-      S.refType === 'impulse' && S.rT0 < tmax ? [{ v: S.rT0, color: COLORS.reference, label: T('Impulse') }] : [],
+      refKind(S).metrics === 'impulse' && S.rT0 < tmax
+        ? [{ v: S.rT0, color: COLORS.reference, label: T('Impulse') }]
+        : [],
     U = run.T.map(t => refValue(t));
   const r = { lo: 0, hi: 0 };
   stretch(r, run.Y);
@@ -12806,7 +12835,7 @@ function plantMetrics(run) {
     sim = { T: run.T, Y: run.Y, R: run.T.map(() => yEnd), U: [], iae: 0, diverged: run.diverged, substeps: 1 };
   if (run.diverged) return [[T('Final value'), '—']];
   const ymax = [T('Max |y|'), f(Math.max(...run.Y.map(Math.abs)), 4)];
-  if (S.refType === 'step' || S.refType === 'trap') {
+  if (stepLike(S)) {
     const mt = stepMetrics(sim, { ...st, R: yEnd });
     return [
       [T('Final value'), f(yEnd, 4)],
@@ -12817,7 +12846,7 @@ function plantMetrics(run) {
       ymax,
     ];
   }
-  if (S.refType === 'impulse') {
+  if (refKind(S).metrics === 'impulse') {
     const im = impulseMetrics(sim, st);
     return [
       [T('Peak of y'), im ? f(im.peak, 4) : '—'],
@@ -12887,7 +12916,7 @@ function inputRange(sim) {
 function specMarks() {
   const bands = [],
     segs = [];
-  if (S.spec.show && (S.refType === 'step' || S.refType === 'trap') && Math.abs(S.R) > 0) {
+  if (S.spec.show && stepLike(S) && Math.abs(S.R) > 0) {
     const r0 = S.R,
       lo = Math.min(r0 * 0.98, r0 * 1.02),
       hi = Math.max(r0 * 0.98, r0 * 1.02);
@@ -12913,7 +12942,7 @@ function specMarks() {
 function timeMetrics(sim) {
   const f = fmtNum,
     ev = evalSpecs(),
-    ty = S.refType;
+    ty = refKind(S).metrics;
   const pre = S.dOn ? T(' (before disturbance)') : '';
   const iae = ['IAE ∫|e|dt', sim.diverged ? '—' : f(sim.iae, 3)];
   const umax = [T('Max |u|'), sim.diverged ? '—' : f(Math.max(...sim.U.map(Math.abs)), 2)];
@@ -12926,7 +12955,7 @@ function timeMetrics(sim) {
     for (let i = 0; i <= win.last; i++) emaxAll = Math.max(emaxAll, Math.abs(sim.R[i] - sim.Y[i]));
   }
   let cards;
-  if (ty === 'step' || ty === 'trap') {
+  if (ty === 'step') {
     const mt = stepMetrics(sim);
     cards = [
       [T('Rise time (10–90%)'), specIcon('tr', ev) + (mt ? f(mt.rise, 2, ' s') : '—')],
@@ -15782,7 +15811,7 @@ function renderSweepTable() {
     return;
   }
   const p = S.sweep.p,
-    time = S.refType === 'step' || S.refType === 'trap';
+    time = stepLike(S);
   const f = (v, d, u = '') =>
     v === null || v === undefined || !isFinite(v) ? '—' : (+v.toFixed(d)).toString() + u;
   const cell = (k, r, txt) => `<td>${specIcon(k, r.ev)}${txt}</td>`;

@@ -257,3 +257,32 @@ test('areas under the plots: every tab has its section in the page, and its hand
       assert.equal(a.ZOOM_AREAS[k], zoom, `${k}: ZOOM_AREAS follows the tabs`);
     }
 });
+
+test('kinds of reference: every entry of REF_TYPES is complete, and its Laplace transform matches its values', () => {
+  const kinds = ['step', 'ramp', 'parab', 'impulse', 'sine', 'error'];
+  for (const [k, r] of Object.entries(a.REF_TYPES)) {
+    assert.ok(r.name && r.R && r.tex, `${k}: name, label of R, formula`);
+    assert.ok(kinds.includes(r.metrics), `${k}: metrics ${r.metrics}`);
+    for (const p of r.p) assert.ok(p in a.REFP, `${k}: parameter ${p} is in REFP`);
+    assert.equal(!!r.W, r.p.includes('rW'), `${k}: a label of the width W exactly when it has the width rW`);
+    if (r.periodic) assert.ok(r.p.includes('rPer'), `${k}: periodic with the period rPer`);
+    const st = { ...fresh().S, R: 1.5, rW: 2, rPer: 3 };
+    assert.ok(Number.isFinite(r.value(0.7, st)), `${k}: value`);
+    // the transform at s = 2 against ∫ e^(−2τ) r(τ) dτ (the impulse is applied by the simulation, not a value)
+    if (r.transform && r.metrics !== 'impulse') {
+      const [num, den] = r.transform(st),
+        ev = (p: number[], s: number) => p.reduce((acc, c) => acc * s + c, 0),
+        h = 1e-3;
+      let integral = 0;
+      for (let tau = h / 2; tau < 30; tau += h) integral += Math.exp(-2 * tau) * r.value(tau, st) * h;
+      assert.ok(
+        near(integral, ev(num, 2) / ev(den, 2), 1e-5),
+        `${k}: transform ${integral} vs ${ev(num, 2) / ev(den, 2)}`,
+      );
+    }
+  }
+  // the kind of an unknown name (a scenario of a later version) is a step
+  const b = fresh();
+  b.S.refType = 'unknown';
+  assert.equal(b.refKind(b.S), b.REF_TYPES.step);
+});

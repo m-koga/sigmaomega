@@ -40,6 +40,7 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
 - 型：`src/ts/types.d.ts`（import なし＝グローバル）。`src/ts/element-ids.d.ts` と `tests/app-api.d.ts` は生成物。
 - 拡張は表に 1 項目を足す方式：
   - `PLANTS`、`CONTROLLERS`、`PLOTS`、パラメータ（`PARAMS`・`CTRL` ほか。入力範囲 `hard`、記号 `sym`、掃引の値 `sweep`）、設計仕様 `SPECS`：`10-definitions.ts`（設計仕様の測り方は `27-specs.ts` の `SPEC_MEASURES`）
+  - 目標値の種類 `REF_TYPES`：`10-definitions.ts`（値 `value`、ラプラス変換 `transform`、時間応答の指標の種類 `metrics`、周期的か `periodic`。目標値の種類で処理を分けるときは `refKind(st)` の性質や `stepLike(st)` を使い、`st.refType === '…'` を並べない）
   - 言語 `LANGUAGES`：`02-i18n.ts`
   - `TUNE_RULES`：`24-tuning.ts`
   - `INFO_AREAS`：`41-view.ts`（図の下のタブ付き区画。タブは `[キー, 名前, つまみで拡大する要素]`。`ZOOM_AREAS` はここから作る。HTML に `data-sec` の部分を置く）
