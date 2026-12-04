@@ -31,3 +31,38 @@ test('Nyquist criterion: P, N and Z with the crossings, following the settings',
   await page.check('#nyqCount');
   expect(await page.evaluate(() => viewOptions().nyqCount)).toBe(true);
 });
+
+test('Nyquist criterion at the edge: L(jω) through −1 (marginally stable), and no loop when the gain is zero', async ({
+  page,
+}) => {
+  await togglePanel(page, 'nyq');
+  await page.click('#ninfo [data-itab=nyqcrit]');
+  const box = page.locator('#nyqCrit'),
+    set = (Kp: number) =>
+      page.evaluate(Kp => {
+        Object.assign(S, { plant: 'third', K: 1, T: 1, mode: 'P', Kp });
+        buildPlant();
+        update();
+      }, Kp);
+  // 1/(s+1)³ with K_P = 8: L(j√3) = −1, closed-loop poles on the imaginary axis, N not defined
+  await set(8);
+  await expect(box.locator('.verdict')).toContainText(
+    await page.evaluate(() =>
+      T(
+        'L(jω) passes through −1: the closed loop has poles on the imaginary axis (marginally stable), and N is not defined.',
+      ),
+    ),
+  );
+  // the pole-zero map says the same of the closed loop
+  await togglePanel(page, 'pz');
+  await expect(page.locator('#panel-pz')).toContainText(
+    await page.evaluate(() => T('The closed-loop system is marginally stable (poles on the imaginary axis)')),
+  );
+  // K_P = 0: no loop, in the Nyquist criterion and in the rules of the root locus
+  await set(0);
+  await expect(box).toContainText(await page.evaluate(() => T('No loop: the controller gain is zero.')));
+  await page.click('#pinfo [data-itab=pzrules]');
+  await expect(page.locator('#pzRulesBox')).toContainText(
+    await page.evaluate(() => T('No root locus: the controller gain is zero.')),
+  );
+});

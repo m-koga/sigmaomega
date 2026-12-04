@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.8 (2026-12-04)
+- Development: browser tests for parts that no test ran (found with npm run coverage, unit and browser tests together): the Nyquist contour round a pole at the origin; L(jω) through −1 and a zero controller gain in the Nyquist criterion, the pole-zero map and the rules of the root locus; the notes of the sine input (too few periods, a disturbance, the curve hidden, an unstable closed loop or plant, a pole on the imaginary axis); a pole in the right half-plane in the gain and phase tab; the mouse reading and another language in the stability margins exercise; the number of an exercise typed or picked by "New exercise"; the CSV of the Nichols chart.
+
 ## v1.128.7 (2026-12-04)
 - Development: npm run coverage works again. The build and the coverage now share one list of the data put into the script at placeholders (the dictionary, the old change log and the user manual), so a new placeholder cannot be forgotten by one of them; a unit test checks that the source files add up to the script. The exercise plots share one function that marks real poles and zeros.
 

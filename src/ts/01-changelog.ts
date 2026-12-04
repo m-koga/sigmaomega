@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.8',
+    d: '2026-12-04',
+    en: [
+      'Development: browser tests for parts that no test ran (found with npm run coverage, unit and browser tests together): the Nyquist contour round a pole at the origin; L(jω) through −1 and a zero controller gain in the Nyquist criterion, the pole-zero map and the rules of the root locus; the notes of the sine input (too few periods, a disturbance, the curve hidden, an unstable closed loop or plant, a pole on the imaginary axis); a pole in the right half-plane in the gain and phase tab; the mouse reading and another language in the stability margins exercise; the number of an exercise typed or picked by "New exercise"; the CSV of the Nichols chart.',
+    ],
+    ja: [
+      '開発：どのテストも実行していなかった部分のブラウザのテストを追加した（npm run coverage で単体テストとブラウザのテストを合わせて調べた）：原点の極をよけるナイキスト経路、ナイキストの安定判別・極・零点配置・根軌跡の作図規則での L(jω) が −1 を通るときと制御器のゲインが 0 のとき、正弦波入力の注意（周期が短い、外乱、曲線が非表示、閉ループや制御対象が不安定、虚軸上の極）、ゲインと位相のタブでの右半平面の極、安定余裕の演習でのマウスの読み取りと言語の切り替え、演習の番号の入力と「新しい演習」、ニコルス線図の CSV。',
+    ],
+  },
+  {
     v: '1.128.7',
     d: '2026-12-04',
     en: [

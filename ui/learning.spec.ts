@@ -488,3 +488,86 @@ test('feedforward and cascade control: each structure with its diagram, response
   expect(+cells[2]).toBeLessThan(+cells[1]); // the inner loop reduces the deviation
   expect(await page.evaluate(() => S.ffc.kind)).toBe('cascade');
 });
+
+test('following the Nyquist contour round a pole at the origin: half circles on the imaginary axis', async ({
+  page,
+}) => {
+  // L(s) = 2 / {s (s + 1)²}: the contour leaves the pole s = 0 to its right; stable (N = 0, P = 0)
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'custom', L: 0, cNumStr: '2', cDenStr: 's(s+1)^2', mode: 'P', Kp: 1 });
+    S.cNum = parsePoly(S.cNumStr);
+    S.cDen = parsePoly(S.cDenStr);
+    buildPlant();
+    buildCtrlCustom();
+    update();
+  });
+  await showTab(page, 'nyq');
+  await page.click('#itab-nyqmap');
+  // the pole on the axis is listed once, and the half circle around it is part of the contour
+  const arcs = await page.evaluate(() => {
+    const p = nyqPath();
+    return p ? [...new Set(p.pts.filter(q => q.arc !== null).map(q => q.arc))] : null;
+  });
+  expect(arcs).toEqual([0]);
+  await page.locator('#nyqMapPos').fill('1000');
+  await expect(page.locator('#nyqMapRead')).toContainText('N = 0, P = 0, Z = N + P = 0');
+});
+
+test('stability margins exercise: the mouse reads ω, gain and phase; another language keeps the entries', async ({
+  page,
+}) => {
+  await openExercise(page, 'margins');
+  const cv = page.locator('#cvQz'),
+    b = (await cv.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.locator('#qzRead')).toContainText(/ω = .* rad\/s, .* dB, .*°/);
+  // left of the plot area: nothing to read
+  await page.mouse.move(b.x + 2, b.y + b.height / 2);
+  await expect(page.locator('#qzRead')).toHaveText('');
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.locator('#qzRead')).not.toHaveText('');
+  await page.mouse.move(b.x + b.width / 2, b.y - 40); // leaving the plot clears the reading
+  await expect(page.locator('#qzRead')).toHaveText('');
+  // an entry in English, then Japanese: the hint is translated, the entry is kept
+  await page.selectOption('#langSel', 'en');
+  await page.fill('#qzIn0', '12.5');
+  const hintEn = await page.locator('#qzHint').textContent();
+  expect(hintEn).toBe(
+    await page.evaluate(() =>
+      T(
+        'Read the stability margins of a hidden loop L(s) from its Bode plot: the gain margin with the phase crossover frequency, and the phase margin with the gain crossover frequency. Move the mouse over the plots to read ω, the gain and the phase. Right within 1 dB, 3° and 10 %.',
+      ),
+    ),
+  );
+  await page.selectOption('#langSel', 'ja');
+  await expect(page.locator('#qzHint')).not.toHaveText(hintEn!);
+  expect(await page.locator('#qzHint').textContent()).toBe(await page.evaluate(h => T(h), hintEn!));
+  await expect(page.locator('#qzIn0')).toHaveValue('12.5');
+  await page.selectOption('#langSel', 'en');
+  await expect(page.locator('#qzHint')).toHaveText(hintEn!);
+  await expect(page.locator('#qzIn0')).toHaveValue('12.5');
+});
+
+test('the number of an exercise: a number typed sets the problem, "New" picks another number', async ({ page }) => {
+  // the self-check exercises, the estimation exercises and the design tasks
+  for (const [v, card, n, task] of [
+    ['margins', 'quiz', 'qzN', 'qzNew'],
+    ['step', 'ex', 'exN', 'exNew'],
+    ['time', 'task', 'dtN', 'dtNew'],
+  ] as const) {
+    await openExercise(page, v, card === 'ex' ? undefined : card);
+    const num = () => page.evaluate(c => (c === 'quiz' ? S.quiz.n : c === 'ex' ? S.ex.n : S.task.n), card);
+    await page.fill(`#${n}`, '17');
+    await page.locator(`#${n}`).dispatchEvent('change');
+    expect(await num()).toBe(17);
+    // not a number of an exercise: the number is kept
+    await page.fill(`#${n}`, '0');
+    await page.locator(`#${n}`).dispatchEvent('change');
+    expect(await num()).toBe(17);
+    await page.click(`#${task}`);
+    const m = await num();
+    expect(m).toBeGreaterThanOrEqual(1);
+    expect(m).toBeLessThanOrEqual(10000);
+    expect(Number.isInteger(m)).toBe(true);
+  }
+});

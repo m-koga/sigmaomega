@@ -56,6 +56,7 @@ test('CSV and PNG files are saved', async ({ page }) => {
     ['[data-csv=time]', 'time_response.csv'],
     ['[data-csv=bode]', 'frequency_response.csv'],
     ['[data-csv=nyq]', 'nyquist.csv'],
+    ['[data-csv=nich]', 'nichols.csv'],
     ['[data-csv=pz]', 'poles_zeros.csv'],
     ['[data-csv=tf]', 'transfer_functions.csv'],
     ['[data-csv=loop]', 'loop_transfer_functions.csv'],
@@ -66,6 +67,9 @@ test('CSV and PNG files are saved', async ({ page }) => {
   }
   expect(files['time_response.csv'].split('\r\n')[0]).toBe('t,r,y,u');
   expect(files['time_response.csv'].trim().split('\r\n').length).toBe(4002);
+  // the Nichols chart: the phase and the gain of L at each frequency
+  expect(files['nichols.csv'].split('\r\n')[0]).toBe('omega [rad/s],phase L [deg],gain L [dB]');
+  expect(files['nichols.csv'].trim().split('\r\n').length).toBeGreaterThan(100);
   // the transfer functions: one row for each polynomial (P, C; five loop transfer functions), and a note
   expect(files['transfer_functions.csv'].split('\r\n')[0]).toMatch(
     /^transfer function,part,times exp\(-L s\),L \[s\],s\^/,
@@ -453,4 +457,85 @@ test('gain and phase: the minimum-phase system with the same gain, and what make
     update();
   });
   await expect(info.locator('li')).toHaveCount(1);
+});
+
+test('sine input: the notes when the output cannot settle to a sine, or is not the response of Gyr(jω) alone', async ({
+  page,
+}) => {
+  await togglePanel(page, 'bode');
+  await page.click('[data-itab=sinein]');
+  await page.fill('#sineW', '2');
+  await page.click('#sineUse');
+  const has = async (k: string) => {
+    const t = await page.evaluate(k => T(k), k);
+    await expect(page.locator('#bodeSine')).toContainText(t);
+  };
+  const set = (o: Record<string, unknown>, plant = false) =>
+    page.evaluate(
+      ([o, plant]) => {
+        Object.assign(S, o);
+        if (plant) buildPlant();
+        buildRef();
+        buildStatic();
+        update();
+      },
+      [o, plant] as const,
+    );
+  // fewer than two periods within the simulation time
+  await set({ Tsim: 4 });
+  await has('Fewer than two periods of the sine within the simulation time: lengthen it.');
+  // a disturbance also acts on the output
+  await set({ Tsim: 50, dOn: true });
+  await has('The disturbance, the noise or the saturation also acts on the output, so it is not Gyr(jω) alone.');
+  // the curve of Gyr(jω) hidden on the Bode plot: a note to show it
+  await set({ dOn: false });
+  await page.evaluate(() => {
+    $('bodeR').checked = false;
+    update();
+  });
+  await has('Turn on Gyr(jω) in the tab Curves to see the curve that the points lie on.');
+  // an unstable closed loop
+  await set({ plant: 'third', mode: 'P', Kp: 10 }, true);
+  await has('The closed loop is unstable: the output does not settle to a sine.');
+  // the plant alone: unstable, and with a pole on the imaginary axis
+  await page.evaluate(() => {
+    $('diagPlant').checked = true;
+    $('diagLoop').checked = false;
+    $('diagPlant').dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await set({ plant: 'unstable' }, true);
+  await has('The plant is unstable: its output does not settle to a sine.');
+  await set({ plant: 'integ' }, true);
+  await has(
+    'The plant has a pole on the imaginary axis (such as an integrator): its output does not settle to a sine about a fixed level.',
+  );
+});
+
+test('gain and phase: an unstable plant is not minimum-phase because of its pole in the right half-plane', async ({
+  page,
+}) => {
+  await togglePanel(page, 'bode');
+  await page.evaluate(() => {
+    Object.assign(S, { plant: 'unstable' });
+    buildPlant();
+    update();
+  });
+  await page.click('[data-itab=gainphase]');
+  const info = page.locator('#gpInfo');
+  await expect(info).toContainText(
+    await page.evaluate(() =>
+      T('{0} is not minimum-phase. Its phase lags more than that of the system with the same gain:').replace(
+        '{0}',
+        'P(s)',
+      ),
+    ),
+  );
+  // among the causes: the pole in the right half-plane, which the Nyquist criterion counts
+  const head = await page.evaluate(
+    () =>
+      T(
+        'poles in the right half-plane {0}: each real one changes the phase by 2·arctan(ω/a), up to 180° (the Nyquist criterion counts them)',
+      ).split('{0}')[0],
+  );
+  await expect(info.locator('li').filter({ hasText: head.trim() })).toHaveCount(1);
 });
