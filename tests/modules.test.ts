@@ -130,11 +130,13 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
   assert.deepEqual(long, [], `functions longer than ${MAX_FUNCTION_LINES} lines:\n` + long.join('\n'));
 });
 
-/* Settings that go together are changed together: the kind of plant and its dead times, and the text, coefficients
-   and unstable flag of an entered transfer function, are assigned only where they are defined (11-state.ts) and in
+/* Settings that go together are changed together: the kind of plant and its dead times, the text, coefficients
+   and unstable flag of an entered transfer function, and the kind of controller with the last one used other than
+   an entered transfer function, are assigned only where they are defined (11-state.ts) and in
    the changes of the settings (12-settings-changes.ts); the other files call those. */
-test('the plant and the entered transfer functions are assigned only by the changes of the settings', () => {
-  const FIELDS = 'plant|L_custom|cNum|cDen|cNumStr|cDenStr|cUnstable|ccNum|ccDen|ccNumStr|ccDenStr|ccUnstable';
+test('the plant, the controller and the entered transfer functions are assigned only by the changes of the settings', () => {
+  const FIELDS =
+    'plant|L_custom|cNum|cDen|cNumStr|cDenStr|cUnstable|mode|lastPid|ccNum|ccDen|ccNumStr|ccDenStr|ccUnstable|ccTouched';
   const OWNERS = ['11-state.ts', '12-settings-changes.ts'];
   const re = new RegExp(`\\.(?:${FIELDS})\\s*=(?!=)|Object\\.assign\\(\\s*S\\s*,\\s*\\{[^}]*\\b(?:${FIELDS})\\b`, 'g');
   const bad = files

@@ -5,8 +5,8 @@ import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr, pScale } from './03-math.ts';
 import { CONTROLLERS, PLANTS, SPECS, SPEC_KEYS, paramDef } from './10-definitions.ts';
-import { S, ghosts, isTFMode, lastSim, lastSweep, switchDefaults } from './11-state.ts';
-import { selectPlant, setCtrlTF } from './12-settings-changes.ts';
+import { S, ghosts, lastSim, lastSweep } from './11-state.ts';
+import { selectController, selectPlant, setController, setCtrlTF } from './12-settings-changes.ts';
 import { resetLocus } from './23-loop-analysis.ts';
 import { TUNE_METHODS, TUNE_TYPES, tuneGains, tuneLabel } from './24-tuning.ts';
 import { COMP_METHODS, isCompMethod } from './25-compensator.ts';
@@ -17,7 +17,7 @@ import { renderTeX } from './55-formulas.ts';
 import { lastComp, lastTune, renderComp, renderSpecs, renderTune, specRows } from './60-design-cards.ts';
 import { redraw, update } from './62-update.ts';
 import { buildPlant } from './70-controls.ts';
-import { buildCtrlCustom, loadFromPID, showCtrlParam } from './71-controller-input.ts';
+import { buildCtrlCustom, showCtrlParam } from './71-controller-input.ts';
 function buildSpecs() {
   specRows();
   SPEC_KEYS.forEach(k => {
@@ -86,11 +86,12 @@ function applyTune() {
   if (!r || r.err !== undefined) return;
   const g = tuneGains(r),
     type = S.tune.type;
-  S.mode = type;
-  S.lastPid = type;
-  S.Kp = +g.Kp.toPrecision(4);
-  if (type !== 'P') S.Ki = +g.Ki.toPrecision(4);
-  if (type === 'PID') S.Kd = +g.Kd.toPrecision(4);
+  const p4 = (x: number) => +x.toPrecision(4);
+  setController(type, {
+    Kp: p4(g.Kp),
+    ...(type !== 'P' && { Ki: p4(g.Ki) }),
+    ...(type === 'PID' && { Kd: p4(g.Kd) }),
+  });
   (['Kp', 'Ki', 'Kd'] as NumKey[]).forEach(showCtrlParam);
   buildCtrlCustom();
   renderTeX();
@@ -178,14 +179,12 @@ export function buildComp() {
 function applyComp() {
   const d = lastComp;
   if (!d || d.err !== undefined) return;
-  const prev = S.mode;
-  if (prev !== 'custom' && !isTFMode(S)) S.lastPid = prev;
   const m = S.comp.method;
   if (!isCompMethod(m)) return;
   // the controller the design sets, with the parameters it gives (and its gain, when the design finds it)
-  S.Kc = +(d.Kc ?? S.comp.kc).toPrecision(4);
-  S.mode = COMP_METHODS[m].ctrl;
-  for (const p of COMP_METHODS[m].params) S[p] = +(d[p as keyof CompDesign] as number).toPrecision(4);
+  const params: Partial<Record<NumKey, number>> = { Kc: +(d.Kc ?? S.comp.kc).toPrecision(4) };
+  for (const p of COMP_METHODS[m].params) params[p] = +(d[p as keyof CompDesign] as number).toPrecision(4);
+  setController(COMP_METHODS[m].ctrl, params);
   (['Kc', 'T1', 'alpha', 'T2', 'beta'] as NumKey[]).forEach(showCtrlParam);
   buildCtrlCustom();
   renderTeX();
@@ -276,11 +275,7 @@ $('plant').onchange = () => {
   update();
 };
 $('mode').onchange = () => {
-  const prev = S.mode;
-  S.mode = $('mode').value;
-  switchDefaults(prev, S.mode).forEach(showCtrlParam);
-  if (prev !== 'custom') S.lastPid = prev;
-  if (S.mode === 'custom' && prev !== 'custom' && !S.ccTouched) loadFromPID(prev, false);
+  selectController($('mode').value).forEach(showCtrlParam);
   buildCtrlCustom();
   renderTeX();
   update();

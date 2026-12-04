@@ -11,7 +11,6 @@ import {
   REFP,
   SAT,
   TDOF,
-  ctrlDefault,
   entriesOf,
   refKind,
   specDefaults,
@@ -40,6 +39,8 @@ export function defaults() {
   S.ccNum = parsePoly(S.ccNumStr);
   S.ccDen = parsePoly(S.ccDenStr);
   S.ccUnstable = false;
+  S.ccTouched = false;
+  S.lastPid = 'PID';
   S.spec = specDefaults();
   S.tune = { method: 'zn-step', type: 'PID', lam: null };
   S.comp = { method: 'lead', pm: 50, kc: 2, theta: 5, wc: null, zeta: 0.5, wn: 2 };
@@ -73,19 +74,6 @@ export function setResults(r: {
 }
 // Controllers handled as transfer functions (lead, lag, custom)
 export const isTFMode = (st: State = S) => CONTROLLERS[st.mode].kind === 'tf';
-// Switching from kind prev to kind next: a parameter still at the initial value of prev gets the initial value
-// of next (a value changed by hand is kept)
-export function switchDefaults(prev: string, next: string, st: State = S): NumKey[] {
-  const keys = [
-      ...new Set([
-        ...Object.keys(CONTROLLERS[prev]?.defaults ?? {}),
-        ...Object.keys(CONTROLLERS[next]?.defaults ?? {}),
-      ]),
-    ] as NumKey[],
-    changed = keys.filter(k => st[k] === ctrlDefault(prev, k) && ctrlDefault(next, k) !== st[k]);
-  changed.forEach(k => (st[k] = ctrlDefault(next, k)));
-  return changed; // the parameters whose inputs need to show the new value
-}
 export function ctrlRational(st: State = S): Rational {
   return CONTROLLERS[st.mode].rational(st);
 }

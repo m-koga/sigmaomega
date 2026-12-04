@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.128.10">
+<meta name="version" content="1.128.11">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3329,6 +3329,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.11',
+    d: '2026-12-04',
+    en: [
+      'Development: the kind of controller and its parameters are set by the functions of 12-settings-changes.ts (setController, and selectController for the menu, which also moves switchDefaults there and converts the transfer function from the previous controller), instead of field by field in the settings panel, the tuning and compensator cards, the design tasks and the self-check exercises. The controller that “Enter transfer function” converts from (lastPid) is now always the last controller used other than it, whatever set the controller; ccTouched and lastPid start in defaults(), so a reset also starts lastPid again. A test checks that no other file assigns the kind of controller.',
+    ],
+    ja: [
+      '開発：制御器の種類とパラメータを、設定パネル・自動調整と補償器設計のカード・設計課題・自己採点の演習がそれぞれ項目ごとに書き換えるのをやめ、12-settings-changes.ts の関数（setController。メニューでの選択は selectController で、switchDefaults もここに移し、前の制御器から伝達関数への変換も行う）で設定するようにした。「伝達関数を入力」が変換元にする制御器（lastPid）は、どの操作で制御器を変えても、いつも伝達関数の入力以外で最後に使った制御器になった。ccTouched と lastPid の初期値は defaults() に置き、リセットで lastPid も初めに戻るようにした。制御器の種類にほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.128.10',
     d: '2026-12-04',
     en: [
@@ -6603,7 +6613,6 @@ function sideCardOf(scard, stab) {
 
 
 
-
 const S = {}; // filled by defaults()
 function defaults() {
   entriesOf({ ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...SAT, ...TDOF }).forEach(([k, d]) => (S[k] = d.val));
@@ -6627,6 +6636,8 @@ function defaults() {
   S.ccNum = parsePoly(S.ccNumStr);
   S.ccDen = parsePoly(S.ccDenStr);
   S.ccUnstable = false;
+  S.ccTouched = false;
+  S.lastPid = 'PID';
   S.spec = specDefaults();
   S.tune = { method: 'zn-step', type: 'PID', lam: null };
   S.comp = { method: 'lead', pm: 50, kc: 2, theta: 5, wc: null, zeta: 0.5, wn: 2 };
@@ -6660,19 +6671,6 @@ function setResults(r
 }
 // Controllers handled as transfer functions (lead, lag, custom)
 const isTFMode = (st = S) => CONTROLLERS[st.mode].kind === 'tf';
-// Switching from kind prev to kind next: a parameter still at the initial value of prev gets the initial value
-// of next (a value changed by hand is kept)
-function switchDefaults(prev, next, st = S) {
-  const keys = [
-      ...new Set([
-        ...Object.keys(CONTROLLERS[prev]?.defaults ?? {}),
-        ...Object.keys(CONTROLLERS[next]?.defaults ?? {}),
-      ]),
-    ],
-    changed = keys.filter(k => st[k] === ctrlDefault(prev, k) && ctrlDefault(next, k) !== st[k]);
-  changed.forEach(k => (st[k] = ctrlDefault(next, k)));
-  return changed; // the parameters whose inputs need to show the new value
-}
 function ctrlRational(st = S) {
   return CONTROLLERS[st.mode].rational(st);
 }
@@ -6686,8 +6684,10 @@ function refValue(t, st = S) {
 // Some settings go together. The kind of plant goes with its dead time: L is that of the presets, and the dead time
 // of an entered transfer function is kept apart in L_custom while another plant is chosen. An entered transfer
 // function (of the plant or of the controller) is its text, its coefficients, and whether it has a pole in the right
-// half-plane. The files that change them (the settings panel, the exercises, the design tasks, the scenarios) do it
-// with the functions here, so that they stay consistent; a test checks that no other file assigns them.
+// half-plane. The kind of controller goes with the last controller used other than an entered transfer function
+// (lastPid: the card of the entered transfer function converts from it). The files that change them (the settings
+// panel, the exercises, the design tasks, the scenarios) do it with the functions here, so that they stay
+// consistent; a test checks that no other file assigns them.
 
 
 
@@ -6748,6 +6748,47 @@ function setCtrlTF(num, den, touched = true, st = S) {
   st.ccUnstable = hasRHPRoot(d);
   if (touched) st.ccTouched = true;
 }
+// Switching from kind prev to kind next: a parameter still at the initial value of prev gets the initial value
+// of next (a value changed by hand is kept)
+function switchDefaults(prev, next, st = S) {
+  const keys = [
+      ...new Set([
+        ...Object.keys(CONTROLLERS[prev]?.defaults ?? {}),
+        ...Object.keys(CONTROLLERS[next]?.defaults ?? {}),
+      ]),
+    ],
+    changed = keys.filter(k => st[k] === ctrlDefault(prev, k) && ctrlDefault(next, k) !== st[k]);
+  changed.forEach(k => (st[k] = ctrlDefault(next, k)));
+  return changed; // the parameters whose inputs need to show the new value
+}
+/** Set the controller to the kind mode, with the parameters given (the others are kept) */
+function setController(mode, params = {}, st = S) {
+  if (st.mode !== 'custom') st.lastPid = st.mode;
+  st.mode = mode;
+  if (mode !== 'custom') st.lastPid = mode;
+  Object.assign(st, params);
+}
+/** The transfer function of the controller of the kind mode (with the parameters of st) as the texts of the inputs
+ *  of the entered transfer function: a number, or coefficients in brackets */
+function ctrlTFText(mode, st = S) {
+  const v = (x) => (+x.toPrecision(6)).toString(),
+    poly = (p) => (p.length === 1 ? v(p[0]) : `[${p.map(v).join(' ')}]`),
+    r = CONTROLLERS[mode].rational({ ...st, mode });
+  return [poly(r.num), poly(r.den)];
+}
+/** Choose the controller of the kind mode from the menu: the parameters still at the initial values of the previous
+ *  kind take those of the new one, and a transfer function not entered by the user is converted from the previous
+ *  controller. Returns the parameters that changed. */
+function selectController(mode, st = S) {
+  const prev = st.mode;
+  setController(mode, {}, st);
+  const changed = switchDefaults(prev, mode, st);
+  if (mode === 'custom' && prev !== 'custom' && !st.ccTouched)
+    try {
+      setCtrlTF(...ctrlTFText(prev, st), false, st);
+    } catch (e) {}
+  return changed;
+}
 /** The reference a unit step at t = 0 */
 function stepReference(st = S) {
   Object.assign(st, { refType: 'step', R: 1, rT0: 0 });
@@ -6759,6 +6800,7 @@ function checkSettings(st = S) {
   if (!Object.hasOwn(PLANTS, st.plant)) st.plant = 'first';
   if (!Object.hasOwn(CONTROLLERS, st.mode)) st.mode = 'PID';
   if (!Object.hasOwn(REF_TYPES, st.refType)) st.refType = 'step';
+  if (!Object.hasOwn(CONTROLLERS, st.lastPid ?? '') || st.lastPid === 'custom') st.lastPid = 'PID';
   try {
     plantPolys(...textAndPoly(st.cNumStr), ...textAndPoly(st.cDenStr), st);
   } catch (e) {
@@ -16974,23 +17016,10 @@ const CTRL_EXAMPLES = [
   { label: 'Lag', n: '3(10s+1)', d: '100s + 1' },
   { label: 'Practical PID', n: '0.2s^2 + 2s + 1', d: 's(0.05s+1)' },
 ];
-function loadFromPID(mode, apply) {
-  mode = mode || S.lastPid || 'PID';
-  const v = (x) => (+x.toPrecision(6)).toString();
-  // the transfer function of the controller as typed polynomials: a number, or coefficients in brackets
-  const r = CONTROLLERS[mode].rational({ ...S, mode }),
-    poly = (p) => (p.length === 1 ? v(p[0]) : `[${p.map(v).join(' ')}]`),
-    n = poly(r.num),
-    d = poly(r.den);
-  if (apply) {
-    $('ccNum').value = n;
-    $('ccDen').value = d;
-    applyCtrl();
-  } else {
-    try {
-      setCtrlTF(n, d, false);
-    } catch (e) {}
-  }
+// "Convert from ... settings": the transfer function of the controller mode typed into the inputs and applied
+function loadFromPID(mode) {
+  [$('ccNum').value, $('ccDen').value] = ctrlTFText(mode || S.lastPid || 'PID');
+  applyCtrl();
 }
 function buildCtrlCustom() {
   const box = $('ctrl-custom');
@@ -17040,7 +17069,7 @@ function buildCtrlCustom() {
         applyCtrl();
       }),
   );
-  $('ccFromPID').onclick = () => loadFromPID(S.lastPid ?? 'PID', true);
+  $('ccFromPID').onclick = () => loadFromPID(S.lastPid ?? 'PID');
   showCtrlRoots();
 }
 function showCtrlRoots() {
@@ -17434,11 +17463,12 @@ function applyTune() {
   if (!r || r.err !== undefined) return;
   const g = tuneGains(r),
     type = S.tune.type;
-  S.mode = type;
-  S.lastPid = type;
-  S.Kp = +g.Kp.toPrecision(4);
-  if (type !== 'P') S.Ki = +g.Ki.toPrecision(4);
-  if (type === 'PID') S.Kd = +g.Kd.toPrecision(4);
+  const p4 = (x) => +x.toPrecision(4);
+  setController(type, {
+    Kp: p4(g.Kp),
+    ...(type !== 'P' && { Ki: p4(g.Ki) }),
+    ...(type === 'PID' && { Kd: p4(g.Kd) }),
+  });
   (['Kp', 'Ki', 'Kd']).forEach(showCtrlParam);
   buildCtrlCustom();
   renderTeX();
@@ -17526,14 +17556,12 @@ function buildComp() {
 function applyComp() {
   const d = lastComp;
   if (!d || d.err !== undefined) return;
-  const prev = S.mode;
-  if (prev !== 'custom' && !isTFMode(S)) S.lastPid = prev;
   const m = S.comp.method;
   if (!isCompMethod(m)) return;
   // the controller the design sets, with the parameters it gives (and its gain, when the design finds it)
-  S.Kc = +(d.Kc ?? S.comp.kc).toPrecision(4);
-  S.mode = COMP_METHODS[m].ctrl;
-  for (const p of COMP_METHODS[m].params) S[p] = +(d[p]).toPrecision(4);
+  const params = { Kc: +(d.Kc ?? S.comp.kc).toPrecision(4) };
+  for (const p of COMP_METHODS[m].params) params[p] = +(d[p]).toPrecision(4);
+  setController(COMP_METHODS[m].ctrl, params);
   (['Kc', 'T1', 'alpha', 'T2', 'beta']).forEach(showCtrlParam);
   buildCtrlCustom();
   renderTeX();
@@ -17624,11 +17652,7 @@ $('plant').onchange = () => {
   update();
 };
 $('mode').onchange = () => {
-  const prev = S.mode;
-  S.mode = $('mode').value;
-  switchDefaults(prev, S.mode).forEach(showCtrlParam);
-  if (prev !== 'custom') S.lastPid = prev;
-  if (S.mode === 'custom' && prev !== 'custom' && !S.ccTouched) loadFromPID(prev, false);
+  selectController($('mode').value).forEach(showCtrlParam);
   buildCtrlCustom();
   renderTeX();
   update();
@@ -19550,14 +19574,8 @@ const SC_KEY = 'ctrlsim-scenarios-v1';
 // the most scenarios kept in the browser
 const SC_MAX = 50;
 const SC_DERIVED = ['cNum', 'cDen', 'ccNum', 'ccDen', 'cUnstable', 'ccUnstable'];
-// Keys of S that a scenario holds (everything set by defaults(), plus a few states of the controller input)
-const SC_KEYS = (() => {
-  const k = (Object.keys(S)).filter(x => !SC_DERIVED.includes(x));
-  (['ccTouched', 'lastPid']).forEach(x => {
-    if (!k.includes(x)) k.push(x);
-  });
-  return k;
-})();
+// Keys of S that a scenario holds (everything set by defaults() but what follows from the others)
+const SC_KEYS = (Object.keys(S)).filter(x => !SC_DERIVED.includes(x));
 // Built-in examples (exercises): settings that differ from the defaults
 const SC_EXAMPLES = [
   {
@@ -19690,8 +19708,6 @@ function scMerge(dst, src) {
 function applyScenario(data, opts = {}) {
   if (!data || typeof data !== 'object' || !data.S) throw new Error('format');
   defaults();
-  S.ccTouched = false;
-  S.lastPid = 'PID';
   scMerge(S, data.S);
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
@@ -20122,7 +20138,6 @@ function loadScenarioFromURL() {
 $('reset').onclick = () => {
   showTask('', '');
   defaults();
-  S.ccTouched = false;
   emit('settingsReplaced');
   renderTeX();
   update();
@@ -21314,14 +21329,8 @@ function setUpTask() {
   S.dOn = false;
   S.noise = 0;
   S.spec = { ...taskSpecs(t), show: true };
-  S.mode = t.ref.mode;
-  S.Kp = 1;
-  S.Ki = 0;
-  S.Kd = 0;
   // a compensator starts as a gain of 1 (a lead with α = 1)
-  S.Kc = 1;
-  S.T1 = 1;
-  S.alpha = 1;
+  setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });
   // the disturbance, the saturation and the 2-DOF weights of the task
   Object.assign(S, t.setup ?? {});
   emit('settingsReplaced');
@@ -21378,12 +21387,14 @@ function exampleTask() {
   const t = dtTask();
   if (!t) return;
   setUpTask();
-  S.mode = t.ref.mode;
-  S.Kp = t.ref.Kp;
-  S.Ki = t.ref.Ki;
-  S.Kd = t.ref.Kd;
-  S.N = t.ref.N ?? 10;
-  if (t.ref.mode === 'lead') Object.assign(S, { Kc: t.ref.Kc, T1: t.ref.T1, alpha: t.ref.alpha });
+  const r = t.ref;
+  setController(r.mode, {
+    Kp: r.Kp,
+    Ki: r.Ki,
+    Kd: r.Kd,
+    N: r.N ?? 10,
+    ...(r.mode === 'lead' && { Kc: r.Kc, T1: r.T1, alpha: r.alpha }),
+  });
   if (t.ref.bw !== undefined) Object.assign(S, { tdof: true, bw: t.ref.bw, cw: t.ref.cw ?? 1 });
   if (t.ref.aw !== undefined) S.aw = t.ref.aw;
   buildStatic();
@@ -22305,8 +22316,7 @@ function useQuizPlant() {
   const q = qzLoop();
   if (q.phys) {
     setPlant(q.phys.model, q.phys.params);
-    S.mode = 'P';
-    S.Kp = 1;
+    setController('P', { Kp: 1 });
     buildPlant();
     $('mode').value = 'P';
     renderTeX();
@@ -22314,8 +22324,7 @@ function useQuizPlant() {
     return;
   }
   setPlantTF(q.num, q.den, 0);
-  S.mode = 'P';
-  S.Kp = q.k0 ?? 1; // the K of the Routh table or of the point on the root locus
+  setController('P', { Kp: q.k0 ?? 1 }); // the K of the Routh table or of the point on the root locus
   buildPlant();
   buildCtrlCustom();
   $('mode').value = 'P';

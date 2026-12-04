@@ -8,7 +8,7 @@ import { parsePoly } from './04-parser.ts';
 import { PHYSICAL_PLANTS } from './09-physical-models.ts';
 import { paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
+import { setController, setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
 import { polyText, sameRational } from './06-rational.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
@@ -352,8 +352,7 @@ function useQuizPlant() {
   const q = qzLoop();
   if (q.phys) {
     setPlant(q.phys.model, q.phys.params);
-    S.mode = 'P';
-    S.Kp = 1;
+    setController('P', { Kp: 1 });
     buildPlant();
     $('mode').value = 'P';
     renderTeX();
@@ -361,8 +360,7 @@ function useQuizPlant() {
     return;
   }
   setPlantTF(q.num, q.den, 0);
-  S.mode = 'P';
-  S.Kp = q.k0 ?? 1; // the K of the Routh table or of the point on the root locus
+  setController('P', { Kp: q.k0 ?? 1 }); // the K of the Routh table or of the point on the root locus
   buildPlant();
   buildCtrlCustom();
   $('mode').value = 'P';

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Changes of the settings (12-settings-changes.ts): the kind of plant and its dead time, and an entered transfer
-// function (its text, coefficients and unstable flag), are always set together
+// function (its text, coefficients and unstable flag), and the kind of controller with the last one used other than
+// an entered transfer function (lastPid), are always set together
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, plain } from './harness.ts';
@@ -80,4 +81,51 @@ test('the step reference and the check of settings read from a scenario', () => 
   assert.deepEqual([a.S.plant, a.S.mode, a.S.refType], ['first', 'PID', 'step']);
   assert.deepEqual([plain(a.S.cDen), a.S.cUnstable], [[1, -2], true]);
   assert.deepEqual([a.S.ccNumStr, a.S.ccDenStr, plain(a.S.ccNum), plain(a.S.ccDen)], ['1', '1', [1], [1]]);
+});
+
+test('the controller: its kind and parameters, and the last one used other than an entered transfer function', () => {
+  const a = fresh();
+  assert.deepEqual([a.S.mode, a.S.lastPid, a.S.ccTouched], ['PID', 'PID', false]);
+  a.setController('lead', { Kc: 3 });
+  assert.deepEqual([a.S.mode, a.S.lastPid, a.S.Kc], ['lead', 'lead', 3]);
+  a.setController('custom');
+  assert.equal(a.S.lastPid, 'lead', 'the card of the entered transfer function converts from the lead compensator');
+  a.setController('PI', { Kp: 1.5, Ki: 0.5 });
+  assert.deepEqual([a.S.mode, a.S.lastPid, a.S.Kp, a.S.Ki], ['PI', 'PI', 1.5, 0.5]);
+  // the transfer function of a controller as the texts of the inputs
+  a.setController('PI', { Kp: 2, Ki: 1 });
+  assert.deepEqual(plain(a.ctrlTFText('PI')), ['[2 1]', '[1 0]']);
+  assert.deepEqual(plain(a.ctrlTFText('P')), ['2', '1']);
+});
+
+test('choosing the controller from the menu: initial values follow the kind, the transfer function is converted once', () => {
+  const a = fresh();
+  a.setController('PI', { Kp: 3, Ki: 0.4 });
+  a.selectController('custom');
+  assert.deepEqual(
+    [a.S.mode, a.S.lastPid, a.S.ccNumStr, a.S.ccDenStr, a.S.ccTouched],
+    ['custom', 'PI', '[3 0.4]', '[1 0]', false],
+  );
+  // entered by the user: kept when the controller is chosen again
+  a.setCtrlTF('1', 's+2');
+  a.selectController('P');
+  a.selectController('custom');
+  assert.deepEqual([a.S.ccNumStr, a.S.lastPid], ['1', 'P']);
+  // a parameter still at the initial value of the previous kind takes that of the new kind
+  const b = fresh();
+  const changed = plain(b.selectController('P'));
+  assert.deepEqual(changed, plain(b.switchDefaults('PID', 'P', { ...fresh().S })));
+});
+
+test('a scenario: lastPid is a known controller other than the entered transfer function', () => {
+  const a = fresh();
+  Object.assign(a.S, { mode: 'lag', lastPid: 'nothing' });
+  a.checkSettings();
+  assert.equal(a.S.lastPid, 'PID');
+  Object.assign(a.S, { mode: 'custom', lastPid: 'custom' });
+  a.checkSettings();
+  assert.equal(a.S.lastPid, 'PID');
+  Object.assign(a.S, { mode: 'custom', lastPid: 'PI' });
+  a.checkSettings();
+  assert.equal(a.S.lastPid, 'PI');
 });

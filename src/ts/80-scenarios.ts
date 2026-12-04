@@ -29,14 +29,8 @@ const SC_KEY = 'ctrlsim-scenarios-v1';
 // the most scenarios kept in the browser
 export const SC_MAX = 50;
 const SC_DERIVED: string[] = ['cNum', 'cDen', 'ccNum', 'ccDen', 'cUnstable', 'ccUnstable'];
-// Keys of S that a scenario holds (everything set by defaults(), plus a few states of the controller input)
-const SC_KEYS = (() => {
-  const k = (Object.keys(S) as (keyof State)[]).filter(x => !SC_DERIVED.includes(x));
-  (['ccTouched', 'lastPid'] as (keyof State)[]).forEach(x => {
-    if (!k.includes(x)) k.push(x);
-  });
-  return k;
-})();
+// Keys of S that a scenario holds (everything set by defaults() but what follows from the others)
+const SC_KEYS = (Object.keys(S) as (keyof State)[]).filter(x => !SC_DERIVED.includes(x));
 // Built-in examples (exercises): settings that differ from the defaults
 export const SC_EXAMPLES: { name: string; note: string; S: Record<string, unknown> }[] = [
   {
@@ -169,8 +163,6 @@ function scMerge(dst: Record<string, any>, src: any) {
 export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   if (!data || typeof data !== 'object' || !data.S) throw new Error('format');
   defaults();
-  S.ccTouched = false;
-  S.lastPid = 'PID';
   scMerge(S, data.S);
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade

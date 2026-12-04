@@ -4,11 +4,13 @@
 // Some settings go together. The kind of plant goes with its dead time: L is that of the presets, and the dead time
 // of an entered transfer function is kept apart in L_custom while another plant is chosen. An entered transfer
 // function (of the plant or of the controller) is its text, its coefficients, and whether it has a pole in the right
-// half-plane. The files that change them (the settings panel, the exercises, the design tasks, the scenarios) do it
-// with the functions here, so that they stay consistent; a test checks that no other file assigns them.
+// half-plane. The kind of controller goes with the last controller used other than an entered transfer function
+// (lastPid: the card of the entered transfer function converts from it). The files that change them (the settings
+// panel, the exercises, the design tasks, the scenarios) do it with the functions here, so that they stay
+// consistent; a test checks that no other file assigns them.
 import { numStr, polyRoots } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
-import { CONTROLLERS, PARAMS, PLANTS, REF_TYPES } from './10-definitions.ts';
+import { CONTROLLERS, PARAMS, PLANTS, REF_TYPES, ctrlDefault } from './10-definitions.ts';
 import { S } from './11-state.ts';
 
 /** Whether the polynomial den has a root in the open right half-plane (a pole of an unstable transfer function) */
@@ -66,6 +68,47 @@ export function setCtrlTF(num: Poly | string, den: Poly | string, touched = true
   st.ccUnstable = hasRHPRoot(d);
   if (touched) st.ccTouched = true;
 }
+// Switching from kind prev to kind next: a parameter still at the initial value of prev gets the initial value
+// of next (a value changed by hand is kept)
+export function switchDefaults(prev: string, next: string, st: State = S): NumKey[] {
+  const keys = [
+      ...new Set([
+        ...Object.keys(CONTROLLERS[prev]?.defaults ?? {}),
+        ...Object.keys(CONTROLLERS[next]?.defaults ?? {}),
+      ]),
+    ] as NumKey[],
+    changed = keys.filter(k => st[k] === ctrlDefault(prev, k) && ctrlDefault(next, k) !== st[k]);
+  changed.forEach(k => (st[k] = ctrlDefault(next, k)));
+  return changed; // the parameters whose inputs need to show the new value
+}
+/** Set the controller to the kind mode, with the parameters given (the others are kept) */
+export function setController(mode: string, params: Partial<Record<NumKey, number>> = {}, st: State = S) {
+  if (st.mode !== 'custom') st.lastPid = st.mode;
+  st.mode = mode;
+  if (mode !== 'custom') st.lastPid = mode;
+  Object.assign(st, params);
+}
+/** The transfer function of the controller of the kind mode (with the parameters of st) as the texts of the inputs
+ *  of the entered transfer function: a number, or coefficients in brackets */
+export function ctrlTFText(mode: string, st: State = S): [string, string] {
+  const v = (x: number) => (+x.toPrecision(6)).toString(),
+    poly = (p: Poly) => (p.length === 1 ? v(p[0]) : `[${p.map(v).join(' ')}]`),
+    r = CONTROLLERS[mode].rational({ ...st, mode });
+  return [poly(r.num), poly(r.den)];
+}
+/** Choose the controller of the kind mode from the menu: the parameters still at the initial values of the previous
+ *  kind take those of the new one, and a transfer function not entered by the user is converted from the previous
+ *  controller. Returns the parameters that changed. */
+export function selectController(mode: string, st: State = S): NumKey[] {
+  const prev = st.mode;
+  setController(mode, {}, st);
+  const changed = switchDefaults(prev, mode, st);
+  if (mode === 'custom' && prev !== 'custom' && !st.ccTouched)
+    try {
+      setCtrlTF(...ctrlTFText(prev, st), false, st);
+    } catch (e) {}
+  return changed;
+}
 /** The reference a unit step at t = 0 */
 export function stepReference(st: State = S) {
   Object.assign(st, { refType: 'step', R: 1, rT0: 0 });
@@ -77,6 +120,7 @@ export function checkSettings(st: State = S) {
   if (!Object.hasOwn(PLANTS, st.plant)) st.plant = 'first';
   if (!Object.hasOwn(CONTROLLERS, st.mode)) st.mode = 'PID';
   if (!Object.hasOwn(REF_TYPES, st.refType)) st.refType = 'step';
+  if (!Object.hasOwn(CONTROLLERS, st.lastPid ?? '') || st.lastPid === 'custom') st.lastPid = 'PID';
   try {
     plantPolys(...textAndPoly(st.cNumStr), ...textAndPoly(st.cDenStr), st);
   } catch (e) {

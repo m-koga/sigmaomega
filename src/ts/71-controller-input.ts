@@ -4,9 +4,9 @@
 import { on } from './05-hooks.ts';
 import { CTRL_FMT, T } from './02-i18n.ts';
 import { parsePoly } from './04-parser.ts';
-import { CONTROLLERS, MODE_NAMES, paramDef } from './10-definitions.ts';
+import { MODE_NAMES, paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { setCtrlTF } from './12-settings-changes.ts';
+import { ctrlTFText, setCtrlTF } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
@@ -18,23 +18,10 @@ export const CTRL_EXAMPLES: { label: string; n: string; d: string }[] = [
   { label: 'Lag', n: '3(10s+1)', d: '100s + 1' },
   { label: 'Practical PID', n: '0.2s^2 + 2s + 1', d: 's(0.05s+1)' },
 ];
-export function loadFromPID(mode: string, apply: boolean) {
-  mode = mode || S.lastPid || 'PID';
-  const v = (x: number) => (+x.toPrecision(6)).toString();
-  // the transfer function of the controller as typed polynomials: a number, or coefficients in brackets
-  const r = CONTROLLERS[mode].rational({ ...S, mode }),
-    poly = (p: Poly) => (p.length === 1 ? v(p[0]) : `[${p.map(v).join(' ')}]`),
-    n = poly(r.num),
-    d = poly(r.den);
-  if (apply) {
-    $('ccNum').value = n;
-    $('ccDen').value = d;
-    applyCtrl();
-  } else {
-    try {
-      setCtrlTF(n, d, false);
-    } catch (e) {}
-  }
+// "Convert from ... settings": the transfer function of the controller mode typed into the inputs and applied
+function loadFromPID(mode: string) {
+  [$('ccNum').value, $('ccDen').value] = ctrlTFText(mode || S.lastPid || 'PID');
+  applyCtrl();
 }
 export function buildCtrlCustom() {
   const box = $('ctrl-custom');
@@ -84,7 +71,7 @@ export function buildCtrlCustom() {
         applyCtrl();
       }),
   );
-  $('ccFromPID').onclick = () => loadFromPID(S.lastPid ?? 'PID', true);
+  $('ccFromPID').onclick = () => loadFromPID(S.lastPid ?? 'PID');
   showCtrlRoots();
 }
 function showCtrlRoots() {

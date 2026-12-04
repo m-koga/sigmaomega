@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.11 (2026-12-04)
+- Development: the kind of controller and its parameters are set by the functions of 12-settings-changes.ts (setController, and selectController for the menu, which also moves switchDefaults there and converts the transfer function from the previous controller), instead of field by field in the settings panel, the tuning and compensator cards, the design tasks and the self-check exercises. The controller that “Enter transfer function” converts from (lastPid) is now always the last controller used other than it, whatever set the controller; ccTouched and lastPid start in defaults(), so a reset also starts lastPid again. A test checks that no other file assigns the kind of controller.
+
 ## v1.128.10 (2026-12-04)
 - Fix: “Use this plant” of the estimation exercise (step response, or Bode plot of a dead-time plant) kept the dead time of the exercise only when the plant before it was a preset; after an entered transfer function the dead time became 0.5 s.
 - Development: the settings that go together (the kind of plant and its dead time, an entered transfer function with its text, coefficients and unstable flag, the step reference, the check of settings read from a scenario) are changed only by the functions of the new file 12-settings-changes.ts, instead of field by field in the settings panel, the exercises, the design tasks, the self-check exercises and the scenarios. The dead time no longer depends on which plant the settings panel showed before. A test checks that no other file assigns these fields.

@@ -7,7 +7,7 @@ import { numStr } from './03-math.ts';
 import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
 import { distMetrics } from './15-frequency.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
-import { setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
+import { setController, setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
 import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';
@@ -110,14 +110,8 @@ function setUpTask() {
   S.dOn = false;
   S.noise = 0;
   S.spec = { ...taskSpecs(t), show: true };
-  S.mode = t.ref.mode;
-  S.Kp = 1;
-  S.Ki = 0;
-  S.Kd = 0;
   // a compensator starts as a gain of 1 (a lead with α = 1)
-  S.Kc = 1;
-  S.T1 = 1;
-  S.alpha = 1;
+  setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });
   // the disturbance, the saturation and the 2-DOF weights of the task
   Object.assign(S, t.setup ?? {});
   emit('settingsReplaced');
@@ -174,12 +168,14 @@ function exampleTask() {
   const t = dtTask();
   if (!t) return;
   setUpTask();
-  S.mode = t.ref.mode;
-  S.Kp = t.ref.Kp;
-  S.Ki = t.ref.Ki;
-  S.Kd = t.ref.Kd;
-  S.N = t.ref.N ?? 10;
-  if (t.ref.mode === 'lead') Object.assign(S, { Kc: t.ref.Kc, T1: t.ref.T1, alpha: t.ref.alpha });
+  const r = t.ref;
+  setController(r.mode, {
+    Kp: r.Kp,
+    Ki: r.Ki,
+    Kd: r.Kd,
+    N: r.N ?? 10,
+    ...(r.mode === 'lead' && { Kc: r.Kc, T1: r.T1, alpha: r.alpha }),
+  });
   if (t.ref.bw !== undefined) Object.assign(S, { tdof: true, bw: t.ref.bw, cw: t.ref.cw ?? 1 });
   if (t.ref.aw !== undefined) S.aw = t.ref.aw;
   buildStatic();

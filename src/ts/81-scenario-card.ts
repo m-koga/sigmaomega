@@ -3,7 +3,7 @@
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
 import { emit } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
-import { S, defaults } from './11-state.ts';
+import { defaults } from './11-state.ts';
 import { $, copyText, saveFile } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
@@ -259,7 +259,6 @@ export function loadScenarioFromURL() {
 $('reset').onclick = () => {
   showTask('', '');
   defaults();
-  S.ccTouched = false;
   emit('settingsReplaced');
   renderTeX();
   update();

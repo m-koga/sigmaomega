@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.11',
+    d: '2026-12-04',
+    en: [
+      'Development: the kind of controller and its parameters are set by the functions of 12-settings-changes.ts (setController, and selectController for the menu, which also moves switchDefaults there and converts the transfer function from the previous controller), instead of field by field in the settings panel, the tuning and compensator cards, the design tasks and the self-check exercises. The controller that “Enter transfer function” converts from (lastPid) is now always the last controller used other than it, whatever set the controller; ccTouched and lastPid start in defaults(), so a reset also starts lastPid again. A test checks that no other file assigns the kind of controller.',
+    ],
+    ja: [
+      '開発：制御器の種類とパラメータを、設定パネル・自動調整と補償器設計のカード・設計課題・自己採点の演習がそれぞれ項目ごとに書き換えるのをやめ、12-settings-changes.ts の関数（setController。メニューでの選択は selectController で、switchDefaults もここに移し、前の制御器から伝達関数への変換も行う）で設定するようにした。「伝達関数を入力」が変換元にする制御器（lastPid）は、どの操作で制御器を変えても、いつも伝達関数の入力以外で最後に使った制御器になった。ccTouched と lastPid の初期値は defaults() に置き、リセットで lastPid も初めに戻るようにした。制御器の種類にほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.128.10',
     d: '2026-12-04',
     en: [
