@@ -7,6 +7,7 @@ import { numStr } from './03-math.ts';
 import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
 import { distMetrics } from './15-frequency.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
+import { setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
 import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';
@@ -15,7 +16,6 @@ import { $ } from './40-dom.ts';
 import { layout } from './41-view.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
-import { setPrevPlant } from './70-controls.ts';
 import { buildStatic } from './74-settings-panel.ts';
 
 // the task the card shows (kind:number) and the language of its texts
@@ -101,24 +101,10 @@ function resetTask() {
 function setUpTask() {
   const t = dtTask();
   if (!t) return;
-  if (t.phys) {
-    S.plant = t.phys.model;
-    Object.assign(S, t.phys.params);
-    S.L = 0;
-  } else {
-    S.plant = 'custom';
-    S.cNum = t.num;
-    S.cDen = t.den;
-    S.cNumStr = '[' + t.num.map(v => numStr(v)).join(' ') + ']';
-    S.cDenStr = '[' + t.den.map(v => numStr(v)).join(' ') + ']';
-    S.cUnstable = false;
-    S.L_custom = t.L;
-    S.L = t.L;
-  }
+  if (t.phys) setPlant(t.phys.model, { ...t.phys.params, L: 0 });
+  else setPlantTF(t.num, t.den, t.L);
   S.Tsim = t.Tsim;
-  S.refType = 'step';
-  S.R = 1;
-  S.rT0 = 0;
+  stepReference();
   S.tdof = false;
   S.sat = false;
   S.dOn = false;
@@ -134,7 +120,6 @@ function setUpTask() {
   S.alpha = 1;
   // the disturbance, the saturation and the 2-DOF weights of the task
   Object.assign(S, t.setup ?? {});
-  setPrevPlant(S.plant);
   emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();

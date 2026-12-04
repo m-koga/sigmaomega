@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.128.9">
+<meta name="version" content="1.128.10">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3328,6 +3328,18 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.128.10',
+    d: '2026-12-04',
+    en: [
+      'Fix: “Use this plant” of the estimation exercise (step response, or Bode plot of a dead-time plant) kept the dead time of the exercise only when the plant before it was a preset; after an entered transfer function the dead time became 0.5 s.',
+      'Development: the settings that go together (the kind of plant and its dead time, an entered transfer function with its text, coefficients and unstable flag, the step reference, the check of settings read from a scenario) are changed only by the functions of the new file 12-settings-changes.ts, instead of field by field in the settings panel, the exercises, the design tasks, the self-check exercises and the scenarios. The dead time no longer depends on which plant the settings panel showed before. A test checks that no other file assigns these fields.',
+    ],
+    ja: [
+      '修正：推定の演習の「この制御対象を使う」（ステップ応答、またはむだ時間のある制御対象のボード線図）で、演習のむだ時間が保たれるのは、直前の制御対象がプリセットのときだけだった。伝達関数を入力した制御対象の後では、むだ時間が 0.5 s になっていた。',
+      '開発：組になっている設定（制御対象の種類とむだ時間、入力した伝達関数の文字列・係数・不安定の印、ステップの目標値、例題から読み込んだ設定の検査）を、設定パネル・推定の演習・設計課題・自己採点の演習・例題がそれぞれ項目ごとに書き換えるのをやめ、新しいファイル 12-settings-changes.ts の関数だけで変えるようにした。むだ時間は、設定パネルが直前に表示していた制御対象によらなくなった。これらの項目にほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
   {
     v: '1.128.9',
     d: '2026-12-04',
@@ -6670,6 +6682,96 @@ function refValue(t, st = S) {
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
+/* ================= Changes of the settings: the plant, the controller and the reference, each set as a whole ================= */
+// Some settings go together. The kind of plant goes with its dead time: L is that of the presets, and the dead time
+// of an entered transfer function is kept apart in L_custom while another plant is chosen. An entered transfer
+// function (of the plant or of the controller) is its text, its coefficients, and whether it has a pole in the right
+// half-plane. The files that change them (the settings panel, the exercises, the design tasks, the scenarios) do it
+// with the functions here, so that they stay consistent; a test checks that no other file assigns them.
+
+
+
+
+
+/** Whether the polynomial den has a root in the open right half-plane (a pole of an unstable transfer function) */
+const hasRHPRoot = (den) => polyRoots(den).some(r => r[0] > 1e-6);
+/** A polynomial as the text of an input: its coefficients (4 significant digits) in brackets */
+const coefText = (p) => '[' + p.map(v => numStr(v)).join(' ') + ']';
+// A transfer function given as polynomials (kept exactly, shown as coefText) or as the text of an input (parsed;
+// throws on a syntax error)
+const textAndPoly = (p) =>
+  typeof p === 'string' ? [p, parsePoly(p)] : [coefText(p), p];
+
+/** Switch the plant to the kind key, moving the dead time between the presets (L) and the entered transfer
+ *  function (L_custom) */
+function selectPlant(key, st = S) {
+  if (st.plant === 'custom' && key !== 'custom') {
+    st.L_custom = st.L;
+    st.L = PARAMS.L.val;
+  } else if (st.plant !== 'custom' && key === 'custom') st.L = st.L_custom;
+  st.plant = key;
+}
+/** Set the plant to the preset or physical model key, with the parameters given (the others are kept) */
+function setPlant(key, params = {}, st = S) {
+  selectPlant(key, st);
+  Object.assign(st, params);
+}
+/** Set the plant to the transfer function num/den with the dead time L (by default the dead time the plant has now:
+ *  a preset that becomes a transfer function keeps its dead time). A text that cannot be read throws, changing
+ *  nothing. */
+function setPlantTF(num, den, L, st = S) {
+  const [ns, n] = textAndPoly(num),
+    [ds, d] = textAndPoly(den);
+  if (st.plant !== 'custom') {
+    st.L = PLANTS[st.plant].tf(st).L;
+    st.plant = 'custom';
+  }
+  if (L !== undefined) st.L = L;
+  plantPolys(ns, n, ds, d, st);
+}
+function plantPolys(ns, n, ds, d, st) {
+  st.cNumStr = ns;
+  st.cDenStr = ds;
+  st.cNum = n;
+  st.cDen = d;
+  st.cUnstable = hasRHPRoot(d);
+}
+/** Set the transfer function of the controller "Enter transfer function" to num/den; touched: entered or changed by
+ *  the user (not filled in from the PID controller). A text that cannot be read throws, changing nothing. */
+function setCtrlTF(num, den, touched = true, st = S) {
+  const [ns, n] = textAndPoly(num),
+    [ds, d] = textAndPoly(den);
+  st.ccNumStr = ns;
+  st.ccDenStr = ds;
+  st.ccNum = n;
+  st.ccDen = d;
+  st.ccUnstable = hasRHPRoot(d);
+  if (touched) st.ccTouched = true;
+}
+/** The reference a unit step at t = 0 */
+function stepReference(st = S) {
+  Object.assign(st, { refType: 'step', R: 1, rT0: 0 });
+}
+/** Check settings read from a scenario (merged into the defaults): an unknown plant, controller or reference becomes
+ *  the default one, and the transfer functions are read from their texts (one that cannot be read becomes 1/(s+1)
+ *  for the plant, 1 for the controller) */
+function checkSettings(st = S) {
+  if (!Object.hasOwn(PLANTS, st.plant)) st.plant = 'first';
+  if (!Object.hasOwn(CONTROLLERS, st.mode)) st.mode = 'PID';
+  if (!Object.hasOwn(REF_TYPES, st.refType)) st.refType = 'step';
+  try {
+    plantPolys(...textAndPoly(st.cNumStr), ...textAndPoly(st.cDenStr), st);
+  } catch (e) {
+    plantPolys('1', [1], 's+1', [1, 1], st);
+  }
+  try {
+    setCtrlTF(st.ccNumStr, st.ccDenStr, false, st);
+  } catch (e) {
+    setCtrlTF('1', '1', false, st);
+  }
+}
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
 /* ================= Frequency response ================= */
 
 
@@ -9108,6 +9210,7 @@ on('settingsLoaded', st => {
 // Copyright 2026 Masanobu Koga
 /* ================= Estimation exercises: hidden plants, their responses and the checking of the estimates ================= */
 
+
 /* ---- Estimation exercise: a hidden first-order lag + dead time plant ---- */
 /** The hidden plant K e^{−Ls}/(Ts + 1) of exercise number n (the same number always gives the same plant):
  *  K in 0.5 … 3 (2 decimals), T in 0.5 … 5 s (1 decimal), L in 0.1 … min(2, T) s (steps of 0.05) */
@@ -9198,6 +9301,11 @@ function freqExCheck(p, e, tol = 0.1) {
   const err = p.v.map((x, i) => Math.abs(est[i] - x) / x);
   return { est, err, ok: err.map(x => x <= tol)};
 }
+// a scenario holds a known kind of exercise (step or Bode) and a number from 1
+on('settingsLoaded', st => {
+  st.ex.n = Math.max(1, Math.floor(st.ex.n));
+  if (st.ex.kind !== 'bode') st.ex.kind = 'step';
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design specifications ================= */
@@ -16587,6 +16695,7 @@ QUIZ_KINDS.forEach(k => {
 
 
 
+
 function slider(key, def) {
   return `<div class="row" id="row-${key}"><div class="top"><label for="in-${key}">${T(def.label)}</label><input type="number" class="num" id="v-${key}" step="any" value="${fmtVal(key, S[key], def)}" title="${T('Type a value and press Enter (values outside the slider range are allowed)')}"></div>
     <input type="range" id="in-${key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${S[key]}"></div>`;
@@ -16682,10 +16791,6 @@ function buildRef() {
     update();
   };
 }
-let prevPlant = 'first'; // plant shown before the current one (its parameters are kept when switching back)
-function setPrevPlant(p) {
-  prevPlant = p;
-}
 // Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS; the physical models (those with a model)
 // in the group "Physical models" at the end of the plant menu
 function buildMenus() {
@@ -16715,16 +16820,8 @@ function buildMenus() {
   $('plant').value = S.plant;
   $('mode').value = S.mode;
 }
+// The plant card from the settings (the kind of plant is changed with selectPlant, which also moves the dead time)
 function buildPlant() {
-  // Keep the dead time L separately for the "dead time + first-order lag" preset and the custom transfer function
-  if (prevPlant === 'custom' && S.plant !== 'custom') {
-    S.L_custom = S.L;
-    S.L = PARAMS.L.val;
-  }
-  if (prevPlant !== 'custom' && S.plant === 'custom') {
-    S.L = S.L_custom;
-  }
-  prevPlant = S.plant;
   const keys = PLANTS[S.plant].p;
   let html = '';
   if (S.plant === 'custom') {
@@ -16805,10 +16902,7 @@ function applyCustom() {
           { n: nn, d: dn },
         ),
       );
-    S.cNumStr = ns;
-    S.cDenStr = ds;
-    S.cNum = num;
-    S.cDen = den;
+    setPlantTF(ns, ds);
     $('cErr').textContent = '';
     $('cNum').classList.remove('bad');
     $('cDen').classList.remove('bad');
@@ -16842,22 +16936,13 @@ function rootsInfo(num, den, who) {
   };
 }
 function showRoots() {
-  const r = rootsInfo(S.cNum, S.cDen, 'Plant');
-  S.cUnstable = r.unstable;
-  $('cPoles').innerHTML = r.html;
+  $('cPoles').innerHTML = rootsInfo(S.cNum, S.cDen, 'Plant').html;
 }
 /** Set the plant to the transfer function numStr/denStr (from moving a pole or zero on the pole-zero map): the plant
  *  becomes "Enter transfer function", keeping its dead time, and its inputs show the new polynomials */
-function setPlantTF(numStr, denStr) {
-  if (S.plant !== 'custom') {
-    S.L_custom = PLANTS[S.plant].tf(S).L; // the dead time of the plant (0 for the plants without one)
-    S.plant = 'custom';
-    $('plant').value = 'custom';
-  }
-  S.cNumStr = numStr;
-  S.cDenStr = denStr;
-  S.cNum = parsePoly(numStr);
-  S.cDen = parsePoly(denStr);
+function applyPlantTF(numStr, denStr) {
+  setPlantTF(numStr, denStr);
+  $('plant').value = 'custom';
   if (document.getElementById('cNum')) {
     $('cNum').value = numStr;
     $('cDen').value = denStr;
@@ -16872,6 +16957,7 @@ on('settingsReplaced', buildPlant);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Controller transfer function input ================= */
+
 
 
 
@@ -16902,10 +16988,7 @@ function loadFromPID(mode, apply) {
     applyCtrl();
   } else {
     try {
-      S.ccNum = parsePoly(n);
-      S.ccDen = parsePoly(d);
-      S.ccNumStr = n;
-      S.ccDenStr = d;
+      setCtrlTF(n, d, false);
     } catch (e) {}
   }
 }
@@ -16961,9 +17044,7 @@ function buildCtrlCustom() {
   showCtrlRoots();
 }
 function showCtrlRoots() {
-  const r = rootsInfo(S.ccNum, S.ccDen, 'Controller');
-  S.ccUnstable = r.unstable;
-  $('ccPoles').innerHTML = r.html;
+  $('ccPoles').innerHTML = rootsInfo(S.ccNum, S.ccDen, 'Controller').html;
 }
 function applyCtrl() {
   const ns = $('ccNum').value,
@@ -16984,11 +17065,7 @@ function applyCtrl() {
           { n: num.length - 1, d: den.length - 1 },
         ),
       );
-    S.ccNumStr = ns;
-    S.ccDenStr = ds;
-    S.ccNum = num;
-    S.ccDen = den;
-    S.ccTouched = true;
+    setCtrlTF(ns, ds);
     $('ccErr').textContent = '';
     $('ccNum').classList.remove('bad');
     $('ccDen').classList.remove('bad');
@@ -17218,26 +17295,9 @@ function showExerciseAnswer() {
 function useExercisePlant() {
   const [a, b, c] = exTrue(),
     kind = exBode() ? exFreq().kind : 'dead';
-  if (kind === 'lags') {
-    S.plant = 'custom';
-    S.cNumStr = numStr(a);
-    S.cDenStr = `(${numStr(b)}s+1)(${numStr(c)}s+1)`;
-    S.cNum = parsePoly(S.cNumStr);
-    S.cDen = parsePoly(S.cDenStr);
-    S.cUnstable = false;
-    buildPlant();
-    S.L = 0;
-  } else if (kind === 'second') {
-    S.plant = 'second';
-    S.K = a;
-    S.wn = b;
-    S.zeta = c;
-  } else {
-    S.plant = 'dead';
-    S.K = a;
-    S.T = b;
-    S.L = c;
-  }
+  if (kind === 'lags') setPlantTF(numStr(a), `(${numStr(b)}s+1)(${numStr(c)}s+1)`, 0);
+  else if (kind === 'second') setPlant('second', { K: a, wn: b, zeta: c });
+  else setPlant('dead', { K: a, T: b, L: c });
   buildPlant();
   renderTeX();
   update();
@@ -17289,6 +17349,7 @@ function buildExercise() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
+
 
 
 
@@ -17527,9 +17588,14 @@ function applyLoopGain(k) {
   const gain = CONTROLLERS[S.mode].gain;
   if (gain.length) gain.forEach(p => (S[p] = +(S[p] * k).toPrecision(6)));
   else {
-    S.ccNum = pScale(S.ccNum, k).map(v => +v.toPrecision(6));
-    S.ccNumStr = '[' + S.ccNum.join(' ') + ']';
-    S.ccTouched = true;
+    setCtrlTF(
+      '[' +
+        pScale(S.ccNum, k)
+          .map(v => +v.toPrecision(6))
+          .join(' ') +
+        ']',
+      S.ccDenStr,
+    );
     buildCtrlCustom();
   }
   (['Kp', 'Ki', 'Kd', 'Kc']).forEach(p => {
@@ -17552,7 +17618,7 @@ function applyParamValue(p, v) {
   update();
 }
 $('plant').onchange = () => {
-  S.plant = $('plant').value;
+  selectPlant($('plant').value);
   buildPlant();
   renderTeX();
   update();
@@ -17906,7 +17972,7 @@ function movePlantPoint(kind, at, mx, my) {
   if (to[0] === at[0] && to[1] === at[1]) return at;
   const m = movePlantRoot(kind, at, to);
   if (!m) return at;
-  setPlantTF(m.numStr, m.denStr);
+  applyPlantTF(m.numStr, m.denStr);
   pzHover(mx, my);
   return to;
 }
@@ -19480,7 +19546,6 @@ if (window.ResizeObserver) {
 
 
 
-
 const SC_KEY = 'ctrlsim-scenarios-v1';
 // the most scenarios kept in the browser
 const SC_MAX = 50;
@@ -19628,33 +19693,10 @@ function applyScenario(data, opts = {}) {
   S.ccTouched = false;
   S.lastPid = 'PID';
   scMerge(S, data.S);
-  if (!PLANTS[S.plant]) S.plant = 'first';
-  if (!(S.mode in MODE_PARAMS)) S.mode = 'PID';
-  if (!REF_TYPES[S.refType]) S.refType = 'step';
-  S.ex.n = Math.max(1, Math.floor(S.ex.n));
-  if (S.ex.kind !== 'bode') S.ex.kind = 'step';
-  // the settings that other files own (the compensator design, the feedforward and cascade structures, the
-  // self-check exercises, the design tasks) are checked by them
+  checkSettings(S);
+  // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
+  // structures, the self-check exercises, the design tasks) are checked by them
   emit('settingsLoaded', S);
-  try {
-    S.cNum = parsePoly(S.cNumStr);
-    S.cDen = parsePoly(S.cDenStr);
-  } catch (e) {
-    S.cNumStr = '1';
-    S.cDenStr = 's+1';
-    S.cNum = [1];
-    S.cDen = [1, 1];
-  }
-  try {
-    S.ccNum = parsePoly(S.ccNumStr);
-    S.ccDen = parsePoly(S.ccDenStr);
-  } catch (e) {
-    S.ccNumStr = '1';
-    S.ccDenStr = '1';
-    S.ccNum = [1];
-    S.ccDen = [1];
-  }
-  setPrevPlant(S.plant);
   ghosts.length = 0;
   PLOT_VIEWS_RESET();
   emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
@@ -19822,7 +19864,6 @@ function scSaveAll(a) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
-
 
 
 
@@ -20082,7 +20123,6 @@ $('reset').onclick = () => {
   showTask('', '');
   defaults();
   S.ccTouched = false;
-  setPrevPlant('first');
   emit('settingsReplaced');
   renderTeX();
   update();
@@ -21265,24 +21305,10 @@ function resetTask() {
 function setUpTask() {
   const t = dtTask();
   if (!t) return;
-  if (t.phys) {
-    S.plant = t.phys.model;
-    Object.assign(S, t.phys.params);
-    S.L = 0;
-  } else {
-    S.plant = 'custom';
-    S.cNum = t.num;
-    S.cDen = t.den;
-    S.cNumStr = '[' + t.num.map(v => numStr(v)).join(' ') + ']';
-    S.cDenStr = '[' + t.den.map(v => numStr(v)).join(' ') + ']';
-    S.cUnstable = false;
-    S.L_custom = t.L;
-    S.L = t.L;
-  }
+  if (t.phys) setPlant(t.phys.model, { ...t.phys.params, L: 0 });
+  else setPlantTF(t.num, t.den, t.L);
   S.Tsim = t.Tsim;
-  S.refType = 'step';
-  S.R = 1;
-  S.rT0 = 0;
+  stepReference();
   S.tdof = false;
   S.sat = false;
   S.dOn = false;
@@ -21298,7 +21324,6 @@ function setUpTask() {
   S.alpha = 1;
   // the disturbance, the saturation and the 2-DOF weights of the task
   Object.assign(S, t.setup ?? {});
-  setPrevPlant(S.plant);
   emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();
@@ -21950,6 +21975,7 @@ on('computed', () => {
 
 
 
+
 // whether the answer is shown (the plant can then be used), and the exercise the card shows (kind:number)
 let qzShown = false,
   qzStepN = 0, // the number of solution steps shown
@@ -22278,8 +22304,7 @@ function showQuizAnswer() {
 function useQuizPlant() {
   const q = qzLoop();
   if (q.phys) {
-    S.plant = q.phys.model;
-    Object.assign(S, q.phys.params);
+    setPlant(q.phys.model, q.phys.params);
     S.mode = 'P';
     S.Kp = 1;
     buildPlant();
@@ -22288,14 +22313,7 @@ function useQuizPlant() {
     update();
     return;
   }
-  S.plant = 'custom';
-  S.cNum = q.num;
-  S.cDen = q.den;
-  S.cNumStr = '[' + q.num.map(v => numStr(v)).join(' ') + ']';
-  S.cDenStr = '[' + q.den.map(v => numStr(v)).join(' ') + ']';
-  S.cUnstable = false;
-  S.L_custom = 0;
-  S.L = 0;
+  setPlantTF(q.num, q.den, 0);
   S.mode = 'P';
   S.Kp = q.k0 ?? 1; // the K of the Routh table or of the point on the root locus
   buildPlant();
@@ -22312,7 +22330,8 @@ function useQuizPlant() {
 function stepOnPlant(a) {
   $('diagPlant').checked = true;
   $('diagLoop').checked = false;
-  Object.assign(S, { refType: 'step', R: 1, rT0: 0, Tsim: [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50 });
+  stepReference();
+  S.Tsim = [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50;
   buildRef();
   buildStatic();
   update();

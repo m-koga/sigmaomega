@@ -6,6 +6,7 @@ import { T } from './02-i18n.ts';
 import { numStr, pScale } from './03-math.ts';
 import { CONTROLLERS, PLANTS, SPECS, SPEC_KEYS, paramDef } from './10-definitions.ts';
 import { S, ghosts, isTFMode, lastSim, lastSweep, switchDefaults } from './11-state.ts';
+import { selectPlant, setCtrlTF } from './12-settings-changes.ts';
 import { resetLocus } from './23-loop-analysis.ts';
 import { TUNE_METHODS, TUNE_TYPES, tuneGains, tuneLabel } from './24-tuning.ts';
 import { COMP_METHODS, isCompMethod } from './25-compensator.ts';
@@ -239,9 +240,14 @@ export function applyLoopGain(k: number) {
   const gain = CONTROLLERS[S.mode].gain;
   if (gain.length) gain.forEach(p => (S[p] = +(S[p] * k).toPrecision(6)));
   else {
-    S.ccNum = pScale(S.ccNum, k).map(v => +v.toPrecision(6));
-    S.ccNumStr = '[' + S.ccNum.join(' ') + ']';
-    S.ccTouched = true;
+    setCtrlTF(
+      '[' +
+        pScale(S.ccNum, k)
+          .map(v => +v.toPrecision(6))
+          .join(' ') +
+        ']',
+      S.ccDenStr,
+    );
     buildCtrlCustom();
   }
   (['Kp', 'Ki', 'Kd', 'Kc'] as NumKey[]).forEach(p => {
@@ -264,7 +270,7 @@ export function applyParamValue(p: NumKey, v: number) {
   update();
 }
 $('plant').onchange = () => {
-  S.plant = $('plant').value;
+  selectPlant($('plant').value);
   buildPlant();
   renderTeX();
   update();

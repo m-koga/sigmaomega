@@ -3,9 +3,9 @@
 /* ================= Scenarios: what is saved, the examples, applying one, text, links and storage in the browser ================= */
 import { emit } from './05-hooks.ts';
 import { APP_VERSION } from './01-changelog.ts';
-import { parsePoly } from './04-parser.ts';
-import { CARD_GROUP, MODE_PARAMS, PLANTS, REF_TYPES, hardRange, sideCardOf } from './10-definitions.ts';
+import { CARD_GROUP, hardRange, sideCardOf } from './10-definitions.ts';
 import { S, defaults, ghosts } from './11-state.ts';
+import { checkSettings } from './12-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import {
@@ -23,7 +23,6 @@ import {
 import { bodeDescDefault } from './47-bode-plot.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
-import { setPrevPlant } from './70-controls.ts';
 import { applyLayout } from './79-layout.ts';
 
 const SC_KEY = 'ctrlsim-scenarios-v1';
@@ -173,33 +172,10 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   S.ccTouched = false;
   S.lastPid = 'PID';
   scMerge(S, data.S);
-  if (!PLANTS[S.plant]) S.plant = 'first';
-  if (!(S.mode in MODE_PARAMS)) S.mode = 'PID';
-  if (!REF_TYPES[S.refType]) S.refType = 'step';
-  S.ex.n = Math.max(1, Math.floor(S.ex.n));
-  if (S.ex.kind !== 'bode') S.ex.kind = 'step';
-  // the settings that other files own (the compensator design, the feedforward and cascade structures, the
-  // self-check exercises, the design tasks) are checked by them
+  checkSettings(S);
+  // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
+  // structures, the self-check exercises, the design tasks) are checked by them
   emit('settingsLoaded', S);
-  try {
-    S.cNum = parsePoly(S.cNumStr);
-    S.cDen = parsePoly(S.cDenStr);
-  } catch (e) {
-    S.cNumStr = '1';
-    S.cDenStr = 's+1';
-    S.cNum = [1];
-    S.cDen = [1, 1];
-  }
-  try {
-    S.ccNum = parsePoly(S.ccNumStr);
-    S.ccDen = parsePoly(S.ccDenStr);
-  } catch (e) {
-    S.ccNumStr = '1';
-    S.ccDenStr = '1';
-    S.ccNum = [1];
-    S.ccDen = [1];
-  }
-  setPrevPlant(S.plant);
   ghosts.length = 0;
   PLOT_VIEWS_RESET();
   emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings

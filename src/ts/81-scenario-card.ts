@@ -7,7 +7,6 @@ import { S, defaults } from './11-state.ts';
 import { $, copyText, saveFile } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
-import { setPrevPlant } from './70-controls.ts';
 import {
   SC_EXAMPLES,
   SC_MAX,
@@ -261,7 +260,6 @@ $('reset').onclick = () => {
   showTask('', '');
   defaults();
   S.ccTouched = false;
-  setPrevPlant('first');
   emit('settingsReplaced');
   renderTeX();
   update();

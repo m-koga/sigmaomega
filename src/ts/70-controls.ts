@@ -17,6 +17,7 @@ import {
   paramDef,
 } from './10-definitions.ts';
 import { S } from './11-state.ts';
+import { setPlantTF } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './41-view.ts';
 import { renderTeX, scheduleTeX } from './55-formulas.ts';
@@ -117,10 +118,6 @@ export function buildRef() {
     update();
   };
 }
-let prevPlant = 'first'; // plant shown before the current one (its parameters are kept when switching back)
-export function setPrevPlant(p: string) {
-  prevPlant = p;
-}
 // Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS; the physical models (those with a model)
 // in the group "Physical models" at the end of the plant menu
 export function buildMenus() {
@@ -150,16 +147,8 @@ export function buildMenus() {
   $('plant').value = S.plant;
   $('mode').value = S.mode;
 }
+// The plant card from the settings (the kind of plant is changed with selectPlant, which also moves the dead time)
 export function buildPlant() {
-  // Keep the dead time L separately for the "dead time + first-order lag" preset and the custom transfer function
-  if (prevPlant === 'custom' && S.plant !== 'custom') {
-    S.L_custom = S.L;
-    S.L = PARAMS.L.val;
-  }
-  if (prevPlant !== 'custom' && S.plant === 'custom') {
-    S.L = S.L_custom;
-  }
-  prevPlant = S.plant;
   const keys = PLANTS[S.plant].p;
   let html = '';
   if (S.plant === 'custom') {
@@ -240,10 +229,7 @@ function applyCustom() {
           { n: nn, d: dn },
         ),
       );
-    S.cNumStr = ns;
-    S.cDenStr = ds;
-    S.cNum = num;
-    S.cDen = den;
+    setPlantTF(ns, ds);
     $('cErr').textContent = '';
     $('cNum').classList.remove('bad');
     $('cDen').classList.remove('bad');
@@ -277,22 +263,13 @@ export function rootsInfo(num: Poly, den: Poly, who: string): { unstable: boolea
   };
 }
 function showRoots() {
-  const r = rootsInfo(S.cNum, S.cDen, 'Plant');
-  S.cUnstable = r.unstable;
-  $('cPoles').innerHTML = r.html;
+  $('cPoles').innerHTML = rootsInfo(S.cNum, S.cDen, 'Plant').html;
 }
 /** Set the plant to the transfer function numStr/denStr (from moving a pole or zero on the pole-zero map): the plant
  *  becomes "Enter transfer function", keeping its dead time, and its inputs show the new polynomials */
-export function setPlantTF(numStr: string, denStr: string) {
-  if (S.plant !== 'custom') {
-    S.L_custom = PLANTS[S.plant].tf(S).L; // the dead time of the plant (0 for the plants without one)
-    S.plant = 'custom';
-    $('plant').value = 'custom';
-  }
-  S.cNumStr = numStr;
-  S.cDenStr = denStr;
-  S.cNum = parsePoly(numStr);
-  S.cDen = parsePoly(denStr);
+export function applyPlantTF(numStr: string, denStr: string) {
+  setPlantTF(numStr, denStr);
+  $('plant').value = 'custom';
   if (document.getElementById('cNum')) {
     $('cNum').value = numStr;
     $('cDen').value = denStr;

@@ -3,8 +3,8 @@
 /* ================= Estimation exercise card ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { parsePoly } from './04-parser.ts';
 import { S } from './11-state.ts';
+import { setPlant, setPlantTF } from './12-settings-changes.ts';
 import {
   exerciseCheck,
   exercisePlant,
@@ -205,26 +205,9 @@ function showExerciseAnswer() {
 function useExercisePlant() {
   const [a, b, c] = exTrue(),
     kind = exBode() ? exFreq().kind : 'dead';
-  if (kind === 'lags') {
-    S.plant = 'custom';
-    S.cNumStr = numStr(a);
-    S.cDenStr = `(${numStr(b)}s+1)(${numStr(c)}s+1)`;
-    S.cNum = parsePoly(S.cNumStr);
-    S.cDen = parsePoly(S.cDenStr);
-    S.cUnstable = false;
-    buildPlant();
-    S.L = 0;
-  } else if (kind === 'second') {
-    S.plant = 'second';
-    S.K = a;
-    S.wn = b;
-    S.zeta = c;
-  } else {
-    S.plant = 'dead';
-    S.K = a;
-    S.T = b;
-    S.L = c;
-  }
+  if (kind === 'lags') setPlantTF(numStr(a), `(${numStr(b)}s+1)(${numStr(c)}s+1)`, 0);
+  else if (kind === 'second') setPlant('second', { K: a, wn: b, zeta: c });
+  else setPlant('dead', { K: a, T: b, L: c });
   buildPlant();
   renderTeX();
   update();

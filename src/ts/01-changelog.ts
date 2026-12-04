@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.10',
+    d: '2026-12-04',
+    en: [
+      'Fix: “Use this plant” of the estimation exercise (step response, or Bode plot of a dead-time plant) kept the dead time of the exercise only when the plant before it was a preset; after an entered transfer function the dead time became 0.5 s.',
+      'Development: the settings that go together (the kind of plant and its dead time, an entered transfer function with its text, coefficients and unstable flag, the step reference, the check of settings read from a scenario) are changed only by the functions of the new file 12-settings-changes.ts, instead of field by field in the settings panel, the exercises, the design tasks, the self-check exercises and the scenarios. The dead time no longer depends on which plant the settings panel showed before. A test checks that no other file assigns these fields.',
+    ],
+    ja: [
+      '修正：推定の演習の「この制御対象を使う」（ステップ応答、またはむだ時間のある制御対象のボード線図）で、演習のむだ時間が保たれるのは、直前の制御対象がプリセットのときだけだった。伝達関数を入力した制御対象の後では、むだ時間が 0.5 s になっていた。',
+      '開発：組になっている設定（制御対象の種類とむだ時間、入力した伝達関数の文字列・係数・不安定の印、ステップの目標値、例題から読み込んだ設定の検査）を、設定パネル・推定の演習・設計課題・自己採点の演習・例題がそれぞれ項目ごとに書き換えるのをやめ、新しいファイル 12-settings-changes.ts の関数だけで変えるようにした。むだ時間は、設定パネルが直前に表示していた制御対象によらなくなった。これらの項目にほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.128.9',
     d: '2026-12-04',
     en: [

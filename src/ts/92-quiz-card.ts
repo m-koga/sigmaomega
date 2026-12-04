@@ -8,6 +8,7 @@ import { parsePoly } from './04-parser.ts';
 import { PHYSICAL_PLANTS } from './09-physical-models.ts';
 import { paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
+import { setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
 import { polyText, sameRational } from './06-rational.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
@@ -350,8 +351,7 @@ function showQuizAnswer() {
 function useQuizPlant() {
   const q = qzLoop();
   if (q.phys) {
-    S.plant = q.phys.model;
-    Object.assign(S, q.phys.params);
+    setPlant(q.phys.model, q.phys.params);
     S.mode = 'P';
     S.Kp = 1;
     buildPlant();
@@ -360,14 +360,7 @@ function useQuizPlant() {
     update();
     return;
   }
-  S.plant = 'custom';
-  S.cNum = q.num;
-  S.cDen = q.den;
-  S.cNumStr = '[' + q.num.map(v => numStr(v)).join(' ') + ']';
-  S.cDenStr = '[' + q.den.map(v => numStr(v)).join(' ') + ']';
-  S.cUnstable = false;
-  S.L_custom = 0;
-  S.L = 0;
+  setPlantTF(q.num, q.den, 0);
   S.mode = 'P';
   S.Kp = q.k0 ?? 1; // the K of the Routh table or of the point on the root locus
   buildPlant();
@@ -384,7 +377,8 @@ function useQuizPlant() {
 function stepOnPlant(a: number) {
   $('diagPlant').checked = true;
   $('diagLoop').checked = false;
-  Object.assign(S, { refType: 'step', R: 1, rT0: 0, Tsim: [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50 });
+  stepReference();
+  S.Tsim = [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50;
   buildRef();
   buildStatic();
   update();

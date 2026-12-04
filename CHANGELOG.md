@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.10 (2026-12-04)
+- Fix: “Use this plant” of the estimation exercise (step response, or Bode plot of a dead-time plant) kept the dead time of the exercise only when the plant before it was a preset; after an entered transfer function the dead time became 0.5 s.
+- Development: the settings that go together (the kind of plant and its dead time, an entered transfer function with its text, coefficients and unstable flag, the step reference, the check of settings read from a scenario) are changed only by the functions of the new file 12-settings-changes.ts, instead of field by field in the settings panel, the exercises, the design tasks, the self-check exercises and the scenarios. The dead time no longer depends on which plant the settings panel showed before. A test checks that no other file assigns these fields.
+
 ## v1.128.9 (2026-12-04)
 - Development: a new kind of reference is one entry of REF_TYPES. Each entry now holds its value, its Laplace transform (for the modes of the response), the kind of metrics of the time response and whether it is periodic, which the reference value, the modes, the simulation, the metrics, the specifications and the sweep used to find by comparing names. A unit test checks every entry, with its Laplace transform against its values.
 

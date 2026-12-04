@@ -17,7 +17,7 @@ import { movePlantRoot, snapPoint } from './29-plant-roots.ts';
 import { pzHover, pzPlantAt, pzWorldAt, pzZoomAt } from './52-pole-zero-view.ts';
 import { syncBlockDiagram } from './53-block-diagram.ts';
 import { scheduleRedraw, update } from './62-update.ts';
-import { setPlantTF } from './70-controls.ts';
+import { applyPlantTF } from './70-controls.ts';
 import { applyLoopGain, applyParamValue } from './73-design-controls.ts';
 
 // Help text of a zoomable plot and its buttons: [data-z, tooltip, text (translated when it is a word)]
@@ -239,7 +239,7 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
   if (to[0] === at[0] && to[1] === at[1]) return at;
   const m = movePlantRoot(kind, at, to);
   if (!m) return at;
-  setPlantTF(m.numStr, m.denStr);
+  applyPlantTF(m.numStr, m.denStr);
   pzHover(mx, my);
   return to;
 }

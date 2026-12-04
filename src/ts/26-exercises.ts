@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Estimation exercises: hidden plants, their responses and the checking of the estimates ================= */
+import { on } from './05-hooks.ts';
 import { mulberry32 } from './16-simulation.ts';
 /* ---- Estimation exercise: a hidden first-order lag + dead time plant ---- */
 /** The hidden plant K e^{−Ls}/(Ts + 1) of exercise number n (the same number always gives the same plant):
@@ -92,3 +93,8 @@ export function freqExCheck(p: FreqExPlant, e: [number, number, number], tol = 0
   const err = p.v.map((x, i) => Math.abs(est[i] - x) / x) as [number, number, number];
   return { est, err, ok: err.map(x => x <= tol) as [boolean, boolean, boolean] };
 }
+// a scenario holds a known kind of exercise (step or Bode) and a number from 1
+on('settingsLoaded', st => {
+  st.ex.n = Math.max(1, Math.floor(st.ex.n));
+  if (st.ex.kind !== 'bode') st.ex.kind = 'step';
+});

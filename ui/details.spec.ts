@@ -111,6 +111,11 @@ test('estimation exercise: the hidden step response, checking estimates, the ans
   // the answer, then the plant is used in the simulator
   await page.click('#exShow');
   await expect(page.locator('#exUse')).toBeEnabled();
+  // from an entered transfer function (whose dead time is kept apart): the dead time of the exercise is kept
+  await page.evaluate(() => {
+    selectPlant('custom');
+    buildPlant();
+  });
   await page.click('#exUse');
   expect(await page.evaluate(() => [S.plant, S.K, S.T, S.L])).toEqual(['dead', p.K, p.T, p.L]);
   // another number gives another plant and clears the result

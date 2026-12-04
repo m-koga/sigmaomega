@@ -53,7 +53,7 @@ const STATES = [
     document.querySelectorAll('.sub').forEach(s => s.classList.remove('folded'));
   },
   () => {
-    S.plant = 'custom';
+    selectPlant('custom');
     S.mode = 'custom';
     buildPlant();
     buildCtrlCustom();

@@ -6,6 +6,7 @@ import { CTRL_FMT, T } from './02-i18n.ts';
 import { parsePoly } from './04-parser.ts';
 import { CONTROLLERS, MODE_NAMES, paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
+import { setCtrlTF } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
@@ -31,10 +32,7 @@ export function loadFromPID(mode: string, apply: boolean) {
     applyCtrl();
   } else {
     try {
-      S.ccNum = parsePoly(n);
-      S.ccDen = parsePoly(d);
-      S.ccNumStr = n;
-      S.ccDenStr = d;
+      setCtrlTF(n, d, false);
     } catch (e) {}
   }
 }
@@ -90,9 +88,7 @@ export function buildCtrlCustom() {
   showCtrlRoots();
 }
 function showCtrlRoots() {
-  const r = rootsInfo(S.ccNum, S.ccDen, 'Controller');
-  S.ccUnstable = r.unstable;
-  $('ccPoles').innerHTML = r.html;
+  $('ccPoles').innerHTML = rootsInfo(S.ccNum, S.ccDen, 'Controller').html;
 }
 function applyCtrl() {
   const ns = $('ccNum').value,
@@ -113,11 +109,7 @@ function applyCtrl() {
           { n: num.length - 1, d: den.length - 1 },
         ),
       );
-    S.ccNumStr = ns;
-    S.ccDenStr = ds;
-    S.ccNum = num;
-    S.ccDen = den;
-    S.ccTouched = true;
+    setCtrlTF(ns, ds);
     $('ccErr').textContent = '';
     $('ccNum').classList.remove('bad');
     $('ccDen').classList.remove('bad');
