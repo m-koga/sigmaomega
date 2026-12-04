@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Interaction with the plots: zoom and pan, the pole-zero map, Bode and Nyquist options ================= */
 // PLOT_VIEWS[id] = {x:[min,max], y:[min,max]} set by the user; absent = automatic range
-import { S, lastFr, lastFrB, lastPZ, lastSim } from './11-state.ts';
-import { WR_MAX, WR_MIN, rangeSig } from './15-frequency.ts';
+import { lastFr, lastFrB, lastPZ, lastSim } from './11-state.ts';
+import { autoBodeRange, setBodeRange } from './15-frequency.ts';
 import { $, byId, i18nText, i18nTitle, must } from './40-dom.ts';
 import { KEEP_ASPECT, PLOT_IDS, PLOT_VIEWS, fromU, resetPlotView, setPlotView, shownPanels, toU } from './41-view.ts';
 import { saveCanvasPNG } from './45-plot.ts';
@@ -270,12 +270,7 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
       if (PLOT_VIEWS[id]) delete PLOT_VIEWS[id].x;
     });
   const commitWr = () => {
-    const lo = Math.max(WR_MIN, parseFloat($('wrLo').value)),
-      hi = Math.min(WR_MAX, parseFloat($('wrHi').value));
-    if (isFinite(lo) && isFinite(hi) && hi > lo) {
-      S.wr = { on: true, lo, hi, sig: rangeSig() };
-      resetBodeViews();
-    }
+    if (setBodeRange(parseFloat($('wrLo').value), parseFloat($('wrHi').value))) resetBodeViews();
     update(); // also shows the range again when the input was not valid
   };
   (['wrLo', 'wrHi'] as const).forEach(id => {
@@ -285,7 +280,7 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
     };
   });
   $('wrAuto').onclick = () => {
-    S.wr.on = false;
+    autoBodeRange();
     resetBodeViews();
     update();
   };

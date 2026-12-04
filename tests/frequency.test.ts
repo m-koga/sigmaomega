@@ -169,3 +169,31 @@ test('a Bode range set by hand is used until the poles, zeros, dead time or simu
   a.S.wr = { on: true, lo: 10, hi: 1, sig: a.rangeSig() }; // not a range
   assert.equal(a.bodeRange(), null);
 });
+
+test('the range of the Bode plot: set by hand, clamped, back to automatic, following the poles and zeros', () => {
+  const a = fresh();
+  Object.assign(a.S, { plant: 'first', K: 1, T: 1, mode: 'PI', Kp: 1, Ki: 0.5 });
+  assert.equal(a.setBodeRange(0.05, 500), true);
+  assert.deepEqual([a.S.wr.on, a.S.wr.lo, a.S.wr.hi, a.S.wr.sig], [true, 0.05, 500, a.rangeSig()]);
+  // not a range: nothing changes
+  for (const [lo, hi] of [
+    [10, 1],
+    [NaN, 5],
+    [1, 1],
+  ]) {
+    assert.equal(a.setBodeRange(lo, hi), false);
+    assert.deepEqual([a.S.wr.lo, a.S.wr.hi], [0.05, 500]);
+  }
+  a.setBodeRange(1e-12, 1e12);
+  assert.deepEqual([a.S.wr.lo, a.S.wr.hi], [a.WR_MIN, a.WR_MAX]);
+  // the poles and zeros are the same: the range stays; another pole: automatic again
+  a.setBodeRange(0.1, 10);
+  a.fitBodeRange();
+  assert.equal(a.S.wr.on, true);
+  a.S.T = 2;
+  a.fitBodeRange();
+  assert.equal(a.S.wr.on, false);
+  a.setBodeRange(0.1, 10);
+  a.autoBodeRange();
+  assert.deepEqual([a.S.wr.on, a.bodeRange()], [false, null]);
+});

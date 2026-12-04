@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.13 (2026-12-04)
+- Development: the range of the Bode plot set by hand is changed by the functions of 15-frequency.ts (setBodeRange, autoBodeRange, and fitBodeRange, which update() calls first), instead of by update() and the inputs of the range. A test checks that no other file assigns it.
+
 ## v1.128.12 (2026-12-04)
 - Development: the settings of the parameter sweep (on, the parameter and its values) are changed by the functions of 28-sweep.ts (setSweepParam, setSweepText, setSweepOn, sweepDefaultValues, fitSweepParam) instead of in the sweep card and in the drawing of its inputs. The swept parameter follows the plant and the controller at the start of update(), no longer while its inputs are drawn; the default values are computed from the settings passed. A test checks that no other file assigns the settings of the sweep.
 

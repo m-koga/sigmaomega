@@ -133,8 +133,8 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
 /* Settings that go together are changed together, by the file that owns them; the other files call its functions.
    The kind of plant and its dead times, the text, coefficients and unstable flag of an entered transfer function, and
    the kind of controller with the last one used other than an entered transfer function: the changes of the settings
-   (12-settings-changes.ts). The parameter sweep (on, its parameter and values): 28-sweep.ts. Every setting starts in
-   defaults() (11-state.ts). */
+   (12-settings-changes.ts). The parameter sweep (on, its parameter and values): 28-sweep.ts. The range of the Bode
+   plot set by hand: 15-frequency.ts. Every setting starts in defaults() (11-state.ts). */
 const OWNED_SETTINGS = [
   {
     fields:
@@ -142,6 +142,7 @@ const OWNED_SETTINGS = [
     owner: '12-settings-changes.ts',
   },
   { fields: 'sweep(?:\\.\\w+)?', owner: '28-sweep.ts' },
+  { fields: 'wr(?:\\.\\w+)?', owner: '15-frequency.ts' },
 ];
 for (const { fields, owner } of OWNED_SETTINGS)
   test(`settings assigned only by their owner: ${owner}`, () => {

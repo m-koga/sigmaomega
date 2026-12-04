@@ -6,6 +6,9 @@
 
 > このファイルは `npm run docs` で `src/ts/01-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.128.13（2026-12-04）
+- 開発：手で決めたボード線図の範囲を、update() と範囲の入力欄が書き換えるのをやめ、15-frequency.ts の関数（setBodeRange、autoBodeRange、update() が最初に呼ぶ fitBodeRange）で変えるようにした。ほかのファイルが代入していないことをテストで確かめる。
+
 ## v1.128.12（2026-12-04）
 - 開発：パラメータの掃引の設定（オン・オフ、パラメータとその値）を、掃引のカードと入力欄の描画で書き換えるのをやめ、28-sweep.ts の関数（setSweepParam、setSweepText、setSweepOn、sweepDefaultValues、fitSweepParam）で変えるようにした。掃引するパラメータが制御対象と制御器に従うのは、入力欄の描画中ではなく update() の初めになった。既定の値は渡された設定から計算する。掃引の設定にほかのファイルが代入していないことをテストで確かめる。
 

@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Updating and redrawing ================= */
 import { drawPanel, emit } from './05-hooks.ts';
-import { S, lastSim, setResults } from './11-state.ts';
-import { bodeRange, bodeResp, freqResp } from './15-frequency.ts';
+import { lastSim, setResults } from './11-state.ts';
+import { bodeResp, fitBodeRange, freqResp } from './15-frequency.ts';
 import { simulate } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
 import { resetLoopCache } from './23-loop-analysis.ts';
@@ -27,12 +27,12 @@ export function scheduleRedraw() {
 }
 // Compute everything for the current settings and draw it
 export function update() {
-  // the swept parameter follows the plant and the controller
+  // the swept parameter follows the plant and the controller, and a range of the Bode plot set by hand their poles
+  // and zeros
   fitSweepParam();
+  fitBodeRange();
   syncControls();
   setResults({ sim: simulate() });
-  // a range set by hand returns to the automatic one when the poles, zeros, dead time or simulation time change
-  if (S.wr.on && !bodeRange()) S.wr.on = false;
   setResults({ fr: freqResp(), frB: bodeResp(), pz: computePZ() });
   resetLoopCache();
   // the panels and tabs of text (the poles, the Routh test, the steady-state errors, the design cards, the sweep

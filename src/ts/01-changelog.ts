@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.13',
+    d: '2026-12-04',
+    en: [
+      'Development: the range of the Bode plot set by hand is changed by the functions of 15-frequency.ts (setBodeRange, autoBodeRange, and fitBodeRange, which update() calls first), instead of by update() and the inputs of the range. A test checks that no other file assigns it.',
+    ],
+    ja: [
+      '開発：手で決めたボード線図の範囲を、update() と範囲の入力欄が書き換えるのをやめ、15-frequency.ts の関数（setBodeRange、autoBodeRange、update() が最初に呼ぶ fitBodeRange）で変えるようにした。ほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.128.12',
     d: '2026-12-04',
     en: [
