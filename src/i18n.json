@@ -436,6 +436,7 @@
 "Help": {"ja":"使い方","zh":"帮助","ko":"도움말","th":"วิธีใช้","fr":"Aide","de":"Hilfe","es":"Ayuda","pt":"Ajuda","ru":"Справка"},
 "User manual": {"ja":"利用者マニュアル","zh":"用户手册","ko":"사용자 설명서","th":"คู่มือผู้ใช้","fr":"Manuel d’utilisation","de":"Benutzerhandbuch","es":"Manual de usuario","pt":"Manual do usuário","ru":"Руководство пользователя"},
 "Open the user manual": {"ja":"利用者マニュアルを開く","zh":"打开用户手册","ko":"사용자 설명서 열기","th":"เปิดคู่มือผู้ใช้","fr":"Ouvrir le manuel d’utilisation","de":"Benutzerhandbuch öffnen","es":"Abrir el manual de usuario","pt":"Abrir o manual do usuário","ru":"Открыть руководство пользователя"},
+"Show the settings of {c}": {"ja":"{c} の設定を表示","zh":"显示{c}的设置","ko":"{c} 설정 표시","th":"แสดงการตั้งค่าของ {c}","fr":"Afficher les réglages de {c}","de":"Einstellungen von {c} anzeigen","es":"Mostrar los ajustes de {c}","pt":"Mostrar as configurações de {c}","ru":"Показать настройки: {c}"},
 "System": {"ja":"系","zh":"系统","ko":"시스템","th":"ระบบ","fr":"Système","de":"System","es":"Sistema","pt":"Sistema","ru":"Система"},
 "Design": {"ja":"設計","zh":"设计","ko":"설계","th":"ออกแบบ","fr":"Conception","de":"Entwurf","es":"Diseño","pt":"Projeto","ru":"Синтез"},
 "System type and steady-state error": {"ja":"系の型と定常偏差","zh":"系统型别与稳态误差","ko":"시스템 형과 정상상태 오차","th":"ชนิดของระบบและค่าผิดพลาดสถานะคงตัว","fr":"Classe du système et erreur statique","de":"Systemtyp und bleibende Regelabweichung","es":"Tipo de sistema y error en estado estacionario","pt":"Tipo do sistema e erro em regime permanente","ru":"Порядок астатизма и установившаяся ошибка"},

@@ -329,6 +329,7 @@ Common operations:
 - Its width and height can be changed, and the diagram never exceeds the panel width. The height handle stops where the diagram fills the width.
 - Like the plots, it has the buttons +, −, Fit and PNG (shown while the mouse is over it, while one of them has keyboard focus, or while zoomed). Zooming changes only the part of the drawing shown, not the size of the panel: the wheel zooms at the pointer (up to 8 times), a drag pans, a double-click or Fit shows the whole drawing again, and so does a new drawing (another structure or language). PNG saves the part shown, at twice its size on the screen, as block_diagram.png.
 - In the free and rows arrangements, plots can be placed to its left and right like any other panel.
+- A click on the block P(s), in both the feedback system and the plant alone, shows the card Plant P(s) of System setup, as when it is chosen from the menu (the settings panel is unfolded, and on a phone the settings are shown). The block is marked in red under the pointer, can be reached with Tab and opened with Enter or Space, and is named “Show the settings of Plant P(s)”. A drag that pans the zoomed diagram opens no card.
 
 ### 7.4 Accessibility
 

@@ -464,6 +464,10 @@ body.pdrag,body.pdrag *{cursor:grabbing !important;user-select:none}
 .dg-left:hover > .dg-tools{opacity:1}
 #diagBox.zoomed svg{cursor:grab}
 #diagBox.panning svg{cursor:grabbing}
+/* a block that opens its card of the settings panel (P(s)): marked under the pointer and with the keyboard */
+#diagBox .dg-link{fill:transparent;cursor:pointer;outline:none}
+#diagBox .dg-link:hover,#diagBox .dg-link:focus-visible{fill:#c628281a;stroke:#c62828;stroke-width:2}
+#diagBox.panning .dg-link{cursor:grabbing}
 .tfin{margin-top:10px}
 .tfin .lbl{display:block;font-size:13px;margin:8px 0 3px}
 .tfin input[type=text]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:13px}

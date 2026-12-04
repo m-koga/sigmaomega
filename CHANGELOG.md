@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.129.0 (2026-12-04)
+- A click on the block P(s) of the block diagram shows System setup › Plant P(s) in the settings panel, as when it is chosen from the menu. The block is marked under the pointer and can also be reached with Tab and opened with Enter or Space; a drag that pans the zoomed diagram opens nothing.
+
 ## v1.128.13 (2026-12-04)
 - Development: the range of the Bode plot set by hand is changed by the functions of 15-frequency.ts (setBodeRange, autoBodeRange, and fitBodeRange, which update() calls first), instead of by update() and the inputs of the range. A test checks that no other file assigns it.
 

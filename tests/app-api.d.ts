@@ -292,6 +292,7 @@ interface AppApi {
   nyquistPath: typeof import('../src/ts/20-nyquist-criterion.ts').nyquistPath;
   on: typeof import('../src/ts/05-hooks.ts').on;
   onPanel: typeof import('../src/ts/05-hooks.ts').onPanel;
+  openSideCard: typeof import('../src/ts/79-layout.ts').openSideCard;
   originOrder: typeof import('../src/ts/03-math.ts').originOrder;
   osOfZeta: typeof import('../src/ts/36-freq-time.ts').osOfZeta;
   pAdd: typeof import('../src/ts/03-math.ts').pAdd;
@@ -810,6 +811,7 @@ declare var nyquistCount: AppApi['nyquistCount'];
 declare var nyquistPath: AppApi['nyquistPath'];
 declare var on: AppApi['on'];
 declare var onPanel: AppApi['onPanel'];
+declare var openSideCard: AppApi['openSideCard'];
 declare var originOrder: AppApi['originOrder'];
 declare var osOfZeta: AppApi['osOfZeta'];
 declare var pAdd: AppApi['pAdd'];

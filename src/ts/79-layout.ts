@@ -213,6 +213,13 @@ on('redraw', () => {
   else emit('cardShown', layout.scard);
 });
 // Shows card `key` alone in the settings panel; the button of its drop-down list is marked
+// Show the card key in the settings panel, as when it is chosen from the menu bar (also from a block of the block
+// diagram): the panel unfolded, on a phone the settings shown, and the choice saved
+export function openSideCard(key: string) {
+  setSideCard(key);
+  showSettings();
+  saveLayout();
+}
 export function setSideCard(key: string) {
   key = sideCardOf(key);
   layout.scard = key;

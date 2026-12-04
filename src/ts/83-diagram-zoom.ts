@@ -9,6 +9,7 @@
 import { $, i18nText, i18nTitle, qs, savePNG } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { ZOOM_BUTTONS } from './75-zoom.ts';
+import { openSideCard } from './79-layout.ts';
 
 export const DIAG_ZOOM_HELP = 'Wheel: zoom / Drag: pan / Double-click: show all',
   DIAG_ZOOM_MAX = 8; // largest zoom factor
@@ -131,8 +132,10 @@ box.addEventListener(
   { passive: false },
 );
 // A drag on the drawing pans it while zoomed (a drag on the scroll bar of the area is left to the area)
-let drag: { x: number; y: number; cx: number; cy: number; id: number } | null = null;
+let drag: { x: number; y: number; cx: number; cy: number; id: number } | null = null,
+  panned = false; // the last press moved the drawing (then it opens no card)
 box.addEventListener('pointerdown', e => {
+  panned = false;
   if (e.button !== 0 || !diagView.v || !(e.target as Element).closest('svg')) return;
   drag = { x: e.clientX, y: e.clientY, cx: diagView.v.cx, cy: diagView.v.cy, id: e.pointerId };
   box.setPointerCapture(e.pointerId);
@@ -144,6 +147,7 @@ box.addEventListener('pointermove', e => {
   const r = svg.getBoundingClientRect(),
     [w, h] = fullSize(svg),
     k = diagView.v.k;
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) panned = true;
   diagView.v.cx = drag.cx - ((e.clientX - drag.x) / r.width) * (w / k);
   diagView.v.cy = drag.cy - ((e.clientY - drag.y) / r.height) * (h / k);
   applyDiagView();
@@ -154,6 +158,20 @@ const endDrag = () => {
 };
 box.addEventListener('pointerup', endDrag);
 box.addEventListener('pointercancel', endDrag);
+// A block of the diagram (P(s)) opens its card of the settings panel, with a click (not at the end of a drag: the
+// click then goes to the area, which captured the pointer) or with Enter or Space
+const linkOf = (e: Event) => (e.target as Element).closest<SVGElement>('.dg-link');
+box.addEventListener('click', e => {
+  const l = linkOf(e);
+  if (l && !panned) openSideCard(l.dataset.card ?? '');
+});
+box.addEventListener('keydown', e => {
+  const l = linkOf(e);
+  if (l && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    openSideCard(l.dataset.card ?? '');
+  }
+});
 // (by the position: after a drag the events of the pointer go to the area, which captured it)
 box.addEventListener('dblclick', e => {
   const [px, py] = frac(e);

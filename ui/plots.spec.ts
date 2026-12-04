@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 // Plots: selection and arrangement, Bode curve buttons, metrics, resizing areas, export
 import fs from 'node:fs';
-import { test, expect, dragY, boxOf, pickView, togglePanel, showAllPanels } from './fixtures.ts';
+import { test, expect, dragY, boxOf, pickView, togglePanel, showAllPanels, openCard } from './fixtures.ts';
 
 test('plots can be shown together and arranged', async ({ page }) => {
   await showAllPanels(page);
@@ -291,6 +291,48 @@ test('the block diagram zooms, pans, shows all and saves a PNG like the plots', 
   const data = fs.readFileSync(await png.path());
   expect(data.subarray(1, 4).toString()).toBe('PNG');
   expect(data.readUInt32BE(16)).toBe(Math.round((await boxOf(page, '#diagBox svg')).width * 2));
+});
+
+test('the block P(s) of the block diagram opens the plant card (click, keyboard, also in the plant-alone form; not after a pan)', async ({
+  page,
+}) => {
+  const card = page.locator('.side > .card[data-card=plant]'),
+    link = page.locator('#diagBox .dg-link[data-card=plant]');
+  const shown = async (k: string) => {
+    await openCard(page, k);
+    await expect(card).toBeHidden();
+  };
+  await shown('tune');
+  await expect(link).toHaveAttribute('aria-label', '制御対象 P(s) の設定を表示'); // the page starts in Japanese
+  await link.click();
+  await expect(card).toBeVisible();
+  await expect(page.locator('#smenuBtn-sys')).toHaveClass(/\bon\b/);
+  expect(await page.evaluate(() => layout.scard)).toBe('plant');
+  // the keyboard: Tab to the block, then Enter or Space
+  await shown('comp');
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(card).toBeVisible();
+  await shown('sweep');
+  await link.focus();
+  await page.keyboard.press(' ');
+  await expect(card).toBeVisible();
+  // zoomed: a drag that starts on the block pans the drawing and opens no card
+  await shown('tune');
+  await page.hover('#diagBox svg');
+  await page.click('.plot-tools[data-for=diagBox] [data-z=in]');
+  const b = await boxOf(page, '#diagBox .dg-link');
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(card).toBeHidden();
+  await page.click('.plot-tools[data-for=diagBox] [data-z=fit]');
+  // the plant alone
+  await page.click('#diagPlantLbl, label:has(#diagPlant)');
+  await expect(page.locator('#diagBox .dg-link')).toHaveCount(1);
+  await page.locator('#diagBox .dg-link').click();
+  await expect(card).toBeVisible();
 });
 
 test('sine input: the system chosen in the block diagram panel driven by a sine at the chosen ω, against Gyr(jω) or P(jω)', async ({

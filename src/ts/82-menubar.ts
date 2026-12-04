@@ -17,7 +17,7 @@ import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './10-definitions.ts';
 import type { QuizKind } from './32-quiz.ts';
 import { $, I18N_EL, byId, i18nText, qs } from './40-dom.ts';
 import { layout, saveLayout } from './41-view.ts';
-import { setSideCard, showPlotsOnPhone, showSettings, sideCards } from './79-layout.ts';
+import { openSideCard, setSideCard, showPlotsOnPhone, showSettings, sideCards } from './79-layout.ts';
 
 // One drop-down list: the button opens and closes it, a click elsewhere on the page or Escape closes it (Escape gives
 // the focus back to the button), the arrow keys move between the items. The click on the button goes on to the page,
@@ -107,9 +107,7 @@ CARD_GROUPS.forEach(g => {
   CARD_KEYS.filter(k => CARD_GROUP[k] === g).forEach(k => {
     const b = menuItem(qs('h2', sideCards[CARD_KEYS.indexOf(k)]), { card: k }, () => {
       setOpen(false);
-      setSideCard(k);
-      showSettings(); // the chosen card is in view: the panel unfolded, on a phone the settings shown
-      saveLayout();
+      openSideCard(k);
       btn.focus();
     });
     items.push(b);

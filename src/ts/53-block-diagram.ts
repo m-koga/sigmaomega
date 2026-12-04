@@ -35,6 +35,7 @@ function diagramParts(st: State = S): DiagramParts {
 function diagramPen() {
   const L: string[] = [], // lines
     X: string[] = [], // text
+    K: string[] = [], // blocks that open their card of the settings panel (83-diagram-zoom.ts handles the click)
     dp = (part: string) => (part ? ` data-part="${part}"` : '');
   return {
     line: (x1: number, y1: number, x2: number, y2: number, arrow = true, part = '') =>
@@ -47,6 +48,14 @@ function diagramPen() {
     circle: (cx: number, cy: number, r: number, part = '') =>
       L.push(`<circle${dp(part)} cx="${cx}" cy="${cy}" r="${r}"/>`),
     text: (x: number, y: number, t: string, attrs = '') => X.push(`<text x="${x}" y="${y}"${attrs}>${t}</text>`),
+    // a block that opens the card of the settings panel `card`, named `name` (the heading of the card); transparent
+    // also without the style sheet (the PNG of the diagram)
+    link: (x: number, y: number, w: number, h: number, card: string, name: string) => {
+      const t = T('Show the settings of {c}', { c: T(name) });
+      K.push(
+        `<rect class="dg-link" data-card="${card}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="transparent" stroke="none" tabindex="0" role="button" aria-label="${t}"><title>${t}</title></rect>`,
+      );
+    },
     // the whole drawing, w wide; dots: filled dots (branch points) drawn over the lines
     svg: (w: number, dots = '') =>
       `<svg viewBox="0 0 ${w} ${DIAG_H}" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans JP, sans-serif">` +
@@ -54,7 +63,7 @@ function diagramPen() {
       '<path d="M0,0 L10,5 L0,10 z" fill="#1b1d22"/></marker></defs>' +
       `<g stroke="#1b1d22" stroke-width="1.6" fill="none">${L.join('')}</g>` +
       dots +
-      `<g font-size="15" fill="#1b1d22">${X.join('')}</g></svg>`,
+      `<g font-size="15" fill="#1b1d22">${X.join('')}</g>${K.join('')}</svg>`,
   };
 }
 type DiagramPen = ReturnType<typeof diagramPen>;
@@ -69,6 +78,7 @@ function diagramPlantAlone(d: DiagramPen): { svg: string; w: number } {
   d.rect(100, 38, 100, 44);
   d.text(150, 66, 'P(s)', MID + IT);
   d.text(150, 97, '', ' text-anchor="middle" font-size="11" fill="#666b75" id="lbl-Pnote"');
+  d.link(100, 38, 100, 44, 'plant', 'Plant P(s)');
   d.line(200, DIAG_Y, 280, DIAG_Y);
   d.text(288, 65, 'y', IT);
   d.text(150, 22, T('Plant alone'), ' text-anchor="middle" font-size="11" fill="#666b75"');
@@ -131,6 +141,7 @@ function diagramForward(d: DiagramPen, p: DiagramParts, out: number): { pl: numb
   d.rect(pl, 38, 100, 44);
   d.text(pl + 50, 66, 'P(s)', MID + IT);
   d.text(pl + 50, 97, '', ' text-anchor="middle" font-size="11" fill="#666b75" id="lbl-Pnote"');
+  d.link(pl, 38, 100, 44, 'plant', 'Plant P(s)');
   d.line(po, Y, po + 80, Y);
   d.text(po + 88, 65, 'y', IT);
   return { pl, po };

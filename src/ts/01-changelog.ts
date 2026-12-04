@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.129.0',
+    d: '2026-12-04',
+    en: [
+      'A click on the block P(s) of the block diagram shows System setup › Plant P(s) in the settings panel, as when it is chosen from the menu. The block is marked under the pointer and can also be reached with Tab and opened with Enter or Space; a drag that pans the zoomed diagram opens nothing.',
+    ],
+    ja: [
+      'ブロック線図のブロック P(s) をクリックすると、メニューで選んだときと同じく、設定パネルに「系の設定 › 制御対象 P(s)」を表示するようにした。ブロックはマウスを乗せると示され、Tab で選んで Enter かスペースでも開ける。拡大中にドラッグで図を動かしたときは何も開かない。',
+    ],
+  },
+  {
     v: '1.128.13',
     d: '2026-12-04',
     en: [
