@@ -7,7 +7,7 @@ import { bodeRange, bodeResp, freqResp } from './15-frequency.ts';
 import { simulate } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
 import { resetLoopCache } from './23-loop-analysis.ts';
-import { sweepRuns } from './28-sweep.ts';
+import { fitSweepParam, sweepRuns } from './28-sweep.ts';
 import { PANELS, shownPanels } from './41-view.ts';
 import { syncControls } from './54-settings-sync.ts';
 import { scheduleFormulas } from './55-formulas.ts';
@@ -27,6 +27,8 @@ export function scheduleRedraw() {
 }
 // Compute everything for the current settings and draw it
 export function update() {
+  // the swept parameter follows the plant and the controller
+  fitSweepParam();
   syncControls();
   setResults({ sim: simulate() });
   // a range set by hand returns to the automatic one when the poles, zeros, dead time or simulation time change

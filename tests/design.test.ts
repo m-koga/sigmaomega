@@ -124,8 +124,45 @@ test('sweep: parameter list, default values and parsing respect the allowed rang
   assert.deepEqual(JSON.parse(JSON.stringify(a.sweepParams())), ['K', 'T', 'L', 'Kc', 'T1', 'alpha']);
   assert.deepEqual(JSON.parse(JSON.stringify(a.sweepDefaults('Kc'))), [1, 2, 4, 8]);
   assert.ok(a.sweepDefaults('alpha').every(v => v > 0 && v < 1));
-  assert.deepEqual(JSON.parse(JSON.stringify(a.parseSweep('0.5, 2；3 abc 2, 1.2', 'alpha'))), [0.5, 0.999999]);
-  assert.equal(a.parseSweep('1 2 3 4 5 6 7 8 9 10', 'Kp').length, 8);
+  a.setSweepParam('alpha');
+  a.setSweepText('0.5, 2；3 abc 2, 1.2');
+  assert.deepEqual(JSON.parse(JSON.stringify(a.S.sweep.vals)), [0.5, 0.999999]);
+  a.setSweepParam('Kp');
+  a.setSweepText('1 2 3 4 5 6 7 8 9 10');
+  assert.equal(a.S.sweep.vals.length, 8);
+  a.setSweepText('abc');
+  assert.equal(a.S.sweep.vals.length, 8, 'a text without a number keeps the values');
+});
+
+test('sweep settings: the parameter with its values, on and off, default values, following the loop', () => {
+  const a = fresh();
+  Object.assign(a.S, { plant: 'first', mode: 'PI', Kp: 3, Ki: 0 });
+  a.setSweepParam('Ki');
+  assert.deepEqual(JSON.parse(JSON.stringify([a.S.sweep.p, a.S.sweep.vals, a.S.sweep.on])), [
+    'Ki',
+    [0.5, 1, 2, 4],
+    false,
+  ]);
+  // the default values of a parameter are around its value in the settings given
+  assert.deepEqual(JSON.parse(JSON.stringify(a.sweepDefaults('Kp', { ...a.S, Kp: 1 }))), [0.5, 1, 2, 4]);
+  a.setSweepOn(true);
+  a.setSweepText('7');
+  a.S.Ki = 2;
+  a.sweepDefaultValues();
+  assert.deepEqual(JSON.parse(JSON.stringify([a.S.sweep.vals, a.S.sweep.on])), [[1, 2, 4, 8], true]);
+  a.setSweepOn(false);
+  a.sweepDefaultValues();
+  assert.equal(a.S.sweep.on, true, '"Default values" turns the sweep on');
+  // another controller: the parameter becomes K_P (or K_c), with its default values; one that applies is kept
+  a.S.mode = 'P';
+  a.fitSweepParam();
+  assert.deepEqual(JSON.parse(JSON.stringify([a.S.sweep.p, a.S.sweep.vals])), ['Kp', [1.5, 3, 6, 12]]);
+  a.S.mode = 'lead';
+  a.fitSweepParam();
+  assert.equal(a.S.sweep.p, 'Kc');
+  a.setSweepParam('T1');
+  a.fitSweepParam();
+  assert.equal(a.S.sweep.p, 'T1');
 });
 
 test('2-DOF PID: b = c = 1 equals ordinary PID, and PI-D equals c = 0', () => {

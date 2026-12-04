@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.12',
+    d: '2026-12-04',
+    en: [
+      'Development: the settings of the parameter sweep (on, the parameter and its values) are changed by the functions of 28-sweep.ts (setSweepParam, setSweepText, setSweepOn, sweepDefaultValues, fitSweepParam) instead of in the sweep card and in the drawing of its inputs. The swept parameter follows the plant and the controller at the start of update(), no longer while its inputs are drawn; the default values are computed from the settings passed. A test checks that no other file assigns the settings of the sweep.',
+    ],
+    ja: [
+      '開発：パラメータの掃引の設定（オン・オフ、パラメータとその値）を、掃引のカードと入力欄の描画で書き換えるのをやめ、28-sweep.ts の関数（setSweepParam、setSweepText、setSweepOn、sweepDefaultValues、fitSweepParam）で変えるようにした。掃引するパラメータが制御対象と制御器に従うのは、入力欄の描画中ではなく update() の初めになった。既定の値は渡された設定から計算する。掃引の設定にほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.128.11',
     d: '2026-12-04',
     en: [

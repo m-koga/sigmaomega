@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.12 (2026-12-04)
+- Development: the settings of the parameter sweep (on, the parameter and its values) are changed by the functions of 28-sweep.ts (setSweepParam, setSweepText, setSweepOn, sweepDefaultValues, fitSweepParam) instead of in the sweep card and in the drawing of its inputs. The swept parameter follows the plant and the controller at the start of update(), no longer while its inputs are drawn; the default values are computed from the settings passed. A test checks that no other file assigns the settings of the sweep.
+
 ## v1.128.11 (2026-12-04)
 - Development: the kind of controller and its parameters are set by the functions of 12-settings-changes.ts (setController, and selectController for the menu, which also moves switchDefaults there and converts the transfer function from the previous controller), instead of field by field in the settings panel, the tuning and compensator cards, the design tasks and the self-check exercises. The controller that “Enter transfer function” converts from (lastPid) is now always the last controller used other than it, whatever set the controller; ccTouched and lastPid start in defaults(), so a reset also starts lastPid again. A test checks that no other file assigns the kind of controller.
 

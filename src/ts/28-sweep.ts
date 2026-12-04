@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Parameter sweep ================= */
+/* ================= Parameter sweep: its settings and its runs ================= */
+// The settings of the sweep (S.sweep: on, the parameter p and its values vals) are changed only by the functions
+// here (a test checks it), so that the values always belong to the parameter and the parameter to the loop.
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { MODE_PARAMS, PID_MODES, PLANTS, hardRange, paramDef, paramSym, stepLike } from './10-definitions.ts';
@@ -31,15 +33,15 @@ export function plainLabel(p: string): string {
 }
 // Values around v: ×0.5, ×1, ×2, ×4, or the values sweep of the parameter's definition (for ratios that must stay
 // in their ranges)
-export function sweepDefaults(p: NumKey): number[] {
-  const v = S[p],
+export function sweepDefaults(p: NumKey, st: State = S): number[] {
+  const v = st[p],
     def = paramDef(p),
     [lo, hi] = hardRange(p);
   const vals =
     def.sweep ?? (v === 0 ? [0.5, 1, 2, 4].map(x => x * (def.max / 10 || 1)) : [0.5, 1, 2, 4].map(x => x * v));
   return [...new Set(vals.map(x => +Math.min(hi, Math.max(lo, x)).toPrecision(4)))];
 }
-export function parseSweep(str: string, p: NumKey): number[] {
+function parseSweep(str: string, p: NumKey): number[] {
   const [lo, hi] = hardRange(p);
   const vals = String(str)
     .split(/[\s,;、，]+/)
@@ -48,7 +50,33 @@ export function parseSweep(str: string, p: NumKey): number[] {
     .map(x => +Math.min(hi, Math.max(lo, x)).toPrecision(6));
   return [...new Set(vals)].slice(0, SWEEP_MAX);
 }
-// Run the simulation and analyses for each value of the swept parameter
+/** Sweep the parameter p, with the values around its current value */
+export function setSweepParam(p: NumKey, st: State = S) {
+  st.sweep.p = p;
+  st.sweep.vals = sweepDefaults(p, st);
+}
+/** The values typed for the swept parameter (separated by spaces, commas or semicolons; clamped to its range, at
+ *  most SWEEP_MAX); a text without a number keeps the values */
+export function setSweepText(text: string, st: State = S) {
+  const v = parseSweep(text, st.sweep.p);
+  if (v.length) st.sweep.vals = v;
+}
+/** Turn the sweep on or off */
+export function setSweepOn(on: boolean, st: State = S) {
+  st.sweep.on = on;
+}
+/** "Default values": the values around the current value of the parameter, and the sweep on */
+export function sweepDefaultValues(st: State = S) {
+  setSweepParam(st.sweep.p, st);
+  st.sweep.on = true;
+}
+/** Keep the swept parameter one that affects the current plant and controller: when it no longer does (another plant
+ *  or controller was chosen), K_P or K_c, or else the first parameter, with its default values */
+export function fitSweepParam(st: State = S) {
+  const ps = sweepParams(st);
+  if (!ps.includes(st.sweep.p) && ps.length)
+    setSweepParam((['Kp', 'Kc'] as NumKey[]).find(k => ps.includes(k)) || ps[0], st);
+}
 // Runs of the parameter sweep: each value of the swept parameter computed on a copy of the settings
 // (null when the sweep is off or the parameter does not apply to the current controller)
 export function sweepRuns(st: State = S): SweepRun[] | null {

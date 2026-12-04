@@ -130,24 +130,34 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
   assert.deepEqual(long, [], `functions longer than ${MAX_FUNCTION_LINES} lines:\n` + long.join('\n'));
 });
 
-/* Settings that go together are changed together: the kind of plant and its dead times, the text, coefficients
-   and unstable flag of an entered transfer function, and the kind of controller with the last one used other than
-   an entered transfer function, are assigned only where they are defined (11-state.ts) and in
-   the changes of the settings (12-settings-changes.ts); the other files call those. */
-test('the plant, the controller and the entered transfer functions are assigned only by the changes of the settings', () => {
-  const FIELDS =
-    'plant|L_custom|cNum|cDen|cNumStr|cDenStr|cUnstable|mode|lastPid|ccNum|ccDen|ccNumStr|ccDenStr|ccUnstable|ccTouched';
-  const OWNERS = ['11-state.ts', '12-settings-changes.ts'];
-  const re = new RegExp(`\\.(?:${FIELDS})\\s*=(?!=)|Object\\.assign\\(\\s*S\\s*,\\s*\\{[^}]*\\b(?:${FIELDS})\\b`, 'g');
-  const bad = files
-    .filter(f => !OWNERS.includes(f))
-    .flatMap(f =>
-      code(source(f))
-        .split('\n')
-        .flatMap((l, i) => (l.match(re) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
+/* Settings that go together are changed together, by the file that owns them; the other files call its functions.
+   The kind of plant and its dead times, the text, coefficients and unstable flag of an entered transfer function, and
+   the kind of controller with the last one used other than an entered transfer function: the changes of the settings
+   (12-settings-changes.ts). The parameter sweep (on, its parameter and values): 28-sweep.ts. Every setting starts in
+   defaults() (11-state.ts). */
+const OWNED_SETTINGS = [
+  {
+    fields:
+      'plant|L_custom|cNum|cDen|cNumStr|cDenStr|cUnstable|mode|lastPid|ccNum|ccDen|ccNumStr|ccDenStr|ccUnstable|ccTouched',
+    owner: '12-settings-changes.ts',
+  },
+  { fields: 'sweep(?:\\.\\w+)?', owner: '28-sweep.ts' },
+];
+for (const { fields, owner } of OWNED_SETTINGS)
+  test(`settings assigned only by their owner: ${owner}`, () => {
+    const re = new RegExp(
+      `\\.(?:${fields})\\s*=(?!=)|Object\\.assign\\(\\s*S\\s*,\\s*\\{[^}]*\\b(?:${fields})\\b`,
+      'g',
     );
-  assert.deepEqual(bad, []);
-});
+    const bad = files
+      .filter(f => f !== owner && f !== '11-state.ts')
+      .flatMap(f =>
+        code(source(f))
+          .split('\n')
+          .flatMap((l, i) => (l.match(re) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
+      );
+    assert.deepEqual(bad, []);
+  });
 
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */

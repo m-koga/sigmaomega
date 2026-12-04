@@ -7,7 +7,7 @@ import { numStr } from './03-math.ts';
 import { SPEC_KEYS, paramSym, stepLike } from './10-definitions.ts';
 import { S, lastSweep } from './11-state.ts';
 import { specIcon } from './27-specs.ts';
-import { SWEEP_COLORS, plainLabel, sweepDefaults, sweepParams } from './28-sweep.ts';
+import { SWEEP_COLORS, plainLabel, sweepParams } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 let sweepKeys = ''; // parameters and language of the sweep inputs last built (rebuilt when they change)
 // The sweep inputs are rebuilt at the next update (after the settings were replaced)
@@ -17,10 +17,6 @@ function resetSweepUI() {
 function renderSweepUI() {
   const ps = sweepParams(),
     key = ps.join(',') + '|' + LANG;
-  if (!ps.includes(S.sweep.p) && ps.length) {
-    S.sweep.p = (['Kp', 'Kc'] as NumKey[]).find(k => ps.includes(k)) || ps[0];
-    S.sweep.vals = sweepDefaults(S.sweep.p);
-  }
   if (key !== sweepKeys) {
     sweepKeys = key;
     $('sw-p').innerHTML = ps.map(p => `<option value="${p}">${plainLabel(p)}</option>`).join('');

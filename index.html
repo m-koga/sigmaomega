@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.128.11">
+<meta name="version" content="1.128.12">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3328,6 +3328,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.128.12',
+    d: '2026-12-04',
+    en: [
+      'Development: the settings of the parameter sweep (on, the parameter and its values) are changed by the functions of 28-sweep.ts (setSweepParam, setSweepText, setSweepOn, sweepDefaultValues, fitSweepParam) instead of in the sweep card and in the drawing of its inputs. The swept parameter follows the plant and the controller at the start of update(), no longer while its inputs are drawn; the default values are computed from the settings passed. A test checks that no other file assigns the settings of the sweep.',
+    ],
+    ja: [
+      '開発：パラメータの掃引の設定（オン・オフ、パラメータとその値）を、掃引のカードと入力欄の描画で書き換えるのをやめ、28-sweep.ts の関数（setSweepParam、setSweepText、setSweepOn、sweepDefaultValues、fitSweepParam）で変えるようにした。掃引するパラメータが制御対象と制御器に従うのは、入力欄の描画中ではなく update() の初めになった。既定の値は渡された設定から計算する。掃引の設定にほかのファイルが代入していないことをテストで確かめる。',
+    ],
+  },
   {
     v: '1.128.11',
     d: '2026-12-04',
@@ -9476,7 +9486,9 @@ function specKRanges(locus, reg) {
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Parameter sweep ================= */
+/* ================= Parameter sweep: its settings and its runs ================= */
+// The settings of the sweep (S.sweep: on, the parameter p and its values vals) are changed only by the functions
+// here (a test checks it), so that the values always belong to the parameter and the parameter to the loop.
 
 
 
@@ -9507,8 +9519,8 @@ function plainLabel(p) {
 }
 // Values around v: ×0.5, ×1, ×2, ×4, or the values sweep of the parameter's definition (for ratios that must stay
 // in their ranges)
-function sweepDefaults(p) {
-  const v = S[p],
+function sweepDefaults(p, st = S) {
+  const v = st[p],
     def = paramDef(p),
     [lo, hi] = hardRange(p);
   const vals =
@@ -9524,7 +9536,33 @@ function parseSweep(str, p) {
     .map(x => +Math.min(hi, Math.max(lo, x)).toPrecision(6));
   return [...new Set(vals)].slice(0, SWEEP_MAX);
 }
-// Run the simulation and analyses for each value of the swept parameter
+/** Sweep the parameter p, with the values around its current value */
+function setSweepParam(p, st = S) {
+  st.sweep.p = p;
+  st.sweep.vals = sweepDefaults(p, st);
+}
+/** The values typed for the swept parameter (separated by spaces, commas or semicolons; clamped to its range, at
+ *  most SWEEP_MAX); a text without a number keeps the values */
+function setSweepText(text, st = S) {
+  const v = parseSweep(text, st.sweep.p);
+  if (v.length) st.sweep.vals = v;
+}
+/** Turn the sweep on or off */
+function setSweepOn(on, st = S) {
+  st.sweep.on = on;
+}
+/** "Default values": the values around the current value of the parameter, and the sweep on */
+function sweepDefaultValues(st = S) {
+  setSweepParam(st.sweep.p, st);
+  st.sweep.on = true;
+}
+/** Keep the swept parameter one that affects the current plant and controller: when it no longer does (another plant
+ *  or controller was chosen), K_P or K_c, or else the first parameter, with its default values */
+function fitSweepParam(st = S) {
+  const ps = sweepParams(st);
+  if (!ps.includes(st.sweep.p) && ps.length)
+    setSweepParam((['Kp', 'Kc']).find(k => ps.includes(k)) || ps[0], st);
+}
 // Runs of the parameter sweep: each value of the swept parameter computed on a copy of the settings
 // (null when the sweep is off or the parameter does not apply to the current controller)
 function sweepRuns(st = S) {
@@ -15940,10 +15978,6 @@ function resetSweepUI() {
 function renderSweepUI() {
   const ps = sweepParams(),
     key = ps.join(',') + '|' + LANG;
-  if (!ps.includes(S.sweep.p) && ps.length) {
-    S.sweep.p = (['Kp', 'Kc']).find(k => ps.includes(k)) || ps[0];
-    S.sweep.vals = sweepDefaults(S.sweep.p);
-  }
   if (key !== sweepKeys) {
     sweepKeys = key;
     $('sw-p').innerHTML = ps.map(p => `<option value="${p}">${plainLabel(p)}</option>`).join('');
@@ -16015,6 +16049,8 @@ function scheduleRedraw() {
 }
 // Compute everything for the current settings and draw it
 function update() {
+  // the swept parameter follows the plant and the controller
+  fitSweepParam();
   syncControls();
   setResults({ sim: simulate() });
   // a range set by hand returns to the automatic one when the poles, zeros, dead time or simulation time change
@@ -17588,17 +17624,15 @@ function buildSweep() {
     if (r) applySweepValue(r.v);
   };
   $('sw-on').onchange = () => {
-    S.sweep.on = $('sw-on').checked;
+    setSweepOn($('sw-on').checked);
     update();
   };
   $('sw-p').onchange = () => {
-    S.sweep.p = $('sw-p').value;
-    S.sweep.vals = sweepDefaults(S.sweep.p);
+    setSweepParam($('sw-p').value);
     update();
   };
   $('sw-v').onchange = () => {
-    const v = parseSweep($('sw-v').value, S.sweep.p);
-    if (v.length) S.sweep.vals = v;
+    setSweepText($('sw-v').value);
     $('sw-v').value = S.sweep.vals.map(x => numStr(x)).join(', ');
     update();
   };
@@ -17606,8 +17640,7 @@ function buildSweep() {
     if (e.key === 'Enter') $('sw-v').blur();
   };
   $('sw-def').onclick = () => {
-    S.sweep.vals = sweepDefaults(S.sweep.p);
-    if (!S.sweep.on) S.sweep.on = true;
+    sweepDefaultValues();
     update();
   };
 }

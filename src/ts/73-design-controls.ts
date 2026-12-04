@@ -11,7 +11,7 @@ import { resetLocus } from './23-loop-analysis.ts';
 import { TUNE_METHODS, TUNE_TYPES, tuneGains, tuneLabel } from './24-tuning.ts';
 import { COMP_METHODS, isCompMethod } from './25-compensator.ts';
 import type { CompDesign, CompMethod } from './25-compensator.ts';
-import { parseSweep, sweepDefaults } from './28-sweep.ts';
+import { setSweepOn, setSweepParam, setSweepText, sweepDefaultValues } from './28-sweep.ts';
 import { $, byId, fmtVal } from './40-dom.ts';
 import { renderTeX } from './55-formulas.ts';
 import { lastComp, lastTune, renderComp, renderSpecs, renderTune, specRows } from './60-design-cards.ts';
@@ -211,17 +211,15 @@ export function buildSweep() {
     if (r) applySweepValue(r.v);
   };
   $('sw-on').onchange = () => {
-    S.sweep.on = $('sw-on').checked;
+    setSweepOn($('sw-on').checked);
     update();
   };
   $('sw-p').onchange = () => {
-    S.sweep.p = $('sw-p').value as NumKey;
-    S.sweep.vals = sweepDefaults(S.sweep.p);
+    setSweepParam($('sw-p').value as NumKey);
     update();
   };
   $('sw-v').onchange = () => {
-    const v = parseSweep($('sw-v').value, S.sweep.p);
-    if (v.length) S.sweep.vals = v;
+    setSweepText($('sw-v').value);
     $('sw-v').value = S.sweep.vals.map(x => numStr(x)).join(', ');
     update();
   };
@@ -229,8 +227,7 @@ export function buildSweep() {
     if (e.key === 'Enter') $('sw-v').blur();
   };
   $('sw-def').onclick = () => {
-    S.sweep.vals = sweepDefaults(S.sweep.p);
-    if (!S.sweep.on) S.sweep.on = true;
+    sweepDefaultValues();
     update();
   };
 }
