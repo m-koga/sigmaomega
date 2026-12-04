@@ -30,17 +30,86 @@ What to keep in mind is in [Limits](#limits-and-what-to-keep-in-mind).
 
 ## How the results are computed
 
-The methods are described in section 9 of the specification ([SPEC.md](SPEC.md)). In short:
+All the computations of SigmaOmega run in JavaScript in the browser, in double-precision floating point (about 16 significant digits). This section explains, for each kind of result, how it is obtained and where an error can enter. The formal description is in section 9 of the specification ([SPEC.md](SPEC.md)).
 
-- **Time response.** The plant is converted to a state-space model and discretized exactly for an input held over each step (zero-order hold, with the matrix exponential). The response is recorded at 4000 points; between two of them the controller is updated in up to 100 substeps *h*, chosen so that ω·*h* ≤ 0.02 at the gain crossover frequency, at the frequency of a periodic reference and at the fastest dynamics of the controller (the derivative filter *N*); when a closed-loop pole has a damping ratio ζ below 0.7, the limit is 0.02·ζ/0.7 instead (ζ taken as at least 0.05), since the delay of *h*/2 described [below](#limits-and-what-to-keep-in-mind) lowers the damping a little. The controller output held over a substep is the exact average of the continuous controller over that substep. A dead time delays the plant input by *L*/*h* substeps, without rounding.
-- **Response metrics.** Crossing times are interpolated linearly between the recorded points; the overshoot comes from a parabola through the peak.
-- **Frequency response.** *L*(*j*ω), *S*, *T* and the other responses are evaluated directly at 150 frequencies per decade; the margins are interpolated between them, and the peaks Ms and Mt are refined between them.
-- **Poles and zeros.** The Durand–Kerner method on the characteristic polynomial; a dead time is replaced by a third-order Padé approximation.
-- **Closed-loop peaks and bandwidth.** The peaks of |*T*| (Mt) and of |*G*<sub>yd</sub>| are refined between the grid points by golden-section search, like Ms; the bandwidth (|*T*| 3 dB below its low-frequency value) is interpolated linearly in dB between them.
-- **Stable range of the gain factor *k*.** Routh–Hurwitz: the characteristic polynomial *D*(*s*) + *kN*(*s*), its Hurwitz determinants as polynomials in *k*, and the ranges where all of them are positive (from their roots). Root locus: the poles on a grid of *k* from 10⁻⁴ to 10⁴, each boundary refined by bisection. A dead time is replaced by the Padé approximation in both.
-- **Steady-state errors.** The system type and the error constants from the lowest coefficients of *L*(*s*); the errors from the series of 1 − *G*<sub>yr</sub>(*s*) and *G*<sub>yd</sub>(*s*) at *s* = 0 (a dead time does not change them).
-- **Nyquist criterion.** *P* from the roots of the open-loop denominator; *N* as the sum of the crossings of the real axis to the left of −1 along the Nyquist contour (small half circles around poles on the imaginary axis), with the exact dead time.
-- **Straight-line approximation and root-locus rules.** Built from the poles and zeros (repeated roots grouped), with the textbook formulas: the centroid, the breakaway points as the real roots of *N*′*D* − *ND*′ on the locus, the imaginary-axis crossings from the Routh table, and the departure and arrival angles from the angle condition.
+### Computing the time response (simulation)
+
+The time response follows the signals of the block diagram
+
+> reference *r* → controller → (saturation) → dead time → (+ disturbance *d*) → plant → output *y* (measured with + noise)
+
+step by step in time.
+
+1. **The plant as a state-space model.** The transfer function *P*(*s*) = *N*(*s*)/*D*(*s*) is written as the state equation d*x*/d*t* = *Ax* + *Bu*, *y* = *Cx* + *Du* in controllable canonical form. The degree of the denominator is the number of states.
+2. **Exact discretization with a zero-order hold.** If the input *u* is constant over a step *h*, the state at the next step is, without any approximation,
+
+   *x*(*t* + *h*) = e<sup>*Ah*</sup> *x*(*t*) + (∫<sub>0</sub><sup>*h*</sup> e<sup>*A*τ</sup> dτ) *B* *u*(*t*).
+
+   The matrix exponential e<sup>*Ah*</sup> and its integral are computed once, from the exponential of an augmented matrix made of *A* and *B*, by "scaling and squaring" (the matrix is divided by a power of 2, its exponential is found from the Taylor series, and the result is squared back). Therefore **as long as the input is constant over a step, the computation of the plant has no truncation error**. Unlike the Runge–Kutta methods, whose error falls as the step is made smaller, it stays stable however fast (stiff) the plant is.
+3. **Recorded points and the steps of the controller.** The response is recorded at 4000 points equally spaced over the simulation time (spacing dt). The controller is updated at substeps *h*, which divide each interval dt into at most 100 equal parts. *h* is chosen to satisfy all of the following:
+   - ω·*h* ≤ 0.02 at the gain crossover frequency ω<sub>gc</sub>, at the angular frequency of a periodic reference (a sine, for example) and at the fastest dynamics of the controller (the derivative filter *N* of a PID, or the largest magnitude of a pole of a controller given as a transfer function);
+   - if the least damped oscillating closed-loop pole (with a dead time handled by the Padé approximation below) has a damping ratio ζ below 0.7, the limit is lowered to 0.02·max(ζ, 0.05)/0.7.
+
+   The only error comes from holding the controller output constant over a substep *h*. On average the hold acts as a delay of *h*/2, which lags the phase at a frequency ω by ω*h*/2. With ω*h* ≤ 0.02 this lag is at most 0.01 rad (about 0.6°). In a lightly damped response this small delay accumulates over many periods, so *h* is made smaller in proportion to ζ (see [Time response of lightly damped loops](#time-response-of-lightly-damped-loops)).
+
+   Example: for a simulation time of 20 s, dt = 5 ms. With ω<sub>gc</sub> = 2 rad/s, *h* ≤ 10 ms, so each interval between recorded points is a single substep. With a derivative filter *N* = 100, *h* ≤ 0.2 ms, and each interval is divided into 25 substeps.
+4. **The controller output is the average over the substep.** The value held over a substep is not the value at its start but the exact average over the substep of the output of the continuous-time controller, with the error *e* taken as constant over the substep. For a PID, *e*·*h*/2 is added to the integral term (the average growth of the integral over the substep), and the filtered derivative term is multiplied by (1 − e<sup>−*Nh*</sup>)/(*Nh*) (the average of the exponentially decaying derivative). For a controller given as a transfer function the average is found, as for the plant, from the exponential of an augmented matrix. The same PID entered as a transfer function therefore gives the same response.
+5. **Saturation and conditional integration.** With saturation, the controller output is clipped to its limits before it is sent to the plant. With conditional integration (anti-windup), the integration stops only while the output is saturated and the error would drive it further into saturation.
+6. **Dead time.** A buffer holding the value of every substep delays the plant input by *L*/*h* substeps. When *L*/*h* is not a whole number it is not rounded: the two held values that the delayed input overlaps are averaged in proportion to the overlap. This removes the error of rounding the dead time to a whole number of steps.
+7. **Noise.** The measurement noise is a normal random signal made by a seeded pseudo-random generator (Mulberry32) and the Box–Muller method. The same settings give the same response every time.
+8. **Detecting divergence.** When *y* or *u* is no longer a finite number, or the magnitude of *y* exceeds a limit, the computation stops there and the response is shown as divergent.
+
+### Computing the response metrics
+
+They are found from the 4000 recorded points, with the values between the points filled in as follows.
+
+- **Rise time** (10 % → 90 %) and **settling time** (the time after which the output stays within ±2 % of the reference). The time at which a threshold is crossed is interpolated linearly between the two points around it, which gives times finer than the spacing dt.
+- **Maximum overshoot.** The peak is the vertex of the parabola through the largest recorded point and its neighbours, so the height of a peak between two recorded points is not missed. The overshoot of SigmaOmega is measured from the reference *r* (with a steady-state error it differs from the overshoot measured from the final value).
+- **Steady-state error.** *r* − *y* at the last recorded point (with a disturbance, its value just before the disturbance is applied).
+- **Sinusoidal reference.** The amplitude ratio and the phase shift of the output come from the Fourier coefficients over the last whole number of periods.
+
+### Computing the frequency response
+
+The Bode and Nyquist plots, the stability margins and the other frequency-domain results are not simulated: they are computed directly by putting *s* = *j*ω into the transfer functions.
+
+- **Frequency points.** The range is chosen automatically from the poles and zeros of the plant and the controller, the dead time and the simulation time (from 1/100 of the smallest characteristic frequency to 100 times the largest, at whole decades), with 150 points per decade equally spaced on a logarithmic scale (at most 2400 points).
+- **Dead time.** e<sup>−*j*ω*L*</sup> is applied as it is (no approximation). The phase is joined so that it stays continuous.
+- **Stability margins.** The gain crossover (0 dB) and the phase crossover (−180°) are interpolated linearly between the two points around them, and the phase and gain margins are taken at those frequencies.
+- **Peaks and bandwidth.** The maximum sensitivity Ms, the peak Mt of the complementary sensitivity and the peak max|*G*<sub>yd</sub>| of the gain from the disturbance to the output are found as the largest value among the points, then refined between its neighbours by a golden-section search. The bandwidth (where |*T*| is 3 dB below its low-frequency value) is interpolated linearly in dB between the points.
+
+The values at the points (the curves of the Bode and Nyquist plots) contain only rounding errors. The results that fill in between the points, such as the stability margins, are within 0.02° and 0.001 dB in the evaluation.
+
+### Computing the poles, zeros and root locus
+
+- **Roots of polynomials.** All the roots are found together by the Durand–Kerner iteration. The iteration stops when every root moves by less than 10<sup>−13</sup> times its size, or when the value of the polynomial is as small as rounding allows. Repeated roots are numerically sensitive (a root of multiplicity *k* moves with the *k*-th root of an error in the coefficients), so their accuracy is lower, as in the table of [Polynomial roots](#polynomial-roots).
+- **Systems with a dead time.** The poles are found as the roots of a polynomial, so e<sup>−*Ls*</sup> is replaced by the third-order Padé approximation
+
+  e<sup>−*Ls*</sup> ≈ (1 − *Ls*/2 + (*Ls*)²/10 − (*Ls*)³/120) / (1 + *Ls*/2 + (*Ls*)²/10 + (*Ls*)³/120).
+
+  The time and frequency responses treat the dead time exactly; the approximation is used only for the poles and zeros, the root locus and the stable range of *k*.
+- **Root locus.** The gain factor *k* of the loop is varied finely between 10<sup>−4</sup> and 10<sup>4</sup> (at most 642 values), and the roots of the characteristic polynomial *D*(*s*) + *kN*(*s*) are found for each *k*. The roots for the previous *k* are the starting values, so the branches join smoothly.
+
+### Computing the stable range of the gain factor *k*
+
+- **Routh–Hurwitz.** The Hurwitz determinants of the characteristic polynomial *D*(*s*) + *kN*(*s*) are found as polynomials in *k*; their roots are the boundaries, and the range of *k* where all the determinants are positive is the stable range.
+- **Root locus.** The poles are found at the values of *k* above, and the boundary where a pole crosses the imaginary axis is refined by bisection.
+
+### Computing the steady-state error
+
+The type and the error constants (*K*<sub>p</sub>, *K*<sub>v</sub>, *K*<sub>a</sub>) come from the low-order coefficients of the numerator and denominator of *L*(*s*), and the errors from the series of 1 − *G*<sub>yr</sub>(*s*) and *G*<sub>yd</sub>(*s*) about *s* = 0. No simulation is involved, so they are exact apart from rounding (a dead time equals 1 at *s* = 0 and has no effect).
+
+### Computing the Nyquist criterion
+
+The number *P* of unstable open-loop poles is counted from the roots of the open-loop denominator. The number *N* of encirclements of −1 is found by counting, with their direction, the crossings of the real axis to the left of −1 along the Nyquist contour, which avoids poles on the imaginary axis by small semicircles; a dead time is treated exactly. *Z* = *N* + *P* is then compared with the closed-loop poles found directly (see the results).
+
+### Computing the straight-line approximation and the rules of the root locus
+
+They are found from the poles and zeros (repeated ones taken together) by the formulas of the textbooks.
+
+- **Straight-line approximation.** The break frequencies are the magnitudes of the poles and zeros, the slopes are sums of ±20 dB/dec, and the phase changes linearly over one decade on each side of a break frequency.
+- **Rules of the root locus.** The centroid and angles of the asymptotes, the breakaway and break-in points (the real roots of *N*′*D* − *ND*′ = 0 that lie on the locus on the real axis), the crossings of the imaginary axis (from the Routh table) and the angles of departure and arrival (from the angle condition).
+
+These are formulas without numerical iteration, so they are exact apart from rounding.
 
 ## How the accuracy was evaluated
 
