@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.130.0',
+    d: '2026-12-04',
+    en: [
+      'The blocks C(s) (in the 2-DOF form also C_r(s) and C(s) on the feedback path) and the saturation of the block diagram show their cards too: System setup › Controller C(s) and System setup › Actuator saturation, as P(s) shows Plant P(s).',
+    ],
+    ja: [
+      'ブロック線図の C(s)（2 自由度の形では C_r(s) と帰還路の C(s) も）と飽和のブロックからも、P(s) から「制御対象 P(s)」を開くのと同じく、それぞれ「系の設定 › 制御器 C(s)」と「系の設定 › 操作量の飽和」のカードを表示するようにした。',
+    ],
+  },
+  {
     v: '1.129.0',
     d: '2026-12-04',
     en: [

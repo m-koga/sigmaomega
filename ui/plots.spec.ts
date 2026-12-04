@@ -293,7 +293,7 @@ test('the block diagram zooms, pans, shows all and saves a PNG like the plots', 
   expect(data.readUInt32BE(16)).toBe(Math.round((await boxOf(page, '#diagBox svg')).width * 2));
 });
 
-test('the block P(s) of the block diagram opens the plant card (click, keyboard, also in the plant-alone form; not after a pan)', async ({
+test('the blocks P(s), C(s), C_r(s) and the saturation of the block diagram open their cards (click, keyboard, the plant-alone form; not after a pan)', async ({
   page,
 }) => {
   const card = page.locator('.side > .card[data-card=plant]'),
@@ -328,6 +328,39 @@ test('the block P(s) of the block diagram opens the plant card (click, keyboard,
   await page.mouse.up();
   await expect(card).toBeHidden();
   await page.click('.plot-tools[data-for=diagBox] [data-z=fit]');
+  // C(s) opens the controller card, the saturation (drawn when it is applied) its card; in the 2-DOF form both
+  // C_r(s) and C(s) on the feedback path open the controller card
+  for (const [k, sel] of [
+    ['ctrl', '.side > .card[data-card=ctrl]'],
+    ['sat', '.side > .card[data-card=sat]'],
+  ] as const) {
+    await page.evaluate(() => {
+      S.sat = true;
+      update();
+    });
+    await shown('tune');
+    await page.locator(`#diagBox .dg-link[data-card=${k}]`).first().click();
+    await expect(page.locator(sel)).toBeVisible();
+  }
+  await page.evaluate(() => {
+    S.tdof = true;
+    update();
+  });
+  await expect(page.locator('#diagBox .dg-link')).toHaveCount(4);
+  expect(await page.locator('#diagBox .dg-link').evaluateAll(l => l.map(e => e.getAttribute('data-card')))).toEqual([
+    'ctrl',
+    'sat',
+    'plant',
+    'ctrl',
+  ]);
+  await shown('tune');
+  await page.locator('#diagBox .dg-link[data-card=ctrl]').last().click();
+  await expect(page.locator('.side > .card[data-card=ctrl]')).toBeVisible();
+  await page.evaluate(() => {
+    S.sat = false;
+    S.tdof = false;
+    update();
+  });
   // the plant alone
   await page.click('#diagPlantLbl, label:has(#diagPlant)');
   await expect(page.locator('#diagBox .dg-link')).toHaveCount(1);

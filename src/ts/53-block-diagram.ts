@@ -92,6 +92,7 @@ function diagramController(d: DiagramPen, two: boolean): number {
     d.line(20, Y, 58, Y);
     d.rect(60, 38, 96, 44);
     d.text(108, 66, 'C<tspan font-size="11" dy="4">r</tspan><tspan dy="-4">(s)</tspan>', MID + IT);
+    d.link(60, 38, 96, 44, 'ctrl', 'Controller C(s)');
     d.text(108, 26, '', ' text-anchor="middle" font-size="11" fill="#c62828" font-weight="700" id="lbl-2dof"');
     d.line(156, Y, 190, Y);
     d.circle(203, Y, 13);
@@ -108,6 +109,7 @@ function diagramController(d: DiagramPen, two: boolean): number {
   d.text(112, 52, 'e', IT);
   d.rect(140, 38, 100, 44);
   d.text(190, 66, 'C(s)', MID + IT);
+  d.link(140, 38, 100, 44, 'ctrl', 'Controller C(s)');
   d.text(258, 52, 'u', IT);
   return 240;
 }
@@ -123,6 +125,7 @@ function diagramForward(d: DiagramPen, p: DiagramParts, out: number): { pl: numb
       `<polyline data-part="sat" points="${next + 10},72 ${next + 22},72 ${next + 42},48 ${next + 54},48" stroke-width="1.4"/>`,
     );
     d.text(next + 32, 31, T('Saturation'), ' text-anchor="middle" font-size="11" fill="#666b75" data-part="sat"');
+    d.link(next, 38, 64, 44, 'sat', 'Actuator saturation');
     out = next + 64;
     next = out + 46;
   }
@@ -166,6 +169,7 @@ function diagramFeedback(d: DiagramPen, p: DiagramParts, br: number, pl: number)
     d.line(from, FB, fbEnd, FB);
     d.rect(244, 115, 96, 40);
     d.text(292, 140, 'C(s)', MID + IT);
+    d.link(244, 115, 96, 40, 'ctrl', 'Controller C(s)');
     d.poly([244, FB, 203, FB, 203, 75], true);
   } else d.poly([from, FB, 85, FB, 85, 75], true);
 }

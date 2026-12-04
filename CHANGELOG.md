@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.130.0 (2026-12-04)
+- The blocks C(s) (in the 2-DOF form also C_r(s) and C(s) on the feedback path) and the saturation of the block diagram show their cards too: System setup › Controller C(s) and System setup › Actuator saturation, as P(s) shows Plant P(s).
+
 ## v1.129.0 (2026-12-04)
 - A click on the block P(s) of the block diagram shows System setup › Plant P(s) in the settings panel, as when it is chosen from the menu. The block is marked under the pointer and can also be reached with Tab and opened with Enter or Space; a drag that pans the zoomed diagram opens nothing.
 
