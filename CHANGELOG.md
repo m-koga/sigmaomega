@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.131.0 (2026-12-04)
+- The card “Reference, disturbance & noise” of System setup is split into three: Reference r(t), Disturbance d and Measurement noise n. A layout saved by an earlier version that showed the old card shows Reference r(t).
+- Fix: the design task on actuator saturation pointed to the card “Reference, disturbance & noise” for the anti-windup; it is in Actuator saturation.
+
 ## v1.130.0 (2026-12-04)
 - The blocks C(s) (in the 2-DOF form also C_r(s) and C(s) on the feedback path) and the saturation of the block diagram show their cards too: System setup › Controller C(s) and System setup › Actuator saturation, as P(s) shows Plant P(s).
 

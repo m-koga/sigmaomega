@@ -286,3 +286,17 @@ test('kinds of reference: every entry of REF_TYPES is complete, and its Laplace 
   b.S.refType = 'unknown';
   assert.equal(b.refKind(b.S), b.REF_TYPES.step);
 });
+
+test('cards of the settings panel: one per key in the page, and a stored card of an earlier version is still shown', () => {
+  const a = fresh(),
+    html = fs.readFileSync(path.join(import.meta.dirname, '../src/index.html'), 'utf8'),
+    side = html.slice(html.indexOf('class="side"'));
+  assert.equal(side.match(/<div class="card">/g)?.length, a.CARD_KEYS.length, 'a card in the page for every key');
+  for (const k of a.CARD_KEYS) {
+    assert.ok(a.CARD_GROUP[k], `${k} has its menu`);
+    assert.equal(a.sideCardOf(k), k);
+  }
+  // the reference, disturbance and noise card (input) became three cards in 1.131.0
+  assert.equal(a.sideCardOf('input'), 'ref');
+  assert.equal(a.sideCardOf('nothing', 'sys'), 'plant');
+});

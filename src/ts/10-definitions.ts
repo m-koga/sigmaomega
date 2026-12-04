@@ -478,7 +478,9 @@ export const EXAMPLES: { label: string; n: string; d: string }[] = [
 export const CARD_KEYS: string[] = [
   'plant',
   'ctrl',
-  'input',
+  'ref',
+  'dist',
+  'noise',
   'sat',
   'spec',
   'tune',
@@ -495,7 +497,9 @@ export const CARD_KEYS: string[] = [
 export const CARD_GROUP: Record<string, string> = {
   plant: 'sys',
   ctrl: 'sys',
-  input: 'sys',
+  ref: 'sys',
+  dist: 'sys',
+  noise: 'sys',
   sat: 'sys',
   spec: 'ana',
   tune: 'ana',
@@ -510,9 +514,12 @@ export const CARD_GROUP: Record<string, string> = {
 };
 // the lists whose items are the cards themselves (Exercises lists the kinds of its cards: 82-menubar.ts)
 export const CARD_GROUPS = ['sys', 'ana', 'file'];
-// The card to show from stored data: a known card, else the first card of the stored group (stab, the tab of the
-// versions before 1.60), else the plant
+// Cards renamed since: the reference, disturbance and noise card (input) was split into three in 1.131.0
+const CARD_RENAMED: Record<string, string> = { input: 'ref' };
+// The card to show from stored data: a known card (or the card that took the place of a renamed one), else the first
+// card of the stored group (stab, the tab of the versions before 1.60), else the plant
 export function sideCardOf(scard: unknown, stab?: unknown): string {
+  if (typeof scard === 'string' && Object.hasOwn(CARD_RENAMED, scard)) return CARD_RENAMED[scard];
   if (typeof scard === 'string' && CARD_KEYS.includes(scard)) return scard;
   return CARD_KEYS.find(k => CARD_GROUP[k] === stab) ?? 'plant';
 }

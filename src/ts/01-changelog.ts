@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.131.0',
+    d: '2026-12-04',
+    en: [
+      'The card “Reference, disturbance & noise” of System setup is split into three: Reference r(t), Disturbance d and Measurement noise n. A layout saved by an earlier version that showed the old card shows Reference r(t).',
+      'Fix: the design task on actuator saturation pointed to the card “Reference, disturbance & noise” for the anti-windup; it is in Actuator saturation.',
+    ],
+    ja: [
+      '「系の設定」のカード「目標値・外乱・ノイズ」を、「目標値 r(t)」「外乱 d」「観測ノイズ n」の 3 枚に分けた。以前の版で古いカードを表示したまま保存した表示状態は「目標値 r(t)」を表示する。',
+      '修正：操作量の飽和の設計課題が、アンチワインドアップの場所を「目標値・外乱・ノイズ」のカードとしていた。正しくは「操作量の飽和」。',
+    ],
+  },
+  {
     v: '1.130.0',
     d: '2026-12-04',
     en: [

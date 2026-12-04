@@ -36,7 +36,7 @@ test('settings panel: four drop-down lists choose the one card shown, which is r
   expect(await shown()).toEqual(['plant']);
   await expect(page.locator('#smenuBtn-sys')).toHaveClass(/on/);
   // the items of each list: the cards of that group, named like their headings
-  expect(await items('sys')).toEqual(['plant', 'ctrl', 'input', 'sat']);
+  expect(await items('sys')).toEqual(['plant', 'ctrl', 'ref', 'dist', 'noise', 'sat']);
   expect(await items('ana')).toEqual(['spec', 'tune', 'comp', 'ff', 'sweep']);
   expect(await items('file')).toEqual(['scen', 'compare']);
   for (const k of ['ctrl', 'tune', 'compare'])

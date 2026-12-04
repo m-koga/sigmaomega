@@ -36,7 +36,7 @@ test('sliders and the reference type change the settings', async ({ page }) => {
   await page.locator('#in-Kp').fill('3');
   expect(await page.evaluate(() => S.Kp)).toBe(3);
   expect(parseFloat(await page.inputValue('#v-Kp'))).toBe(3);
-  await openCard(page, 'input');
+  await openCard(page, 'ref');
   await page.selectOption('#refType', 'sine');
   expect(await page.evaluate(() => S.refType)).toBe('sine');
   await expect(page.locator('#in-rPer')).toBeAttached(); // the period of the sine wave can be set
@@ -47,7 +47,7 @@ test('impulse reference: its metrics, the area of y equal to the theory A·T(0)'
     Object.assign(S, { plant: 'first', K: 1, T: 1, mode: 'P', Kp: 2, R: 1, rT0: 1, Tsim: 20 });
     buildPlant();
   });
-  await openCard(page, 'input');
+  await openCard(page, 'ref');
   await page.selectOption('#refType', 'impulse');
   await expect(page.locator('#tex-r')).toContainText('δ');
   const val = (i: number) => page.locator('#metrics .m').nth(i).locator('.v');
@@ -630,13 +630,14 @@ test('the block diagram shows the saturation, the disturbance and the noise only
   await page.check('#sat');
   expect(await parts()).toEqual([true, false, false]);
   const w1 = await width();
-  await openCard(page, 'input');
+  await openCard(page, 'dist');
   await page.check('#dOn');
   expect(await parts()).toEqual([true, true, false]);
   const w2 = await width();
   expect(w0).toBeLessThan(w1);
   expect(w1).toBeLessThan(w2);
   // the noise is in the feedback path: the width stays
+  await openCard(page, 'noise');
   await page.fill('#v-noise', '0.05');
   await page.press('#v-noise', 'Enter');
   expect(await parts()).toEqual([true, true, true]);
@@ -645,7 +646,7 @@ test('the block diagram shows the saturation, the disturbance and the noise only
   const full = (await boxOf(page, '#diagBox svg')).width;
   await openCard(page, 'sat');
   await page.uncheck('#sat');
-  await openCard(page, 'input');
+  await openCard(page, 'dist');
   await page.uncheck('#dOn');
   expect((await boxOf(page, '#diagBox svg')).width).toBeLessThan(full * 0.85);
   // the labels are filled in after the drawing changes: 2-DOF form and dead time
