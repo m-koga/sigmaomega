@@ -164,23 +164,68 @@ function compact(ts: string, js: string): string {
 
 // The page script. withInit: false leaves out the start-up file (for the unit tests); compact: removes the
 // blanked characters (for the published page; offsets and columns then no longer match src/ts, lines still do).
+// The data put into the page script at placeholders of src/ts: the dictionary, the old versions of the change log
+// and the user manual. buildScript() and the coverage (scripts/coverage.ts, via scriptLayout()) both use this list,
+// so that a new placeholder cannot be forgotten by one of them.
+function scriptData(): { name: string; mark: string | RegExp; text: () => string }[] {
+  const json = (f: string) => () => {
+    const t = read(f).replace(/\s+$/, '');
+    JSON.parse(t); // fail early on a broken file
+    return t;
+  };
+  return [
+    { name: 'dictionary (src/i18n.json)', mark: I18N_MARK, text: json('i18n.json') },
+    { name: 'old change log (src/changelog-old.json)', mark: CHANGELOG_OLD_MARK, text: json('changelog-old.json') },
+    { name: 'user manual (src/help)', mark: HELP_MARK, text: helpText },
+  ];
+}
+
+// Where a placeholder (a string or a regular expression) first appears in a text, and its length
+function findMark(t: string, mark: string | RegExp): { index: number; length: number } | null {
+  if (typeof mark === 'string') {
+    const i = t.indexOf(mark);
+    return i < 0 ? null : { index: i, length: mark.length };
+  }
+  const m = new RegExp(mark.source, mark.flags.replace('g', '')).exec(t);
+  return m ? { index: m.index, length: m[0].length } : null;
+}
+
+// The source files in the page script (without type stripping changing any offset), each with its range
+// [start, end) and the ranges of the data put into it at a placeholder (scriptData()). The ranges cover the whole
+// script returned by buildScript() with the same options (checked by tests/build.test.ts).
+function scriptLayout({ withInit = true } = {}) {
+  const data = scriptData().map(d => ({ ...d, value: d.text() }));
+  let pos = 0;
+  return scriptParts({ withInit }).map(({ file, js }) => {
+    const start = pos,
+      inserted: [number, number][] = [];
+    let t = js;
+    for (;;) {
+      // the first placeholder left in this file, with the data put there
+      let first: { at: number; len: number; value: string } | null = null;
+      for (const d of data) {
+        const at = findMark(t, d.mark);
+        if (at && (!first || at.index < first.at)) first = { at: at.index, len: at.length, value: d.value };
+      }
+      if (!first) break;
+      t = t.slice(0, first.at) + first.value + t.slice(first.at + first.len);
+      inserted.push([start + first.at, start + first.at + first.value.length]);
+    }
+    pos += t.length;
+    return { file, start, end: pos, data: inserted };
+  });
+}
+
 function buildScript({ withInit = true, compact: small = false } = {}) {
   const parts = scriptParts({ withInit }),
     files = parts.map(p => p.file);
   let js = parts.map(p => (small ? compact(p.ts, p.js) : p.js)).join('');
-  const i18n = read('i18n.json').replace(/\s+$/, '');
-  JSON.parse(i18n); // fail early on a broken dictionary
-  if (js.split(I18N_MARK).length !== 2)
-    throw new Error(`the placeholder ${I18N_MARK} must appear exactly once in src/ts`);
-  js = js.replace(I18N_MARK, () => i18n);
-  const old = read('changelog-old.json').replace(/\s+$/, '');
-  JSON.parse(old);
-  if (js.split(CHANGELOG_OLD_MARK).length !== 2)
-    throw new Error('the placeholder of the old change log must appear exactly once in src/ts');
-  js = js.replace(CHANGELOG_OLD_MARK, () => old);
-  if (js.split(HELP_MARK).length !== 2)
-    throw new Error(`the placeholder ${HELP_MARK} must appear exactly once in src/ts`);
-  js = js.replace(HELP_MARK, () => helpText());
+  for (const d of scriptData()) {
+    if (js.split(d.mark).length !== 2)
+      throw new Error(`the placeholder of the ${d.name} must appear exactly once in src/ts`);
+    const v = d.text();
+    js = js.replace(d.mark, () => v);
+  }
   const m = js.match(/const CHANGELOG\s*=\s*\[[\s\S]*?\bv: *'([^']+)'/); // first entry (any formatting; types blanked)
   if (!m) throw new Error('the version number was not found in the first entry of CHANGELOG');
   return { js, files, version: m[1] };
@@ -302,4 +347,4 @@ if (process.argv[1] === import.meta.filename) {
   }
 }
 
-export { build, buildScript, compact, scriptParts, INIT_FILE, I18N_MARK };
+export { build, buildScript, compact, scriptLayout, scriptParts, INIT_FILE, I18N_MARK };

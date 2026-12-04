@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.128.7 (2026-12-04)
+- Development: npm run coverage works again. The build and the coverage now share one list of the data put into the script at placeholders (the dictionary, the old change log and the user manual), so a new placeholder cannot be forgotten by one of them; a unit test checks that the source files add up to the script. The exercise plots share one function that marks real poles and zeros.
+
 ## v1.128.6 (2026-12-02)
 - User manual: the products, papers and web pages of the tools compared in Appendix E are added to the references (Appendix F, [21]–[33]) and cited in its tables.
 - Fix: the web addresses written in angle brackets (automatic links) in the user manual were missing from the PDF.

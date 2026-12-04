@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.128.6">
+<meta name="version" content="1.128.7">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3328,6 +3328,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.128.7',
+    d: '2026-12-04',
+    en: [
+      'Development: npm run coverage works again. The build and the coverage now share one list of the data put into the script at placeholders (the dictionary, the old change log and the user manual), so a new placeholder cannot be forgotten by one of them; a unit test checks that the source files add up to the script. The exercise plots share one function that marks real poles and zeros.',
+    ],
+    ja: [
+      '開発：npm run coverage が再び動くようにした。スクリプトのプレースホルダーに入れるデータ（辞書、古い更新履歴、利用者マニュアル）の一覧をビルドとカバレッジで共有し、新しいプレースホルダーをどちらかが見落とさないようにした。ソースファイルがスクリプト全体になることを単体テストで確かめる。演習の図で実軸上の極と零点を描く処理を 1 つの関数にまとめた。',
+    ],
+  },
   {
     v: '1.128.6',
     d: '2026-12-02',
@@ -21023,15 +21033,20 @@ function drawQuizPZ(q) {
     ylabel: T('Imaginary axis Im'),
     vlines: [{ v: 0, color: COLORS.axisPZ, dash: [] }],
   });
+  markRealRoots(cv, p, z);
+}
+// Real poles (×) and zeros (○) on the real axis of a plot drawn on cv; returns the map from Re to the canvas, or
+// null when the plot has not been drawn
+function markRealRoots(cv, poles, zeros = []) {
   const tf = cv._tf,
     g = cv.getContext('2d');
-  if (!tf || !g) return;
+  if (!tf || !g) return null;
   const X = (x) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
     Y = tf.m.t + (tf.ymax / (tf.ymax - tf.ymin)) * tf.ph;
   g.save();
   g.strokeStyle = COLORS.output;
   g.lineWidth = 2;
-  p.forEach(x => {
+  poles.forEach(x => {
     g.beginPath();
     g.moveTo(X(x) - 6, Y - 6);
     g.lineTo(X(x) + 6, Y + 6);
@@ -21039,12 +21054,13 @@ function drawQuizPZ(q) {
     g.lineTo(X(x) + 6, Y - 6);
     g.stroke();
   });
-  z.forEach(x => {
+  zeros.forEach(x => {
     g.beginPath();
     g.arc(X(x), Y, 6, 0, 2 * Math.PI);
     g.stroke();
   });
   g.restore();
+  return { tf, g, X };
 }
 // The root locus of L(s) (K from 0 to ∞) with its poles (×) and the line of the damping ratio ζ from the origin
 function drawQuizRL(q) {
@@ -21089,22 +21105,10 @@ function drawQuizRL(q) {
     hlines: [{ v: 0, color: COLORS.axisPZ }],
     vlines: [{ v: 0, color: COLORS.axisPZ, dash: [] }],
   });
-  const tf = cv._tf,
-    g = cv.getContext('2d');
-  if (!tf || !g) return;
-  const X = (x) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
-    Y = tf.m.t + (tf.ymax / (tf.ymax - tf.ymin)) * tf.ph;
+  const m = markRealRoots(cv, p);
+  if (!m) return;
+  const { tf, g, X } = m;
   g.save();
-  g.strokeStyle = COLORS.output;
-  g.lineWidth = 2;
-  p.forEach(x => {
-    g.beginPath();
-    g.moveTo(X(x) - 6, Y - 6);
-    g.lineTo(X(x) + 6, Y + 6);
-    g.moveTo(X(x) - 6, Y + 6);
-    g.lineTo(X(x) + 6, Y - 6);
-    g.stroke();
-  });
   g.font = '12px sans-serif';
   g.fillStyle = COLORS.sensitivity;
   g.fillText(`ζ = ${zeta}`, X((-zeta / Math.sqrt(1 - zeta * zeta)) * h * 0.9) + 6, tf.m.t + 14);

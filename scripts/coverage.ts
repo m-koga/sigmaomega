@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildScript, scriptParts, I18N_MARK } from './build.ts';
+import { buildScript, scriptLayout } from './build.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'coverage');
@@ -44,29 +44,21 @@ if (!unitOnly) {
 
 // ---- the page script and the place of each source file in it
 const { js } = buildScript(); // the unit tests run the same script without 99-init.ts (same offsets)
-const i18n = fs.readFileSync(path.join(ROOT, 'src', 'i18n.json'), 'utf8').replace(/\s+$/, '');
-/** A source file in the page script: [start, end) offsets and the range of the inserted dictionary */
+/** A source file in the page script: [start, end) offsets and the ranges of the data inserted at placeholders */
 interface Part {
   f: string;
   start: number;
   end: number;
-  data: [number, number] | null;
+  data: [number, number][];
 }
-const parts: Part[] = [];
-let pos = 0;
 // (type stripping keeps every character in place, so offsets and lines are those of src/ts)
-for (const { file: f, js: s } of scriptParts()) {
-  let t = s,
-    data: [number, number] | null = null;
-  const k = t.indexOf(I18N_MARK);
-  if (k >= 0) {
-    data = [pos + k, pos + k + i18n.length];
-    t = t.replace(I18N_MARK, () => i18n);
-  } // dictionary: data, not code
-  parts.push({ f, start: pos, end: pos + t.length, data });
-  pos += t.length;
-}
-if (pos !== js.length) throw new Error('source files do not add up to the page script');
+const parts: Part[] = scriptLayout().map(p => ({ f: p.file, start: p.start, end: p.end, data: p.data }));
+if (parts.at(-1)!.end !== js.length) throw new Error('source files do not add up to the page script');
+/** Whether an offset of the script is in data inserted at a placeholder (the dictionary, the manual…): not code */
+const inData = (p: Part, i: number) => p.data.some(([a, b]) => i >= a && i < b);
+/** The lines of inserted data before an offset of a file, which are not lines of the source file */
+const dataLinesBefore = (p: Part, k: number) =>
+  p.data.filter(([, b]) => b <= k).reduce((n, [a, b]) => n + js.slice(a, b).split('\n').length - 1, 0);
 
 // ---- merge the coverage: a character is covered if the innermost range containing it ran at least once
 // V8 coverage of one script: functions with their ranges (offsets in the script) and call counts
@@ -154,17 +146,16 @@ function measure(c: Coverage): Row[] {
       fns = 0,
       fnsHit = 0,
       ls = p.start;
-    const inData = (i: number) => !!p.data && i >= p.data[0] && i < p.data[1];
     for (let i = p.start; i <= p.end; i++) {
       if (i === p.end || js[i] === '\n') {
         const k = code.slice(ls, i).search(/\S/);
-        if (k >= 0 && !inData(ls)) {
+        if (k >= 0 && !inData(p, ls)) {
           lines++;
           if (c.covered[ls + k]) linesHit++;
         }
         ls = i + 1;
       }
-      if (i < p.end && !inData(i) && /\S/.test(code[i])) {
+      if (i < p.end && !inData(p, i) && /\S/.test(code[i])) {
         chars++;
         if (c.covered[i]) charsHit++;
       }
@@ -224,7 +215,7 @@ const never = [...all.fn]
   .map(([k, e]) => {
     const p = parts.find(x => k >= x.start && x.end > k)!; // every function is in one of the files
     let line = lineOf(k) - lineOf(p.start) + 1;
-    if (p.data && k >= p.data[1]) line -= i18n.split('\n').length - 1; // the inserted dictionary is not in the source file
+    line -= dataLinesBefore(p, k); // the inserted data are not in the source file
     return `src/ts/${p.f}:${line}  ${e.name || js.slice(k, k + 50).replace(/\s+/g, ' ')}`;
   });
 fs.writeFileSync(path.join(OUT, 'uncovered.txt'), never.join('\n') + '\n');
@@ -238,8 +229,8 @@ const lineRanges = parts.map(p => {
   for (let i = p.start; i <= p.end; i++) {
     if (i === p.end || js[i] === '\n') {
       const k = code.slice(ls, i).search(/\S/);
-      if (k >= 0 && !(p.data && ls >= p.data[0] && ls < p.data[1]) && !all.covered[ls + k]) lines.push(n);
-      if (!(p.data && ls >= p.data[0] && ls < p.data[1])) n++;
+      if (k >= 0 && !inData(p, ls) && !all.covered[ls + k]) lines.push(n);
+      if (!inData(p, ls)) n++;
       ls = i + 1;
     }
   }

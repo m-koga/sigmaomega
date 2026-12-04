@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { build, buildScript } from '../scripts/build.ts';
+import { build, buildScript, scriptLayout } from '../scripts/build.ts';
 
 test('index.html is up to date with src/ (npm run build)', () => {
   const cur = fs.readFileSync(path.join(import.meta.dirname, '..', 'index.html'), 'utf8');
@@ -16,6 +16,26 @@ test('the version number of the page is the first entry of CHANGELOG', () => {
   const { html, version } = build();
   assert.ok(html.includes(`<meta name="version" content="${version}">`));
   assert.ok(!/@@[A-Z0-9]+@@/.test(html), 'a placeholder is left in the built page');
+});
+
+test('the place of each source file in the script adds up to the whole script (used by npm run coverage)', () => {
+  for (const withInit of [true, false]) {
+    const { js } = buildScript({ withInit }),
+      parts = scriptLayout({ withInit });
+    assert.equal(parts[0].start, 0);
+    parts.forEach(
+      (p, i) => i && assert.equal(p.start, parts[i - 1].end, `${p.file} does not follow the file before it`),
+    );
+    assert.equal(
+      parts.at(-1)!.end,
+      js.length,
+      'the files do not add up to the script: is a placeholder missing in scriptData()?',
+    );
+    // the inserted data: the dictionary, the old change log and the manual, each once, as JSON-like text
+    const data = parts.flatMap(p => p.data);
+    assert.equal(data.length, 3);
+    for (const [a, b] of data) assert.ok(b > a && /^[[{]/.test(js.slice(a, b)) && /[\]}]$/.test(js.slice(a, b)));
+  }
 });
 
 test('the screenshots of the user manual: one in each language for each figure, all in the page', async () => {

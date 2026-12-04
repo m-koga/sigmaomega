@@ -211,15 +211,20 @@ function drawQuizPZ(q: QuizLoop) {
     ylabel: T('Imaginary axis Im'),
     vlines: [{ v: 0, color: COLORS.axisPZ, dash: [] }],
   });
+  markRealRoots(cv, p, z);
+}
+// Real poles (×) and zeros (○) on the real axis of a plot drawn on cv; returns the map from Re to the canvas, or
+// null when the plot has not been drawn
+function markRealRoots(cv: HTMLCanvasElement, poles: number[], zeros: number[] = []) {
   const tf = cv._tf,
     g = cv.getContext('2d');
-  if (!tf || !g) return;
+  if (!tf || !g) return null;
   const X = (x: number) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
     Y = tf.m.t + (tf.ymax / (tf.ymax - tf.ymin)) * tf.ph;
   g.save();
   g.strokeStyle = COLORS.output;
   g.lineWidth = 2;
-  p.forEach(x => {
+  poles.forEach(x => {
     g.beginPath();
     g.moveTo(X(x) - 6, Y - 6);
     g.lineTo(X(x) + 6, Y + 6);
@@ -227,12 +232,13 @@ function drawQuizPZ(q: QuizLoop) {
     g.lineTo(X(x) + 6, Y - 6);
     g.stroke();
   });
-  z.forEach(x => {
+  zeros.forEach(x => {
     g.beginPath();
     g.arc(X(x), Y, 6, 0, 2 * Math.PI);
     g.stroke();
   });
   g.restore();
+  return { tf, g, X };
 }
 // The root locus of L(s) (K from 0 to ∞) with its poles (×) and the line of the damping ratio ζ from the origin
 function drawQuizRL(q: QuizLoop) {
@@ -277,22 +283,10 @@ function drawQuizRL(q: QuizLoop) {
     hlines: [{ v: 0, color: COLORS.axisPZ }],
     vlines: [{ v: 0, color: COLORS.axisPZ, dash: [] }],
   });
-  const tf = cv._tf,
-    g = cv.getContext('2d');
-  if (!tf || !g) return;
-  const X = (x: number) => tf.m.l + ((x - tf.xmin) / (tf.xmax - tf.xmin)) * tf.pw,
-    Y = tf.m.t + (tf.ymax / (tf.ymax - tf.ymin)) * tf.ph;
+  const m = markRealRoots(cv, p);
+  if (!m) return;
+  const { tf, g, X } = m;
   g.save();
-  g.strokeStyle = COLORS.output;
-  g.lineWidth = 2;
-  p.forEach(x => {
-    g.beginPath();
-    g.moveTo(X(x) - 6, Y - 6);
-    g.lineTo(X(x) + 6, Y + 6);
-    g.moveTo(X(x) - 6, Y + 6);
-    g.lineTo(X(x) + 6, Y - 6);
-    g.stroke();
-  });
   g.font = '12px sans-serif';
   g.fillStyle = COLORS.sensitivity;
   g.fillText(`ζ = ${zeta}`, X((-zeta / Math.sqrt(1 - zeta * zeta)) * h * 0.9) + 6, tf.m.t + 14);

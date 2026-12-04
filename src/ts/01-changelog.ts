@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.128.7',
+    d: '2026-12-04',
+    en: [
+      'Development: npm run coverage works again. The build and the coverage now share one list of the data put into the script at placeholders (the dictionary, the old change log and the user manual), so a new placeholder cannot be forgotten by one of them; a unit test checks that the source files add up to the script. The exercise plots share one function that marks real poles and zeros.',
+    ],
+    ja: [
+      '開発：npm run coverage が再び動くようにした。スクリプトのプレースホルダーに入れるデータ（辞書、古い更新履歴、利用者マニュアル）の一覧をビルドとカバレッジで共有し、新しいプレースホルダーをどちらかが見落とさないようにした。ソースファイルがスクリプト全体になることを単体テストで確かめる。演習の図で実軸上の極と零点を描く処理を 1 つの関数にまとめた。',
+    ],
+  },
+  {
     v: '1.128.6',
     d: '2026-12-02',
     en: [
