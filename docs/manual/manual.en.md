@@ -488,7 +488,7 @@ In **Analysis & design › Design specifications**, choose the specifications to
 
 In **Analysis & design › Auto-tuning**, choose a rule and the controller type (P, PI, PID): the model found from the plant and the computed gains are shown. **Apply to the controller** puts them into the controller. When a rule cannot be used (an unstable plant, for instance), the reason is given [6]–[9].
 
-The step-response, CHR and IMC rules use a first-order lag + dead time model $Ke^{-Ls}/(Ts+1)$ of the step response (*R* = *K*/*T* is the slope of the tangent); the ultimate-sensitivity rule uses the gain *K*<sub>u</sub> at which P control reaches the stability limit and the period *P*<sub>u</sub> of the oscillation. The PID gains are $K_I=K_P/T_i$ and $K_D=K_P T_d$ (Table 7.1).
+The step-response, CHR, IMC and SIMC rules use a first-order lag + dead time model $Ke^{-Ls}/(Ts+1)$ of the step response (*R* = *K*/*T* is the slope of the tangent); the ultimate-sensitivity rule uses the gain *K*<sub>u</sub> at which P control reaches the stability limit and the period *P*<sub>u</sub> of the oscillation. The PID gains are $K_I=K_P/T_i$ and $K_D=K_P T_d$ (Table 7.1).
 
 | Rule | P: *K*<sub>P</sub> | PI: *K*<sub>P</sub>, *T*<sub>i</sub> | PID: *K*<sub>P</sub>, *T*<sub>i</sub>, *T*<sub>d</sub> |
 |---|---|---|---|
@@ -499,8 +499,9 @@ The step-response, CHR and IMC rules use a first-order lag + dead time model $Ke
 | CHR (disturbance, 0% overshoot) | 0.3/(*RL*) | 0.6/(*RL*), 4*L* | 0.95/(*RL*), 2.4*L*, 0.42*L* |
 | CHR (disturbance, 20% overshoot) | 0.7/(*RL*) | 0.7/(*RL*), 2.3*L* | 1.2/(*RL*), 2*L*, 0.42*L* |
 | IMC (first-order lag + dead time model) | — | (2*T*+*L*)/(2*K*λ), *T*+*L*/2 | (2*T*+*L*)/(*K*(2λ+*L*)), *T*+*L*/2, *TL*/(2*T*+*L*) |
+| SIMC (Skogestad) | — | 1/(*R*(τ<sub>c</sub>+*L*)), min(*T*, 4(τ<sub>c</sub>+*L*)) | — |
 
-**Table 7.1** Tuning rules (the IMC filter time constant λ, unless given, is max(1.7*L*, 0.25*T*) for PI and max(0.8*L*, 0.25*T*) for PID)
+**Table 7.1** Tuning rules (the IMC filter time constant λ, unless given, is max(1.7*L*, 0.25*T*) for PI and max(0.8*L*, 0.25*T*) for PID; the closed-loop time constant τ<sub>c</sub> of SIMC [9], unless given, is *L*, and with an integrator *T*<sub>i</sub> = 4(τ<sub>c</sub>+*L*))
 
 ![The auto-tuning card](img/tune-card.en.webp)
 
