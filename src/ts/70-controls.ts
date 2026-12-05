@@ -19,7 +19,7 @@ import {
 import { S } from './11-state.ts';
 import { setParam, setPlantTF, setReferenceType } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
-import { layout, saveLayout, subFolded } from './41-view.ts';
+import { layout, saveLayout, subFolded } from './42-layout.ts';
 import { renderTeX, scheduleTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
 

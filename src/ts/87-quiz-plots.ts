@@ -9,7 +9,8 @@ import { secondPoles, secondStep } from './30-second-order.ts';
 import { quizAnswers, quizBode, quizLoop, quizState } from './32-quiz.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 import { $ } from './40-dom.ts';
-import { COLORS, layout } from './41-view.ts';
+import { COLORS } from './41-view.ts';
+import { layout } from './42-layout.ts';
 import { plot } from './45-plot.ts';
 
 // The frequencies drawn for the margins: whole decades around the crossovers

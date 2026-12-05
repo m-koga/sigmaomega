@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.6',
+    d: '2026-12-05',
+    en: [
+      'Development: 41-view.ts (33 exports) is split in two: 41-view.ts keeps the colours, the panels of the plot area and the zoomed views of the plots; the new 42-layout.ts holds the layout (the arrangements of the panels in rows and free columns, the shown panels, the areas under the plots and their tabs, the defaults and the stored layout). What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：41-view.ts（export が 33 個）を 2 つに分けた。41-view.ts には色・図の区画のパネル・図の拡大した範囲を残し、新しい 42-layout.ts にレイアウト（行と自由な列によるパネルの並べ方、表示するパネル、図の下の区画とそのタブ、既定値と保存したレイアウト）を置いた。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.5',
     d: '2026-12-05',
     en: [

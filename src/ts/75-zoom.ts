@@ -5,7 +5,8 @@
 import { lastFr, lastFrB, lastPZ, lastSim } from './11-state.ts';
 import { autoBodeRange, setBodeRange } from './15-frequency.ts';
 import { $, byId, i18nText, i18nTitle, must } from './40-dom.ts';
-import { KEEP_ASPECT, PLOT_IDS, PLOT_VIEWS, fromU, resetPlotView, setPlotView, shownPanels, toU } from './41-view.ts';
+import { KEEP_ASPECT, PLOT_IDS, PLOT_VIEWS, fromU, resetPlotView, setPlotView, toU } from './41-view.ts';
+import { shownPanels } from './42-layout.ts';
 import { saveCanvasPNG } from './45-plot.ts';
 import { drawTime } from './46-time-plot.ts';
 import { bodeDescDefault, drawBode } from './47-bode-plot.ts';

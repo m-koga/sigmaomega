@@ -12,7 +12,7 @@ import { COMP_METHODS, compDesign, isCompMethod } from './25-compensator.ts';
 import type { CompDesign, CompMethod, CompSettings } from './25-compensator.ts';
 import { evalSpecs, specIcon } from './27-specs.ts';
 import { $, byId, i18nText } from './40-dom.ts';
-import { layout } from './41-view.ts';
+import { layout } from './42-layout.ts';
 /* ---- Design specifications: rows of the card and their results ---- */
 export function renderSpecs(): SpecEval {
   specRows();

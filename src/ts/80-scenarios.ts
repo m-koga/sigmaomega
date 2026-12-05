@@ -8,18 +8,8 @@ import { S, defaults, ghosts } from './11-state.ts';
 import { checkSettings, setSwitch } from './12-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
-import {
-  PLOT_VIEWS,
-  defaultLayout,
-  infoTabs,
-  layout,
-  normRows,
-  normTiles,
-  saveLayout,
-  setLayout,
-  storedPanels,
-  withoutTex,
-} from './41-view.ts';
+import { PLOT_VIEWS, storedPanels, withoutTex } from './41-view.ts';
+import { defaultLayout, infoTabs, layout, normRows, normTiles, saveLayout, setLayout } from './42-layout.ts';
 import { bodeDescDefault } from './47-bode-plot.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';

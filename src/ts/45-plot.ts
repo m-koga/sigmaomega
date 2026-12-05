@@ -4,7 +4,8 @@
 import { UIFONT } from './02-i18n.ts';
 import { PLOTS } from './10-definitions.ts';
 import { ctx2d, savePNG } from './40-dom.ts';
-import { COLORS, PLOT_VIEWS, layout } from './41-view.ts';
+import { COLORS, PLOT_VIEWS } from './41-view.ts';
+import { layout } from './42-layout.ts';
 
 export function niceTicks(min: number, max: number, n = 6): number[] {
   const span = max - min || 1;

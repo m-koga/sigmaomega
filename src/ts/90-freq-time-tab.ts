@@ -7,7 +7,8 @@ import { numStr } from './03-math.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
 import { finalValueMetrics, freqTimePrediction, osOfZeta, pmOfZeta } from './36-freq-time.ts';
 import { $ } from './40-dom.ts';
-import { COLORS, layout, shownPanels } from './41-view.ts';
+import { COLORS } from './41-view.ts';
+import { layout, shownPanels } from './42-layout.ts';
 import { fmtNum, plot } from './45-plot.ts';
 
 // the curve of the standard second-order loop: overshoot against phase margin (ζ from 0.01 to 1)

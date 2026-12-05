@@ -16,7 +16,7 @@
 import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './10-definitions.ts';
 import type { QuizKind } from './32-quiz.ts';
 import { $, I18N_EL, byId, i18nText, qs } from './40-dom.ts';
-import { layout, saveLayout } from './41-view.ts';
+import { layout, saveLayout } from './42-layout.ts';
 import { openSideCard, setSideCard, showPlotsOnPhone, showSettings, sideCards } from './79-layout.ts';
 
 // One drop-down list: the button opens and closes it, a click elsewhere on the page or Escape closes it (Escape gives

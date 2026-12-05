@@ -9,7 +9,7 @@ import { spWeights } from './15-frequency.ts';
 import { loopTFs, reduceLoopTF } from './17-loop.ts';
 import type { LoopTF, LoopTFKey } from './17-loop.ts';
 import { $, byId } from './40-dom.ts';
-import { layout } from './41-view.ts';
+import { layout } from './42-layout.ts';
 /* ---- Formulas of P(s) and C(s) with the numbers substituted ----
    Shown one below the other at the left, each a formula of its own; their left-hand sides are given the same width
    (that of the widest, C_r(s) with a 2-DOF PID, otherwise C(s)), so that the equals signs line up */

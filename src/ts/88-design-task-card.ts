@@ -22,7 +22,7 @@ import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';
 import type { DesignKind, DesignTask } from './34-design-task.ts';
 import { $ } from './40-dom.ts';
-import { layout } from './41-view.ts';
+import { layout } from './42-layout.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
 import { buildStatic } from './74-settings-panel.ts';

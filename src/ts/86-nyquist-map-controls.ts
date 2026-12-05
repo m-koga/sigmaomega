@@ -4,7 +4,7 @@
 import { T } from './02-i18n.ts';
 import { lastFr } from './11-state.ts';
 import { $ } from './40-dom.ts';
-import { shownPanels } from './41-view.ts';
+import { shownPanels } from './42-layout.ts';
 import { drawNyq } from './48-nyquist-plot.ts';
 import { MAP_STEPS, drawNyqMap, nyqMapShown, syncNyqMap } from './65-nyquist-map.ts';
 

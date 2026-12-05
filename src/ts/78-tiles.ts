@@ -9,19 +9,17 @@
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 41-view.ts (normTiles); 79-layout.ts applies it. */
 import { $, byId, dragger, i18nTitle, qs } from './40-dom.ts';
+import { MAX_COLS, PANELS, presetCols } from './41-view.ts';
 import {
-  MAX_COLS,
   MIN_COL_W,
-  PANELS,
   isHidden,
   layout,
-  presetCols,
   rowsFromPreset,
   saveLayout,
   shownPanels,
   splitFullRows,
   tilesFromPreset,
-} from './41-view.ts';
+} from './42-layout.ts';
 import { diagMaxH } from './53-block-diagram.ts';
 import {
   FORMULA_PANELS,

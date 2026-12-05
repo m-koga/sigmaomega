@@ -7,7 +7,8 @@ import { numStr } from './03-math.ts';
 import { lastFr } from './11-state.ts';
 import { extraLag, gainPhase, gainPhaseTF, type GainPhase, type GainPhaseSystem } from './39-min-phase.ts';
 import { $ } from './40-dom.ts';
-import { COLORS, layout, shownPanels } from './41-view.ts';
+import { COLORS } from './41-view.ts';
+import { layout, shownPanels } from './42-layout.ts';
 import { fmtNum, plot } from './45-plot.ts';
 
 // the system shown in the tab (not saved)

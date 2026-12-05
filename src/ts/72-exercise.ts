@@ -15,7 +15,8 @@ import {
   freqExercisePlant,
 } from './26-exercises.ts';
 import { $ } from './40-dom.ts';
-import { COLORS, layout } from './41-view.ts';
+import { COLORS } from './41-view.ts';
+import { layout } from './42-layout.ts';
 import { plot } from './45-plot.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';

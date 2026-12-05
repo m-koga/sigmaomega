@@ -8,7 +8,8 @@ import { simulate } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
 import { resetLoopCache } from './23-loop-analysis.ts';
 import { fitSweepParam, sweepRuns } from './28-sweep.ts';
-import { PANELS, shownPanels } from './41-view.ts';
+import { PANELS } from './41-view.ts';
+import { shownPanels } from './42-layout.ts';
 import { syncControls } from './54-settings-sync.ts';
 import { scheduleFormulas } from './55-formulas.ts';
 

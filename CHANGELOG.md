@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.6 (2026-12-05)
+- Development: 41-view.ts (33 exports) is split in two: 41-view.ts keeps the colours, the panels of the plot area and the zoomed views of the plots; the new 42-layout.ts holds the layout (the arrangements of the panels in rows and free columns, the shown panels, the areas under the plots and their tabs, the defaults and the stored layout). What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.5 (2026-12-05)
 - Development: the files of the page no longer assign the settings. The simulation time, the parameters, the switches of the loop, the reference, the specifications, the tuning, the loop gain, the exercise of each card and the settings of a design task are changed by functions of 12-settings-changes.ts; those of the compensator card by 25-compensator.ts and those of the feedforward and cascade card by 37-structures.ts, which also check the values. tests/modules.test.ts checks that no file from 40 up assigns a setting, and unit tests test the checks. What is shown and computed is unchanged (pixel comparison identical).
 

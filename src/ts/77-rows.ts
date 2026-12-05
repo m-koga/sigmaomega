@@ -7,7 +7,8 @@
    changes their widths. On a narrow screen the panels are shown one below the other.
    The stored arrangement is read and checked in 41-view.ts (normRows); 79-layout.ts applies it. */
 import { $, byId, i18nTitle } from './40-dom.ts';
-import { MAX_COLS, layout, saveLayout, shownPanels } from './41-view.ts';
+import { MAX_COLS } from './41-view.ts';
+import { layout, saveLayout, shownPanels } from './42-layout.ts';
 import { redraw, scheduleRedraw } from './62-update.ts';
 
 // ---- Operations on the arrangement (no page access)

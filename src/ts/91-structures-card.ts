@@ -10,7 +10,8 @@ import { stepMetrics } from './16-simulation.ts';
 import { ffGainAuto, setStructKind, setStructValue, simulateStructure, structDistMetrics } from './37-structures.ts';
 import type { StructKind, StructResponse } from './37-structures.ts';
 import { $ } from './40-dom.ts';
-import { COLORS, layout } from './41-view.ts';
+import { COLORS } from './41-view.ts';
+import { layout } from './42-layout.ts';
 import { fmtNum, plot } from './45-plot.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './66-block-svg.ts';
 

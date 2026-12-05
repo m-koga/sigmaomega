@@ -5,11 +5,9 @@ import { emit, on } from './05-hooks.ts';
 import { T, TXT_COLLAPSED, TXT_TIP } from './02-i18n.ts';
 import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './10-definitions.ts';
 import { $, byId, dragger, i18nText, i18nTitle, qs } from './40-dom.ts';
+import { DEFAULT_PANELS, PANELS, PANEL_DEFS } from './41-view.ts';
 import {
-  DEFAULT_PANELS,
   INFO_AREAS,
-  PANELS,
-  PANEL_DEFS,
   defaultLayout,
   isHidden,
   layout,
@@ -20,7 +18,7 @@ import {
   shownPanels,
   subFolded,
   tilesFromPreset,
-} from './41-view.ts';
+} from './42-layout.ts';
 import { diagMaxH } from './53-block-diagram.ts';
 import { fitTex } from './55-formulas.ts';
 import { renderComp, renderTune } from './60-design-cards.ts';

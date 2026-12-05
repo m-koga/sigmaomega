@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.5">
+<meta name="version" content="1.135.6">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3342,6 +3342,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.135.6',
+    d: '2026-12-05',
+    en: [
+      'Development: 41-view.ts (33 exports) is split in two: 41-view.ts keeps the colours, the panels of the plot area and the zoomed views of the plots; the new 42-layout.ts holds the layout (the arrangements of the panels in rows and free columns, the shown panels, the areas under the plots and their tabs, the defaults and the stored layout). What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：41-view.ts（export が 33 個）を 2 つに分けた。41-view.ts には色・図の区画のパネル・図の拡大した範囲を残し、新しい 42-layout.ts にレイアウト（行と自由な列によるパネルの並べ方、表示するパネル、図の下の区画とそのタブ、既定値と保存したレイアウト）を置いた。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
   {
     v: '1.135.5',
     d: '2026-12-05',
@@ -12462,7 +12472,7 @@ function applyStaticI18n() {
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= View state: colours, layout, shown plots and plot views ================= */
+/* ================= View basics: colours, the panels of the plot area and the views of the plots ================= */
 
 
 /* Colours of the plots, by role (the colours of the page itself are in style.css) */
@@ -12597,6 +12607,12 @@ function resetPlotView(id) {
 }
 const toU = (v, lx) => (lx ? Math.log10(v) : v),
   fromU = (u, lx) => (lx ? Math.pow(10, u) : u);
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Layout: the arrangements of the panels, the shown panels, the areas under the plots, the stored layout ================= */
+
+
+
 // A valid arrangement in rows from stored data: every panel exactly once (the block diagram, when missing, in a row
 // of its own on top; other missing panels together in a new row at the bottom), positive widths; null when nothing
 // usable
@@ -12934,6 +12950,7 @@ function syncLocusParams() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Plots: frame, axes, grid, curves, legend, metric cards, and saving as PNG ================= */
+
 
 
 
@@ -16527,6 +16544,7 @@ on('settingsReplaced', resetSweepUI);
 
 
 
+
 let rt;
 window.addEventListener('resize', () => {
   clearTimeout(rt);
@@ -17668,6 +17686,7 @@ on('settingsReplaced', buildCtrlCustom);
 
 
 
+
 /* ---- Estimation exercise ---- */
 // The estimates last checked (drawn over the true response) and whether the answer is shown
 let exEst = null,
@@ -18316,6 +18335,7 @@ on('settingsReplaced', buildStatic);
 
 
 
+
 // Help text of a zoomable plot and its buttons: [data-z, tooltip, text (translated when it is a word)]
 const ZOOM_HELP =
   'Wheel: zoom (Shift: horizontal only, Alt: vertical only) / Drag: pan / Double-click: show all';
@@ -18890,6 +18910,7 @@ document
 
 
 
+
 // ---- Operations on the arrangement (no page access)
 
 /** Where a panel is dropped: before the index-th shown panel of row `row` (index = number shown: at the end), or
@@ -19081,8 +19102,6 @@ function dropAtRows(
    boundary between two columns changes their widths; the plots keep their own height handles. On a narrow
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 41-view.ts (normTiles); 79-layout.ts applies it. */
-
-
 
 
 
@@ -19569,8 +19588,6 @@ function applyPanels() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout of the page: areas under the plots, their handles, the settings panel and the plot panels ================= */
-
-
 
 
 
@@ -20087,16 +20104,6 @@ if (window.ResizeObserver) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios: what is saved, the examples, applying one, text, links and storage in the browser ================= */
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -21489,6 +21496,7 @@ $('nyqMapPlay').onclick = togglePlay;
 
 
 
+
 // The frequencies drawn for the margins: whole decades around the crossovers
 function quizRange(q) {
   const a = quizAnswers('margins', q)
@@ -22217,6 +22225,7 @@ on('computed', renderSine);
 
 
 
+
 // the curve of the standard second-order loop: overshoot against phase margin (ζ from 0.01 to 1)
 const FT_CURVE = Array.from({ length: 200 }, (_, i) => 0.01 + (0.99 * i) / 199).map(z => [pmOfZeta(z), osOfZeta(z)]);
 /** The tab: the overshoot–phase-margin curve of the standard loop with this loop on it, and a table of the
@@ -22295,6 +22304,7 @@ $('binfo')
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade card: the structure, its parameters, and its response beside feedback alone ================= */
+
 
 
 
@@ -22991,6 +23001,7 @@ on('computed', () => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Tab "Gain and phase" under the Bode plot: the minimum-phase system with the same gain ================= */
+
 
 
 
