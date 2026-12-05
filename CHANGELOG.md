@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.133.1 (2026-12-05)
+- Fix: the block diagram is a little taller, so that the label n of the noise and its mark under the pointer are no longer cut at the bottom.
+
 ## v1.133.0 (2026-12-05)
 - The signals r, d and n of the block diagram show their cards too: System setup › Reference r(t), Disturbance d and Measurement noise n.
 

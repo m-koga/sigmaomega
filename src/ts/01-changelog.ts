@@ -17,6 +17,14 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.133.1',
+    d: '2026-12-05',
+    en: [
+      'Fix: the block diagram is a little taller, so that the label n of the noise and its mark under the pointer are no longer cut at the bottom.',
+    ],
+    ja: ['修正：ブロック線図を少し高くし、ノイズの記号 n と、マウスを乗せたときの印が下端で切れないようにした。'],
+  },
+  {
     v: '1.133.0',
     d: '2026-12-05',
     en: [

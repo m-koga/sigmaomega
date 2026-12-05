@@ -20,7 +20,7 @@ interface DiagramParts {
   /** the plant alone ("Plant alone" chosen in the block diagram panel): u -> P(s) -> y */
   plant?: boolean;
 }
-const DIAG_H = 165, // height of the drawing (the scale is kept when its width changes)
+const DIAG_H = 172, // height of the drawing (the scale is kept when its width changes)
   DIAG_W_FULL = 680; // width with every part (the width of the area it is drawn for)
 function diagramParts(st: State = S): DiagramParts {
   return {
@@ -165,7 +165,7 @@ function diagramFeedback(d: DiagramPen, p: DiagramParts, br: number, pl: number)
     d.circle(cx, FB, 12, 'n');
     d.line(cx, 162, cx, 149, true, 'n');
     d.text(cx + 8, 162, 'n', IT + ' data-part="n"');
-    d.link(cx - 7, 149, 28, 16, 'noise', 'Measurement noise n');
+    d.link(cx - 7, 149, 28, 21, 'noise', 'Measurement noise n');
     from = cx - 12;
   }
   if (p.two) {
