@@ -129,3 +129,59 @@ test('a scenario: lastPid is a known controller other than the entered transfer 
   a.checkSettings();
   assert.equal(a.S.lastPid, 'PI');
 });
+
+test('the simulation time, the specifications and the tuning: values out of range or not numbers are not taken', () => {
+  const a = fresh();
+  a.setSimTime(1e6);
+  assert.equal(a.S.Tsim, 10000);
+  a.setSimTime(0);
+  assert.equal(a.S.Tsim, 0.01);
+  const k = a.SPEC_KEYS[0],
+    v0 = a.S.spec[k].v;
+  a.setSpec(k, { v: NaN });
+  a.setSpec(k, { v: a.SPECS[k].low - 1 });
+  assert.equal(a.S.spec[k].v, v0);
+  a.setSpec(k, { on: true, v: a.SPECS[k].low + 1 });
+  assert.deepEqual([a.S.spec[k].on, a.S.spec[k].v], [true, a.SPECS[k].low + 1]);
+  a.setTune({ lam: -1 });
+  assert.equal(a.S.tune.lam, null);
+  a.setTune({ method: 'zn-step', lam: 2 });
+  assert.deepEqual([a.S.tune.method, a.S.tune.lam], ['zn-step', 2]);
+});
+
+test('the exercise of a card: a whole number from 1, or a random one', () => {
+  const a = fresh();
+  a.chooseExercise('quiz', { kind: 'routh', n: 3.7 });
+  assert.deepEqual([a.S.quiz.kind, a.S.quiz.n], ['routh', 3]);
+  a.chooseExercise('quiz', { n: 0 });
+  a.chooseExercise('quiz', { n: NaN });
+  assert.equal(a.S.quiz.n, 3);
+  a.chooseExercise('task', { n: 'random' });
+  assert.ok(a.S.task.n >= 1 && a.S.task.n <= 9999 && Number.isInteger(a.S.task.n));
+});
+
+test('the loop gain scales the gains of the controller, or the numerator of an entered transfer function', () => {
+  const a = fresh();
+  a.setController('PI', { Kp: 2, Ki: 0.5 });
+  a.scaleLoopGain(3);
+  assert.deepEqual([a.S.Kp, a.S.Ki], [6, 1.5]);
+  a.setController('custom');
+  a.setCtrlTF('[1 2]', 's+3');
+  a.scaleLoopGain(2);
+  assert.deepEqual([plain(a.S.ccNum), a.S.ccDenStr], [[2, 4], 's+3']);
+});
+
+test('the structures and the compensator card keep only values they can use', () => {
+  const a = fresh();
+  a.setStructKind('nothing');
+  assert.equal(a.S.ffc.kind, 'ref');
+  a.setStructValue('t1', 0);
+  a.setStructValue('td', -2);
+  a.setStructValue('kff', NaN);
+  assert.deepEqual([a.S.ffc.t1, a.S.ffc.td, a.S.ffc.kff], [1e-3, 0, null]);
+  const z = a.S.comp.zeta;
+  a.setCompValue('zeta', 1.2);
+  assert.equal(a.S.comp.zeta, z);
+  a.setCompCrossover(-1);
+  assert.equal(a.S.comp.wc, null);
+});

@@ -19,7 +19,18 @@ import {
  *  measured disturbance d_m = d/(T_m s + 1); cascade: an actuator P1(s) = K1/(T1 s + 1) before the plant, the
  *  disturbance entering at its input, and an inner loop with the PI controller C1(s) = K_c(1 + 1/(T_i s)) (P with
  *  T_i = 0) on its output y1, the outer controller C(s) giving its reference */
-export const STRUCT_KINDS = ['ref', 'dist', 'cascade'] as const;
+const STRUCT_KINDS = ['ref', 'dist', 'cascade'] as const;
+/** The kind of structure shown in the card (one of STRUCT_KINDS, else feedforward of the reference) */
+export function setStructKind(k: string, st: State = S) {
+  st.ffc.kind = (STRUCT_KINDS as readonly string[]).includes(k) ? (k as State['ffc']['kind']) : 'ref';
+}
+/** A value of the structure typed in: the feedforward gain (none: 1/P(0), also when it is not a number), or a number
+ *  kept when it is one (a time constant at least 0.001 s, a time or a dead time at least 0) */
+export function setStructValue(k: Exclude<keyof State['ffc'], 'kind'>, x: number | null, st: State = S) {
+  if (k === 'kff') st.ffc.kff = x !== null && isFinite(x) ? x : null;
+  else if (x !== null && isFinite(x))
+    st.ffc[k] = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti', 'td'].includes(k) ? Math.max(0, x) : x;
+}
 export type StructKind = (typeof STRUCT_KINDS)[number];
 /** K_ff that makes the steady-state output follow a step without error by itself: 1/P(0) (null when P(0) is 0 or
  *  infinite) */

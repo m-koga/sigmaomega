@@ -8,9 +8,9 @@
 // (lastPid: the card of the entered transfer function converts from it). The files that change them (the settings
 // panel, the exercises, the design tasks, the scenarios) do it with the functions here, so that they stay
 // consistent; a test checks that no other file assigns them.
-import { numStr, polyRoots } from './03-math.ts';
+import { numStr, pScale, polyRoots } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
-import { CONTROLLERS, PARAMS, PLANTS, REF_TYPES, ctrlDefault } from './10-definitions.ts';
+import { CONTROLLERS, PARAMS, PLANTS, REF_TYPES, SPECS, ctrlDefault } from './10-definitions.ts';
 import { S } from './11-state.ts';
 
 /** Whether the polynomial den has a root in the open right half-plane (a pole of an unstable transfer function) */
@@ -112,6 +112,89 @@ export function selectController(mode: string, st: State = S): NumKey[] {
 /** The reference a unit step at t = 0 */
 export function stepReference(st: State = S) {
   Object.assign(st, { refType: 'step', R: 1, rT0: 0 });
+}
+/** A kind of reference (one of REF_TYPES) */
+export function setReferenceType(t: string, st: State = S) {
+  st.refType = t;
+}
+/** The reference a sine of period Tp starting at t = 0 (its amplitude kept, 1 when it was 0), simulated for Tsim
+ *  (as given: long enough for the sine to settle) */
+export function sineReference(Tp: number, Tsim: number, st: State = S) {
+  st.refType = 'sine';
+  if (!st.R) st.R = 1;
+  st.rPer = +Tp.toPrecision(6);
+  st.rT0 = 0;
+  st.Tsim = Tsim;
+}
+/** A number of the settings (a parameter of the plant, the controller, the reference or the loop) set to v */
+export function setParam(k: NumKey, v: number, st: State = S) {
+  st[k] = v;
+}
+/** The loop gain multiplied by k: the gains of the controller (6 significant digits), or the numerator of an entered
+ *  transfer function */
+export function scaleLoopGain(k: number, st: State = S) {
+  const gain = CONTROLLERS[st.mode].gain;
+  if (gain.length) gain.forEach(p => (st[p] = +(st[p] * k).toPrecision(6)));
+  else
+    setCtrlTF(
+      '[' +
+        pScale(st.ccNum, k)
+          .map(v => +v.toPrecision(6))
+          .join(' ') +
+        ']',
+      st.ccDenStr,
+      true,
+      st,
+    );
+}
+/** The switches of the loop: the disturbance (and whether it is measured), the noise, the saturation, the
+ *  anti-windup and the 2-DOF form */
+type LoopSwitch = 'dOnMeas' | 'dOn' | 'nOn' | 'sat' | 'aw' | 'tdof';
+export function setSwitch(id: LoopSwitch, on: boolean, st: State = S) {
+  st[id] = on;
+}
+/** The simulation time [s], within 0.01 … 10000 s */
+export function setSimTime(T: number, st: State = S) {
+  st.Tsim = Math.min(10000, Math.max(0.01, T));
+}
+/** A design specification turned on or off, or its limit (kept when it is not a number at least its lowest value) */
+export function setSpec(k: SpecKey, ch: { on?: boolean; v?: number }, st: State = S) {
+  if (ch.on !== undefined) st.spec[k].on = ch.on;
+  if (ch.v !== undefined && isFinite(ch.v) && ch.v >= SPECS[k].low) st.spec[k].v = ch.v;
+}
+/** Whether the specifications are drawn on the plots */
+export function showSpecs(on: boolean, st: State = S) {
+  st.spec.show = on;
+}
+/** The specifications of a design task, all at once, drawn on the plots */
+function setSpecs(spec: Omit<Specs, 'show'>, st: State = S) {
+  st.spec = { ...spec, show: true };
+}
+/** The tuning rule, the controller type it tunes, or its parameter (λ, τc; none when not a positive number) */
+export function setTune(ch: { method?: string; type?: string; lam?: number }, st: State = S) {
+  if (ch.method !== undefined) st.tune.method = ch.method;
+  if (ch.type !== undefined) st.tune.type = ch.type;
+  if (ch.lam !== undefined) st.tune.lam = isFinite(ch.lam) && ch.lam > 0 ? ch.lam : null;
+}
+/** The exercise a card shows: the estimation exercise (ex), the self-check exercise (quiz) or the design task (task),
+ *  its kind (checked by the card against its kinds) and its number (a whole number from 1; 'random': 1 … 9999) */
+export function chooseExercise<W extends 'ex' | 'quiz' | 'task'>(
+  which: W,
+  ch: { kind?: State[W]['kind']; n?: number | 'random' },
+  st: State = S,
+) {
+  const e = st[which] as { kind: State[W]['kind']; n: number };
+  if (ch.kind !== undefined) e.kind = ch.kind;
+  if (ch.n === 'random') e.n = 1 + Math.floor(Math.random() * 9999);
+  else if (ch.n !== undefined && isFinite(ch.n) && Math.floor(ch.n) >= 1) e.n = Math.floor(ch.n);
+}
+/** The settings of a design task: its simulation time, no disturbance, noise, saturation or 2-DOF form, its
+ *  specifications, then its own settings (setup: the disturbance, the saturation, the 2-DOF weights) */
+export function taskSettings(Tsim: number, spec: Omit<Specs, 'show'>, setup: Partial<State>, st: State = S) {
+  setSimTime(Tsim, st);
+  (['tdof', 'sat', 'dOn', 'nOn'] as const).forEach(id => setSwitch(id, false, st));
+  setSpecs(spec, st);
+  Object.assign(st, setup);
 }
 /** Check settings read from a scenario (merged into the defaults): an unknown plant, controller or reference becomes
  *  the default one, and the transfer functions are read from their texts (one that cannot be read becomes 1/(s+1)

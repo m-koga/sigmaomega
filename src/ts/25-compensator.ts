@@ -317,3 +317,15 @@ export function compDesign(cs: CompSettings, st: State = S): CompDesign {
 on('settingsLoaded', st => {
   if (!isCompMethod(st.comp.method)) st.comp.method = 'lead';
 });
+/** The settings of the compensator card: the method, the new crossover (none: automatic, also when it is not a
+ *  positive number), or a value of the design kept when it is a number at least its lowest value (ζ below 1) */
+export function setCompMethod(m: string, st: State = S) {
+  st.comp.method = m;
+}
+export function setCompCrossover(v: number, st: State = S) {
+  st.comp.wc = isFinite(v) && v > 0 ? v : null;
+}
+const COMP_LOW = { pm: 1, kc: 1e-9, theta: 0, zeta: 1e-3, wn: 1e-9 } as const;
+export function setCompValue(k: keyof typeof COMP_LOW, v: number, st: State = S) {
+  if (isFinite(v) && v >= COMP_LOW[k] && (k !== 'zeta' || v < 1)) st.comp[k] = v;
+}

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.4">
+<meta name="version" content="1.135.5">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3342,6 +3342,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.135.5',
+    d: '2026-12-05',
+    en: [
+      'Development: the files of the page no longer assign the settings. The simulation time, the parameters, the switches of the loop, the reference, the specifications, the tuning, the loop gain, the exercise of each card and the settings of a design task are changed by functions of 12-settings-changes.ts; those of the compensator card by 25-compensator.ts and those of the feedforward and cascade card by 37-structures.ts, which also check the values. tests/modules.test.ts checks that no file from 40 up assigns a setting, and unit tests test the checks. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：画面のファイルが設定に直接代入しないようにした。シミュレーション時間・パラメータ・ループのスイッチ・目標値・設計仕様・調整則・ループゲイン・各カードの演習・設計課題の設定は 12-settings-changes.ts の関数で、補償器のカードの設定は 25-compensator.ts、フィードフォワードとカスケードのカードの設定は 37-structures.ts の関数で変え、値の確認もそこで行う。40 以上のファイルが設定に代入しないことを tests/modules.test.ts が確かめ、値の確認は単体テストで試す。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
   {
     v: '1.135.4',
     d: '2026-12-05',
@@ -6975,6 +6985,89 @@ function selectController(mode, st = S) {
 function stepReference(st = S) {
   Object.assign(st, { refType: 'step', R: 1, rT0: 0 });
 }
+/** A kind of reference (one of REF_TYPES) */
+function setReferenceType(t, st = S) {
+  st.refType = t;
+}
+/** The reference a sine of period Tp starting at t = 0 (its amplitude kept, 1 when it was 0), simulated for Tsim
+ *  (as given: long enough for the sine to settle) */
+function sineReference(Tp, Tsim, st = S) {
+  st.refType = 'sine';
+  if (!st.R) st.R = 1;
+  st.rPer = +Tp.toPrecision(6);
+  st.rT0 = 0;
+  st.Tsim = Tsim;
+}
+/** A number of the settings (a parameter of the plant, the controller, the reference or the loop) set to v */
+function setParam(k, v, st = S) {
+  st[k] = v;
+}
+/** The loop gain multiplied by k: the gains of the controller (6 significant digits), or the numerator of an entered
+ *  transfer function */
+function scaleLoopGain(k, st = S) {
+  const gain = CONTROLLERS[st.mode].gain;
+  if (gain.length) gain.forEach(p => (st[p] = +(st[p] * k).toPrecision(6)));
+  else
+    setCtrlTF(
+      '[' +
+        pScale(st.ccNum, k)
+          .map(v => +v.toPrecision(6))
+          .join(' ') +
+        ']',
+      st.ccDenStr,
+      true,
+      st,
+    );
+}
+/** The switches of the loop: the disturbance (and whether it is measured), the noise, the saturation, the
+ *  anti-windup and the 2-DOF form */
+
+function setSwitch(id, on, st = S) {
+  st[id] = on;
+}
+/** The simulation time [s], within 0.01 … 10000 s */
+function setSimTime(T, st = S) {
+  st.Tsim = Math.min(10000, Math.max(0.01, T));
+}
+/** A design specification turned on or off, or its limit (kept when it is not a number at least its lowest value) */
+function setSpec(k, ch, st = S) {
+  if (ch.on !== undefined) st.spec[k].on = ch.on;
+  if (ch.v !== undefined && isFinite(ch.v) && ch.v >= SPECS[k].low) st.spec[k].v = ch.v;
+}
+/** Whether the specifications are drawn on the plots */
+function showSpecs(on, st = S) {
+  st.spec.show = on;
+}
+/** The specifications of a design task, all at once, drawn on the plots */
+function setSpecs(spec, st = S) {
+  st.spec = { ...spec, show: true };
+}
+/** The tuning rule, the controller type it tunes, or its parameter (λ, τc; none when not a positive number) */
+function setTune(ch, st = S) {
+  if (ch.method !== undefined) st.tune.method = ch.method;
+  if (ch.type !== undefined) st.tune.type = ch.type;
+  if (ch.lam !== undefined) st.tune.lam = isFinite(ch.lam) && ch.lam > 0 ? ch.lam : null;
+}
+/** The exercise a card shows: the estimation exercise (ex), the self-check exercise (quiz) or the design task (task),
+ *  its kind (checked by the card against its kinds) and its number (a whole number from 1; 'random': 1 … 9999) */
+function chooseExercise(
+  which,
+  ch,
+  st = S,
+) {
+  const e = st[which];
+  if (ch.kind !== undefined) e.kind = ch.kind;
+  if (ch.n === 'random') e.n = 1 + Math.floor(Math.random() * 9999);
+  else if (ch.n !== undefined && isFinite(ch.n) && Math.floor(ch.n) >= 1) e.n = Math.floor(ch.n);
+}
+/** The settings of a design task: its simulation time, no disturbance, noise, saturation or 2-DOF form, its
+ *  specifications, then its own settings (setup: the disturbance, the saturation, the 2-DOF weights) */
+function taskSettings(Tsim, spec, setup, st = S) {
+  setSimTime(Tsim, st);
+  (['tdof', 'sat', 'dOn', 'nOn']).forEach(id => setSwitch(id, false, st));
+  setSpecs(spec, st);
+  Object.assign(st, setup);
+}
 /** Check settings read from a scenario (merged into the defaults): an unknown plant, controller or reference becomes
  *  the default one, and the transfer functions are read from their texts (one that cannot be read becomes 1/(s+1)
  *  for the plant, 1 for the controller) */
@@ -9559,6 +9652,18 @@ function compDesign(cs, st = S) {
 on('settingsLoaded', st => {
   if (!isCompMethod(st.comp.method)) st.comp.method = 'lead';
 });
+/** The settings of the compensator card: the method, the new crossover (none: automatic, also when it is not a
+ *  positive number), or a value of the design kept when it is a number at least its lowest value (ζ below 1) */
+function setCompMethod(m, st = S) {
+  st.comp.method = m;
+}
+function setCompCrossover(v, st = S) {
+  st.comp.wc = isFinite(v) && v > 0 ? v : null;
+}
+const COMP_LOW = { pm: 1, kc: 1e-9, theta: 0, zeta: 1e-3, wn: 1e-9 };
+function setCompValue(k, v, st = S) {
+  if (isFinite(v) && v >= COMP_LOW[k] && (k !== 'zeta' || v < 1)) st.comp[k] = v;
+}
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Estimation exercises: hidden plants, their responses and the checking of the estimates ================= */
@@ -11846,6 +11951,17 @@ function finalValueMetrics(T, Y, t0) {
  *  disturbance entering at its input, and an inner loop with the PI controller C1(s) = K_c(1 + 1/(T_i s)) (P with
  *  T_i = 0) on its output y1, the outer controller C(s) giving its reference */
 const STRUCT_KINDS = ['ref', 'dist', 'cascade'];
+/** The kind of structure shown in the card (one of STRUCT_KINDS, else feedforward of the reference) */
+function setStructKind(k, st = S) {
+  st.ffc.kind = (STRUCT_KINDS).includes(k) ? (k) : 'ref';
+}
+/** A value of the structure typed in: the feedforward gain (none: 1/P(0), also when it is not a number), or a number
+ *  kept when it is one (a time constant at least 0.001 s, a time or a dead time at least 0) */
+function setStructValue(k, x, st = S) {
+  if (k === 'kff') st.ffc.kff = x !== null && isFinite(x) ? x : null;
+  else if (x !== null && isFinite(x))
+    st.ffc[k] = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti', 'td'].includes(k) ? Math.max(0, x) : x;
+}
 
 /** K_ff that makes the steady-state output follow a step without error by itself: 1/P(0) (null when P(0) is 0 or
  *  infinite) */
@@ -17167,7 +17283,7 @@ function bindSliders(defs) {
       num = $(`v-${k}`);
     if (!el) return;
     el.addEventListener('input', () => {
-      S[k] = parseFloat(el.value);
+      setParam(k, parseFloat(el.value));
       num.value = fmtVal(k, S[k], d);
       num.classList.remove('clamped');
       afterParam(k);
@@ -17185,7 +17301,7 @@ function bindSliders(defs) {
         c !== v
           ? T('Allowed range is {lo} to {hi} (changed to {c})', { lo, hi, c })
           : T('Type a value and press Enter (values outside the slider range are allowed)');
-      S[k] = c;
+      setParam(k, c);
       el.value = String(c);
       num.value = String(+c.toPrecision(6));
       afterParam(k);
@@ -17240,7 +17356,7 @@ function buildRef() {
       .join('');
   bindSliders(defs);
   $('refType').onchange = () => {
-    S.refType = $('refType').value;
+    setReferenceType($('refType').value);
     buildRef();
     renderTeX();
     update();
@@ -17782,16 +17898,15 @@ function buildExercise() {
   $('exUse').disabled = !exShown;
   exLabels();
   $('exKind').onchange = () => {
-    S.ex.kind = $('exKind').value === 'bode' ? 'bode' : 'step';
+    chooseExercise('ex', { kind: $('exKind').value === 'bode' ? 'bode' : 'step' });
     resetExercise();
   };
   $('exN').onchange = () => {
-    const v = Math.floor(parseFloat($('exN').value));
-    if (isFinite(v) && v >= 1) S.ex.n = v;
+    chooseExercise('ex', { n: parseFloat($('exN').value) });
     resetExercise();
   };
   $('exNew').onclick = () => {
-    S.ex.n = 1 + Math.floor(Math.random() * 9999);
+    chooseExercise('ex', { n: 'random' });
     resetExercise();
   };
   $('exCheck').onclick = checkExercise;
@@ -17823,6 +17938,16 @@ function buildExercise() {
 
 
 
+
+
+
+
+
+
+
+
+
+
 function buildSpecs() {
   specRows();
   SPEC_KEYS.forEach(k => {
@@ -17831,12 +17956,12 @@ function buildSpecs() {
     cb.checked = S.spec[k].on;
     inp.value = String(S.spec[k].v);
     cb.onchange = () => {
-      S.spec[k].on = cb.checked;
+      setSpec(k, { on: cb.checked });
       afterSpec();
     };
     inp.onchange = () => {
       const v = parseFloat(inp.value);
-      if (isFinite(v) && v >= SPECS[k].low) S.spec[k].v = v;
+      setSpec(k, { v });
       inp.value = String(S.spec[k].v);
       afterSpec();
     };
@@ -17846,7 +17971,7 @@ function buildSpecs() {
   });
   $('spec-show').checked = S.spec.show;
   $('spec-show').onchange = () => {
-    S.spec.show = $('spec-show').checked;
+    showSpecs($('spec-show').checked);
     afterSpec();
   };
 }
@@ -17868,16 +17993,15 @@ function buildTune() {
     <div class="hint">${T('The model is identified from the step or frequency response of P(s) alone, so the closed-loop response can differ from what the rule aims for. The derivative filter N keeps its current value.')}</div>`;
   $('ctrl-tune').innerHTML = inner;
   $('tuneMethod').onchange = () => {
-    S.tune.method = $('tuneMethod').value;
+    setTune({ method: $('tuneMethod').value });
     renderTune();
   };
   $('tuneType').onchange = () => {
-    S.tune.type = $('tuneType').value;
+    setTune({ type: $('tuneType').value });
     renderTune();
   };
   $('tuneLam').onchange = () => {
-    const v = parseFloat($('tuneLam').value);
-    S.tune.lam = isFinite(v) && v > 0 ? v : null;
+    setTune({ lam: parseFloat($('tuneLam').value) });
     $('tuneLam').value = String(S.tune.lam ?? '');
     renderTune();
   };
@@ -17945,13 +18069,13 @@ function buildComp() {
   };
   showWc();
   byId('compMethod').onchange = e => {
-    c.method = (e.target).value;
+    setCompMethod((e.target).value);
     showWc();
     renderComp();
   };
   $('compWc').onchange = () => {
     const v = parseFloat($('compWc').value);
-    c.wc = isFinite(v) && v > 0 ? v : null;
+    setCompCrossover(v);
     $('compWc').value = String(c.wc ?? '');
     renderComp();
   };
@@ -17960,17 +18084,17 @@ function buildComp() {
   };
   (
     [
-      ['compPm', 'pm', 1],
-      ['compKc', 'kc', 1e-9],
-      ['compTheta', 'theta', 0],
-      ['compZeta', 'zeta', 1e-3],
-      ['compWn', 'wn', 1e-9],
+      ['compPm', 'pm'],
+      ['compKc', 'kc'],
+      ['compTheta', 'theta'],
+      ['compZeta', 'zeta'],
+      ['compWn', 'wn'],
     ] 
-  ).forEach(([id, k, lo]) => {
+  ).forEach(([id, k]) => {
     const inp = byId(id);
     inp.onchange = () => {
       const v = parseFloat(inp.value);
-      if (isFinite(v) && v >= lo && (k !== 'zeta' || v < 1)) c[k] = v;
+      setCompValue(k, v);
       inp.value = String(c[k]);
       renderComp();
     };
@@ -17998,7 +18122,7 @@ function applyComp() {
 function applySweepValue(v) {
   const p = S.sweep.p,
     d = paramDef(p);
-  S[p] = v;
+  setParam(p, v);
   const el = $(`in-${p}`),
     nm = $(`v-${p}`);
   if (el) {
@@ -18038,19 +18162,8 @@ function buildSweep() {
 }
 // Multiply the controller gain by k
 function applyLoopGain(k) {
-  const gain = CONTROLLERS[S.mode].gain;
-  if (gain.length) gain.forEach(p => (S[p] = +(S[p] * k).toPrecision(6)));
-  else {
-    setCtrlTF(
-      '[' +
-        pScale(S.ccNum, k)
-          .map(v => +v.toPrecision(6))
-          .join(' ') +
-        ']',
-      S.ccDenStr,
-    );
-    buildCtrlCustom();
-  }
+  scaleLoopGain(k);
+  if (!CONTROLLERS[S.mode].gain.length) buildCtrlCustom();
   (['Kp', 'Ki', 'Kd', 'Kc']).forEach(p => {
     const el = $(`in-${p}`),
       nm = $(`v-${p}`);
@@ -18063,7 +18176,7 @@ function applyLoopGain(k) {
 }
 /** A value of a parameter picked on its root locus: set, shown in its slider and box, and applied */
 function applyParamValue(p, v) {
-  S[p] = +v.toPrecision(6);
+  setParam(p, +v.toPrecision(6));
   const el = byId(`in-${p}`),
     nm = byId(`v-${p}`);
   if (el) el.value = String(S[p]);
@@ -18085,7 +18198,7 @@ $('mode').onchange = () => {
 (['dOnMeas', 'dOn', 'nOn', 'sat', 'aw', 'tdof']).forEach(
   id =>
     ($(id).onchange = () => {
-      S[id] = $(id).checked;
+      setSwitch(id, $(id).checked);
       update();
     }),
 );
@@ -18113,6 +18226,7 @@ on('settingsReplaced', () => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building its static parts (sliders and cards) ================= */
+
 
 
 
@@ -18160,7 +18274,7 @@ function buildStatic() {
     });
   };
   ts.oninput = () => {
-    S.Tsim = +Math.pow(10, parseFloat(ts.value)).toPrecision(3);
+    setSimTime(+Math.pow(10, parseFloat(ts.value)).toPrecision(3));
     tn.value = String(S.Tsim);
     resetTimeViews();
     update();
@@ -18168,7 +18282,7 @@ function buildStatic() {
   const commitT = () => {
     const v = parseFloat(tn.value);
     if (isFinite(v) && v > 0) {
-      S.Tsim = Math.min(10000, Math.max(0.01, v));
+      setSimTime(v);
     }
     showT();
     resetTimeViews();
@@ -20138,7 +20252,7 @@ function applyScenario(data, opts = {}) {
   scMerge(S, data.S);
   // a scenario saved before the noise had its switch (1.132.0) adds the noise when its standard deviation is above 0
   const saved = (data.S ?? {});
-  if (!Object.hasOwn(saved, 'nOn')) S.nOn = typeof saved.noise === 'number' && saved.noise > 0;
+  if (!Object.hasOwn(saved, 'nOn')) setSwitch('nOn', typeof saved.noise === 'number' && saved.noise > 0);
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them
@@ -21684,6 +21798,15 @@ function polyRootsReal(p) {
 
 
 
+
+
+
+
+
+
+
+
+
 // the task the card shows (kind:number) and the language of its texts
 let dtOn = '',
   dtLang = '';
@@ -21769,17 +21892,11 @@ function setUpTask() {
   if (!t) return;
   if (t.phys) setPlant(t.phys.model, { ...t.phys.params, L: 0 });
   else setPlantTF(t.num, t.den, t.L);
-  S.Tsim = t.Tsim;
   stepReference();
-  S.tdof = false;
-  S.sat = false;
-  S.dOn = false;
-  S.nOn = false;
-  S.spec = { ...taskSpecs(t), show: true };
   // a compensator starts as a gain of 1 (a lead with α = 1)
   setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });
-  // the disturbance, the saturation and the 2-DOF weights of the task
-  Object.assign(S, t.setup ?? {});
+  // the simulation time and the specifications, then the disturbance, the saturation and the 2-DOF weights of the task
+  taskSettings(t.Tsim, taskSpecs(t), t.setup ?? {});
   emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();
@@ -21842,8 +21959,12 @@ function exampleTask() {
     N: r.N ?? 10,
     ...(r.mode === 'lead' && { Kc: r.Kc, T1: r.T1, alpha: r.alpha }),
   });
-  if (t.ref.bw !== undefined) Object.assign(S, { tdof: true, bw: t.ref.bw, cw: t.ref.cw ?? 1 });
-  if (t.ref.aw !== undefined) S.aw = t.ref.aw;
+  if (t.ref.bw !== undefined) {
+    setSwitch('tdof', true);
+    setParam('bw', t.ref.bw);
+    setParam('cw', t.ref.cw ?? 1);
+  }
+  if (t.ref.aw !== undefined) setSwitch('aw', t.ref.aw);
   buildStatic();
   $('mode').value = S.mode;
   renderTeX();
@@ -21875,16 +21996,15 @@ function exampleTask() {
 function buildTask() {
   $('dtKind').onchange = () => {
     const k = $('dtKind').value;
-    S.task.kind = (DESIGN_KINDS).includes(k) ? k : 'time';
+    chooseExercise('task', { kind: (DESIGN_KINDS).includes(k) ? k : 'time' });
     resetTask();
   };
   $('dtN').onchange = () => {
-    const v = Math.floor(parseFloat($('dtN').value));
-    if (isFinite(v) && v >= 1) S.task.n = v;
+    chooseExercise('task', { n: parseFloat($('dtN').value) });
     resetTask();
   };
   $('dtNew').onclick = () => {
-    S.task.n = 1 + Math.floor(Math.random() * 9999);
+    chooseExercise('task', { n: 'random' });
     resetTask();
   };
   $('dtStart').onclick = setUpTask;
@@ -21903,6 +22023,7 @@ on('cardShown', card => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Sine input tab under the Bode plot: the steady-state sine of the output against P(jω) or Gyr(jω) ================= */
+
 
 
 
@@ -22012,11 +22133,7 @@ function useSine() {
     need = (isFinite(sigma) && sigma > 0 ? 5 / sigma : 10) + (plant ? tf.L : 0) + 3 * Tp,
     cap = (4000 / 20) * Tp,
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
-  S.refType = 'sine';
-  if (!S.R) S.R = 1;
-  S.rPer = +Tp.toPrecision(6);
-  S.rT0 = 0;
-  S.Tsim = Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need));
+  sineReference(Tp, Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need)));
   $(plant ? 'bodeP' : 'bodeR').checked = true; // the curve that the points lie on
   buildRef();
   buildStatic();
@@ -22027,7 +22144,7 @@ function useSine() {
 function sineOnPlant(w, A) {
   $('diagPlant').checked = true;
   $('diagLoop').checked = false;
-  S.R = A;
+  setParam('R', A);
   $('sineW').value = String(w);
   setInfoTab('binfo', 'sinein');
   useSine();
@@ -22312,9 +22429,7 @@ function buildFFParams() {
     if (k === 'kff') inp.placeholder = `1/P(0) = ${numStr(ffGainAuto() ?? NaN)}`;
     inp.onchange = () => {
       const x = parseFloat(inp.value);
-      if (k === 'kff') S.ffc.kff = isFinite(x) ? x : null;
-      else if (isFinite(x))
-        (S.ffc[k]) = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti', 'td'].includes(k) ? Math.max(0, x) : x;
+      setStructValue(k, x);
       renderFF();
     };
     box.append(lab, inp);
@@ -22325,7 +22440,7 @@ function buildFFParams() {
     b.id = 'ffAuto';
     b.textContent = T('Use 1/P(0)');
     b.onclick = () => {
-      S.ffc.kff = null;
+      setStructValue('kff', null);
       buildFFParams();
       renderFF();
     };
@@ -22396,8 +22511,7 @@ function ffTable(kind, a, b, name) {
   );
 }
 $('ffKind').onchange = () => {
-  const k = $('ffKind').value;
-  S.ffc.kind = (STRUCT_KINDS).includes(k) ? k : 'ref';
+  setStructKind($('ffKind').value);
   renderFF();
 };
 on('cardShown', card => {
@@ -22412,6 +22526,13 @@ on('computed', () => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises card: the task, the inputs, checking, the steps and the answer (its plots: 87) ================= */
+
+
+
+
+
+
+
 
 
 
@@ -22815,7 +22936,7 @@ function stepOnPlant(a) {
   $('diagPlant').checked = true;
   $('diagLoop').checked = false;
   stepReference();
-  S.Tsim = [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50;
+  setSimTime([2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50);
   buildRef();
   buildStatic();
   update();
@@ -22838,16 +22959,15 @@ function readQuiz(cv, e) {
 function buildQuiz() {
   $('qzKind').onchange = () => {
     const k = $('qzKind').value;
-    S.quiz.kind = (QUIZ_KINDS).includes(k) ? k : 'margins';
+    chooseExercise('quiz', { kind: (QUIZ_KINDS).includes(k) ? k : 'margins' });
     resetQuiz();
   };
   $('qzN').onchange = () => {
-    const v = Math.floor(parseFloat($('qzN').value));
-    if (isFinite(v) && v >= 1) S.quiz.n = v;
+    chooseExercise('quiz', { n: parseFloat($('qzN').value) });
     resetQuiz();
   };
   $('qzNew').onclick = () => {
-    S.quiz.n = 1 + Math.floor(Math.random() * 9999);
+    chooseExercise('quiz', { n: 'random' });
     resetQuiz();
   };
   $('qzCheck').onclick = checkQuiz;

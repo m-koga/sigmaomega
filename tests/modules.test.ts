@@ -165,6 +165,22 @@ for (const { fields, owner } of OWNED_SETTINGS)
     assert.deepEqual(bad, []);
   });
 
+/* The files of the page (40 and above) do not assign the settings S: they call the functions of the file that owns
+   them (12-settings-changes.ts and the computing files), so that every change of the settings is made below the page
+   and can be tested without it. */
+test('the files of the page do not assign the settings: they call the functions of their owners', () => {
+  const re =
+    /\bS(?:\.\w+|\[[^\]]+\])+\)?\s*(?:=(?![=>])|\+=|-=|\+\+|--)|\(S(?:\.\w+|\[[^\]]+\])+ as [^)]*\)\s*=(?!=)|Object\.assign\(\s*S\b/;
+  const bad = files
+    .filter(f => layerOf(f)?.page)
+    .flatMap(f =>
+      code(source(f))
+        .split('\n')
+        .flatMap((l, i) => (re.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
+    );
+  assert.deepEqual(bad, []);
+});
+
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */
 test('every export is used outside its file', () => {

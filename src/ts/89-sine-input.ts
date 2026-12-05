@@ -6,6 +6,7 @@ import { T } from './02-i18n.ts';
 import { numStr, polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
 import { S, lastFr, lastFrB, lastPZ } from './11-state.ts';
+import { setParam, sineReference } from './12-settings-changes.ts';
 import { plantStability, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { fmtNum, metricsHTML } from './45-plot.ts';
@@ -110,11 +111,7 @@ function useSine() {
     need = (isFinite(sigma) && sigma > 0 ? 5 / sigma : 10) + (plant ? tf.L : 0) + 3 * Tp,
     cap = (4000 / 20) * Tp,
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
-  S.refType = 'sine';
-  if (!S.R) S.R = 1;
-  S.rPer = +Tp.toPrecision(6);
-  S.rT0 = 0;
-  S.Tsim = Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need));
+  sineReference(Tp, Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need)));
   $(plant ? 'bodeP' : 'bodeR').checked = true; // the curve that the points lie on
   buildRef();
   buildStatic();
@@ -125,7 +122,7 @@ function useSine() {
 export function sineOnPlant(w: number, A: number) {
   $('diagPlant').checked = true;
   $('diagLoop').checked = false;
-  S.R = A;
+  setParam('R', A);
   $('sineW').value = String(w);
   setInfoTab('binfo', 'sinein');
   useSine();

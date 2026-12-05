@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.5 (2026-12-05)
+- Development: the files of the page no longer assign the settings. The simulation time, the parameters, the switches of the loop, the reference, the specifications, the tuning, the loop gain, the exercise of each card and the settings of a design task are changed by functions of 12-settings-changes.ts; those of the compensator card by 25-compensator.ts and those of the feedforward and cascade card by 37-structures.ts, which also check the values. tests/modules.test.ts checks that no file from 40 up assigns a setting, and unit tests test the checks. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.4 (2026-12-05)
 - Development: a new kind is added in one place. The card of the self-check exercises shows each kind from one table (QZ_VIEW: hint, inputs, task, figure, its own check, no plant to use, readout) instead of branches on the kind; the hidden plants of the estimation exercise from the Bode plot are one table (FREQ_EX: values, how they are drawn, gain and phase, frequency range), with their texts and the way the true plant is used in EX_TEXT; C(s) of a PID-type controller and its 2-DOF form are made from its transfer function in CONTROLLERS (withoutD: the kind with the same C(s) when K_D = 0) instead of a second copy of the formulas. What is shown and computed is unchanged (pixel comparison identical).
 

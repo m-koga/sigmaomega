@@ -7,7 +7,7 @@ import { numStr } from './03-math.ts';
 import { svgDot } from './07-svg-parts.ts';
 import { S, refValue } from './11-state.ts';
 import { stepMetrics } from './16-simulation.ts';
-import { STRUCT_KINDS, ffGainAuto, simulateStructure, structDistMetrics } from './37-structures.ts';
+import { ffGainAuto, setStructKind, setStructValue, simulateStructure, structDistMetrics } from './37-structures.ts';
 import type { StructKind, StructResponse } from './37-structures.ts';
 import { $ } from './40-dom.ts';
 import { COLORS, layout } from './41-view.ts';
@@ -21,7 +21,7 @@ const FF_HINT: Record<StructKind, string> = {
     'Cascade control: an actuator P1(s) = K1/(T1 s + 1) before the plant, the disturbance entering at its input. An inner loop with C1(s) = K_c(1 + 1/(T_i s)) (P control with T_i = 0) controls its output y1, and the controller C(s) gives the reference of the inner loop. The inner loop removes the disturbance before it reaches the plant.',
 };
 // the parameters of each structure: [key of S.ffc, label]
-const FF_PARAMS: Record<StructKind, [keyof State['ffc'], string][]> = {
+const FF_PARAMS: Record<StructKind, [Exclude<keyof State['ffc'], 'kind'>, string][]> = {
   ref: [['kff', 'Feedforward gain K_ff']],
   dist: [
     ['kd', 'Feedforward gain K_d'],
@@ -135,9 +135,7 @@ function buildFFParams() {
     if (k === 'kff') inp.placeholder = `1/P(0) = ${numStr(ffGainAuto() ?? NaN)}`;
     inp.onchange = () => {
       const x = parseFloat(inp.value);
-      if (k === 'kff') S.ffc.kff = isFinite(x) ? x : null;
-      else if (isFinite(x))
-        (S.ffc[k] as number) = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti', 'td'].includes(k) ? Math.max(0, x) : x;
+      setStructValue(k, x);
       renderFF();
     };
     box.append(lab, inp);
@@ -148,7 +146,7 @@ function buildFFParams() {
     b.id = 'ffAuto';
     b.textContent = T('Use 1/P(0)');
     b.onclick = () => {
-      S.ffc.kff = null;
+      setStructValue('kff', null);
       buildFFParams();
       renderFF();
     };
@@ -219,8 +217,7 @@ function ffTable(kind: StructKind, a: StructResponse, b: StructResponse, name: s
   );
 }
 $('ffKind').onchange = () => {
-  const k = $('ffKind').value as StructKind;
-  S.ffc.kind = (STRUCT_KINDS as readonly string[]).includes(k) ? k : 'ref';
+  setStructKind($('ffKind').value);
   renderFF();
 };
 on('cardShown', card => {

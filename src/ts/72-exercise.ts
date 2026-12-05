@@ -4,7 +4,7 @@
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { S } from './11-state.ts';
-import { setPlant, setPlantTF } from './12-settings-changes.ts';
+import { chooseExercise, setPlant, setPlantTF } from './12-settings-changes.ts';
 import {
   exerciseCheck,
   exercisePlant,
@@ -250,16 +250,15 @@ export function buildExercise() {
   $('exUse').disabled = !exShown;
   exLabels();
   $('exKind').onchange = () => {
-    S.ex.kind = $('exKind').value === 'bode' ? 'bode' : 'step';
+    chooseExercise('ex', { kind: $('exKind').value === 'bode' ? 'bode' : 'step' });
     resetExercise();
   };
   $('exN').onchange = () => {
-    const v = Math.floor(parseFloat($('exN').value));
-    if (isFinite(v) && v >= 1) S.ex.n = v;
+    chooseExercise('ex', { n: parseFloat($('exN').value) });
     resetExercise();
   };
   $('exNew').onclick = () => {
-    S.ex.n = 1 + Math.floor(Math.random() * 9999);
+    chooseExercise('ex', { n: 'random' });
     resetExercise();
   };
   $('exCheck').onclick = checkExercise;

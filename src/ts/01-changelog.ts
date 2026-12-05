@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.5',
+    d: '2026-12-05',
+    en: [
+      'Development: the files of the page no longer assign the settings. The simulation time, the parameters, the switches of the loop, the reference, the specifications, the tuning, the loop gain, the exercise of each card and the settings of a design task are changed by functions of 12-settings-changes.ts; those of the compensator card by 25-compensator.ts and those of the feedforward and cascade card by 37-structures.ts, which also check the values. tests/modules.test.ts checks that no file from 40 up assigns a setting, and unit tests test the checks. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：画面のファイルが設定に直接代入しないようにした。シミュレーション時間・パラメータ・ループのスイッチ・目標値・設計仕様・調整則・ループゲイン・各カードの演習・設計課題の設定は 12-settings-changes.ts の関数で、補償器のカードの設定は 25-compensator.ts、フィードフォワードとカスケードのカードの設定は 37-structures.ts の関数で変え、値の確認もそこで行う。40 以上のファイルが設定に代入しないことを tests/modules.test.ts が確かめ、値の確認は単体テストで試す。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.4',
     d: '2026-12-05',
     en: [

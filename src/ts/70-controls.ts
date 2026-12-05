@@ -17,7 +17,7 @@ import {
   paramDef,
 } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { setPlantTF } from './12-settings-changes.ts';
+import { setParam, setPlantTF, setReferenceType } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './41-view.ts';
 import { renderTeX, scheduleTeX } from './55-formulas.ts';
@@ -39,7 +39,7 @@ export function bindSliders(defs: ParamDefs) {
       num = $(`v-${k}`);
     if (!el) return;
     el.addEventListener('input', () => {
-      S[k] = parseFloat(el.value);
+      setParam(k, parseFloat(el.value));
       num.value = fmtVal(k, S[k], d);
       num.classList.remove('clamped');
       afterParam(k);
@@ -57,7 +57,7 @@ export function bindSliders(defs: ParamDefs) {
         c !== v
           ? T('Allowed range is {lo} to {hi} (changed to {c})', { lo, hi, c })
           : T('Type a value and press Enter (values outside the slider range are allowed)');
-      S[k] = c;
+      setParam(k, c);
       el.value = String(c);
       num.value = String(+c.toPrecision(6));
       afterParam(k);
@@ -112,7 +112,7 @@ export function buildRef() {
       .join('');
   bindSliders(defs);
   $('refType').onchange = () => {
-    S.refType = $('refType').value;
+    setReferenceType($('refType').value);
     buildRef();
     renderTeX();
     update();

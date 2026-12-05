@@ -8,7 +8,14 @@ import { parsePoly } from './04-parser.ts';
 import { PHYSICAL_PLANTS } from './09-physical-models.ts';
 import { paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { setController, setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
+import {
+  chooseExercise,
+  setController,
+  setPlant,
+  setPlantTF,
+  setSimTime,
+  stepReference,
+} from './12-settings-changes.ts';
 import { polyText, sameRational } from './06-rational.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
@@ -404,7 +411,7 @@ function stepOnPlant(a: number) {
   $('diagPlant').checked = true;
   $('diagLoop').checked = false;
   stepReference();
-  S.Tsim = [2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50;
+  setSimTime([2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50);
   buildRef();
   buildStatic();
   update();
@@ -427,16 +434,15 @@ function readQuiz(cv: HTMLCanvasElement, e: MouseEvent) {
 function buildQuiz() {
   $('qzKind').onchange = () => {
     const k = $('qzKind').value as QuizKind;
-    S.quiz.kind = (QUIZ_KINDS as readonly string[]).includes(k) ? k : 'margins';
+    chooseExercise('quiz', { kind: (QUIZ_KINDS as readonly string[]).includes(k) ? k : 'margins' });
     resetQuiz();
   };
   $('qzN').onchange = () => {
-    const v = Math.floor(parseFloat($('qzN').value));
-    if (isFinite(v) && v >= 1) S.quiz.n = v;
+    chooseExercise('quiz', { n: parseFloat($('qzN').value) });
     resetQuiz();
   };
   $('qzNew').onclick = () => {
-    S.quiz.n = 1 + Math.floor(Math.random() * 9999);
+    chooseExercise('quiz', { n: 'random' });
     resetQuiz();
   };
   $('qzCheck').onclick = checkQuiz;

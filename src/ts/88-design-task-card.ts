@@ -7,7 +7,16 @@ import { numStr } from './03-math.ts';
 import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
 import { distMetrics } from './15-frequency.ts';
 import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
-import { setController, setPlant, setPlantTF, stepReference } from './12-settings-changes.ts';
+import {
+  chooseExercise,
+  setController,
+  setParam,
+  setPlant,
+  setPlantTF,
+  setSwitch,
+  stepReference,
+  taskSettings,
+} from './12-settings-changes.ts';
 import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';
@@ -103,17 +112,11 @@ function setUpTask() {
   if (!t) return;
   if (t.phys) setPlant(t.phys.model, { ...t.phys.params, L: 0 });
   else setPlantTF(t.num, t.den, t.L);
-  S.Tsim = t.Tsim;
   stepReference();
-  S.tdof = false;
-  S.sat = false;
-  S.dOn = false;
-  S.nOn = false;
-  S.spec = { ...taskSpecs(t), show: true };
   // a compensator starts as a gain of 1 (a lead with α = 1)
   setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });
-  // the disturbance, the saturation and the 2-DOF weights of the task
-  Object.assign(S, t.setup ?? {});
+  // the simulation time and the specifications, then the disturbance, the saturation and the 2-DOF weights of the task
+  taskSettings(t.Tsim, taskSpecs(t), t.setup ?? {});
   emit('settingsReplaced');
   $('mode').value = S.mode;
   renderTeX();
@@ -176,8 +179,12 @@ function exampleTask() {
     N: r.N ?? 10,
     ...(r.mode === 'lead' && { Kc: r.Kc, T1: r.T1, alpha: r.alpha }),
   });
-  if (t.ref.bw !== undefined) Object.assign(S, { tdof: true, bw: t.ref.bw, cw: t.ref.cw ?? 1 });
-  if (t.ref.aw !== undefined) S.aw = t.ref.aw;
+  if (t.ref.bw !== undefined) {
+    setSwitch('tdof', true);
+    setParam('bw', t.ref.bw);
+    setParam('cw', t.ref.cw ?? 1);
+  }
+  if (t.ref.aw !== undefined) setSwitch('aw', t.ref.aw);
   buildStatic();
   $('mode').value = S.mode;
   renderTeX();
@@ -209,16 +216,15 @@ function exampleTask() {
 function buildTask() {
   $('dtKind').onchange = () => {
     const k = $('dtKind').value as DesignKind;
-    S.task.kind = (DESIGN_KINDS as readonly string[]).includes(k) ? k : 'time';
+    chooseExercise('task', { kind: (DESIGN_KINDS as readonly string[]).includes(k) ? k : 'time' });
     resetTask();
   };
   $('dtN').onchange = () => {
-    const v = Math.floor(parseFloat($('dtN').value));
-    if (isFinite(v) && v >= 1) S.task.n = v;
+    chooseExercise('task', { n: parseFloat($('dtN').value) });
     resetTask();
   };
   $('dtNew').onclick = () => {
-    S.task.n = 1 + Math.floor(Math.random() * 9999);
+    chooseExercise('task', { n: 'random' });
     resetTask();
   };
   $('dtStart').onclick = setUpTask;

@@ -4,6 +4,7 @@
 import { on } from './05-hooks.ts';
 import { CTRL, DIST, INPUTS, SAT, TDOF, entriesOf } from './10-definitions.ts';
 import { S } from './11-state.ts';
+import { setSimTime } from './12-settings-changes.ts';
 import { $ } from './40-dom.ts';
 import { PLOT_VIEWS } from './41-view.ts';
 import { update } from './62-update.ts';
@@ -48,7 +49,7 @@ export function buildStatic() {
     });
   };
   ts.oninput = () => {
-    S.Tsim = +Math.pow(10, parseFloat(ts.value)).toPrecision(3);
+    setSimTime(+Math.pow(10, parseFloat(ts.value)).toPrecision(3));
     tn.value = String(S.Tsim);
     resetTimeViews();
     update();
@@ -56,7 +57,7 @@ export function buildStatic() {
   const commitT = () => {
     const v = parseFloat(tn.value);
     if (isFinite(v) && v > 0) {
-      S.Tsim = Math.min(10000, Math.max(0.01, v));
+      setSimTime(v);
     }
     showT();
     resetTimeViews();

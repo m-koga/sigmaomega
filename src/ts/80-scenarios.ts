@@ -5,7 +5,7 @@ import { emit } from './05-hooks.ts';
 import { APP_VERSION } from './01-changelog.ts';
 import { CARD_GROUP, hardRange, sideCardOf } from './10-definitions.ts';
 import { S, defaults, ghosts } from './11-state.ts';
-import { checkSettings } from './12-settings-changes.ts';
+import { checkSettings, setSwitch } from './12-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import {
@@ -166,7 +166,7 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   scMerge(S, data.S);
   // a scenario saved before the noise had its switch (1.132.0) adds the noise when its standard deviation is above 0
   const saved = (data.S ?? {}) as Partial<Record<string, unknown>>;
-  if (!Object.hasOwn(saved, 'nOn')) S.nOn = typeof saved.noise === 'number' && saved.noise > 0;
+  if (!Object.hasOwn(saved, 'nOn')) setSwitch('nOn', typeof saved.noise === 'number' && saved.noise > 0);
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them

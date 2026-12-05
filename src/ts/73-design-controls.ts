@@ -3,13 +3,23 @@
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
-import { numStr, pScale } from './03-math.ts';
-import { CONTROLLERS, PLANTS, SPECS, SPEC_KEYS, paramDef } from './10-definitions.ts';
+import { numStr } from './03-math.ts';
+import { CONTROLLERS, PLANTS, SPEC_KEYS, paramDef } from './10-definitions.ts';
 import { S, ghosts, lastSim, lastSweep } from './11-state.ts';
-import { selectController, selectPlant, setController, setCtrlTF } from './12-settings-changes.ts';
+import {
+  scaleLoopGain,
+  selectController,
+  selectPlant,
+  setController,
+  setParam,
+  setSpec,
+  setSwitch,
+  setTune,
+  showSpecs,
+} from './12-settings-changes.ts';
 import { resetLocus } from './23-loop-analysis.ts';
 import { TUNE_METHODS, TUNE_TYPES, tuneGains, tuneLabel } from './24-tuning.ts';
-import { COMP_METHODS, isCompMethod } from './25-compensator.ts';
+import { COMP_METHODS, isCompMethod, setCompCrossover, setCompMethod, setCompValue } from './25-compensator.ts';
 import type { CompDesign, CompMethod } from './25-compensator.ts';
 import { setSweepOn, setSweepParam, setSweepText, sweepDefaultValues } from './28-sweep.ts';
 import { $, byId, fmtVal } from './40-dom.ts';
@@ -26,12 +36,12 @@ function buildSpecs() {
     cb.checked = S.spec[k].on;
     inp.value = String(S.spec[k].v);
     cb.onchange = () => {
-      S.spec[k].on = cb.checked;
+      setSpec(k, { on: cb.checked });
       afterSpec();
     };
     inp.onchange = () => {
       const v = parseFloat(inp.value);
-      if (isFinite(v) && v >= SPECS[k].low) S.spec[k].v = v;
+      setSpec(k, { v });
       inp.value = String(S.spec[k].v);
       afterSpec();
     };
@@ -41,7 +51,7 @@ function buildSpecs() {
   });
   $('spec-show').checked = S.spec.show;
   $('spec-show').onchange = () => {
-    S.spec.show = $('spec-show').checked;
+    showSpecs($('spec-show').checked);
     afterSpec();
   };
 }
@@ -63,16 +73,15 @@ export function buildTune() {
     <div class="hint">${T('The model is identified from the step or frequency response of P(s) alone, so the closed-loop response can differ from what the rule aims for. The derivative filter N keeps its current value.')}</div>`;
   $('ctrl-tune').innerHTML = inner;
   $('tuneMethod').onchange = () => {
-    S.tune.method = $('tuneMethod').value;
+    setTune({ method: $('tuneMethod').value });
     renderTune();
   };
   $('tuneType').onchange = () => {
-    S.tune.type = $('tuneType').value;
+    setTune({ type: $('tuneType').value });
     renderTune();
   };
   $('tuneLam').onchange = () => {
-    const v = parseFloat($('tuneLam').value);
-    S.tune.lam = isFinite(v) && v > 0 ? v : null;
+    setTune({ lam: parseFloat($('tuneLam').value) });
     $('tuneLam').value = String(S.tune.lam ?? '');
     renderTune();
   };
@@ -140,13 +149,13 @@ export function buildComp() {
   };
   showWc();
   byId<HTMLSelectElement>('compMethod').onchange = e => {
-    c.method = (e.target as HTMLSelectElement).value;
+    setCompMethod((e.target as HTMLSelectElement).value);
     showWc();
     renderComp();
   };
   $('compWc').onchange = () => {
     const v = parseFloat($('compWc').value);
-    c.wc = isFinite(v) && v > 0 ? v : null;
+    setCompCrossover(v);
     $('compWc').value = String(c.wc ?? '');
     renderComp();
   };
@@ -155,17 +164,17 @@ export function buildComp() {
   };
   (
     [
-      ['compPm', 'pm', 1],
-      ['compKc', 'kc', 1e-9],
-      ['compTheta', 'theta', 0],
-      ['compZeta', 'zeta', 1e-3],
-      ['compWn', 'wn', 1e-9],
+      ['compPm', 'pm'],
+      ['compKc', 'kc'],
+      ['compTheta', 'theta'],
+      ['compZeta', 'zeta'],
+      ['compWn', 'wn'],
     ] as const
-  ).forEach(([id, k, lo]) => {
+  ).forEach(([id, k]) => {
     const inp = byId<HTMLInputElement>(id);
     inp.onchange = () => {
       const v = parseFloat(inp.value);
-      if (isFinite(v) && v >= lo && (k !== 'zeta' || v < 1)) c[k] = v;
+      setCompValue(k, v);
       inp.value = String(c[k]);
       renderComp();
     };
@@ -193,7 +202,7 @@ function applyComp() {
 function applySweepValue(v: number) {
   const p = S.sweep.p,
     d = paramDef(p);
-  S[p] = v;
+  setParam(p, v);
   const el = $(`in-${p}`),
     nm = $(`v-${p}`);
   if (el) {
@@ -233,19 +242,8 @@ export function buildSweep() {
 }
 // Multiply the controller gain by k
 export function applyLoopGain(k: number) {
-  const gain = CONTROLLERS[S.mode].gain;
-  if (gain.length) gain.forEach(p => (S[p] = +(S[p] * k).toPrecision(6)));
-  else {
-    setCtrlTF(
-      '[' +
-        pScale(S.ccNum, k)
-          .map(v => +v.toPrecision(6))
-          .join(' ') +
-        ']',
-      S.ccDenStr,
-    );
-    buildCtrlCustom();
-  }
+  scaleLoopGain(k);
+  if (!CONTROLLERS[S.mode].gain.length) buildCtrlCustom();
   (['Kp', 'Ki', 'Kd', 'Kc'] as NumKey[]).forEach(p => {
     const el = $(`in-${p}`),
       nm = $(`v-${p}`);
@@ -258,7 +256,7 @@ export function applyLoopGain(k: number) {
 }
 /** A value of a parameter picked on its root locus: set, shown in its slider and box, and applied */
 export function applyParamValue(p: NumKey, v: number) {
-  S[p] = +v.toPrecision(6);
+  setParam(p, +v.toPrecision(6));
   const el = byId<HTMLInputElement>(`in-${p}`),
     nm = byId<HTMLInputElement>(`v-${p}`);
   if (el) el.value = String(S[p]);
@@ -280,7 +278,7 @@ $('mode').onchange = () => {
 (['dOnMeas', 'dOn', 'nOn', 'sat', 'aw', 'tdof'] as const).forEach(
   id =>
     ($(id).onchange = () => {
-      S[id] = $(id).checked;
+      setSwitch(id, $(id).checked);
       update();
     }),
 );
