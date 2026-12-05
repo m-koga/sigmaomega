@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.2 (2026-12-05)
+- Development: the browser tests of the layout (880 lines) are split by topic into ui/layout.spec.ts (window sizes, folding, scrolling, resetting the layout), ui/menubar.spec.ts (the menus and their drop-down lists) and ui/panels.spec.ts (the transfer functions, the block diagram and the × of a panel); the tests themselves are unchanged.
+
 ## v1.135.1 (2026-12-05)
 - Development: the development scripts follow the same limits as the app (at most 600 lines per file and 80 lines per function, checked by tests/modules.test.ts): the user manual script is split into the paths, the HTML, the PDF, the screenshots and their list, and its figures into the SVG plotter and the figures; the accuracy script into the references, the cases of the responses and those of the analyses. The scripts start the browser through one shared file (scripts/browser.ts). The manual, its figures and the accuracy tables they make are unchanged.
 

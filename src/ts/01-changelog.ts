@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.2',
+    d: '2026-12-05',
+    en: [
+      'Development: the browser tests of the layout (880 lines) are split by topic into ui/layout.spec.ts (window sizes, folding, scrolling, resetting the layout), ui/menubar.spec.ts (the menus and their drop-down lists) and ui/panels.spec.ts (the transfer functions, the block diagram and the × of a panel); the tests themselves are unchanged.',
+    ],
+    ja: [
+      '開発：レイアウトのブラウザのテスト（880 行）を話題ごとに ui/layout.spec.ts（画面の幅、折りたたみ、スクロール、レイアウトを既定に戻す）、ui/menubar.spec.ts（メニューとそのプルダウンメニュー）、ui/panels.spec.ts（伝達関数、ブロック線図、区画の ×）に分けた。テストの中身は変わらない。',
+    ],
+  },
+  {
     v: '1.135.1',
     d: '2026-12-05',
     en: [

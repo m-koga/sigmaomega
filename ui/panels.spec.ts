@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// The panels beside the plots: the transfer functions and the block diagram (their size, height and side), and hiding
+// a panel with its ×
+import { test, expect, dragY, boxOf, togglePanel, openCard } from './fixtures.ts';
+import type { Page } from '@playwright/test';
+
+const box = (page: Page, sel: string) => boxOf(page, sel);
+test('transfer functions: a panel beside the time response, shown, hidden and remembered like the plots', async ({
+  page,
+}) => {
+  // shown at first, to the right of the time response and level with it
+  await expect(page.locator('.tab[data-tab=tf]')).toHaveAttribute('aria-pressed', 'true');
+  const y = await box(page, '#panel-time'),
+    t = await box(page, '#panel-tf');
+  expect(t.x).toBeGreaterThan(y.x + y.width - 1);
+  expect(Math.abs(t.y - y.y)).toBeLessThan(2);
+  // P(s) first, then C(s), at the left of the panel
+  const [p, c, w] = [
+    await box(page, '#tex-P mjx-container > svg'),
+    await box(page, '#tex-C mjx-container > svg'),
+    await box(page, '#tf-wrap'),
+  ];
+  expect(c.y).toBeGreaterThan(p.y + p.height - 1);
+  expect(Math.abs(p.x - w.x)).toBeLessThan(4);
+  expect(Math.abs(c.x - w.x)).toBeLessThan(4);
+  // the equals signs line up and the formulas are equally spaced, also with the second formula of a 2-DOF PID
+  const eqs = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#tf-wrap mjx-container > svg')].map(s => {
+        const r = s.getBoundingClientRect();
+        return [s.querySelector('[data-c="3D"]')!.getBoundingClientRect().left, r.top, r.bottom];
+      }),
+    );
+  await openCard(page, 'ctrl');
+  for (const tdof of [false, true]) {
+    await page.setChecked('#tdof', tdof);
+    await expect.poll(async () => (await eqs()).length).toBe(tdof ? 3 : 2);
+    const f = await eqs();
+    for (const [x] of f) expect(Math.abs(x - f[0][0])).toBeLessThan(0.6);
+    const gaps = f.slice(1).map(([, top], i) => top - f[i][2]);
+    for (const g of gaps) expect(Math.abs(g - gaps[0])).toBeLessThan(0.6);
+    expect(gaps[0]).toBeGreaterThan(5);
+  }
+  // one column also in a wide panel: the transfer functions alone across the whole width
+  await togglePanel(page, 'time');
+  await page.setViewportSize({ width: 1800, height: 900 });
+  expect((await box(page, '#panel-tf')).width).toBeGreaterThan(900);
+  const wide = await eqs();
+  expect(wide.length).toBe(3);
+  for (const [x] of wide) expect(Math.abs(x - wide[0][0])).toBeLessThan(0.6);
+  for (let i = 1; i < wide.length; i++) expect(wide[i][1]).toBeGreaterThan(wide[i - 1][2]);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await togglePanel(page, 'time');
+  await page.uncheck('#tdof');
+  await expect(page.locator('#tex-C mjx-container')).toHaveCount(1); // C_r(s) gone (drawn again shortly after)
+  // the formulas are in the panel, no longer in the block diagram card
+  expect(await page.locator('.card.diagram #tf-wrap').count()).toBe(0);
+  await expect(page.locator('#panel-tf #tex-C mjx-container > svg')).toBeVisible();
+  await expect(page.locator('#panel-tf #tex-P mjx-container > svg')).toBeVisible();
+  // hidden with its tab; still hidden after a reload
+  await togglePanel(page, 'tf');
+  await expect(page.locator('#panel-tf')).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => typeof S === 'object' && document.querySelector('#tex-C svg'));
+  await expect(page.locator('#panel-tf')).toBeHidden();
+  // a layout saved before the panel existed (no version): the formulas were always shown, so the panel is shown
+  await page.evaluate(() => localStorage.setItem(LAYOUT_KEY, JSON.stringify({ panels: ['bode'] })));
+  await page.reload();
+  await page.waitForFunction(() => typeof S === 'object' && document.querySelector('#tex-C svg'));
+  await expect(page.locator('#panel-tf')).toBeVisible();
+  await expect(page.locator('#panel-bode')).toBeVisible();
+  await expect(page.locator('#panel-time')).toBeHidden();
+});
+
+test('transfer functions: the bottom edge of the panel changes its height, with the formulas scaled to fit', async ({
+  page,
+}) => {
+  const height = async () => (await boxOf(page, '#panel-tf')).height;
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle($('tex-P')).fontSize));
+  // one handle: the bottom edge (the formulas no longer have a handle of their own)
+  expect(await page.locator('#panel-tf .hgrip').count()).toBe(0);
+  const [h0, f0] = [await height(), await size()];
+  // lower: taller and larger formulas, about in the same ratio
+  await dragY(page, '#panel-tf .pgrip', 80);
+  const [h1, f1] = [await height(), await size()];
+  expect(h1).toBeGreaterThan(h0 + 50);
+  expect(f1).toBeGreaterThan(f0 * 1.3);
+  expect(await page.evaluate(() => layout.texFs)).toBe(f1);
+  // kept after a reload
+  await page.reload();
+  await page.waitForFunction(() => typeof S === 'object' && document.querySelector('#tex-C svg'));
+  expect(await size()).toBe(f1);
+  // higher: smaller; the arrow keys on the edge change it in steps; double-click: the original size
+  await dragY(page, '#panel-tf .pgrip', -120);
+  expect(await height()).toBeLessThan(h0);
+  const f2 = await size();
+  await page.focus('#panel-tf .pgrip');
+  await page.keyboard.press('ArrowDown');
+  expect(await size()).toBeGreaterThan(f2);
+  await page.dblclick('#panel-tf .pgrip');
+  expect(await size()).toBe(f0);
+  expect(await page.evaluate(() => layout.texFs)).toBeNull();
+  expect(Math.abs((await height()) - h0)).toBeLessThan(2);
+});
+
+test('transfer functions: the formulas stop growing when they fill the width of the panel', async ({ page }) => {
+  const fit = () =>
+    page.evaluate(() =>
+      ['tex-C', 'tex-P'].map(id => {
+        const el = byId(id);
+        return [el.querySelector('svg')!.getBoundingClientRect().width, el.clientWidth];
+      }),
+    );
+  // C(s) is the wider formula; far more height than the width allows
+  const [[wc, cw]] = await fit();
+  const f0 = await page.evaluate(() => parseFloat(getComputedStyle($('tex-P')).fontSize));
+  await dragY(page, '#panel-tf .pgrip', 500);
+  const f = await page.evaluate(() => layout.texFs!);
+  expect(f).toBeLessThanOrEqual((f0 * cw) / wc);
+  expect(f).toBeGreaterThan((f0 * cw) / wc - 1.5); // stopped at the width, not before
+  for (const [w, c] of await fit()) expect(w).toBeLessThanOrEqual(c);
+  expect(await page.evaluate(() => $('tex-C').scrollWidth <= $('tex-C').clientWidth)).toBe(true);
+  // the arrow keys stop there too (measured again at each step: within half a pixel or so, depending on the fonts)
+  await page.focus('#panel-tf .pgrip');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => layout.texFs!)).toBeLessThanOrEqual(f + 1);
+  for (const [w, c] of await fit()) expect(w).toBeLessThanOrEqual(c);
+});
+
+test('transfer functions: shown smaller while they do not fit the width, and back to the chosen size with room', async ({
+  page,
+}) => {
+  const shown = () => page.evaluate(() => parseFloat(getComputedStyle($('tex-P')).fontSize));
+  const fits = () =>
+    page.evaluate(() =>
+      ['tex-C', 'tex-P'].every(id => {
+        const el = byId(id);
+        return el.querySelector('svg')!.getBoundingClientRect().width <= el.clientWidth + 0.5;
+      }),
+    );
+  // as large as the width allows
+  await dragY(page, '#panel-tf .pgrip', 500);
+  const chosen = await page.evaluate(() => layout.texFs!);
+  expect(await shown()).toBe(chosen);
+  // narrower window: smaller, still fitting; the chosen size is kept
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect.poll(shown).toBeLessThan(chosen);
+  expect(await fits()).toBe(true);
+  expect(await page.evaluate(() => layout.texFs)).toBe(chosen);
+  // wide again: back to the chosen size
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await expect.poll(shown).toBe(chosen);
+  // a longer formula (lead-lag compensator, wider than the PID one): smaller so that it fits
+  await openCard(page, 'ctrl');
+  await page.selectOption('#mode', 'leadlag');
+  await expect.poll(shown).toBeLessThan(chosen);
+  expect(await fits()).toBe(true);
+  await page.selectOption('#mode', 'PID');
+  await expect.poll(shown).toBe(chosen);
+});
+
+test('block diagram: as large as before on a wide column; 2-DOF form for 2-DOF PID and PI-D', async ({ page }) => {
+  // the diagram keeps the size it had beside the formulas: about 63 % of the area on a wide column
+  const [w, cw] = await page.evaluate(() => [
+    document.querySelector('#diagBox svg')!.getBoundingClientRect().width,
+    $('diagBox').clientWidth,
+  ]);
+  expect(w).toBeLessThan(cw * 0.64);
+  await expect(page.locator('#diagBox')).not.toHaveClass(/two/);
+  await openCard(page, 'ctrl');
+  await page.check('#tdof');
+  await expect(page.locator('#diagBox')).toHaveClass(/two/);
+  await expect(page.locator('#lbl-2dof')).toContainText('b = 1');
+  await page.uncheck('#tdof');
+  await page.check('#dOnMeas');
+  await expect(page.locator('#diagBox')).toHaveClass(/two/);
+  await page.selectOption('#mode', 'PI');
+  await expect(page.locator('#diagBox')).not.toHaveClass(/two/); // PI-D needs a derivative term
+});
+
+test('block diagram: never wider than its area; the handle stops where it fills the width', async ({ page }) => {
+  const widths = () =>
+    page.evaluate(() => [
+      document.querySelector('#diagBox svg')!.getBoundingClientRect().width,
+      $('diagBox').clientWidth,
+      $('diagBox').scrollWidth,
+    ]);
+  const fitted = async () => {
+    const [w, cw, sw] = await widths();
+    expect(sw).toBeLessThanOrEqual(cw + 1); // no scroll bar
+    expect(w).toBeGreaterThan(cw - 6); // as wide as the area
+  };
+  // no "Fit to width" button any more
+  await expect(page.locator('#diagFit')).toHaveCount(0);
+  // without saturation, disturbance and noise the diagram is narrower than the area at first
+  const [w0, cw0] = await widths();
+  expect(w0).toBeLessThan(cw0 - 6);
+  // the handle: taller only until the diagram fills the width
+  await dragY(page, '.hgrip[data-target=diagBox]', 400);
+  expect(await page.evaluate(() => layout.h.diagBox)).toBe(await page.evaluate(() => diagMaxH()));
+  await fitted();
+  // a part added: the longer diagram is made smaller to stay within the width (no scroll bar)
+  await openCard(page, 'sat');
+  await page.check('#sat');
+  await fitted();
+  // without it again: the height set before fits again
+  await page.uncheck('#sat');
+  await fitted();
+  // the height is kept after a reload
+  const h = await page.evaluate(() => layout.h.diagBox);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#tex-C svg'));
+  expect(await page.evaluate(() => layout.h.diagBox)).toBe(h);
+});
+
+test('block diagram: a panel; its bottom edge changes its height, and it can sit left or right of the plots', async ({
+  page,
+}) => {
+  // shown at first, on top across the whole width (2 columns below it), with its button in the bar
+  await expect(page.locator('.tab[data-tab=diag]')).toHaveAttribute('aria-pressed', 'true');
+  const [d, t, f] = [await box(page, '#panel-diag'), await box(page, '#panel-time'), await box(page, '#panel-tf')];
+  expect(t.y).toBeGreaterThan(d.y + d.height - 1);
+  expect(Math.abs(d.width - (f.x + f.width - t.x))).toBeLessThan(2);
+  // the bottom edge: the diagram follows the height (up to the width of the area); double-click: the original
+  const h0 = d.height;
+  await dragY(page, '#panel-diag .pgrip', 60);
+  expect((await box(page, '#panel-diag')).height).toBeGreaterThan(h0 + 40);
+  await expect(page.locator('#diagBox')).toHaveClass(/sized/);
+  await dragY(page, '#panel-diag .pgrip', 2000);
+  expect(await page.evaluate(() => layout.h.diagBox)).toBe(await page.evaluate(() => diagMaxH()));
+  expect(await page.evaluate(() => $('diagBox').scrollWidth <= $('diagBox').clientWidth)).toBe(true);
+  await page.dblclick('#panel-diag .pgrip');
+  expect(await page.evaluate(() => layout.h.diagBox)).toBeUndefined();
+  await expect(page.locator('#diagBox')).not.toHaveClass(/sized/);
+  // free arrangement: the block diagram in a column of its own, the time response to its right; its width follows
+  // the column boundary (a wide window: three columns of more than the narrowest width)
+  await page.setViewportSize({ width: 1900, height: 900 });
+  await page.evaluate(() => {
+    $('pcols').value = 'free';
+    $('pcols').onchange!(new Event('change'));
+  });
+  await page.focus('#panel-diag .pmove');
+  await page.keyboard.press('ArrowLeft');
+  const [d2, t2] = [await box(page, '#panel-diag'), await box(page, '#panel-time')];
+  expect(t2.x).toBeGreaterThan(d2.x + d2.width - 1);
+  const g = await box(page, '.pcol-grip');
+  await page.mouse.move(g.x + g.width / 2, g.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(g.x + g.width / 2 + 120, g.y + 50, { steps: 6 });
+  await page.mouse.up();
+  expect((await box(page, '#panel-diag')).width).toBeGreaterThan(d2.width + 80);
+  // hidden with its button; the layout is reset from the ⚙ menu
+  await togglePanel(page, 'diag');
+  await expect(page.locator('#panel-diag')).toBeHidden();
+  await page.evaluate(() => resetLayout());
+  await expect(page.locator('#panel-diag')).toBeVisible();
+});
+
+test('the × of a panel hides it, like its item in "Plots to show"; not the last one', async ({ page }) => {
+  const shown = () => page.evaluate(() => [...shownPanels].sort());
+  const close = (k: string) => page.locator(`#panel-${k} .pclose`);
+  // every panel has one, at the right end of its title
+  await expect(page.locator('.pclose')).toHaveCount(11);
+  expect(await shown()).toEqual(['diag', 'tf', 'time']);
+  const t = await boxOf(page, '#panel-tf h2'),
+    c = await boxOf(page, '#panel-tf .pclose');
+  expect(c.x).toBeGreaterThan(t.x + t.width - 2);
+  // a click hides the panel (no move starts), and the list of plots shows it as hidden
+  await close('tf').click();
+  await expect(page.locator('#panel-tf')).toBeHidden();
+  expect(await shown()).toEqual(['diag', 'time']);
+  await expect(page.locator('.tab[data-tab=tf]')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => layout.panels)).toEqual(['diag', 'time']);
+  // kept after a reload; shown again from the list
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#tex-C svg'));
+  await expect(page.locator('#panel-tf')).toBeHidden();
+  await togglePanel(page, 'tf');
+  await expect(page.locator('#panel-tf')).toBeVisible();
+  // the keyboard: Enter on a focused × hides its panel
+  await close('time').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#panel-time')).toBeHidden();
+  // the last panel shown: its × is not available
+  await close('tf').click();
+  expect(await shown()).toEqual(['diag']);
+  await expect(close('diag')).toBeDisabled();
+  await close('diag').click({ force: true });
+  expect(await shown()).toEqual(['diag']);
+  // with another panel shown, it is available again
+  await togglePanel(page, 'bode');
+  await expect(close('diag')).toBeEnabled();
+});
