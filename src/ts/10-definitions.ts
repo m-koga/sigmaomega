@@ -86,6 +86,8 @@ interface CtrlType {
   unstable?: (st: State) => boolean;
   /** initial values of its parameters that differ from those in CTRL (the parameters are shared by the kinds) */
   defaults?: Partial<Record<NumKey, number>>;
+  /** for 'pid': the kind that gives the same C(s) when K_D = 0, without the pole of the filter (C(s) of the loop) */
+  withoutD?: string;
 }
 // First-order lead and lag parts of the compensators: (T1 s + 1)/(α T1 s + 1), (T2 s + 1)/(β T2 s + 1)
 const leadPart = (st: State) => ({ num: [st.T1, 1], den: [st.alpha * st.T1, 1] }),
@@ -116,6 +118,8 @@ export const CONTROLLERS: Record<string, CtrlType> = {
     p: ['Kp', 'Kd', 'N'],
     gain: ['Kp', 'Kd'],
     rational: st => ({ num: [st.Kp + st.Kd * st.N, st.Kp * st.N], den: [1, st.N] }),
+
+    withoutD: 'P',
   },
   PID: {
     label: 'PID control',
@@ -127,6 +131,8 @@ export const CONTROLLERS: Record<string, CtrlType> = {
       num: [st.Kp + st.Kd * st.N, st.Kp * st.N + st.Ki, st.Ki * st.N],
       den: [1, st.N, 0],
     }),
+
+    withoutD: 'PI',
   },
   lead: {
     label: 'Lead compensator',

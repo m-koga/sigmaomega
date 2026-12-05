@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.4',
+    d: '2026-12-05',
+    en: [
+      'Development: a new kind is added in one place. The card of the self-check exercises shows each kind from one table (QZ_VIEW: hint, inputs, task, figure, its own check, no plant to use, readout) instead of branches on the kind; the hidden plants of the estimation exercise from the Bode plot are one table (FREQ_EX: values, how they are drawn, gain and phase, frequency range), with their texts and the way the true plant is used in EX_TEXT; C(s) of a PID-type controller and its 2-DOF form are made from its transfer function in CONTROLLERS (withoutD: the kind with the same C(s) when K_D = 0) instead of a second copy of the formulas. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：新しい種類を 1 か所に足せばよいようにした。自己採点の演習のカードは、種類ごとの分岐ではなく 1 つの表（QZ_VIEW：説明・入力欄・問題・図・独自の答え合わせ・使える制御対象がないこと・読み取り）から各種類を表示する。ボード線図からの推定の演習の制御対象を 1 つの表（FREQ_EX：値、その決め方、ゲインと位相、周波数の範囲）にし、説明文と本当の制御対象の使い方は EX_TEXT に置いた。PID 系の制御器の C(s) とその 2 自由度の形は、式を書き直さずに CONTROLLERS の伝達関数から作る（withoutD：K_D = 0 のときに同じ C(s) になる種類）。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.3',
     d: '2026-12-05',
     en: [

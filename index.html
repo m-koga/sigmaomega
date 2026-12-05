@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.3">
+<meta name="version" content="1.135.4">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3343,6 +3343,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.4',
+    d: '2026-12-05',
+    en: [
+      'Development: a new kind is added in one place. The card of the self-check exercises shows each kind from one table (QZ_VIEW: hint, inputs, task, figure, its own check, no plant to use, readout) instead of branches on the kind; the hidden plants of the estimation exercise from the Bode plot are one table (FREQ_EX: values, how they are drawn, gain and phase, frequency range), with their texts and the way the true plant is used in EX_TEXT; C(s) of a PID-type controller and its 2-DOF form are made from its transfer function in CONTROLLERS (withoutD: the kind with the same C(s) when K_D = 0) instead of a second copy of the formulas. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：新しい種類を 1 か所に足せばよいようにした。自己採点の演習のカードは、種類ごとの分岐ではなく 1 つの表（QZ_VIEW：説明・入力欄・問題・図・独自の答え合わせ・使える制御対象がないこと・読み取り）から各種類を表示する。ボード線図からの推定の演習の制御対象を 1 つの表（FREQ_EX：値、その決め方、ゲインと位相、周波数の範囲）にし、説明文と本当の制御対象の使い方は EX_TEXT に置いた。PID 系の制御器の C(s) とその 2 自由度の形は、式を書き直さずに CONTROLLERS の伝達関数から作る（withoutD：K_D = 0 のときに同じ C(s) になる種類）。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.3',
     d: '2026-12-05',
     en: [
@@ -6322,6 +6332,8 @@ const CTRL = {
 
 
 
+
+
 // First-order lead and lag parts of the compensators: (T1 s + 1)/(α T1 s + 1), (T2 s + 1)/(β T2 s + 1)
 const leadPart = (st) => ({ num: [st.T1, 1], den: [st.alpha * st.T1, 1] }),
   lagPart = (st) => ({ num: [st.T2, 1], den: [st.beta * st.T2, 1] }),
@@ -6351,6 +6363,8 @@ const CONTROLLERS = {
     p: ['Kp', 'Kd', 'N'],
     gain: ['Kp', 'Kd'],
     rational: st => ({ num: [st.Kp + st.Kd * st.N, st.Kp * st.N], den: [1, st.N] }),
+
+    withoutD: 'P',
   },
   PID: {
     label: 'PID control',
@@ -6362,6 +6376,8 @@ const CONTROLLERS = {
       num: [st.Kp + st.Kd * st.N, st.Kp * st.N + st.Ki, st.Ki * st.N],
       den: [1, st.N, 0],
     }),
+
+    withoutD: 'PI',
   },
   lead: {
     label: 'Lead compensator',
@@ -7851,28 +7867,12 @@ function ctrlTF(st = S, w = { b: 1, c: 1 }) {
     num = r.num;
     den = r.den;
   } else {
-    const Kp = st.Kp,
-      Ki = st.Ki,
-      Kd = st.Kd,
-      N = st.N,
-      Kpb = Kp * w.b,
-      Kdc = Kd * w.c;
-    let m = st.mode;
-    if (m === 'PD' && Kd === 0) m = 'P';
-    if (m === 'PID' && Kd === 0) m = 'PI';
-    if (m === 'P') {
-      num = [Kpb];
-      den = [1];
-    } else if (m === 'PI') {
-      num = [Kpb, Ki];
-      den = [1, 0];
-    } else if (m === 'PD') {
-      num = [Kpb + Kdc * N, Kpb * N];
-      den = [1, N];
-    } else {
-      num = [Kpb + Kdc * N, Kpb * N + Ki, Ki * N];
-      den = [1, N, 0];
-    }
+    // a PID-type kind: its C(s) with the weights b and c of the 2-DOF form on K_P and K_D (both 1 for C(s) itself),
+    // without the filter's pole when K_D = 0
+    const kind = st.Kd === 0 ? (CONTROLLERS[st.mode].withoutD ?? st.mode) : st.mode,
+      r = CONTROLLERS[kind].rational({ ...st, Kp: st.Kp * w.b, Kd: st.Kd * w.c });
+    num = r.num;
+    den = r.den;
   }
   num = trimPoly(num.slice());
   den = trimPoly(den.slice());
@@ -9589,68 +9589,102 @@ function exerciseCheck(
 }
 
 /* ---- Estimation exercise from the frequency response: one of three hidden plants ---- */
-/** Kinds of hidden plant of the frequency-response exercise and the three values estimated for each:
+const sig2 = (x) => Number(x.toPrecision(2));
+const FREQ_EX_DEG = 180 / Math.PI;
+// Gain [dB] of a first-order lag 1/(Ts + 1) at w
+const freqExLagDb = (w, T) => 10 * Math.log10(1 + (w * T) ** 2);
+/** A kind of hidden plant of the frequency-response exercise */
+
+
+
+
+
+
+
+
+
+
+
+
+/** The kinds of hidden plant of the frequency-response exercise, each equally likely:
  *  lags: K/((T1 s + 1)(T2 s + 1)); dead: K e^{−Ls}/(Ts + 1); second: K ωn²/(s² + 2ζωn s + ωn²) */
-const FREQ_EX_KEYS = {
-  lags: ['K', 'T1', 'T2'],
-  dead: ['K', 'T', 'L'],
-  second: ['K', 'wn', 'zeta'],
+const FREQ_EX = {
+  // K in 0.5 … 5, T1 in 1 … 10 s, T2 = T1/(5 … 20)
+  lags: {
+    keys: ['K', 'T1', 'T2'],
+    make: r => {
+      const K = Math.round((0.5 + 4.5 * r()) * 100) / 100,
+        T1 = Math.round((1 + 9 * r()) * 10) / 10;
+      return [K, T1, sig2(T1 / (5 + 15 * r()))];
+    },
+    response: ([K, a, b], w) => ({
+      db: 20 * Math.log10(K) - freqExLagDb(w, a) - freqExLagDb(w, b),
+      ph: -(Math.atan(w * a) + Math.atan(w * b)) * FREQ_EX_DEG,
+    }),
+    corners: ([, a, b]) => [0.1 / a, 10 / b],
+    unordered: true,
+  },
+  // the ranges of the step-response exercise
+  dead: {
+    keys: ['K', 'T', 'L'],
+    make: r => {
+      const K = Math.round((0.5 + 2.5 * r()) * 100) / 100,
+        T = Math.round((0.5 + 4.5 * r()) * 10) / 10,
+        L = Math.round((0.1 + (Math.min(2, T) - 0.1) * r()) * 20) / 20;
+      return [K, T, L];
+    },
+    response: ([K, a, b], w) => ({
+      db: 20 * Math.log10(K) - freqExLagDb(w, a),
+      ph: -(Math.atan(w * a) + w * b) * FREQ_EX_DEG,
+    }),
+    corners: ([, a]) => [0.1 / a, 10 / a],
+  },
+  // K in 0.5 … 3, ωn in 0.5 … 10 rad/s (log-uniform), ζ in 0.1 … 0.7 (steps of 0.05)
+  second: {
+    keys: ['K', 'wn', 'zeta'],
+    make: r => {
+      const K = Math.round((0.5 + 2.5 * r()) * 100) / 100,
+        wn = sig2(0.5 * 20 ** r()),
+        zeta = Math.round((0.1 + 0.6 * r()) * 20) / 20;
+      return [K, wn, zeta];
+    },
+    response: ([K, a, b], w) => {
+      const u = w / a;
+      return {
+        db: 20 * Math.log10(K) - 10 * Math.log10((1 - u * u) ** 2 + (2 * b * u) ** 2),
+        ph: -Math.atan2(2 * b * u, 1 - u * u) * FREQ_EX_DEG,
+      };
+    },
+    corners: ([, a]) => [a / 100, a * 100],
+  },
 };
 
+/** The kinds of hidden plant, in the order the random number chooses them */
+const FREQ_EX_KINDS = Object.keys(FREQ_EX);
 
 
 
 
 
-const sig2 = (x) => Number(x.toPrecision(2));
-/** The hidden plant of frequency-response exercise number n (the same number always gives the same plant):
- *  the kind at random; lags: K in 0.5 … 5, T1 in 1 … 10 s, T2 = T1/(5 … 20) (2 significant digits);
- *  dead: the ranges of the step-response exercise; second: K in 0.5 … 3, ωn in 0.5 … 10 rad/s (log-uniform,
- *  2 significant digits), ζ in 0.1 … 0.7 (steps of 0.05) */
+/** The hidden plant of frequency-response exercise number n (the same number always gives the same plant): the
+ *  kind at random, then its values */
 function freqExercisePlant(n) {
   const r = mulberry32(Math.floor(Math.abs(n)) * 2246822519 + 31),
-    kinds = ['lags', 'dead', 'second'],
-    kind = kinds[Math.min(2, Math.floor(3 * r()))];
-  if (kind === 'lags') {
-    const K = Math.round((0.5 + 4.5 * r()) * 100) / 100,
-      T1 = Math.round((1 + 9 * r()) * 10) / 10;
-    return { kind, v: [K, T1, sig2(T1 / (5 + 15 * r()))] };
-  }
-  if (kind === 'dead') {
-    const K = Math.round((0.5 + 2.5 * r()) * 100) / 100,
-      T = Math.round((0.5 + 4.5 * r()) * 10) / 10,
-      L = Math.round((0.1 + (Math.min(2, T) - 0.1) * r()) * 20) / 20;
-    return { kind, v: [K, T, L] };
-  }
-  const K = Math.round((0.5 + 2.5 * r()) * 100) / 100,
-    wn = sig2(0.5 * 20 ** r()),
-    zeta = Math.round((0.1 + 0.6 * r()) * 20) / 20;
-  return { kind, v: [K, wn, zeta] };
+    m = FREQ_EX_KINDS.length,
+    kind = FREQ_EX_KINDS[Math.min(m - 1, Math.floor(m * r()))];
+  return { kind, v: FREQ_EX[kind].make(r) };
 }
 /** Gain [dB] and phase [deg] (continuous) of the plant at angular frequency w */
-function freqExResponse(p, w) {
-  const [K, a, b] = p.v,
-    deg = 180 / Math.PI,
-    lag = (T) => 10 * Math.log10(1 + (w * T) ** 2);
-  if (p.kind === 'lags')
-    return { db: 20 * Math.log10(K) - lag(a) - lag(b), ph: -(Math.atan(w * a) + Math.atan(w * b)) * deg };
-  if (p.kind === 'dead') return { db: 20 * Math.log10(K) - lag(a), ph: -(Math.atan(w * a) + w * b) * deg };
-  const u = w / a;
-  return {
-    db: 20 * Math.log10(K) - 10 * Math.log10((1 - u * u) ** 2 + (2 * b * u) ** 2),
-    ph: -Math.atan2(2 * b * u, 1 - u * u) * deg,
-  };
-}
+const freqExResponse = (p, w) => FREQ_EX[p.kind].response(p.v, w);
 /** Frequency range drawn [rad/s]: whole decades from a decade below the lowest corner to beyond the highest */
 function freqExRange(p) {
-  const [, a, b] = p.v,
-    [lo, hi] = p.kind === 'lags' ? [0.1 / a, 10 / b] : p.kind === 'dead' ? [0.1 / a, 10 / a] : [a / 100, a * 100];
+  const [lo, hi] = FREQ_EX[p.kind].corners(p.v);
   return [10 ** Math.floor(Math.log10(lo) + 1e-9), 10 ** Math.ceil(Math.log10(hi) - 1e-9)];
 }
 /** Relative errors of the estimates and whether each is within tol; T1 and T2 may be given in either order */
 function freqExCheck(p, e, tol = 0.1) {
   let est = e;
-  if (p.kind === 'lags' && (e[1] - e[2]) * (p.v[1] - p.v[2]) < 0) est = [e[0], e[2], e[1]];
+  if ((FREQ_EX[p.kind]).unordered && (e[1] - e[2]) * (p.v[1] - p.v[2]) < 0) est = [e[0], e[2], e[1]];
   const err = p.v.map((x, i) => Math.abs(est[i] - x) / x);
   return { est, err, ok: err.map(x => x <= tol)};
 }
@@ -17528,7 +17562,19 @@ const exPlant = () => exercisePlant(S.ex.n),
 // The step-response exercise as values in the order K, T, L
 const stepVals = (p) => [p.K, p.T, p.L],
   stepPlant = (v) => ({ K: v[0], T: v[1], L: v[2] });
-/** Symbols and labels of the three values, the hint, the message for invalid values and the symbols of the answer, per plant */
+/** Per kind of hidden plant: the symbols and labels of the three values, the hint, the message for invalid values,
+ *  the answer, whether the third value may be 0 (a dead time), and how the true plant becomes the plant of the
+ *  simulator ("Use this plant") */
+
+
+
+
+
+
+
+
+
+const useDead = (a, b, c) => setPlant('dead', { K: a, T: b, L: c });
 const EX_TEXT = {
   step: {
     sym: ['K', 'T', 'L'],
@@ -17536,6 +17582,8 @@ const EX_TEXT = {
     hint: 'Estimate the gain K, the time constant T and the dead time L of a hidden plant P(s) = K e^(−Ls)/(Ts + 1) from its unit step response. Move the mouse over the plot to read t and y.',
     invalid: 'Enter K, T (> 0) and L (≥ 0).',
     answer: 'Answer: K = {a}, T = {b} s, L = {c} s',
+    zeroLast: true,
+    use: useDead,
   },
   lags: {
     sym: ['K', 'T1', 'T2'],
@@ -17543,6 +17591,7 @@ const EX_TEXT = {
     hint: 'Estimate the gain K and the time constants T1 and T2 of a hidden plant P(s) = K/((T1 s + 1)(T2 s + 1)) from its Bode plot (T1 and T2 in either order). Move the mouse over the plots to read ω, the gain and the phase.',
     invalid: 'Enter K, T1 and T2 (> 0).',
     answer: 'Answer: K = {a}, T1 = {b} s, T2 = {c} s',
+    use: (a, b, c) => setPlantTF(numStr(a), `(${numStr(b)}s+1)(${numStr(c)}s+1)`, 0),
   },
   dead: {
     sym: ['K', 'T', 'L'],
@@ -17550,6 +17599,8 @@ const EX_TEXT = {
     hint: 'Estimate the gain K, the time constant T and the dead time L of a hidden plant P(s) = K e^(−Ls)/(Ts + 1) from its Bode plot. Move the mouse over the plots to read ω, the gain and the phase.',
     invalid: 'Enter K, T (> 0) and L (≥ 0).',
     answer: 'Answer: K = {a}, T = {b} s, L = {c} s',
+    zeroLast: true,
+    use: useDead,
   },
   second: {
     sym: ['K', 'ωn', 'ζ'],
@@ -17557,6 +17608,7 @@ const EX_TEXT = {
     hint: 'Estimate the gain K, the natural frequency ωn and the damping ratio ζ of a hidden plant P(s) = K ωn²/(s² + 2ζωn s + ωn²) from its Bode plot. Move the mouse over the plots to read ω, the gain and the phase.',
     invalid: 'Enter K, ωn and ζ (> 0).',
     answer: 'Answer: K = {a}, ωn = {b} rad/s, ζ = {c}',
+    use: (a, b, c) => setPlant('second', { K: a, wn: b, zeta: c }),
   },
 };
 const exText = () => EX_TEXT[exBode() ? exFreq().kind : 'step'];
@@ -17675,7 +17727,7 @@ function checkExercise() {
       parseFloat($('exT').value),
       parseFloat($('exL').value),
     ],
-    deadTime = !exBode() || exFreq().kind === 'dead';
+    deadTime = !!exText().zeroLast;
   if (!e.every(isFinite) || e[0] <= 0 || e[1] <= 0 || (deadTime ? e[2] < 0 : e[2] <= 0)) {
     $('exOut').innerHTML = `<span class="err">${T(exText().invalid)}</span>`;
     return;
@@ -17701,11 +17753,8 @@ function showExerciseAnswer() {
 }
 // "Use this plant": the true plant of the exercise becomes the plant of the simulator
 function useExercisePlant() {
-  const [a, b, c] = exTrue(),
-    kind = exBode() ? exFreq().kind : 'dead';
-  if (kind === 'lags') setPlantTF(numStr(a), `(${numStr(b)}s+1)(${numStr(c)}s+1)`, 0);
-  else if (kind === 'second') setPlant('second', { K: a, wn: b, zeta: c });
-  else setPlant('dead', { K: a, T: b, L: c });
+  const [a, b, c] = exTrue();
+  exText().use(a, b, c);
   buildPlant();
   renderTeX();
   update();
@@ -22392,9 +22441,32 @@ let qzShown = false,
   qzLang = '';
 const qzLoop = () => quizLoop(S.quiz.kind, S.quiz.n);
 const QZ_SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-/** The texts of each kind: the hint, and the label of each input (the Routh table: one per row of the first column) */
-const QZ_TEXT = {
+/** How the card shows an exercise of one kind (what it computes is in QUIZ_DEFS, its plots in QUIZ_PLOTS) */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/** The view of each kind: its texts, task, figure and checks (each kind of QUIZ_DEFS has one) */
+const QZ_VIEW = {
   margins: {
+    task: () => '',
+    readout: true,
     hint: () =>
       T(
         'Read the stability margins of a hidden loop L(s) from its Bode plot: the gain margin with the phase crossover frequency, and the phase margin with the gain crossover frequency. Move the mouse over the plots to read ω, the gain and the phase. Right within 1 dB, 3° and 10 %.',
@@ -22407,6 +22479,7 @@ const QZ_TEXT = {
     ],
   },
   routh: {
+    task: routhTask,
     hint: () =>
       T(
         'Make the Routh table of the characteristic equation below. Enter its first column for the given K, the number of its sign changes (the closed-loop poles in the right half-plane), and the largest K for which the closed loop is stable. Right within 1 % (2 % for K).',
@@ -22445,6 +22518,7 @@ const QZ_TEXT = {
     ],
   },
   second: {
+    task: q => `\\[T(s)=\\dfrac{${numStr((q.wn ?? 1) ** 2, true)}}{${polyTeX([1, q.den[1], (q.wn ?? 1) ** 2])}}\\]`,
     hint: () =>
       T(
         'The closed loop T(s) below is a second-order system ωn²/(s² + 2ζωn s + ωn²). Find ζ and ωn, then the maximum overshoot, the peak time and the settling time estimated as 4/(ζωn) of its unit step response. Right within 2 % (0.5 points for the overshoot).',
@@ -22469,6 +22543,7 @@ const QZ_TEXT = {
     ],
   },
   poles: {
+    task: () => '',
     hint: () =>
       T(
         'The upper plot shows the poles of a second-order system ωn²/(s² + 2ζωn s + ωn²). Which of the four unit step responses below is its response? Enter its number.',
@@ -22476,6 +22551,8 @@ const QZ_TEXT = {
     labels: () => [T('Number of the matching step response')],
   },
   physical: {
+    task: physTaskHTML,
+    taskInLanguage: true,
     hint: () =>
       T(
         'Find the transfer function P(s) = Y(s)/U(s) of the physical model below from its equations (Laplace transform with zero initial values), put in the values of its parameters, and enter the quantities asked. Right within 2 %.',
@@ -22505,6 +22582,7 @@ const QZ_TEXT = {
     ],
   },
   sine: {
+    task: q => `\\[${q.tex}\\]\\[u(t)=${numStr(q.sine.A)}\\sin ${numStr(q.sine.w)}t\\]`,
     hint: () =>
       T(
         'The input u(t) below is applied to the stable system G(s). In the steady state the output is a sine of the same frequency: find the amplitude ratio |G(jω)|, the amplitude of the output and its phase shift ∠G(jω) (negative when the output lags). Right within 2 % (2° for the phase).',
@@ -22512,6 +22590,7 @@ const QZ_TEXT = {
     labels: () => [T('Amplitude ratio |G(jω)|'), T('Amplitude of the output'), T('Phase shift ∠G(jω) [°]')],
   },
   rlgain: {
+    task: q => `\\[${q.tex}\\]\\[\\zeta=${numStr(q.zeta)}\\]`,
     hint: () =>
       T(
         'The root locus of L(s) below with unity feedback is drawn with the line of the damping ratio ζ given. Find the closed-loop pole on that line, s = σ + jωd (σ < 0, ωd > 0; the angle condition ∠L(s) = −180°), and the gain K that puts it there (the magnitude condition |L(s)| = 1). Right within 3 %.',
@@ -22519,6 +22598,7 @@ const QZ_TEXT = {
     labels: () => [T('Real part σ of the pole'), T('Imaginary part ωd of the pole'), T('Gain K')],
   },
   pfrac: {
+    task: q => `\\[${q.tex}\\]\\[y(t)=A_0+A_1e^{-${q.pf[0] === 1 ? '' : q.pf[0]}t}+A_2e^{-${q.pf[1]}t}\\]`,
     hint: () =>
       T(
         'Find the unit step response of G(s) below by partial fractions of Y(s) = G(s)/s: y(t) = A0 + A1 e^(−at) + A2 e^(−bt) with the poles −a and −b of G(s). Enter A0 (the final value y(∞) = G(0)), A1, A2 and the value y(1) at t = 1 s. Right within 2 %.',
@@ -22526,6 +22606,11 @@ const QZ_TEXT = {
     labels: () => [T('A0 = y(∞)'), T('A1 (coefficient of e^(−at))'), T('A2 (coefficient of e^(−bt))'), T('y(1)')],
   },
   blocks: {
+    task: blocksTask,
+    diagram: q => blockQuizSVG(q.tpl ?? 0),
+    textInputs: true,
+    check: checkBlocks,
+    noPlant: true,
     hint: () =>
       T(
         'Reduce the block diagram below to a single block: find the transfer function Y(s)/R(s) from r to y with the rules for series, parallel and feedback connections. Enter its numerator and denominator as polynomials in s, such as (s+1)(s+2)+3 or [1 3 5]. Any equivalent form is right.',
@@ -22534,7 +22619,7 @@ const QZ_TEXT = {
   },
 };
 /** The names of the answers of an exercise, as on its card (in the language of the page) */
-const quizLabels = (kind, q) => QZ_TEXT[kind].labels(q);
+const quizLabels = (kind, q) => QZ_VIEW[kind].labels(q);
 // A transfer function in TeX: N(s)/D(s), or N(s) when D is a constant 1
 function qzRatTeX(num, den) {
   return den.length === 1 && den[0] === 1 ? polyTeX(num) : `\\dfrac{${polyTeX(num)}}{${polyTeX(den)}}`;
@@ -22549,37 +22634,27 @@ function physTaskHTML(q) {
     '</ul>'
   );
 }
-// The task: nothing for the margins (the loop is hidden), the characteristic equation, or L(s)
-function taskTeX(q) {
-  if (S.quiz.kind === 'margins' || S.quiz.kind === 'poles') return '';
-  // the blocks side by side, wrapped in a narrow card
-  if (S.quiz.kind === 'blocks')
-    return `<div class="qz-blocks">${(q.blocks ?? [])
-      .map(b => `<span>\\(\\displaystyle ${b.name[0]}_${b.name.slice(1)}(s)=${qzRatTeX(b.num, b.den)}\\)</span>`)
-      .join('')}</div>`;
-  if (S.quiz.kind === 'second') {
-    const w2 = (q.wn ?? 1) ** 2;
-    return `\\[T(s)=\\dfrac{${numStr(w2, true)}}{${polyTeX([1, q.den[1], w2])}}\\]`;
-  }
-  if (S.quiz.kind === 'physical') return physTaskHTML(q);
-  if (S.quiz.kind === 'rlgain') return `\\[${q.tex}\\]\\[\\zeta=${numStr(q.zeta)}\\]`;
-  if (S.quiz.kind === 'pfrac')
-    return `\\[${q.tex}\\]\\[y(t)=A_0+A_1e^{-${q.pf[0] === 1 ? '' : q.pf[0]}t}+A_2e^{-${q.pf[1]}t}\\]`;
-  if (S.quiz.kind === 'sine') return `\\[${q.tex}\\]\\[u(t)=${numStr(q.sine.A)}\\sin ${numStr(q.sine.w)}t\\]`;
-  if (S.quiz.kind === 'routh') {
-    const chr = q.den.map((v, i) => (i === q.den.length - 1 ? v + (q.k0 ?? 0) : v));
-    return `\\[1+\\dfrac{K}{D(s)}=0\\]\\[D(s)=${q.tex}\\]\\[K=${numStr(q.k0 ?? 0, true)}:\\quad ${polyTeX(chr)}=0\\]`;
-  }
-  return `\\[${q.tex}\\]`;
+// The task of the Routh table: the characteristic equation for the given K
+function routhTask(q) {
+  const chr = q.den.map((v, i) => (i === q.den.length - 1 ? v + (q.k0 ?? 0) : v));
+  return `\\[1+\\dfrac{K}{D(s)}=0\\]\\[D(s)=${q.tex}\\]\\[K=${numStr(q.k0 ?? 0, true)}:\\quad ${polyTeX(chr)}=0\\]`;
 }
+// The task of the block diagram reduction: the blocks side by side, wrapped in a narrow card
+function blocksTask(q) {
+  return `<div class="qz-blocks">${(q.blocks ?? [])
+    .map(b => `<span>\\(\\displaystyle ${b.name[0]}_${b.name.slice(1)}(s)=${qzRatTeX(b.num, b.den)}\\)</span>`)
+    .join('')}</div>`;
+}
+// The task of the exercise: that of its kind, or its transfer function
+const taskTeX = (q) => QZ_VIEW[S.quiz.kind].task?.(q) ?? `\\[${q.tex}\\]`;
 // The inputs of the current exercise, emptied, with their labels
 function buildInputs(q) {
   const box = $('qzInputs');
-  box.innerHTML = QZ_TEXT[S.quiz.kind]
+  box.innerHTML = QZ_VIEW[S.quiz.kind]
     .labels(q)
     .map(
       (l, i) =>
-        `<label for="qzIn${i}">${l}</label><input type="text" id="qzIn${i}" inputmode="${S.quiz.kind === 'blocks' ? 'text' : 'decimal'}" spellcheck="false">`,
+        `<label for="qzIn${i}">${l}</label><input type="text" id="qzIn${i}" inputmode="${QZ_VIEW[S.quiz.kind].textInputs ? 'text' : 'decimal'}" spellcheck="false">`,
     )
     .join('');
 }
@@ -22591,16 +22666,16 @@ function resetQuiz() {
   $('qzKind').value = S.quiz.kind;
   document.querySelectorAll('#qzTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.quiz.kind));
   $('qzN').value = String(S.quiz.n);
-  $('qzHint').textContent = QZ_TEXT[S.quiz.kind].hint();
+  $('qzHint').textContent = QZ_VIEW[S.quiz.kind].hint();
   qzLang = LANG;
   $('qzTask').innerHTML = taskTeX(q);
-  $('qzDiag').innerHTML = S.quiz.kind === 'blocks' ? blockQuizSVG(q.tpl ?? 0) : '';
+  $('qzDiag').innerHTML = QZ_VIEW[S.quiz.kind].diagram?.(q) ?? '';
   buildInputs(q);
   $('qzOut').innerHTML = '';
   $('qzRead').textContent = '';
   $('qzUse').disabled = true;
-  // the reduced Y(s)/R(s) is not a plant to put in a loop
-  $('qzUse').hidden = S.quiz.kind === 'blocks';
+  // an answer that is not a plant to put in a loop (the reduced Y(s)/R(s))
+  $('qzUse').hidden = !!QZ_VIEW[S.quiz.kind].noPlant;
   qzStepN = 0;
   renderSteps();
   drawQuiz();
@@ -22610,13 +22685,14 @@ function resetQuiz() {
 function relabelQuiz() {
   const q = qzLoop();
   qzLang = LANG;
-  $('qzHint').textContent = QZ_TEXT[S.quiz.kind].hint();
-  if (S.quiz.kind === 'blocks') $('qzDiag').innerHTML = blockQuizSVG(q.tpl ?? 0);
-  if (S.quiz.kind === 'physical') {
+  $('qzHint').textContent = QZ_VIEW[S.quiz.kind].hint();
+  const view = QZ_VIEW[S.quiz.kind];
+  if (view.diagram) $('qzDiag').innerHTML = view.diagram(q);
+  if (view.taskInLanguage) {
     $('qzTask').innerHTML = taskTeX(q);
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('qzTask')]).catch(() => {});
   }
-  QZ_TEXT[S.quiz.kind].labels(q).forEach((l, i) => {
+  QZ_VIEW[S.quiz.kind].labels(q).forEach((l, i) => {
     const el = document.querySelector(`label[for="qzIn${i}"]`);
     if (el) el.textContent = l;
   });
@@ -22684,10 +22760,11 @@ function checkBlocks() {
 }
 // "Check": each entry against the answer
 function checkQuiz() {
-  if (S.quiz.kind === 'blocks') return checkBlocks();
+  const own = QZ_VIEW[S.quiz.kind].check;
+  if (own) return own();
   const q = qzLoop(),
     ans = quizAnswers(S.quiz.kind, q),
-    labels = QZ_TEXT[S.quiz.kind].labels(q);
+    labels = QZ_VIEW[S.quiz.kind].labels(q);
   const rows = ans.map((a, i) => {
     const e = parseEntry(byId(`qzIn${i}`).value);
     return { ok: e !== null && quizOk(a, e), label: labels[i], a };
@@ -22700,7 +22777,7 @@ function checkQuiz() {
 // "Show the answer": every true value
 function showQuizAnswer() {
   const q = qzLoop(),
-    labels = QZ_TEXT[S.quiz.kind].labels(q);
+    labels = QZ_VIEW[S.quiz.kind].labels(q);
   qzShown = true;
   $('qzUse').disabled = false;
   $('qzOut').innerHTML =
@@ -22746,7 +22823,7 @@ function stepOnPlant(a) {
 // The gain and phase under the mouse on the Bode plot of the margins
 function readQuiz(cv, e) {
   const t = cv._tf;
-  if (!t || S.quiz.kind !== 'margins') return;
+  if (!t || !QZ_VIEW[S.quiz.kind].readout) return;
   const f = (e.offsetX - t.m.l) / t.pw;
   if (f < 0 || f > 1) {
     $('qzRead').textContent = '';

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.4 (2026-12-05)
+- Development: a new kind is added in one place. The card of the self-check exercises shows each kind from one table (QZ_VIEW: hint, inputs, task, figure, its own check, no plant to use, readout) instead of branches on the kind; the hidden plants of the estimation exercise from the Bode plot are one table (FREQ_EX: values, how they are drawn, gain and phase, frequency range), with their texts and the way the true plant is used in EX_TEXT; C(s) of a PID-type controller and its 2-DOF form are made from its transfer function in CONTROLLERS (withoutD: the kind with the same C(s) when K_D = 0) instead of a second copy of the formulas. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.3 (2026-12-05)
 - Development: the browser tests ui/details.spec.ts (698 lines) and ui/plots.spec.ts (621 lines) are split by topic: details (less frequent paths of the plots), cards (cards of the settings panel and the change log), scenarios (scenarios and saving files), areas (the areas under the plots), plots, block-diagram and sine-gain-phase (the tabs of the Bode plot). The long test of the sine input is split in two; the other tests are unchanged.
 

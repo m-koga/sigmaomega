@@ -15,7 +15,7 @@ import {
   polyval,
   trimPoly,
 } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
+import { CONTROLLERS, PLANTS } from './10-definitions.ts';
 import { S, ctrlRational, isTFMode } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
 
@@ -29,28 +29,12 @@ export function ctrlTF(st: State = S, w: { b: number; c: number } = { b: 1, c: 1
     num = r.num;
     den = r.den;
   } else {
-    const Kp = st.Kp,
-      Ki = st.Ki,
-      Kd = st.Kd,
-      N = st.N,
-      Kpb = Kp * w.b,
-      Kdc = Kd * w.c;
-    let m = st.mode;
-    if (m === 'PD' && Kd === 0) m = 'P';
-    if (m === 'PID' && Kd === 0) m = 'PI';
-    if (m === 'P') {
-      num = [Kpb];
-      den = [1];
-    } else if (m === 'PI') {
-      num = [Kpb, Ki];
-      den = [1, 0];
-    } else if (m === 'PD') {
-      num = [Kpb + Kdc * N, Kpb * N];
-      den = [1, N];
-    } else {
-      num = [Kpb + Kdc * N, Kpb * N + Ki, Ki * N];
-      den = [1, N, 0];
-    }
+    // a PID-type kind: its C(s) with the weights b and c of the 2-DOF form on K_P and K_D (both 1 for C(s) itself),
+    // without the filter's pole when K_D = 0
+    const kind = st.Kd === 0 ? (CONTROLLERS[st.mode].withoutD ?? st.mode) : st.mode,
+      r = CONTROLLERS[kind].rational({ ...st, Kp: st.Kp * w.b, Kd: st.Kd * w.c });
+    num = r.num;
+    den = r.den;
   }
   num = trimPoly(num.slice());
   den = trimPoly(den.slice());

@@ -44,7 +44,9 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
   - 言語 `LANGUAGES`：`02-i18n.ts`
   - `TUNE_RULES`：`24-tuning.ts`
   - `INFO_AREAS`：`41-view.ts`（図の下のタブ付き区画。タブは `[キー, 名前, つまみで拡大する要素]`。`ZOOM_AREAS` はここから作る。HTML に `data-sec` の部分を置く）
-  - 自己採点の演習 `QUIZ_DEFS`：`32-quiz.ts`（名前・seed・問題・答え。「演習」メニューの学習の順の話題 `EXER_TOPICS`（`82-menubar.ts`）にも 1 行足す。メニューとカードの見出しは `68-quiz-kinds-ui.ts` が作る。`QZ_TEXT`・`STEPS`・`QUIZ_PLOTS` は型が求める）
+  - 自己採点の演習 `QUIZ_DEFS`：`32-quiz.ts`（名前・seed・問題・答え。「演習」メニューの学習の順の話題 `EXER_TOPICS`（`82-menubar.ts`）にも 1 行足す。メニューとカードの見出しは `68-quiz-kinds-ui.ts` が作る。`QZ_VIEW`（説明・入力欄・問題・図・独自の答え合わせなど、カードでの見せ方）・`STEPS`・`QUIZ_PLOTS` は型が求める）
+  - ボード線図からの推定の演習の制御対象 `FREQ_EX`：`26-exercises.ts`（`EX_TEXT`（`72-exercise.ts`）は型が求める）
+  - PID 系の制御器の `withoutD`（K<sub>D</sub> = 0 のときの種類）：`10-definitions.ts`。`ctrlTF` は `rational` から作る
   - パラメータを足しても `types.d.ts` の `State` は直さない（`ParamValues` が表のキーから作る）
   - パネル `PANEL_DEFS`：`41-view.ts`（メニューの項目はここから作る。HTML にタブを書かない）。描画は描くファイルが `onPanel` で登録（`tests/hooks.test.ts` が漏れを確かめる）、CSV は `76-export.ts` の `CSV_EXPORTS`
   - 補償器の設計法 `COMP_METHODS`：`25-compensator.ts`（手順の表示は `60-design-cards.ts` の `COMP_STEPS`）

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fresh, load, near } from './harness.ts';
+import { fresh, load, near, plain } from './harness.ts';
 
 const a = fresh();
 const plants = Object.keys(a.PLANTS),
@@ -58,6 +58,25 @@ test('kinds of controller: the transfer function of a PID-type kind matches its 
       assert.ok(near(fromTF[0], C[0], 1e-9 * (1 + Math.abs(C[0]))), `${k} Re C(j${w})`);
       assert.ok(near(fromTF[1], C[1], 1e-9 * (1 + Math.abs(C[1]))), `${k} Im C(j${w})`);
     }
+  }
+});
+
+test('kinds of controller: the kind without D is a PID-type kind with the same C(s) when K_D = 0, and C(s) of the loop uses it', () => {
+  for (const k of ctrls.filter(k => a.CONTROLLERS[k].withoutD)) {
+    const m = a.CONTROLLERS[k].withoutD!,
+      b = fresh();
+    assert.equal(a.CONTROLLERS[m]?.kind, 'pid', `${k}: ${m}`);
+    b.S.mode = k;
+    b.S.Kd = 0;
+    const full = a.CONTROLLERS[k].rational(b.S),
+      reduced = a.CONTROLLERS[m].rational(b.S);
+    for (const w of [0.1, 1, 10]) {
+      const s: [number, number] = [0, w],
+        x = b.cdiv(b.polyval(full.num, s), b.polyval(full.den, s)),
+        y = b.cdiv(b.polyval(reduced.num, s), b.polyval(reduced.den, s));
+      assert.ok(near(x[0], y[0], 1e-9 * (1 + Math.abs(y[0]))) && near(x[1], y[1], 1e-9 * (1 + Math.abs(y[1]))), `${k}`);
+    }
+    assert.deepEqual(plain(b.ctrlTF(b.S).den), plain(reduced.den), `${k}: no pole of the filter`);
   }
 });
 

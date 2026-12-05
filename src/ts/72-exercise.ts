@@ -30,7 +30,19 @@ const exPlant = () => exercisePlant(S.ex.n),
 // The step-response exercise as values in the order K, T, L
 const stepVals = (p: { K: number; T: number; L: number }): [number, number, number] => [p.K, p.T, p.L],
   stepPlant = (v: [number, number, number]) => ({ K: v[0], T: v[1], L: v[2] });
-/** Symbols and labels of the three values, the hint, the message for invalid values and the symbols of the answer, per plant */
+/** Per kind of hidden plant: the symbols and labels of the three values, the hint, the message for invalid values,
+ *  the answer, whether the third value may be 0 (a dead time), and how the true plant becomes the plant of the
+ *  simulator ("Use this plant") */
+interface ExKindView {
+  sym: readonly [string, string, string];
+  labels: readonly [string, string, string];
+  hint: string;
+  invalid: string;
+  answer: string;
+  zeroLast?: boolean;
+  use: (a: number, b: number, c: number) => void;
+}
+const useDead = (a: number, b: number, c: number) => setPlant('dead', { K: a, T: b, L: c });
 const EX_TEXT = {
   step: {
     sym: ['K', 'T', 'L'],
@@ -38,6 +50,8 @@ const EX_TEXT = {
     hint: 'Estimate the gain K, the time constant T and the dead time L of a hidden plant P(s) = K e^(−Ls)/(Ts + 1) from its unit step response. Move the mouse over the plot to read t and y.',
     invalid: 'Enter K, T (> 0) and L (≥ 0).',
     answer: 'Answer: K = {a}, T = {b} s, L = {c} s',
+    zeroLast: true,
+    use: useDead,
   },
   lags: {
     sym: ['K', 'T1', 'T2'],
@@ -45,6 +59,7 @@ const EX_TEXT = {
     hint: 'Estimate the gain K and the time constants T1 and T2 of a hidden plant P(s) = K/((T1 s + 1)(T2 s + 1)) from its Bode plot (T1 and T2 in either order). Move the mouse over the plots to read ω, the gain and the phase.',
     invalid: 'Enter K, T1 and T2 (> 0).',
     answer: 'Answer: K = {a}, T1 = {b} s, T2 = {c} s',
+    use: (a, b, c) => setPlantTF(numStr(a), `(${numStr(b)}s+1)(${numStr(c)}s+1)`, 0),
   },
   dead: {
     sym: ['K', 'T', 'L'],
@@ -52,6 +67,8 @@ const EX_TEXT = {
     hint: 'Estimate the gain K, the time constant T and the dead time L of a hidden plant P(s) = K e^(−Ls)/(Ts + 1) from its Bode plot. Move the mouse over the plots to read ω, the gain and the phase.',
     invalid: 'Enter K, T (> 0) and L (≥ 0).',
     answer: 'Answer: K = {a}, T = {b} s, L = {c} s',
+    zeroLast: true,
+    use: useDead,
   },
   second: {
     sym: ['K', 'ωn', 'ζ'],
@@ -59,9 +76,10 @@ const EX_TEXT = {
     hint: 'Estimate the gain K, the natural frequency ωn and the damping ratio ζ of a hidden plant P(s) = K ωn²/(s² + 2ζωn s + ωn²) from its Bode plot. Move the mouse over the plots to read ω, the gain and the phase.',
     invalid: 'Enter K, ωn and ζ (> 0).',
     answer: 'Answer: K = {a}, ωn = {b} rad/s, ζ = {c}',
+    use: (a, b, c) => setPlant('second', { K: a, wn: b, zeta: c }),
   },
-} as const;
-const exText = () => EX_TEXT[exBode() ? exFreq().kind : 'step'];
+} satisfies Record<string, ExKindView>;
+const exText = (): ExKindView => EX_TEXT[exBode() ? exFreq().kind : 'step'];
 // The texts of the card for the current exercise
 function exLabels() {
   const t = exText();
@@ -177,7 +195,7 @@ function checkExercise() {
       parseFloat($('exT').value),
       parseFloat($('exL').value),
     ],
-    deadTime = !exBode() || exFreq().kind === 'dead';
+    deadTime = !!exText().zeroLast;
   if (!e.every(isFinite) || e[0] <= 0 || e[1] <= 0 || (deadTime ? e[2] < 0 : e[2] <= 0)) {
     $('exOut').innerHTML = `<span class="err">${T(exText().invalid)}</span>`;
     return;
@@ -203,11 +221,8 @@ function showExerciseAnswer() {
 }
 // "Use this plant": the true plant of the exercise becomes the plant of the simulator
 function useExercisePlant() {
-  const [a, b, c] = exTrue(),
-    kind = exBode() ? exFreq().kind : 'dead';
-  if (kind === 'lags') setPlantTF(numStr(a), `(${numStr(b)}s+1)(${numStr(c)}s+1)`, 0);
-  else if (kind === 'second') setPlant('second', { K: a, wn: b, zeta: c });
-  else setPlant('dead', { K: a, T: b, L: c });
+  const [a, b, c] = exTrue();
+  exText().use(a, b, c);
   buildPlant();
   renderTeX();
   update();
