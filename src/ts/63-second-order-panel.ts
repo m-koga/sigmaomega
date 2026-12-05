@@ -4,16 +4,17 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastPZ, lastSim } from './11-state.ts';
+import { S } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { dominantApprox, simulatedShape, stepFinal } from './30-second-order.ts';
 import type { DominantApprox, StepShape } from './30-second-order.ts';
 import { byId } from './40-dom.ts';
 
 let so2Timer: Timer | undefined;
 on('computed', scheduleSO2);
-function scheduleSO2() {
+function scheduleSO2(r: Readonly<Results>) {
   clearTimeout(so2Timer);
-  so2Timer = setTimeout(renderSO2, 120);
+  so2Timer = setTimeout(() => renderSO2(r), 120);
 }
 const so2C = (z: Complex) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(Math.abs(z[1]))}j`);
 const so2Val = (v: number | null, u: string) => (v === null ? '—' : numStr(v) + u);
@@ -79,16 +80,16 @@ function so2Table(a: DominantApprox, sim: StepShape | null): string {
   );
 }
 /** The tab "Second-order approximation" under the time response */
-function renderSO2() {
+function renderSO2(r: Readonly<Results>) {
   const box = byId('so2Box');
   if (!box) return;
-  const a = lastPZ ? dominantApprox(lastPZ) : null;
+  const a = r.pz ? dominantApprox(r.pz) : null;
   if (!a) {
     box.innerHTML = `<p class="note">${T('The closed loop is not stable: there are no dominant poles to approximate it by.')}</p>`;
     return;
   }
   const yf = stepFinal(),
-    sim = lastSim ? simulatedShape(lastSim, yf) : null;
+    sim = r.sim ? simulatedShape(r.sim, yf) : null;
   box.innerHTML =
     so2Head(a) +
     so2Table(a, sim) +

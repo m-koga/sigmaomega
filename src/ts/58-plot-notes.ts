@@ -2,7 +2,6 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Notes under the plots: break frequencies of the Bode gain asymptotes, the Nyquist stability criterion ================= */
 import { onPanel } from './05-hooks.ts';
-import { lastFr } from './11-state.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { evalLoopTF, loopTFs } from './17-loop.ts';
@@ -125,5 +124,5 @@ function renderNyqCrit() {
 }
 
 // the notes under the Bode and Nyquist plots, after the plots
-onPanel('bode', () => lastFr && renderBodeAsym(), 'after');
-onPanel('nyq', () => lastFr && renderNyqCrit(), 'after');
+onPanel('bode', r => r.fr && renderBodeAsym(), 'after');
+onPanel('nyq', r => r.fr && renderNyqCrit(), 'after');

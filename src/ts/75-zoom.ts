@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Interaction with the plots: zoom and pan, the pole-zero map, Bode and Nyquist options ================= */
 // PLOT_VIEWS[id] = {x:[min,max], y:[min,max]} set by the user; absent = automatic range
-import { lastFr, lastFrB, lastPZ, lastSim } from './11-state.ts';
+import { results } from './11-state.ts';
 import { autoBodeRange, setBodeRange } from './15-frequency.ts';
 import { $, byId, i18nText, i18nTitle, must } from './40-dom.ts';
 import { KEEP_ASPECT, PLOT_IDS, PLOT_VIEWS, fromU, resetPlotView, setPlotView, toU } from './41-view.ts';
@@ -133,7 +133,7 @@ function plantDragStart(cv: HTMLCanvasElement, e: PointerEvent): boolean {
   const r = cv.getBoundingClientRect(),
     hit = pzPlantAt(e.clientX - r.left, e.clientY - r.top);
   if (!hit) return false;
-  pzCurrentView(); // the view stays as it is while the pole or zero is moved
+  pzCurrentView(results()); // the view stays as it is while the pole or zero is moved
   plantDrag = { kind: hit.k === 'pp' ? 'p' : 'z', at: hit.z };
   cv.style.cursor = 'grabbing';
   return true;
@@ -158,7 +158,7 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
     hideTip = () => (tip.style.display = 'none'),
     fit = () => {
       resetPZView();
-      drawPZ(lastPZ);
+      drawPZ(results());
     };
   let drag: { x: number; y: number; cx: number; cy: number } | null = null, // start of a drag (pointer and view centre)
     moved = 0, // largest distance from the start [px]: below 4 px it is a click
@@ -168,7 +168,7 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
     e => {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
-      pzZoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      pzZoomAt(results(), Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
       hideTip();
     },
     { passive: false },
@@ -177,7 +177,7 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
     if (e.button !== 0) return;
     cv.setPointerCapture(e.pointerId);
     if (plantDragStart(cv, e)) return;
-    const v = pzCurrentView();
+    const v = pzCurrentView(results());
     drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy };
     moved = 0;
     cv.classList.add('panning');
@@ -188,10 +188,10 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
     if (drag) {
       moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
       if (moved < 4) return;
-      const v = pzCurrentView();
+      const v = pzCurrentView(results());
       v.cx = drag.cx - (e.clientX - drag.x) / v.k;
       v.cy = drag.cy + (e.clientY - drag.y) / v.k;
-      drawPZ(lastPZ);
+      drawPZ(results());
       return;
     }
     const r = cv.getBoundingClientRect();
@@ -216,26 +216,27 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
   cv.addEventListener('pointerleave', hideTip);
   cv.addEventListener('dblclick', fit);
   const zoomCentre = (f: number) =>
-    pzZoomAt(f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
+    pzZoomAt(results(), f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
   $('pzIn').onclick = () => zoomCentre(1.4);
   $('pzOut').onclick = () => zoomCentre(1 / 1.4);
   $('pzFit').onclick = fit;
   $('pzPng').onclick = () => saveCanvasPNG(cv);
   (['pzPlant', 'pzCtrl', 'pzCL', 'pzLocus', 'pzRules', 'pzGrid'] as const).forEach(
-    id => ($(id).onchange = () => drawPZ(lastPZ)),
+    id => ($(id).onchange = () => drawPZ(results())),
   );
   // another parameter of the root locus: the map and the text under it (its stable range)
   $('pzParam').onchange = () => {
-    drawPZ(lastPZ);
-    if (lastPZ) pzInfo(lastPZ);
+    drawPZ(results());
+    const pz = results().pz;
+    if (pz) pzInfo(pz);
   };
 })();
 // Move the plant's pole or zero at `at` to the point under (mx, my) on the pole-zero map: snapped to a step of a few
 // pixels and to the real axis (a real root stays on it). The plant becomes the new transfer function. Returns the
 // new place of the dragged root, and shows its value in the tooltip
 function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): Complex {
-  const k = pzCurrentView().k,
-    w = pzWorldAt(mx, my),
+  const k = pzCurrentView(results()).k,
+    w = pzWorldAt(results(), mx, my),
     to = snapPoint(at[1] === 0 ? [w[0], 0] : w, Math.pow(10, Math.ceil(Math.log10(3 / k))), 6 / k);
   if (to[0] === at[0] && to[1] === at[1]) return at;
   const m = movePlantRoot(kind, at, to);
@@ -250,7 +251,7 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
   (['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeD', 'bodeR', 'bodeA', 'bodeAc'] as const).forEach(
     id =>
       ($(id).onchange = () => {
-        if (shownPanels.has('bode') && lastFr) drawBode(lastFr, lastFrB || lastFr);
+        if (shownPanels.has('bode') && results().fr) drawBode(results());
       }),
   );
   document.querySelectorAll<HTMLElement>('#bodeOpts .ctg').forEach(l => {
@@ -288,7 +289,7 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
   (['timeSO2', 'timeModes'] as const).forEach(
     id =>
       ($(id).onchange = () => {
-        if (shownPanels.has('time') && lastSim) drawTime(lastSim);
+        if (shownPanels.has('time') && results().sim) drawTime(results());
       }),
   );
   // the plant's response with the closed loop; the system chosen in the block diagram panel (the feedback system or
@@ -296,14 +297,14 @@ function movePlantPoint(kind: 'p' | 'z', at: Complex, mx: number, my: number): C
   (['timePlant', 'diagLoop', 'diagPlant'] as const).forEach(
     id =>
       ($(id).onchange = () => {
-        if (shownPanels.has('time') && lastSim) drawTime(lastSim);
+        if (shownPanels.has('time') && results().sim) drawTime(results());
         syncBlockDiagram();
       }),
   );
   $('nyqMs').onchange = () => {
-    if (shownPanels.has('nyq') && lastFr) drawNyq(lastFr);
+    if (shownPanels.has('nyq') && results().fr) drawNyq(results());
   };
   $('nyqCount').onchange = () => {
-    if (shownPanels.has('nyq') && lastFr) drawNyq(lastFr);
+    if (shownPanels.has('nyq') && results().fr) drawNyq(results());
   };
 })();

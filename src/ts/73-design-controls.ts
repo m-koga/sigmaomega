@@ -5,7 +5,7 @@ import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { CONTROLLERS, PLANTS, SPEC_KEYS, paramDef } from './10-definitions.ts';
-import { S, ghosts, lastSim, lastSweep } from './11-state.ts';
+import { S, ghosts, results } from './11-state.ts';
 import {
   scaleLoopGain,
   selectController,
@@ -216,7 +216,7 @@ export function buildSweep() {
   // a row of the table applies its value
   $('sw-table').onclick = e => {
     const tr = e.target instanceof Element ? e.target.closest<HTMLElement>('tbody tr') : null,
-      r = tr ? lastSweep?.[Number(tr.dataset.i)] : undefined;
+      r = tr ? results().sweep?.[Number(tr.dataset.i)] : undefined;
     if (r) applySweepValue(r.v);
   };
   $('sw-on').onchange = () => {
@@ -283,9 +283,10 @@ $('mode').onchange = () => {
     }),
 );
 $('hold').onclick = () => {
-  if (!lastSim) return;
+  const sim = results().sim;
+  if (!sim) return;
   if (ghosts.length >= 4) ghosts.shift();
-  ghosts.push({ T: lastSim.T.slice(), Y: lastSim.Y.slice() });
+  ghosts.push({ T: sim.T.slice(), Y: sim.Y.slice() });
   ghostText();
   update();
 };

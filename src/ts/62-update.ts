@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Updating and redrawing ================= */
 import { drawPanel, emit } from './05-hooks.ts';
-import { lastSim, setResults } from './11-state.ts';
+import { results, setResults } from './11-state.ts';
 import { bodeResp, fitBodeRange, freqResp } from './15-frequency.ts';
 import { simulate } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
@@ -38,9 +38,9 @@ export function update() {
   resetLoopCache();
   // the panels and tabs of text (the poles, the Routh test, the steady-state errors, the design cards, the sweep
   // inputs, the tabs under the plots and the exercise cards) render themselves from the results
-  emit('computed');
+  emit('computed', results());
   setResults({ sweep: sweepRuns() });
-  emit('sweepComputed');
+  emit('sweepComputed', results());
   redraw();
   scheduleFormulas();
 }
@@ -48,6 +48,7 @@ export function update() {
 // panel as its files registered it (onPanel, 05-hooks.ts); a panel of text is rendered by update() instead
 export function redraw() {
   emit('redraw');
-  if (!lastSim) return;
-  for (const k of PANELS) if (shownPanels.has(k)) drawPanel(k);
+  const r = results();
+  if (!r.sim) return;
+  for (const k of PANELS) if (shownPanels.has(k)) drawPanel(k, r);
 }

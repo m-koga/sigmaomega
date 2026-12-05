@@ -7,6 +7,7 @@
 // is the order of the files.
 
 type PanelKey = import('./41-view.ts').PanelKey;
+type Results = import('./11-state.ts').Results;
 type PZFrame = import('./50-pole-zero-map.ts').PZFrame;
 type LocusRules = import('./21-root-locus-rules.ts').LocusRules;
 
@@ -18,10 +19,10 @@ export interface Hooks {
   settingsReplaced: [];
   /** the plot views were reset (a scenario applied): forget the zoomed views */
   viewsReset: [];
-  /** update() computed the results (before the parameter sweep): render the panels and tabs of text */
-  computed: [];
+  /** update() computed the results (before the parameter sweep): render the panels and tabs of text from them */
+  computed: [r: Readonly<Results>];
   /** update() computed the parameter sweep */
-  sweepComputed: [];
+  sweepComputed: [r: Readonly<Results>];
   /** redraw() starts (also before the first results) */
   redraw: [];
   /** a card of the settings panel is shown */
@@ -48,15 +49,16 @@ export const hookCounts = (): Partial<Record<HookName, number>> =>
    registered for it with onPanel(): before (preparing), the drawing (the file of the plot) and after (the text under
    the plot and the tabs that follow its view) ---- */
 type PanelPhase = 'before' | 'draw' | 'after';
-const panelDraw: Partial<Record<PanelKey, Record<PanelPhase, (() => void)[]>>> = {};
-/** Draw part of the panel at the phase when (the drawing itself by default) */
-export function onPanel(panel: PanelKey, fn: () => void, when: PanelPhase = 'draw') {
+type PanelFn = (r: Readonly<Results>) => void;
+const panelDraw: Partial<Record<PanelKey, Record<PanelPhase, PanelFn[]>>> = {};
+/** Draw part of the panel at the phase when (the drawing itself by default), from the results it is given */
+export function onPanel(panel: PanelKey, fn: PanelFn, when: PanelPhase = 'draw') {
   (panelDraw[panel] ??= { before: [], draw: [], after: [] })[when].push(fn);
 }
-/** Draw a panel: what was registered before, then the drawing, then after */
-export function drawPanel(panel: PanelKey) {
+/** Draw a panel from the results: what was registered before, then the drawing, then after */
+export function drawPanel(panel: PanelKey, r: Readonly<Results>) {
   const p = panelDraw[panel];
-  if (p) (['before', 'draw', 'after'] as const).forEach(w => p[w].forEach(fn => fn()));
+  if (p) (['before', 'draw', 'after'] as const).forEach(w => p[w].forEach(fn => fn(r)));
 }
 /** The panels that something draws (for the tests: every plot needs a drawing) */
 export const drawnPanels = (): PanelKey[] =>

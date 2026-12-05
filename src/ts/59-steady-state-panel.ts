@@ -5,7 +5,8 @@ import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
 import { REF_TYPES } from './10-definitions.ts';
-import { S, lastPZ, lastSim, noiseOn } from './11-state.ts';
+import { S, noiseOn } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 import type { ErrorConstants } from './22-steady-state-error.ts';
@@ -18,9 +19,9 @@ const timesAmp = (v: number, a: number) => (a === 0 ? 0 : !isFinite(v) ? v * Mat
 const SSE_ROW: Record<string, number> = { step: 0, trap: 0, ramp: 1, parab: 2 };
 const REF_SYM = ['r<sub>0</sub>', 'v', 'a'];
 let sseTimer: Timer | undefined;
-function scheduleSSE() {
+function scheduleSSE(r: Readonly<Results>) {
   clearTimeout(sseTimer);
-  sseTimer = setTimeout(renderSSE, 120);
+  sseTimer = setTimeout(() => renderSSE(r), 120);
 }
 // The panel: the system type and the error constants of L(s), the steady-state errors to a step, ramp and parabola
 // of the reference and to a step disturbance (from the series of 1 − G_yr(s) and G_yd(s) at s = 0), beside the
@@ -132,13 +133,13 @@ function sseNotesHTML(differ: boolean, pz: PZResult | null): string {
     .map(t => `<p class="note">${t}</p>`)
     .join('');
 }
-export function renderSSE() {
+export function renderSSE(r: Readonly<Results>) {
   const box = byId('sseBox'),
     k = errorConstants(),
     e = steadyErrors(),
-    pz = lastPZ,
+    pz = r.pz,
     stable = !!e && !!pz && pz.cl.every(z => z[0] < 0),
-    sim = lastSim && !lastSim.diverged ? lastSim : null,
+    sim = r.sim && !r.sim.diverged ? r.sim : null,
     ref = sseReferenceTable(k, e, sim);
   const warn = !e
     ? `<p class="verdict bad">${T('The closed loop has a pole at the origin: the error does not settle.')}</p>`

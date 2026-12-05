@@ -5,7 +5,8 @@ import { on, onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr, polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
-import { S, lastFr, lastFrB, lastPZ } from './11-state.ts';
+import { S, results } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { setParam, sineReference } from './12-settings-changes.ts';
 import { plantStability, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
@@ -43,9 +44,9 @@ const SINE_TEXT = {
 };
 // why the output of the chosen system does not settle to a sine: an unstable plant or closed loop, a pole of the
 // plant on the imaginary axis; null when it does
-function sineUnstable(plant: boolean): string | null {
+function sineUnstable(plant: boolean, r: Readonly<Results>): string | null {
   if (!plant)
-    return lastPZ && !lastPZ.cl.every(z => z[0] < 0)
+    return r.pz && !r.pz.cl.every(z => z[0] < 0)
       ? T('The closed loop is unstable: the output does not settle to a sine.')
       : null;
   const stab = plantStability();
@@ -59,13 +60,13 @@ function sineUnstable(plant: boolean): string | null {
 /** The contents of the tab for the system chosen in the block diagram panel: the input, the amplitude ratio, phase
  *  shift and time delay of the simulated steady state and the gain and phase of P(jω) (plant alone) or Gyr(jω)
  *  (feedback system), and whether they can be compared (a system that settles, long enough, nothing else acting) */
-function renderSine() {
-  const s = sineNow(),
+function renderSine(r: Readonly<Results>) {
+  const s = sineNow(r),
     plant = $('diagPlant').checked,
     tx = SINE_TEXT[plant ? 'plant' : 'loop'],
     inp = $('sineW');
   if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
-  syncSineSlider();
+  syncSineSlider(r);
   if (!s) {
     $('bodeSine').innerHTML = `<p class="note">${T(tx.intro)}</p>`;
     return;
@@ -79,7 +80,7 @@ function renderSine() {
       [T(tx.gain), ratioText(s.theory.db)],
       [T(tx.phase), fmtNum(s.theory.ph, 1, '°')],
     ],
-    why = sineUnstable(plant),
+    why = sineUnstable(plant, r),
     notes: string[] = [];
   if (why) notes.push(why);
   else if (s.short) notes.push(T('Fewer than two periods of the sine within the simulation time: lengthen it.'));
@@ -99,12 +100,13 @@ function renderSine() {
 // the block diagram panel; the simulation time long enough for the slowest pole (of the plant alone, or of the
 // closed loop) to settle and three more periods (at least 20 points a period); the curve P(jω) or Gyr(jω) shown
 function useSine() {
-  const w = clampW(parseFloat($('sineW').value));
+  const r = results(),
+    w = clampW(parseFloat($('sineW').value), r);
   if (!(w > 0) || !isFinite(w)) return;
   $('sineW').value = String(w);
   const plant = $('diagPlant').checked,
     tf = PLANTS[S.plant].tf(S),
-    poles = plant ? polyRoots(tf.den) : (lastPZ?.cl ?? []),
+    poles = plant ? polyRoots(tf.den) : (r.pz?.cl ?? []),
     re = poles.map(z => Math.abs(z[0])).filter(x => x > 1e-9),
     sigma = re.length ? Math.min(...re) : 1,
     Tp = (2 * Math.PI) / w,
@@ -130,18 +132,18 @@ export function sineOnPlant(w: number, A: number) {
 /* ---- ω within the frequency range of the Bode plot: a slider on a logarithmic scale, and − + steps ---- */
 const SL_MAX = 1000;
 // the frequency range of the Bode plot (its automatic or hand-set range)
-function sineRange(): [number, number] {
-  const f = lastFrB || lastFr;
+function sineRange(r: Readonly<Results>): [number, number] {
+  const f = r.frB || r.fr;
   return f && f.W.length > 1 ? [f.W[0], f.W[f.W.length - 1]] : [1e-2, 1e2];
 }
 // ω kept within the range, to four significant digits
-const clampW = (w: number) => {
-  const [lo, hi] = sineRange();
+const clampW = (w: number, r: Readonly<Results>) => {
+  const [lo, hi] = sineRange(r);
   return +Math.min(hi, Math.max(lo, w)).toPrecision(4);
 };
 /** The slider at the ω of the input box, with the ends of the range beside it */
-function syncSineSlider() {
-  const [lo, hi] = sineRange(),
+function syncSineSlider(r: Readonly<Results>) {
+  const [lo, hi] = sineRange(r),
     w = parseFloat($('sineW').value),
     sl = $('sineSl');
   $('sineW').min = String(+lo.toPrecision(4));
@@ -149,17 +151,18 @@ function syncSineSlider() {
   $('sineLo').textContent = numStr(+lo.toPrecision(3));
   $('sineHi').textContent = numStr(+hi.toPrecision(3));
   if (document.activeElement !== sl && w > 0)
-    sl.value = String(Math.round((SL_MAX * Math.log(clampW(w) / lo)) / Math.log(hi / lo)));
+    sl.value = String(Math.round((SL_MAX * Math.log(clampW(w, r) / lo)) / Math.log(hi / lo)));
 }
 // a new ω from the controls: shown, and applied at once while the reference is a sine
 function setSineW(w: number, apply: boolean) {
   if (!(w > 0) || !isFinite(w)) return;
-  $('sineW').value = String(clampW(w));
-  syncSineSlider();
+  const r = results();
+  $('sineW').value = String(clampW(w, r));
+  syncSineSlider(r);
   if (apply && S.refType === 'sine') useSine();
 }
 $('sineSl').oninput = () => {
-  const [lo, hi] = sineRange();
+  const [lo, hi] = sineRange(results());
   // two significant digits while dragging the slider (1.2, 0.35, 47, …)
   $('sineW').value = String(+(lo * (hi / lo) ** (+$('sineSl').value / SL_MAX)).toPrecision(2));
 };
@@ -177,7 +180,7 @@ $('sineUse').onclick = useSine;
 // its contents follow the system chosen in the block diagram panel
 (['diagLoop', 'diagPlant'] as const).forEach(id =>
   $(id).addEventListener('change', () => {
-    renderSine();
+    renderSine(results());
     if (S.refType === 'sine') redraw(); // the marks on the Bode plot
   }),
 );

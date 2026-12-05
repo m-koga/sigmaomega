@@ -3,16 +3,16 @@
 /* ================= Pole-zero map: view, zoom and tooltips ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { lastPZ } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { plainLabel } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import { locusParam } from './44-locus-param.ts';
 import { PZM, drawPZ, fmtC, pzCurrentView, pzLabel, pzLocusPts, pzPts } from './50-pole-zero-map.ts';
 
-// Zoom the map by the factor f, keeping the point under (mx, my) [px on the canvas] in place
-export function pzZoomAt(f: number, mx: number, my: number) {
+// Zoom the map of the results r by the factor f, keeping the point under (mx, my) [px on the canvas] in place
+export function pzZoomAt(r: Readonly<Results>, f: number, mx: number, my: number) {
   const cv = $('cvPZ'),
-    v = pzCurrentView();
+    v = pzCurrentView(r);
   const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2,
     oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
   const wx = v.cx + (mx - ox) / v.k,
@@ -20,7 +20,7 @@ export function pzZoomAt(f: number, mx: number, my: number) {
   v.k *= f;
   v.cx = wx - (mx - ox) / v.k;
   v.cy = wy + (my - oy) / v.k;
-  drawPZ(lastPZ);
+  drawPZ(r);
 }
 
 // Show the tooltip of the map with text near (px, py), kept inside the canvas
@@ -79,10 +79,10 @@ export function pzPlantAt(mx: number, my: number): PZPoint | null {
   }
   return best;
 }
-/** The point of the complex plane at (mx, my) [px on the canvas] in the current view */
-export function pzWorldAt(mx: number, my: number): Complex {
+/** The point of the complex plane at (mx, my) [px on the canvas] in the current view of the map of the results r */
+export function pzWorldAt(r: Readonly<Results>, mx: number, my: number): Complex {
   const cv = $('cvPZ'),
-    v = pzCurrentView();
+    v = pzCurrentView(r);
   const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2,
     oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
   return [v.cx + (mx - ox) / v.k, v.cy - (my - oy) / v.k];

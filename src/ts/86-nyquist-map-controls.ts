@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot: following the Nyquist contour (the slider and the play button of the tab "Contour mapping") ================= */
 import { T } from './02-i18n.ts';
-import { lastFr } from './11-state.ts';
+import { results } from './11-state.ts';
 import { $ } from './40-dom.ts';
 import { shownPanels } from './42-layout.ts';
 import { drawNyq } from './48-nyquist-plot.ts';
@@ -14,7 +14,7 @@ let playing = 0; // the animation frame of the play button, 0 when it is not pla
 function showNyqMap() {
   if (!shownPanels.has('nyq')) return;
   syncNyqMap();
-  if (lastFr) drawNyq(lastFr);
+  if (results().fr) drawNyq(results());
   drawNyqMap();
 }
 // Play: move along the whole contour in about 10 s (from the start when at the end); pressed again, stop

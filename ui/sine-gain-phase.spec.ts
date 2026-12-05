@@ -27,7 +27,7 @@ test('sine input: the system chosen in the block diagram panel driven by a sine 
       'The output has settled to a sine of the same ω: its amplitude ratio and phase shift agree with Gyr(jω) (× and o at ω on the Bode plot).',
     ),
   );
-  const loop = await page.evaluate(() => sineNow()!);
+  const loop = await page.evaluate(() => sineNow(results())!);
   expect(loop.sys).toBe('loop');
   expect(Math.abs(loop.measured!.db - loop.theory.db)).toBeLessThan(0.05);
   // the phase shift and the time delay of y, both shown
@@ -49,7 +49,7 @@ test('sine input: the system chosen in the block diagram panel driven by a sine 
       'The output of the plant has settled to a sine of the same ω: its amplitude ratio and phase shift agree with P(jω) (× and o at ω on the Bode plot).',
     ),
   );
-  const s = await page.evaluate(() => sineNow()!),
+  const s = await page.evaluate(() => sineNow(results())!),
     p = await page.evaluate(w => {
       const g = evalPr(w, PLANTS[S.plant].tf(S));
       return 20 * Math.log10(Math.hypot(g[0], g[1]));
@@ -84,7 +84,7 @@ test('sine input: ω typed, stepped with − and + or the arrow keys, and by the
   // each step, since a new ω changes the simulation time and so the automatic range)
   const range = () =>
     page.evaluate(() => {
-      const f = lastFrB || lastFr!;
+      const f = results().frB || results().fr!;
       return [f.W[0], f.W[f.W.length - 1]];
     });
   for (const [v, end] of [

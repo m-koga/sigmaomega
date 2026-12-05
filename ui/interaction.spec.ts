@@ -69,7 +69,7 @@ test('pole-zero map: tooltip on a pole, zoom and pan, and clicking the root locu
   await page.mouse.move(pp.x, pp.y);
   await expect(page.locator('#pzTip')).toBeVisible();
   // buttons, wheel, drag and double-click
-  await page.evaluate(() => ((pzView = null), drawPZ(lastPZ))); // start from the automatic view
+  await page.evaluate(() => ((pzView = null), drawPZ(results()))); // start from the automatic view
   await page.click('#pzIn');
   const k1 = await page.evaluate(() => pzView!.k);
   await page.click('#pzOut');
@@ -114,7 +114,7 @@ test('parameter root locus: the locus over K_I, its stable range, a value picked
   await page.selectOption('#pzParam', 'Ki');
   // the stable range of K_I: up to 14/9 (Routh)
   await expect(page.locator('#pzRange')).toContainText('1.556');
-  await page.evaluate(() => ((pzView = null), drawPZ(lastPZ)));
+  await page.evaluate(() => ((pzView = null), drawPZ(results())));
   // a point of the locus with K_I between 0.1 and 1, away from the poles and zeros
   const q = await page.evaluate(() => {
     const far = (q: { px: number; py: number }) => pzPts.every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);

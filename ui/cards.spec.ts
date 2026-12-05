@@ -17,7 +17,7 @@ test('lead and lag compensator design: the steps, the result and Apply', async (
   await expect(page.locator('#compOut')).toContainText('17.96');
   await page.click('#compApply');
   expect(await page.evaluate(() => [S.mode, S.Kc, S.alpha > 0.2 && S.alpha < 0.3])).toEqual(['lead', 10, true]);
-  expect(await page.evaluate(() => Math.round(lastFr!.pm!))).toBe(50);
+  expect(await page.evaluate(() => Math.round(results().fr!.pm!))).toBe(50);
   // lag: four steps
   await expect(page.locator('#compWc')).toBeHidden(); // the new crossover only for the lead-lag
   await page.selectOption('#compMethod', 'lag');

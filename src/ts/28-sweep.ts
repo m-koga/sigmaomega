@@ -6,7 +6,7 @@
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { MODE_PARAMS, PID_MODES, PLANTS, hardRange, paramDef, paramSym, stepLike } from './10-definitions.ts';
-import { S, lastSweep } from './11-state.ts';
+import { S } from './11-state.ts';
 import { bodeRange, freqResp } from './15-frequency.ts';
 import { simulate, stepMetrics } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
@@ -104,12 +104,13 @@ export function sweepRuns(st: State = S): SweepRun[] | null {
   });
 }
 export const sweepName = (p: string, v: number) => `${paramSym(p)} = ${numStr(v)}`;
-// Series of the sweep for a plot: f(run) gives {x, y}
+// Series of the runs of the sweep for a plot (none: no sweep): f(run) gives {x, y}
 export const sweepSeries = (
+  runs: SweepRun[] | null,
   f: (r: SweepRun) => { x: number[]; y: number[] },
   extra: Partial<PlotSeries> = {},
 ): PlotSeries[] =>
-  (lastSweep || []).map((r, i) => ({
+  (runs || []).map((r, i) => ({
     ...f(r),
     color: SWEEP_COLORS[i],
     width: 1.6,

@@ -5,7 +5,8 @@ import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { refKind, stepLike } from './10-definitions.ts';
-import { S, ghosts, lastPZ, lastSim, lastSweep, refValue } from './11-state.ts';
+import { S, ghosts, refValue } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { distMetrics, twoDof } from './15-frequency.ts';
 import { impulseMetrics, metricWindow, simulatePlant, sineMetrics, stepMetrics } from './16-simulation.ts';
 import { loopTFs } from './17-loop.ts';
@@ -27,9 +28,9 @@ function plantSim(): ReturnType<typeof simulatePlant> {
 }
 /** The sine input of the system chosen in the block diagram panel: the plant alone against P(jω), or the feedback
  *  system against Gyr(jω) (for the tab "Sine input" and its marks on the Bode plot) */
-export function sineNow() {
+export function sineNow(r: Readonly<Results>) {
   const plant = $('diagPlant').checked;
-  return sineResponse(plant ? plantSim() : lastSim, plant ? 'plant' : 'loop');
+  return sineResponse(plant ? plantSim() : r.sim, plant ? 'plant' : 'loop');
 }
 export function plantAlone(): PlotSeries[] {
   if (!$('timePlant').checked && !$('diagPlant').checked) return [];
@@ -37,9 +38,9 @@ export function plantAlone(): PlotSeries[] {
   return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T('Plant alone (open loop)') }];
 }
 // The step response of the second-order approximation by the dominant poles, when chosen (dashed)
-export function so2Series(sim: SimResult): PlotSeries[] {
-  if (!$('timeSO2').checked || !lastPZ) return [];
-  const a = dominantApprox(lastPZ),
+export function so2Series(sim: SimResult, pz: PZResult | null): PlotSeries[] {
+  if (!$('timeSO2').checked || !pz) return [];
+  const a = dominantApprox(pz),
     yf = stepFinal();
   if (!a || yf === null) return [];
   const y = approxStep(a, sim.T, yf, S.rT0);
@@ -61,8 +62,9 @@ export function modeSeries(sim: SimResult): PlotSeries[] {
       name: m.kind === 'input' ? T('Forced response ({p})', { p: pole(m.p) }) : T('Term of {p}', { p: pole(m.p) }),
     }));
 }
-// Time response: output y(t) and control input u(t) with their metrics
-export function drawTime(sim: SimResult) {
+// Time response: output y(t) and control input u(t) with their metrics, from the results (with a simulation)
+export function drawTime(r: Readonly<Results>) {
+  const sim = r.sim!;
   const only = $('diagPlant').checked;
   (['tTitleCL', 'uTitleCL'] as const).forEach(id => ($(id).hidden = only));
   (['tTitleP', 'uTitleP'] as const).forEach(id => ($(id).hidden = !only));
@@ -75,7 +77,7 @@ export function drawTime(sim: SimResult) {
   const vl: PlotLine[] = S.dOn && S.td < tmax ? [{ v: S.td, color: COLORS.alert, label: T('Disturbance') }] : [];
   if (refKind(S).metrics === 'impulse' && S.rT0 < tmax)
     vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
-  const approx = [...so2Series(sim), ...modeSeries(sim)];
+  const approx = [...so2Series(sim, r.pz), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
       ...ghosts.map((gh, i) => ({
@@ -86,7 +88,7 @@ export function drawTime(sim: SimResult) {
         name: T('Held {n}', { n: i + 1 }),
       })),
       { x: sim.T, y: sim.R, color: COLORS.reference, width: 1.4, dash: [6, 4], name: T('Reference r') },
-      ...sweepSeries(r => ({ x: r.sim.T, y: r.sim.Y })),
+      ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.Y })),
       ...plantAlone(),
       { x: sim.T, y: sim.Y, color: COLORS.output, width: 2.4, name: T('Output y') },
       ...approx,
@@ -95,6 +97,7 @@ export function drawTime(sim: SimResult) {
     xmax: tmax,
     ...outputRange(
       sim,
+      r.sweep,
       approx.map(a => a.y),
     ),
     xlabel: T('Time t [s]'),
@@ -104,12 +107,12 @@ export function drawTime(sim: SimResult) {
   });
   plot($('cvU'), {
     series: [
-      ...sweepSeries(r => ({ x: r.sim.T, y: r.sim.U })),
+      ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.U })),
       { x: sim.T, y: sim.U, color: COLORS.input, width: 2, name: T('Control input u') },
     ],
     xmin: 0,
     xmax: tmax,
-    ...inputRange(sim),
+    ...inputRange(sim, r.sweep),
     xlabel: T('Time t [s]'),
     ylabel: 'u',
     hlines: S.sat
@@ -121,7 +124,7 @@ export function drawTime(sim: SimResult) {
     vlines: vl,
   });
   $('divBanner').style.display = sim.diverged ? 'block' : 'none';
-  const items = timeMetrics(sim);
+  const items = timeMetrics(r);
   $('metrics').innerHTML = metricsHTML(items);
   $('metrics').style.setProperty('--mcols', String(metricCols(items.length)));
 }
@@ -205,14 +208,18 @@ export function plantMetrics(run: ReturnType<typeof simulatePlant>): Metric[] {
 // Vertical range of y(t): the reference, held responses, sweep runs, the output and the specification lines that
 // are shown, leaving out values far beyond the reference (automatic range when the response diverges or the
 // reference is zero)
-function outputRange(sim: SimResult, extra: number[][] = []): { ymin?: number; ymax?: number } {
+function outputRange(
+  sim: SimResult,
+  runs: SweepRun[] | null,
+  extra: number[][] = [],
+): { ymin?: number; ymax?: number } {
   const rmax = Math.max(0, ...sim.R.map(Math.abs));
   if (sim.diverged || !(rmax > 0)) return {};
   const r = { lo: 0, hi: 0 };
   stretch(r, sim.R, () => true);
   const ys = [
     ...ghosts.map(g => g.Y),
-    ...(lastSweep || []).filter(w => !w.sim.diverged).map(w => w.sim.Y),
+    ...(runs || []).filter(w => !w.sim.diverged).map(w => w.sim.Y),
     ...plantAlone().map(s => s.y), // a diverging plant leaves the plot (only values near r count)
     sim.Y,
     ...extra, // the curves of the approximation and of the modes
@@ -227,7 +234,7 @@ function outputRange(sim: SimResult, extra: number[][] = []): { ymin?: number; y
 
 // Vertical range of u(t), with extreme peaks clipped so that a derivative kick does not squash the axis
 // (automatic range with saturation, where the limits ±umax are drawn)
-function inputRange(sim: SimResult): { ymin?: number; ymax?: number } {
+function inputRange(sim: SimResult, runs: SweepRun[] | null): { ymin?: number; ymax?: number } {
   if (S.sat) return {};
   const all = { lo: 0, hi: 0 };
   stretch(all, sim.U);
@@ -247,7 +254,7 @@ function inputRange(sim: SimResult): { ymin?: number; ymax?: number } {
   const p = (r.ymax - r.ymin) * 0.08;
   r.ymin -= p;
   r.ymax += p;
-  (lastSweep || []).forEach(w => {
+  (runs || []).forEach(w => {
     if (w.sim.diverged) return;
     const qs = quantile(w.sim.U);
     r.ymin = Math.min(r.ymin, qs(0.005));
@@ -284,9 +291,10 @@ export function specMarks(): { bands: PlotOptions['bands']; segs: PlotOptions['s
 }
 
 // Metrics of the time response, depending on the kind of reference, plus the disturbance metrics
-function timeMetrics(sim: SimResult): Metric[] {
-  const f = fmtNum,
-    ev = evalSpecs(),
+function timeMetrics(r: Readonly<Results>): Metric[] {
+  const sim = r.sim!,
+    f = fmtNum,
+    ev = evalSpecs(r.sim, r.fr, r.pz),
     ty = refKind(S).metrics;
   const pre = S.dOn ? T(' (before disturbance)') : '';
   const iae: Metric = ['IAE ∫|e|dt', sim.diverged ? '—' : f(sim.iae, 3)];
@@ -354,4 +362,4 @@ function timeMetrics(sim: SimResult): Metric[] {
 }
 
 // the time response panel
-onPanel('time', () => lastSim && drawTime(lastSim));
+onPanel('time', r => r.sim && drawTime(r));

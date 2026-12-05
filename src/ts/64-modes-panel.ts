@@ -4,7 +4,8 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
-import { S, lastSim, noiseOn } from './11-state.ts';
+import { S, noiseOn } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
 import type { Mode, ModeResult } from './31-modes.ts';
@@ -12,9 +13,9 @@ import { byId } from './40-dom.ts';
 
 let modesTimer: Timer | undefined;
 on('computed', scheduleModes);
-function scheduleModes() {
+function scheduleModes(res: Readonly<Results>) {
   clearTimeout(modesTimer);
-  modesTimer = setTimeout(renderModes, 120);
+  modesTimer = setTimeout(() => renderModes(res), 120);
 }
 const modeC = (z: Complex) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(z[1])}j`);
 // t^k as TeX (with the factorial already in the coefficient)
@@ -49,14 +50,14 @@ function sumTeX(parts: [number, string][]): string {
     .join('');
 }
 // The largest difference between the sum of the modes and the simulated y(t), up to the disturbance or the end
-function simDifference(r: ModeResult): number | null {
-  if (!lastSim || lastSim.diverged) return null;
-  const { last } = metricWindow(lastSim);
+function simDifference(r: ModeResult, sim: SimResult | null): number | null {
+  if (!sim || sim.diverged) return null;
+  const { last } = metricWindow(sim);
   let d = 0;
   for (let i = 0; i <= last; i++) {
-    const u = lastSim.T[i] - r.t0;
+    const u = sim.T[i] - r.t0;
     const y = r.modes.reduce((a, m) => a + modeValue(m, u), 0);
-    d = Math.max(d, Math.abs(y - lastSim.Y[i]));
+    d = Math.max(d, Math.abs(y - sim.Y[i]));
   }
   return d;
 }
@@ -72,7 +73,7 @@ function modeRows(r: ModeResult): string {
     .join('');
 }
 /** The tab "Modes" under the time response */
-function renderModes() {
+function renderModes(res: Readonly<Results>) {
   const box = byId('modesBox');
   if (!box) return;
   const r = responseModes();
@@ -82,7 +83,7 @@ function renderModes() {
   }
   r.modes = sortedModes(r);
   const parts = r.modes.flatMap(modeParts),
-    d = S.dOn || S.sat || noiseOn() ? null : simDifference(r),
+    d = S.dOn || S.sat || noiseOn() ? null : simDifference(r, res.sim),
     t = r.t0 ? T(' (t measured from t₀ = {t} s)', { t: numStr(r.t0) }) : '';
   box.innerHTML =
     `<p>${T('Partial fractions of Y(s) = Gyr(s) R(s): each pole of Y(s) gives a term of y(t){t}.', { t })}</p>` +

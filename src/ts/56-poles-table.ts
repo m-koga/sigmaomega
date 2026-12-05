@@ -4,7 +4,8 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastPZ } from './11-state.ts';
+import { S } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { loopPoles } from './17-loop.ts';
 import type { PoleKey } from './17-loop.ts';
 import { byId } from './40-dom.ts';
@@ -43,9 +44,9 @@ function poleRows(name: string, poles: Complex[], zeros: Complex[]): string {
       `<tr${i ? '' : ' class="grp"'}><td>${i ? '' : name}</td>${ps[i] ?? (i ? '<td></td>' : none)}${zs[i] ?? (i ? '<td></td>' : none)}</tr>`,
   ).join('');
 }
-// The table of the chosen transfer functions, and the note under it
-export function renderPoles() {
-  const pz = lastPZ;
+// The table of the chosen transfer functions, and the note under it, from the results r
+export function renderPoles(r: Readonly<Results>) {
+  const pz = r.pz;
   if (!pz) return;
   const all = loopPoles(S, pz),
     chosen = POLE_TFS.filter(([k]) => polesBox(k).checked);

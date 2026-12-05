@@ -4,7 +4,8 @@
 import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
+import { S, results } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { finalValueMetrics, freqTimePrediction, osOfZeta, pmOfZeta } from './36-freq-time.ts';
 import { $ } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
@@ -15,11 +16,11 @@ import { fmtNum, plot } from './45-plot.ts';
 const FT_CURVE = Array.from({ length: 200 }, (_, i) => 0.01 + (0.99 * i) / 199).map(z => [pmOfZeta(z), osOfZeta(z)]);
 /** The tab: the overshoot–phase-margin curve of the standard loop with this loop on it, and a table of the
  *  predictions from the phase margin, ωgc and ωBW beside the simulated step response */
-function renderFreqTime() {
-  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'freqtime' || !lastFr) return;
-  const fr = lastFr,
-    stable = !lastPZ || lastPZ.cl.every(z => z[0] < 0),
-    step = S.refType === 'step' && lastSim && !lastSim.diverged ? finalValueMetrics(lastSim.T, lastSim.Y, S.rT0) : null,
+function renderFreqTime(r: Readonly<Results>) {
+  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'freqtime' || !r.fr) return;
+  const fr = r.fr,
+    stable = !r.pz || r.pz.cl.every(z => z[0] < 0),
+    step = S.refType === 'step' && r.sim && !r.sim.diverged ? finalValueMetrics(r.sim.T, r.sim.Y, S.rT0) : null,
     p = stable ? freqTimePrediction(fr.pm, fr.wgc, fr.wbw) : null;
   plot($('cvFT'), {
     series: [
@@ -85,4 +86,4 @@ onPanel('bode', renderFreqTime, 'after');
 // the canvas has a size only once its tab is shown
 $('binfo')
   .querySelectorAll<HTMLElement>('.ptab')
-  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'freqtime' && renderFreqTime()));
+  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'freqtime' && renderFreqTime(results())));

@@ -5,7 +5,7 @@ import { APP_VERSION } from './01-changelog.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { PLANTS, paramSym } from './10-definitions.ts';
-import { S, lastFr, lastFrB, lastPZ, lastSim, lastSweep, refValue } from './11-state.ts';
+import { S, refValue, results } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { ctrlTF, loopTFs } from './17-loop.ts';
 import type { LoopTFKey } from './17-loop.ts';
@@ -241,17 +241,30 @@ type CsvFile = { text: string; name: string } | null;
 // here and such a button; tests/kinds.test.ts checks that they match)
 export const CSV_EXPORTS: Record<string, () => CsvFile> = {
   time: () => {
-    if (!lastSim) return null;
+    const { sim, sweep } = results();
+    if (!sim) return null;
     if ($('diagPlant').checked) {
       const s = plantAlone()[0];
       return { text: plantCSV(s.x, s.y), name: 'plant_response.csv' };
     }
-    return { text: timeCSV(lastSim, lastSweep, plantAlone()[0]?.y ?? null), name: 'time_response.csv' };
+    return { text: timeCSV(sim, sweep, plantAlone()[0]?.y ?? null), name: 'time_response.csv' };
   },
-  bode: () => lastFr && { text: freqCSV(lastFrB || lastFr), name: 'frequency_response.csv' },
-  nyq: () => lastFr && { text: nyqCSV(lastFr), name: 'nyquist.csv' },
-  nich: () => lastFr && { text: nichCSV(lastFr), name: 'nichols.csv' },
-  pz: () => lastPZ && { text: pzCSV(lastPZ), name: 'poles_zeros.csv' },
+  bode: () => {
+    const { fr, frB } = results();
+    return fr && { text: freqCSV(frB || fr), name: 'frequency_response.csv' };
+  },
+  nyq: () => {
+    const fr = results().fr;
+    return fr && { text: nyqCSV(fr), name: 'nyquist.csv' };
+  },
+  nich: () => {
+    const fr = results().fr;
+    return fr && { text: nichCSV(fr), name: 'nichols.csv' };
+  },
+  pz: () => {
+    const pz = results().pz;
+    return pz && { text: pzCSV(pz), name: 'poles_zeros.csv' };
+  },
   tf: () => ({ text: tfCSV(), name: 'transfer_functions.csv' }),
   loop: () => ({ text: loopCSV(), name: 'loop_transfer_functions.csv' }),
 };

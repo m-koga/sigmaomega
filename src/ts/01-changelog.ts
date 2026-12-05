@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.7',
+    d: '2026-12-05',
+    en: [
+      'Development: the results of update() are passed to what draws them. update() keeps them in one object (results(): sim, fr, frB, pz, sweep) and gives it to the drawing of each panel (onPanel) and to the hooks computed and sweepComputed; the plots and panels of text (files 45–69) take the results as an argument (drawTime(r), drawBode(r), drawNyq(r), drawPZ(r), the poles, the steady-state errors, the second-order approximation, the modes, the sweep table) instead of reading the globals lastSim, lastFr, lastFrB, lastPZ and lastSweep, which are gone. The controls read results() when the user acts (zoom, tooltips, export). tests/modules.test.ts checks that only update() sets the results and that the files 45–69 do not read them. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：update() の結果を、それを描く関数に引数で渡すようにした。update() は結果を 1 つのオブジェクト（results()：sim、fr、frB、pz、sweep）にまとめ、各パネルの描画（onPanel）とフック computed・sweepComputed に渡す。図と文字のパネル（45–69 のファイル）は、グローバル変数 lastSim・lastFr・lastFrB・lastPZ・lastSweep（廃止）を読まずに、結果を引数で受け取る（drawTime(r)、drawBode(r)、drawNyq(r)、drawPZ(r)、極の表、定常偏差、2次系近似、モード、掃引の表）。操作のファイルは、利用者の操作（拡大、ツールチップ、書き出し）のときに results() を読む。結果を設定するのは update() だけで、45–69 のファイルが結果を読まないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.6',
     d: '2026-12-05',
     en: [

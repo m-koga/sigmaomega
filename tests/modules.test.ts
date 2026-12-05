@@ -181,6 +181,25 @@ test('the files of the page do not assign the settings: they call the functions 
   assert.deepEqual(bad, []);
 });
 
+/* The results of update() (11-state.ts) are set only by update() (62-update.ts), which gives them to the panels it
+   draws: the files that show them (45-69) take them as arguments of their drawings (onPanel and the hooks 'computed'
+   and 'sweepComputed') and never read them themselves; only the controls (70 and above) read them, when the user acts
+   (zoom, tooltips, export). */
+test('the files that show the results take them as arguments; only update() sets them', () => {
+  const imports = (f: string) =>
+    [...source(f).matchAll(/^import \{([^}]*)\} from '\.\/11-state\.ts';/gm)].flatMap(m =>
+      m[1].split(',').map(x => x.trim()),
+    );
+  const bad = files.flatMap(f => {
+    const names = imports(f),
+      out: string[] = [];
+    if (names.includes('setResults') && f !== '62-update.ts') out.push(`${f}: setResults`);
+    if (names.includes('results') && num(f) >= 45 && num(f) <= 69 && f !== '62-update.ts') out.push(`${f}: results`);
+    return out;
+  });
+  assert.deepEqual(bad, []);
+});
+
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */
 test('every export is used outside its file', () => {

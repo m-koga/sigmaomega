@@ -48,7 +48,7 @@ test('time response: the response of the plant alone is drawn when chosen, and s
   expect(await page.evaluate(() => plantAlone().map(s => s.name))).toEqual([
     await page.evaluate(() => T('Plant alone (open loop)')),
   ]);
-  expect(await page.evaluate(() => timeCSV(lastSim!, null, plantAlone()[0].y).split('\n')[0])).toContain(
+  expect(await page.evaluate(() => timeCSV(results().sim!, null, plantAlone()[0].y).split('\n')[0])).toContain(
     'y (plant alone)',
   );
   expect(await page.evaluate(() => viewOptions().timePlant)).toBe(true);
@@ -110,12 +110,12 @@ test('a parameter sweep is drawn in the Bode, Nyquist and pole-zero plots', asyn
   await page.check('#sw-on');
   for (const k of ['bode', 'nyq', 'pz']) await showTab(page, k);
   await page.check('#pzCL');
-  const n = await page.evaluate(() => lastSweep!.length);
+  const n = await page.evaluate(() => results().sweep!.length);
   expect(n).toBeGreaterThan(1);
   // every sweep value has its closed-loop poles in the map and an entry in its legend
   expect(await page.evaluate(() => new Set(pzPts.filter(q => q.p.k === 'sw').map(q => q.p.i)).size)).toBe(n);
   // and a curve in the Bode and Nyquist plots (drawn below the nominal one)
-  expect(await page.evaluate(() => sweepSeries(r => ({ x: r.fr.W, y: r.fr.mag })).length)).toBe(n);
+  expect(await page.evaluate(() => sweepSeries(results().sweep, r => ({ x: r.fr.W, y: r.fr.mag })).length)).toBe(n);
 });
 
 test('specification lines on the time response, and a Bode plot zoomed into less than a decade', async ({ page }) => {
@@ -202,7 +202,7 @@ test('the design region of the pole specifications is drawn on the pole-zero map
     const cv = $('cvPZ'),
       g = ctx2d(cv),
       d = window.devicePixelRatio || 1,
-      v = pzCurrentView(),
+      v = pzCurrentView(results()),
       px = (x: number, y: number) => {
         const W = cv.clientWidth - PZM.l - PZM.r,
           H = cv.clientHeight - PZM.t - PZM.b;

@@ -31,6 +31,7 @@ import {
   texWidthRatio,
 } from './55-formulas.ts';
 import type { FormulaPanel } from './55-formulas.ts';
+import { results } from './11-state.ts';
 import { POLE_TFS, polesBox, renderPoles } from './56-poles-table.ts';
 import { redraw, scheduleRedraw } from './62-update.ts';
 import { arrangeRows, dropAtRows, moveRowTile, stepRowTile } from './77-rows.ts';
@@ -373,7 +374,7 @@ if (typeof ResizeObserver !== 'undefined')
 // The transfer functions of the loop chosen with the buttons of their panel
 LOOP_TFS.forEach(([k]) => (loopBox(k).onchange = renderFormulas));
 // The transfer functions whose poles are listed, chosen with the buttons of their panel
-POLE_TFS.forEach(([k]) => (polesBox(k).onchange = renderPoles));
+POLE_TFS.forEach(([k]) => (polesBox(k).onchange = () => renderPoles(results())));
 // Bottom edge of a panel of formulas: the formulas are scaled to fit the height (their size, layout.texFs or
 // layout.loopFs)
 function tfGrip(g: HTMLElement, panel: FormulaPanel) {

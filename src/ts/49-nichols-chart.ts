@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nichols chart ================= */
 import { onPanel } from './05-hooks.ts';
-import { lastFr } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { T } from './02-i18n.ts';
 import { mContour } from './15-frequency.ts';
 import { sweepSeries } from './28-sweep.ts';
@@ -13,7 +13,8 @@ import { plot, stretch } from './45-plot.ts';
 export const M_CONTOURS = [12, 6, 3, 1, 0.5, 0, -1, -3, -6, -12, -20];
 // Nichols chart: the gain of L(jω) [dB] against its phase [deg] (ω > 0), over the M contours of the closed loop
 // |T| = |L/(1 + L)| (repeating every 360°), with the critical points (−180° − 360°k, 0 dB)
-function drawNich(fr: FreqResult) {
+function drawNich(r: Readonly<Results>) {
+  const fr = r.fr!;
   const cv = $('cvNi'),
     pr = { lo: Infinity, hi: -Infinity },
     gr = { lo: Infinity, hi: -Infinity };
@@ -39,7 +40,7 @@ function drawNich(fr: FreqResult) {
   plot(cv, {
     series: [
       ...contours,
-      ...sweepSeries(r => ({ x: r.fr.ph, y: r.fr.mag })),
+      ...sweepSeries(r.sweep, w => ({ x: w.fr.ph, y: w.fr.mag })),
       { x: fr.ph, y: fr.mag, color: COLORS.output, width: 2.2, name: 'L(jω)' },
     ],
     xmin,
@@ -88,4 +89,4 @@ function drawMLabels(cv: HTMLCanvasElement) {
 }
 
 // the Nichols chart panel
-onPanel('nich', () => lastFr && drawNich(lastFr));
+onPanel('nich', r => r.fr && drawNich(r));

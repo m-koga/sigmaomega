@@ -4,7 +4,8 @@
 import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { lastFr } from './11-state.ts';
+import { results } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { extraLag, gainPhase, gainPhaseTF, type GainPhase, type GainPhaseSystem } from './39-min-phase.ts';
 import { $ } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
@@ -45,10 +46,11 @@ function causes(g: GainPhase, name: string): string[] {
 }
 /** The tab: the gain, the phases of the system, of the minimum-phase system with the same gain and from the slope
  *  of the gain, and what makes them differ */
-function renderGainPhase() {
-  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'gainphase' || !lastFr) return;
+function renderGainPhase(r: Readonly<Results>) {
+  const fr = r.fr;
+  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'gainphase' || !fr) return;
   const tf = gainPhaseTF(gpSys),
-    g = gainPhase(tf.num, tf.den, tf.L, lastFr.W),
+    g = gainPhase(tf.num, tf.den, tf.L, fr.W),
     name = gpSys === 'P' ? 'P(s)' : 'L(s)',
     color = gpSys === 'P' ? COLORS.plant : COLORS.output;
   if (!g) {
@@ -84,7 +86,7 @@ function renderGainPhase() {
     ylabel: T('Phase [deg]'),
   });
   const lines = causes(g, name),
-    wgc = lastFr.wgc,
+    wgc = fr.wgc,
     lag = wgc ? extraLag(g, wgc) : null;
   $('gpInfo').innerHTML =
     `<p>${lines[0]}</p>` +
@@ -107,10 +109,10 @@ onPanel('bode', renderGainPhase, 'after');
 // the canvases have a size only once the tab is shown
 $('binfo')
   .querySelectorAll<HTMLElement>('.ptab')
-  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'gainphase' && renderGainPhase()));
+  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'gainphase' && renderGainPhase(results())));
 document.querySelectorAll<HTMLInputElement>('input[name=gpSys]').forEach(r =>
   r.addEventListener('change', () => {
     gpSys = r.value as GainPhaseSystem;
-    renderGainPhase();
+    renderGainPhase(results());
   }),
 );

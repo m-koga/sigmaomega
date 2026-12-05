@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.6">
+<meta name="version" content="1.135.7">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3343,6 +3343,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.7',
+    d: '2026-12-05',
+    en: [
+      'Development: the results of update() are passed to what draws them. update() keeps them in one object (results(): sim, fr, frB, pz, sweep) and gives it to the drawing of each panel (onPanel) and to the hooks computed and sweepComputed; the plots and panels of text (files 45–69) take the results as an argument (drawTime(r), drawBode(r), drawNyq(r), drawPZ(r), the poles, the steady-state errors, the second-order approximation, the modes, the sweep table) instead of reading the globals lastSim, lastFr, lastFrB, lastPZ and lastSweep, which are gone. The controls read results() when the user acts (zoom, tooltips, export). tests/modules.test.ts checks that only update() sets the results and that the files 45–69 do not read them. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：update() の結果を、それを描く関数に引数で渡すようにした。update() は結果を 1 つのオブジェクト（results()：sim、fr、frB、pz、sweep）にまとめ、各パネルの描画（onPanel）とフック computed・sweepComputed に渡す。図と文字のパネル（45–69 のファイル）は、グローバル変数 lastSim・lastFr・lastFrB・lastPZ・lastSweep（廃止）を読まずに、結果を引数で受け取る（drawTime(r)、drawBode(r)、drawNyq(r)、drawPZ(r)、極の表、定常偏差、2次系近似、モード、掃引の表）。操作のファイルは、利用者の操作（拡大、ツールチップ、書き出し）のときに results() を読む。結果を設定するのは update() だけで、45–69 のファイルが結果を読まないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.6',
     d: '2026-12-05',
     en: [
@@ -5621,6 +5631,7 @@ function parsePoly(input) {
 
 
 
+
 /** The hooks and the arguments of their handlers */
 
 
@@ -5659,15 +5670,16 @@ const hookCounts = () =>
    registered for it with onPanel(): before (preparing), the drawing (the file of the plot) and after (the text under
    the plot and the tabs that follow its view) ---- */
 
+
 const panelDraw = {};
-/** Draw part of the panel at the phase when (the drawing itself by default) */
+/** Draw part of the panel at the phase when (the drawing itself by default), from the results it is given */
 function onPanel(panel, fn, when = 'draw') {
   (panelDraw[panel] ??= { before: [], draw: [], after: [] })[when].push(fn);
 }
-/** Draw a panel: what was registered before, then the drawing, then after */
-function drawPanel(panel) {
+/** Draw a panel from the results: what was registered before, then the drawing, then after */
+function drawPanel(panel, r) {
   const p = panelDraw[panel];
-  if (p) (['before', 'draw', 'after']).forEach(w => p[w].forEach(fn => fn()));
+  if (p) (['before', 'draw', 'after']).forEach(w => p[w].forEach(fn => fn(r)));
 }
 /** The panels that something draws (for the tests: every plot needs a drawing) */
 const drawnPanels = () =>
@@ -6852,24 +6864,22 @@ function defaults() {
 const noiseOn = (st = S) => st.nOn && st.noise > 0;
 defaults();
 let ghosts = [];
-// Results of the last update() (62-update.ts), drawn by redraw(); set with setResults
-let lastSim = null,
-  lastFr = null,
-  lastFrB = null,
-  lastPZ = null,
-  lastSweep = null;
-function setResults(r
+/** The results of the last update() (62-update.ts): the simulation, the frequency response (and that over the
+ *  range of the Bode plot), the poles and zeros, and the runs of the parameter sweep; none before the first */
 
 
 
 
 
-) {
-  if (r.sim !== undefined) lastSim = r.sim;
-  if (r.fr !== undefined) lastFr = r.fr;
-  if (r.frB !== undefined) lastFrB = r.frB;
-  if (r.pz !== undefined) lastPZ = r.pz;
-  if (r.sweep !== undefined) lastSweep = r.sweep;
+
+
+const RESULTS = { sim: null, fr: null, frB: null, pz: null, sweep: null };
+/** The results, set only by update() with setResults. update() and redraw() give them to the panels they draw
+ *  (onPanel and the hooks 'computed' and 'sweepComputed', 05-hooks.ts); the controls read them here when the user
+ *  acts (zoom, tooltips, export) */
+const results = () => RESULTS;
+function setResults(r) {
+  Object.assign(RESULTS, r);
 }
 // Controllers handled as transfer functions (lead, lag, custom)
 const isTFMode = (st = S) => CONTROLLERS[st.mode].kind === 'tf';
@@ -9888,9 +9898,9 @@ function specMet(k, m, st = S) {
 }
 // Evaluate every specification: {key, on, applicable, value, ok, none}
 function evalSpecs(
-  sim = lastSim,
-  fr = lastFr,
-  pz = lastPZ,
+  sim = results().sim,
+  fr = results().fr,
+  pz = results().pz,
   st = S,
 ) {
   const timeOK = !!sim && stepLike(st),
@@ -10040,12 +10050,13 @@ function sweepRuns(st = S) {
   });
 }
 const sweepName = (p, v) => `${paramSym(p)} = ${numStr(v)}`;
-// Series of the sweep for a plot: f(run) gives {x, y}
+// Series of the runs of the sweep for a plot (none: no sweep): f(run) gives {x, y}
 const sweepSeries = (
+  runs,
   f,
   extra = {},
 ) =>
-  (lastSweep || []).map((r, i) => ({
+  (runs || []).map((r, i) => ({
     ...f(r),
     color: SWEEP_COLORS[i],
     width: 1.6,
@@ -13328,6 +13339,7 @@ async function saveCanvasPNG(cv) {
 
 
 
+
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun = null;
 /** The response of the plant alone to r(t) with the current settings (also for the sine input tab) */
@@ -13338,9 +13350,9 @@ function plantSim() {
 }
 /** The sine input of the system chosen in the block diagram panel: the plant alone against P(jω), or the feedback
  *  system against Gyr(jω) (for the tab "Sine input" and its marks on the Bode plot) */
-function sineNow() {
+function sineNow(r) {
   const plant = $('diagPlant').checked;
-  return sineResponse(plant ? plantSim() : lastSim, plant ? 'plant' : 'loop');
+  return sineResponse(plant ? plantSim() : r.sim, plant ? 'plant' : 'loop');
 }
 function plantAlone() {
   if (!$('timePlant').checked && !$('diagPlant').checked) return [];
@@ -13348,9 +13360,9 @@ function plantAlone() {
   return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T('Plant alone (open loop)') }];
 }
 // The step response of the second-order approximation by the dominant poles, when chosen (dashed)
-function so2Series(sim) {
-  if (!$('timeSO2').checked || !lastPZ) return [];
-  const a = dominantApprox(lastPZ),
+function so2Series(sim, pz) {
+  if (!$('timeSO2').checked || !pz) return [];
+  const a = dominantApprox(pz),
     yf = stepFinal();
   if (!a || yf === null) return [];
   const y = approxStep(a, sim.T, yf, S.rT0);
@@ -13372,8 +13384,9 @@ function modeSeries(sim) {
       name: m.kind === 'input' ? T('Forced response ({p})', { p: pole(m.p) }) : T('Term of {p}', { p: pole(m.p) }),
     }));
 }
-// Time response: output y(t) and control input u(t) with their metrics
-function drawTime(sim) {
+// Time response: output y(t) and control input u(t) with their metrics, from the results (with a simulation)
+function drawTime(r) {
+  const sim = r.sim;
   const only = $('diagPlant').checked;
   (['tTitleCL', 'uTitleCL']).forEach(id => ($(id).hidden = only));
   (['tTitleP', 'uTitleP']).forEach(id => ($(id).hidden = !only));
@@ -13386,7 +13399,7 @@ function drawTime(sim) {
   const vl = S.dOn && S.td < tmax ? [{ v: S.td, color: COLORS.alert, label: T('Disturbance') }] : [];
   if (refKind(S).metrics === 'impulse' && S.rT0 < tmax)
     vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
-  const approx = [...so2Series(sim), ...modeSeries(sim)];
+  const approx = [...so2Series(sim, r.pz), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
       ...ghosts.map((gh, i) => ({
@@ -13397,7 +13410,7 @@ function drawTime(sim) {
         name: T('Held {n}', { n: i + 1 }),
       })),
       { x: sim.T, y: sim.R, color: COLORS.reference, width: 1.4, dash: [6, 4], name: T('Reference r') },
-      ...sweepSeries(r => ({ x: r.sim.T, y: r.sim.Y })),
+      ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.Y })),
       ...plantAlone(),
       { x: sim.T, y: sim.Y, color: COLORS.output, width: 2.4, name: T('Output y') },
       ...approx,
@@ -13406,6 +13419,7 @@ function drawTime(sim) {
     xmax: tmax,
     ...outputRange(
       sim,
+      r.sweep,
       approx.map(a => a.y),
     ),
     xlabel: T('Time t [s]'),
@@ -13415,12 +13429,12 @@ function drawTime(sim) {
   });
   plot($('cvU'), {
     series: [
-      ...sweepSeries(r => ({ x: r.sim.T, y: r.sim.U })),
+      ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.U })),
       { x: sim.T, y: sim.U, color: COLORS.input, width: 2, name: T('Control input u') },
     ],
     xmin: 0,
     xmax: tmax,
-    ...inputRange(sim),
+    ...inputRange(sim, r.sweep),
     xlabel: T('Time t [s]'),
     ylabel: 'u',
     hlines: S.sat
@@ -13432,7 +13446,7 @@ function drawTime(sim) {
     vlines: vl,
   });
   $('divBanner').style.display = sim.diverged ? 'block' : 'none';
-  const items = timeMetrics(sim);
+  const items = timeMetrics(r);
   $('metrics').innerHTML = metricsHTML(items);
   $('metrics').style.setProperty('--mcols', String(metricCols(items.length)));
 }
@@ -13516,14 +13530,18 @@ function plantMetrics(run) {
 // Vertical range of y(t): the reference, held responses, sweep runs, the output and the specification lines that
 // are shown, leaving out values far beyond the reference (automatic range when the response diverges or the
 // reference is zero)
-function outputRange(sim, extra = []) {
+function outputRange(
+  sim,
+  runs,
+  extra = [],
+) {
   const rmax = Math.max(0, ...sim.R.map(Math.abs));
   if (sim.diverged || !(rmax > 0)) return {};
   const r = { lo: 0, hi: 0 };
   stretch(r, sim.R, () => true);
   const ys = [
     ...ghosts.map(g => g.Y),
-    ...(lastSweep || []).filter(w => !w.sim.diverged).map(w => w.sim.Y),
+    ...(runs || []).filter(w => !w.sim.diverged).map(w => w.sim.Y),
     ...plantAlone().map(s => s.y), // a diverging plant leaves the plot (only values near r count)
     sim.Y,
     ...extra, // the curves of the approximation and of the modes
@@ -13538,7 +13556,7 @@ function outputRange(sim, extra = []) {
 
 // Vertical range of u(t), with extreme peaks clipped so that a derivative kick does not squash the axis
 // (automatic range with saturation, where the limits ±umax are drawn)
-function inputRange(sim) {
+function inputRange(sim, runs) {
   if (S.sat) return {};
   const all = { lo: 0, hi: 0 };
   stretch(all, sim.U);
@@ -13558,7 +13576,7 @@ function inputRange(sim) {
   const p = (r.ymax - r.ymin) * 0.08;
   r.ymin -= p;
   r.ymax += p;
-  (lastSweep || []).forEach(w => {
+  (runs || []).forEach(w => {
     if (w.sim.diverged) return;
     const qs = quantile(w.sim.U);
     r.ymin = Math.min(r.ymin, qs(0.005));
@@ -13595,9 +13613,10 @@ function specMarks() {
 }
 
 // Metrics of the time response, depending on the kind of reference, plus the disturbance metrics
-function timeMetrics(sim) {
-  const f = fmtNum,
-    ev = evalSpecs(),
+function timeMetrics(r) {
+  const sim = r.sim,
+    f = fmtNum,
+    ev = evalSpecs(r.sim, r.fr, r.pz),
     ty = refKind(S).metrics;
   const pre = S.dOn ? T(' (before disturbance)') : '';
   const iae = ['IAE ∫|e|dt', sim.diverged ? '—' : f(sim.iae, 3)];
@@ -13665,10 +13684,11 @@ function timeMetrics(sim) {
 }
 
 // the time response panel
-onPanel('time', () => lastSim && drawTime(lastSim));
+onPanel('time', r => r.sim && drawTime(r));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Bode plot, its margins and the straight-line approximation ================= */
+
 
 
 
@@ -13786,7 +13806,9 @@ function bodeNoteHTML(fr) {
 }
 // Bode plot: gain and phase of the selected curves (and of L(jω) for each sweep run), with the margins.
 // The curves are drawn from frB (the range set by hand, or the automatic one); the margins always come from fr.
-function drawBode(fr, frB = fr) {
+function drawBode(r) {
+  const fr = r.fr,
+    frB = r.frB || fr;
   const showL = $('bodeL').checked,
     showS = $('bodeS').checked,
     spec = (k) => S.spec.show && specOn(k);
@@ -13797,11 +13819,11 @@ function drawBode(fr, frB = fr) {
     if (fr.wpc) vl.push({ v: fr.wpc, color: COLORS.alert, label: 'ωpc' });
   }
   // with a sine input: its frequency, the point of P(jω) or Gyr(jω) (o) and the simulated steady state (×)
-  const sine = sineMarks(frB);
+  const sine = sineMarks(frB, r);
   if (sine) vl.push(sine.line);
-  const sw = showL ? sweepSeries(r => ({ x: (r.frB || r.fr).W, y: (r.frB || r.fr).mag })) : [],
-    swp = showL ? sweepSeries(r => ({ x: (r.frB || r.fr).W, y: (r.frB || r.fr).ph })) : [],
-    runs = showL ? (lastSweep || []).map(r => r.frB || r.fr) : [];
+  const sw = showL ? sweepSeries(r.sweep, w => ({ x: (w.frB || w.fr).W, y: (w.frB || w.fr).mag })) : [],
+    swp = showL ? sweepSeries(r.sweep, w => ({ x: (w.frB || w.fr).W, y: (w.frB || w.fr).ph })) : [],
+    runs = showL ? (r.sweep || []).map(w => w.frB || w.fr) : [];
   const A = bodeAsymCurves(frB);
   const named = sets.length > 0 || sw.length > 0 || !!A.asym; // a legend whenever a curve is shown, also a single one
   const curves = (key) =>
@@ -13850,15 +13872,18 @@ function drawBode(fr, frB = fr) {
     yticks: phaseTicks,
   });
   showBodeRange(frB, frB !== fr);
-  $('margins').innerHTML = metricsHTML(marginMetrics(fr));
+  $('margins').innerHTML = metricsHTML(marginMetrics(r));
   $('bodeNote').innerHTML = bodeNoteHTML(fr);
 }
 
 // The marks of a sine input on the Bode plot: a vertical line at its ω, P(jω) or Gyr(jω) (the system chosen in the
 // block diagram panel) as a circle and the measured steady state as a cross; the phases shifted by whole turns to the
 // continuous phase curve of P or Gyr
-function sineMarks(fr) {
-  const s = sineNow();
+function sineMarks(
+  fr,
+  r,
+) {
+  const s = sineNow(r);
   if (!s || s.w < fr.W[0] || s.w > fr.W[fr.W.length - 1]) return null;
   // the continuous phase of P or Gyr at ω (interpolated in log ω)
   const W = fr.W,
@@ -13912,10 +13937,11 @@ function bodeCurves(fr) {
 }
 
 // Stability margins and closed-loop peaks (the closed-loop values only when the closed loop is stable)
-function marginMetrics(fr) {
-  const f = fmtNum,
-    ev = evalSpecs(),
-    clOK = !lastPZ || lastPZ.cl.every(z => z[0] < 0);
+function marginMetrics(r) {
+  const fr = r.fr,
+    f = fmtNum,
+    ev = evalSpecs(r.sim, r.fr, r.pz),
+    clOK = !r.pz || r.pz.cl.every(z => z[0] < 0);
   const withDb = (x) => {
     const db = 20 * Math.log10(x);
     return `${numStr(x)} (${f(Math.abs(db) < 0.005 ? 0 : db, 2, ' dB')})`;
@@ -13968,7 +13994,7 @@ const ASYM_NOTES = [
 ];
 
 // the Bode plot panel (the tabs under it add what follows its view, with onPanel(..., 'after'))
-onPanel('bode', () => lastFr && drawBode(lastFr, lastFrB || lastFr));
+onPanel('bode', r => r.fr && drawBode(r));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot ================= */
@@ -13980,7 +14006,10 @@ onPanel('bode', () => lastFr && drawBode(lastFr, lastFrB || lastFr));
 
 
 
-function drawNyq(fr) {
+
+// The Nyquist plot from the results (with a frequency response)
+function drawNyq(r) {
+  const fr = r.fr;
   const re = fr.Lc.map(z => z[0]),
     im = fr.Lc.map(z => z[1]);
   let x0 = -2,
@@ -14013,7 +14042,7 @@ function drawNyq(fr) {
   plot(cv, {
     series: [
       { x: re, y: im.map(v => -v), color: COLORS.negativeFreq, width: 1.4, dash: [5, 4], name: 'ω < 0' },
-      ...sweepSeries(r => ({ x: r.fr.Lc.map(z => z[0]), y: r.fr.Lc.map(z => z[1]) })),
+      ...sweepSeries(r.sweep, w => ({ x: w.fr.Lc.map(z => z[0]), y: w.fr.Lc.map(z => z[1]) })),
       { x: re, y: im, color: COLORS.output, width: 2.2, name: 'ω > 0' },
     ],
     xmin: x0,
@@ -14024,7 +14053,7 @@ function drawNyq(fr) {
     ylabel: 'Im L(jω)',
     points: [{ x: -1, y: 0, color: COLORS.alert }],
     circles: [
-      ...($('nyqMs').checked && fr.ms !== null && fr.ms > 0 && (!lastPZ || lastPZ.cl.every(z => z[0] < 0))
+      ...($('nyqMs').checked && fr.ms !== null && fr.ms > 0 && (!r.pz || r.pz.cl.every(z => z[0] < 0))
         ? [{ cx: -1, cy: 0, r: 1 / (fr.ms), color: COLORS.sensitivity, dash: [6, 4] }]
         : []),
       ...(S.spec.show && specOn('ms')
@@ -14134,7 +14163,7 @@ function drawNyqCrossings(cv) {
 }
 
 // the Nyquist plot panel
-onPanel('nyq', () => lastFr && drawNyq(lastFr));
+onPanel('nyq', r => r.fr && drawNyq(r));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Nichols chart ================= */
@@ -14150,7 +14179,8 @@ onPanel('nyq', () => lastFr && drawNyq(lastFr));
 const M_CONTOURS = [12, 6, 3, 1, 0.5, 0, -1, -3, -6, -12, -20];
 // Nichols chart: the gain of L(jω) [dB] against its phase [deg] (ω > 0), over the M contours of the closed loop
 // |T| = |L/(1 + L)| (repeating every 360°), with the critical points (−180° − 360°k, 0 dB)
-function drawNich(fr) {
+function drawNich(r) {
+  const fr = r.fr;
   const cv = $('cvNi'),
     pr = { lo: Infinity, hi: -Infinity },
     gr = { lo: Infinity, hi: -Infinity };
@@ -14176,7 +14206,7 @@ function drawNich(fr) {
   plot(cv, {
     series: [
       ...contours,
-      ...sweepSeries(r => ({ x: r.fr.ph, y: r.fr.mag })),
+      ...sweepSeries(r.sweep, w => ({ x: w.fr.ph, y: w.fr.mag })),
       { x: fr.ph, y: fr.mag, color: COLORS.output, width: 2.2, name: 'L(jω)' },
     ],
     xmin,
@@ -14225,10 +14255,11 @@ function drawMLabels(cv) {
 }
 
 // the Nichols chart panel
-onPanel('nich', () => lastFr && drawNich(lastFr));
+onPanel('nich', r => r.fr && drawNich(r));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: drawing ================= */
+
 
 
 
@@ -14250,8 +14281,8 @@ let pzView = null,
 const LOCUS_COLOR = COLORS.locus;
 // Points used for the automatic view: visible poles/zeros, plus the main part of the root locus
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible
-function pzAutoPts(pz) {
-  const pts = pzVisible(pz).concat(pzSweepPts());
+function pzAutoPts(pz, runs) {
+  const pts = pzVisible(pz).concat(pzSweepPts(runs));
   if ($('pzLocus').checked) {
     const R = 3 * Math.max(1, ...pts.map(q => Math.hypot(q.z[0], q.z[1])));
     const param = locusParam(),
@@ -14293,10 +14324,10 @@ function pzVisible(pz) {
   return out;
 }
 // Closed-loop poles of the sweep (drawn when the closed-loop poles are shown)
-function pzSweepPts() {
-  if (!lastSweep || !$('pzCL').checked) return [];
+function pzSweepPts(runs) {
+  if (!runs || !$('pzCL').checked) return [];
   const out = [];
-  lastSweep.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
+  runs.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
   return out;
 }
 const PZM = { l: 58, r: 16, t: 12, b: 36 };
@@ -14364,11 +14395,14 @@ function pzLabel(p) {
 
 
 
+
+
 // Draw the pole-zero map: half-planes and grid, ζ–ωn grid, design region, root locus, poles and zeros,
 // axes and legend. Also records the drawn points (pzPts, pzLocusPts) for the tooltip and clicks.
-function drawPZ(pz) {
+function drawPZ(r) {
+  const pz = r.pz;
   syncLocusParams();
-  const f = pz && pzFrame(pz);
+  const f = pz && pzFrame(pz, r.sweep);
   if (!pz || !f) return;
   const { g, m, pw, ph } = f;
   g.save();
@@ -14393,7 +14427,7 @@ function drawPZ(pz) {
 }
 
 // Size the canvas, clear it and set up the view (the automatic one unless zoomed or panned)
-function pzFrame(pz) {
+function pzFrame(pz, sweep) {
   const cv = $('cvPZ'),
     dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth,
@@ -14407,7 +14441,7 @@ function pzFrame(pz) {
   const m = PZM,
     pw = W - m.l - m.r,
     ph = H - m.t - m.b,
-    v = pzView || pzAutoView(pzAutoPts(pz), pw, ph);
+    v = pzView || pzAutoView(pzAutoPts(pz, sweep), pw, ph);
   $('pzTools').classList.toggle('zoomed', !!pzView); // zoomed or panned: the buttons stay, for "Fit"
   const ox = m.l + pw / 2,
     oy = m.t + ph / 2;
@@ -14424,6 +14458,7 @@ function pzFrame(pz) {
     ymax: v.cy + ph / 2 / v.k,
     X: x => ox + (x - v.cx) * v.k,
     Y: y => oy - (y - v.cy) * v.k,
+    sweep,
   };
 }
 
@@ -14565,7 +14600,7 @@ function pzCross(g, px, py, size) {
 function drawPZPoints(f, pts) {
   const { g, X, Y } = f;
   pzPts = [];
-  pzSweepPts().forEach(q => {
+  pzSweepPts(f.sweep).forEach(q => {
     const px = X(q.z[0]),
       py = Y(q.z[1]);
     pzPts.push({ px, py, p: q });
@@ -14657,7 +14692,8 @@ function drawPZLegend(f, pts, rl = null) {
     if (rl.crossings.length) leg.push(['ix', T('Imaginary-axis crossing')]);
     if (rl.departures.length || rl.arrivals.length) leg.push(['an', T('Departure or arrival angle')]);
   }
-  if (pzSweepPts().length && lastSweep) lastSweep.forEach((r, i) => leg.push(['sw' + i, T(sweepName(S.sweep.p, r.v))]));
+  if (pzSweepPts(f.sweep).length && f.sweep)
+    f.sweep.forEach((r, i) => leg.push(['sw' + i, T(sweepName(S.sweep.p, r.v))]));
   pzLegendKeys = leg.map(l => l[0]);
   if (!leg.length) return;
   const { g, m } = f,
@@ -14715,18 +14751,18 @@ function drawPZLegend(f, pts, rl = null) {
 function resetPZView() {
   pzView = null;
 }
-function pzCurrentView() {
+function pzCurrentView(r) {
   if (!pzView) {
     const cv = $('cvPZ');
-    pzView = lastPZ
-      ? pzAutoView(pzAutoPts(lastPZ), cv.clientWidth - PZM.l - PZM.r, cv.clientHeight - PZM.t - PZM.b)
+    pzView = r.pz
+      ? pzAutoView(pzAutoPts(r.pz, r.sweep), cv.clientWidth - PZM.l - PZM.r, cv.clientHeight - PZM.t - PZM.b)
       : { cx: 0, cy: 0, k: 50 };
   }
   return pzView;
 }
 
 // the pole-zero map panel (the text under it follows, 51-pole-zero-info.ts)
-onPanel('pz', () => lastPZ && drawPZ(lastPZ));
+onPanel('pz', r => r.pz && drawPZ(r));
 on('viewsReset', resetPZView);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
@@ -14954,7 +14990,7 @@ function paramRangeInfo() {
 }
 
 // the text under the pole-zero map, after the map
-onPanel('pz', () => lastPZ && pzInfo(lastPZ), 'after');
+onPanel('pz', r => r.pz && pzInfo(r.pz), 'after');
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Pole-zero map: view, zoom and tooltips ================= */
@@ -14966,10 +15002,10 @@ onPanel('pz', () => lastPZ && pzInfo(lastPZ), 'after');
 
 
 
-// Zoom the map by the factor f, keeping the point under (mx, my) [px on the canvas] in place
-function pzZoomAt(f, mx, my) {
+// Zoom the map of the results r by the factor f, keeping the point under (mx, my) [px on the canvas] in place
+function pzZoomAt(r, f, mx, my) {
   const cv = $('cvPZ'),
-    v = pzCurrentView();
+    v = pzCurrentView(r);
   const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2,
     oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
   const wx = v.cx + (mx - ox) / v.k,
@@ -14977,7 +15013,7 @@ function pzZoomAt(f, mx, my) {
   v.k *= f;
   v.cx = wx - (mx - ox) / v.k;
   v.cy = wy + (my - oy) / v.k;
-  drawPZ(lastPZ);
+  drawPZ(r);
 }
 
 // Show the tooltip of the map with text near (px, py), kept inside the canvas
@@ -15036,10 +15072,10 @@ function pzPlantAt(mx, my) {
   }
   return best;
 }
-/** The point of the complex plane at (mx, my) [px on the canvas] in the current view */
-function pzWorldAt(mx, my) {
+/** The point of the complex plane at (mx, my) [px on the canvas] in the current view of the map of the results r */
+function pzWorldAt(r, mx, my) {
   const cv = $('cvPZ'),
-    v = pzCurrentView();
+    v = pzCurrentView(r);
   const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2,
     oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
   return [v.cx + (mx - ox) / v.k, v.cy - (my - oy) / v.k];
@@ -15598,6 +15634,7 @@ window.renderTeX = renderTeX;
 
 
 
+
 // Order of the transfer functions and their names in the table
 const POLE_TFS = [
   ['P', 'P(s)'],
@@ -15633,9 +15670,9 @@ function poleRows(name, poles, zeros) {
       `<tr${i ? '' : ' class="grp"'}><td>${i ? '' : name}</td>${ps[i] ?? (i ? '<td></td>' : none)}${zs[i] ?? (i ? '<td></td>' : none)}</tr>`,
   ).join('');
 }
-// The table of the chosen transfer functions, and the note under it
-function renderPoles() {
-  const pz = lastPZ;
+// The table of the chosen transfer functions, and the note under it, from the results r
+function renderPoles(r) {
+  const pz = r.pz;
   if (!pz) return;
   const all = loopPoles(S, pz),
     chosen = POLE_TFS.filter(([k]) => polesBox(k).checked);
@@ -15825,7 +15862,6 @@ on('computed', scheduleRouth);
 
 
 
-
 /* ---- Break frequencies of the Bode gain asymptotes ---- */
 // The tab "Break frequencies" under the Bode plot: the low-frequency line K/ω^q, and for each break frequency the
 // poles and zeros there, the change of slope, the slope after it, and the true gain minus the asymptote there
@@ -15942,11 +15978,12 @@ function renderNyqCrit() {
 }
 
 // the notes under the Bode and Nyquist plots, after the plots
-onPanel('bode', () => lastFr && renderBodeAsym(), 'after');
-onPanel('nyq', () => lastFr && renderNyqCrit(), 'after');
+onPanel('bode', r => r.fr && renderBodeAsym(), 'after');
+onPanel('nyq', r => r.fr && renderNyqCrit(), 'after');
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= System type and steady-state error panel ================= */
+
 
 
 
@@ -15964,9 +16001,9 @@ const timesAmp = (v, a) => (a === 0 ? 0 : !isFinite(v) ? v * Math.sign(a) : v * 
 const SSE_ROW = { step: 0, trap: 0, ramp: 1, parab: 2 };
 const REF_SYM = ['r<sub>0</sub>', 'v', 'a'];
 let sseTimer;
-function scheduleSSE() {
+function scheduleSSE(r) {
   clearTimeout(sseTimer);
-  sseTimer = setTimeout(renderSSE, 120);
+  sseTimer = setTimeout(() => renderSSE(r), 120);
 }
 // The panel: the system type and the error constants of L(s), the steady-state errors to a step, ramp and parabola
 // of the reference and to a step disturbance (from the series of 1 − G_yr(s) and G_yd(s) at s = 0), beside the
@@ -16078,13 +16115,13 @@ function sseNotesHTML(differ, pz) {
     .map(t => `<p class="note">${t}</p>`)
     .join('');
 }
-function renderSSE() {
+function renderSSE(r) {
   const box = byId('sseBox'),
     k = errorConstants(),
     e = steadyErrors(),
-    pz = lastPZ,
+    pz = r.pz,
     stable = !!e && !!pz && pz.cl.every(z => z[0] < 0),
-    sim = lastSim && !lastSim.diverged ? lastSim : null,
+    sim = r.sim && !r.sim.diverged ? r.sim : null,
     ref = sseReferenceTable(k, e, sim);
   const warn = !e
     ? `<p class="verdict bad">${T('The closed loop has a pole at the origin: the error does not settle.')}</p>`
@@ -16480,6 +16517,7 @@ on('computed', () => {
 
 
 
+
 let sweepKeys = ''; // parameters and language of the sweep inputs last built (rebuilt when they change)
 // The sweep inputs are rebuilt at the next update (after the settings were replaced)
 function resetSweepUI() {
@@ -16498,9 +16536,10 @@ function renderSweepUI() {
   $('sw-form').classList.toggle('disabled', !S.sweep.on);
   $('sw-def').classList.toggle('disabled', !S.sweep.on);
 }
-function renderSweepTable() {
-  const box = $('sw-table');
-  if (!lastSweep) {
+function renderSweepTable(res) {
+  const box = $('sw-table'),
+    runs = res.sweep;
+  if (!runs) {
     box.innerHTML = '';
     return;
   }
@@ -16509,7 +16548,7 @@ function renderSweepTable() {
   const f = (v, d, u = '') =>
     v === null || v === undefined || !isFinite(v) ? '—' : (+v.toFixed(d)).toString() + u;
   const cell = (k, r, txt) => `<td>${specIcon(k, r.ev)}${txt}</td>`;
-  const rows = lastSweep
+  const rows = runs
     .map((r, i) => {
       const sp = SPEC_KEYS.filter(k => r.ev[k].on && r.ev[k].applicable),
         bad = sp.filter(k => !r.ev[k].ok).length;
@@ -16570,9 +16609,9 @@ function update() {
   resetLoopCache();
   // the panels and tabs of text (the poles, the Routh test, the steady-state errors, the design cards, the sweep
   // inputs, the tabs under the plots and the exercise cards) render themselves from the results
-  emit('computed');
+  emit('computed', results());
   setResults({ sweep: sweepRuns() });
-  emit('sweepComputed');
+  emit('sweepComputed', results());
   redraw();
   scheduleFormulas();
 }
@@ -16580,8 +16619,9 @@ function update() {
 // panel as its files registered it (onPanel, 05-hooks.ts); a panel of text is rendered by update() instead
 function redraw() {
   emit('redraw');
-  if (!lastSim) return;
-  for (const k of PANELS) if (shownPanels.has(k)) drawPanel(k);
+  const r = results();
+  if (!r.sim) return;
+  for (const k of PANELS) if (shownPanels.has(k)) drawPanel(k, r);
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
@@ -16594,11 +16634,12 @@ function redraw() {
 
 
 
+
 let so2Timer;
 on('computed', scheduleSO2);
-function scheduleSO2() {
+function scheduleSO2(r) {
   clearTimeout(so2Timer);
-  so2Timer = setTimeout(renderSO2, 120);
+  so2Timer = setTimeout(() => renderSO2(r), 120);
 }
 const so2C = (z) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(Math.abs(z[1]))}j`);
 const so2Val = (v, u) => (v === null ? '—' : numStr(v) + u);
@@ -16664,16 +16705,16 @@ function so2Table(a, sim) {
   );
 }
 /** The tab "Second-order approximation" under the time response */
-function renderSO2() {
+function renderSO2(r) {
   const box = byId('so2Box');
   if (!box) return;
-  const a = lastPZ ? dominantApprox(lastPZ) : null;
+  const a = r.pz ? dominantApprox(r.pz) : null;
   if (!a) {
     box.innerHTML = `<p class="note">${T('The closed loop is not stable: there are no dominant poles to approximate it by.')}</p>`;
     return;
   }
   const yf = stepFinal(),
-    sim = lastSim ? simulatedShape(lastSim, yf) : null;
+    sim = r.sim ? simulatedShape(r.sim, yf) : null;
   box.innerHTML =
     so2Head(a) +
     so2Table(a, sim) +
@@ -16692,11 +16733,12 @@ function renderSO2() {
 
 
 
+
 let modesTimer;
 on('computed', scheduleModes);
-function scheduleModes() {
+function scheduleModes(res) {
   clearTimeout(modesTimer);
-  modesTimer = setTimeout(renderModes, 120);
+  modesTimer = setTimeout(() => renderModes(res), 120);
 }
 const modeC = (z) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(z[1])}j`);
 // t^k as TeX (with the factorial already in the coefficient)
@@ -16731,14 +16773,14 @@ function sumTeX(parts) {
     .join('');
 }
 // The largest difference between the sum of the modes and the simulated y(t), up to the disturbance or the end
-function simDifference(r) {
-  if (!lastSim || lastSim.diverged) return null;
-  const { last } = metricWindow(lastSim);
+function simDifference(r, sim) {
+  if (!sim || sim.diverged) return null;
+  const { last } = metricWindow(sim);
   let d = 0;
   for (let i = 0; i <= last; i++) {
-    const u = lastSim.T[i] - r.t0;
+    const u = sim.T[i] - r.t0;
     const y = r.modes.reduce((a, m) => a + modeValue(m, u), 0);
-    d = Math.max(d, Math.abs(y - lastSim.Y[i]));
+    d = Math.max(d, Math.abs(y - sim.Y[i]));
   }
   return d;
 }
@@ -16754,7 +16796,7 @@ function modeRows(r) {
     .join('');
 }
 /** The tab "Modes" under the time response */
-function renderModes() {
+function renderModes(res) {
   const box = byId('modesBox');
   if (!box) return;
   const r = responseModes();
@@ -16764,7 +16806,7 @@ function renderModes() {
   }
   r.modes = sortedModes(r);
   const parts = r.modes.flatMap(modeParts),
-    d = S.dOn || S.sat || noiseOn() ? null : simDifference(r),
+    d = S.dOn || S.sat || noiseOn() ? null : simDifference(r, res.sim),
     t = r.t0 ? T(' (t measured from t₀ = {t} s)', { t: numStr(r.t0) }) : '';
   box.innerHTML =
     `<p>${T('Partial fractions of Y(s) = Gyr(s) R(s): each pole of Y(s) gives a term of y(t){t}.', { t })}</p>` +
@@ -18155,7 +18197,7 @@ function buildSweep() {
   // a row of the table applies its value
   $('sw-table').onclick = e => {
     const tr = e.target instanceof Element ? e.target.closest('tbody tr') : null,
-      r = tr ? lastSweep?.[Number(tr.dataset.i)] : undefined;
+      r = tr ? results().sweep?.[Number(tr.dataset.i)] : undefined;
     if (r) applySweepValue(r.v);
   };
   $('sw-on').onchange = () => {
@@ -18222,9 +18264,10 @@ $('mode').onchange = () => {
     }),
 );
 $('hold').onclick = () => {
-  if (!lastSim) return;
+  const sim = results().sim;
+  if (!sim) return;
   if (ghosts.length >= 4) ghosts.shift();
-  ghosts.push({ T: lastSim.T.slice(), Y: lastSim.Y.slice() });
+  ghosts.push({ T: sim.T.slice(), Y: sim.Y.slice() });
   ghostText();
   update();
 };
@@ -18448,7 +18491,7 @@ function plantDragStart(cv, e) {
   const r = cv.getBoundingClientRect(),
     hit = pzPlantAt(e.clientX - r.left, e.clientY - r.top);
   if (!hit) return false;
-  pzCurrentView(); // the view stays as it is while the pole or zero is moved
+  pzCurrentView(results()); // the view stays as it is while the pole or zero is moved
   plantDrag = { kind: hit.k === 'pp' ? 'p' : 'z', at: hit.z };
   cv.style.cursor = 'grabbing';
   return true;
@@ -18473,7 +18516,7 @@ function plantDragMove(cv, e, end) {
     hideTip = () => (tip.style.display = 'none'),
     fit = () => {
       resetPZView();
-      drawPZ(lastPZ);
+      drawPZ(results());
     };
   let drag = null, // start of a drag (pointer and view centre)
     moved = 0, // largest distance from the start [px]: below 4 px it is a click
@@ -18483,7 +18526,7 @@ function plantDragMove(cv, e, end) {
     e => {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
-      pzZoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      pzZoomAt(results(), Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
       hideTip();
     },
     { passive: false },
@@ -18492,7 +18535,7 @@ function plantDragMove(cv, e, end) {
     if (e.button !== 0) return;
     cv.setPointerCapture(e.pointerId);
     if (plantDragStart(cv, e)) return;
-    const v = pzCurrentView();
+    const v = pzCurrentView(results());
     drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy };
     moved = 0;
     cv.classList.add('panning');
@@ -18503,10 +18546,10 @@ function plantDragMove(cv, e, end) {
     if (drag) {
       moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
       if (moved < 4) return;
-      const v = pzCurrentView();
+      const v = pzCurrentView(results());
       v.cx = drag.cx - (e.clientX - drag.x) / v.k;
       v.cy = drag.cy + (e.clientY - drag.y) / v.k;
-      drawPZ(lastPZ);
+      drawPZ(results());
       return;
     }
     const r = cv.getBoundingClientRect();
@@ -18531,26 +18574,27 @@ function plantDragMove(cv, e, end) {
   cv.addEventListener('pointerleave', hideTip);
   cv.addEventListener('dblclick', fit);
   const zoomCentre = (f) =>
-    pzZoomAt(f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
+    pzZoomAt(results(), f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
   $('pzIn').onclick = () => zoomCentre(1.4);
   $('pzOut').onclick = () => zoomCentre(1 / 1.4);
   $('pzFit').onclick = fit;
   $('pzPng').onclick = () => saveCanvasPNG(cv);
   (['pzPlant', 'pzCtrl', 'pzCL', 'pzLocus', 'pzRules', 'pzGrid']).forEach(
-    id => ($(id).onchange = () => drawPZ(lastPZ)),
+    id => ($(id).onchange = () => drawPZ(results())),
   );
   // another parameter of the root locus: the map and the text under it (its stable range)
   $('pzParam').onchange = () => {
-    drawPZ(lastPZ);
-    if (lastPZ) pzInfo(lastPZ);
+    drawPZ(results());
+    const pz = results().pz;
+    if (pz) pzInfo(pz);
   };
 })();
 // Move the plant's pole or zero at `at` to the point under (mx, my) on the pole-zero map: snapped to a step of a few
 // pixels and to the real axis (a real root stays on it). The plant becomes the new transfer function. Returns the
 // new place of the dragged root, and shows its value in the tooltip
 function movePlantPoint(kind, at, mx, my) {
-  const k = pzCurrentView().k,
-    w = pzWorldAt(mx, my),
+  const k = pzCurrentView(results()).k,
+    w = pzWorldAt(results(), mx, my),
     to = snapPoint(at[1] === 0 ? [w[0], 0] : w, Math.pow(10, Math.ceil(Math.log10(3 / k))), 6 / k);
   if (to[0] === at[0] && to[1] === at[1]) return at;
   const m = movePlantRoot(kind, at, to);
@@ -18565,7 +18609,7 @@ function movePlantPoint(kind, at, mx, my) {
   (['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeD', 'bodeR', 'bodeA', 'bodeAc']).forEach(
     id =>
       ($(id).onchange = () => {
-        if (shownPanels.has('bode') && lastFr) drawBode(lastFr, lastFrB || lastFr);
+        if (shownPanels.has('bode') && results().fr) drawBode(results());
       }),
   );
   document.querySelectorAll('#bodeOpts .ctg').forEach(l => {
@@ -18603,7 +18647,7 @@ function movePlantPoint(kind, at, mx, my) {
   (['timeSO2', 'timeModes']).forEach(
     id =>
       ($(id).onchange = () => {
-        if (shownPanels.has('time') && lastSim) drawTime(lastSim);
+        if (shownPanels.has('time') && results().sim) drawTime(results());
       }),
   );
   // the plant's response with the closed loop; the system chosen in the block diagram panel (the feedback system or
@@ -18611,15 +18655,15 @@ function movePlantPoint(kind, at, mx, my) {
   (['timePlant', 'diagLoop', 'diagPlant']).forEach(
     id =>
       ($(id).onchange = () => {
-        if (shownPanels.has('time') && lastSim) drawTime(lastSim);
+        if (shownPanels.has('time') && results().sim) drawTime(results());
         syncBlockDiagram();
       }),
   );
   $('nyqMs').onchange = () => {
-    if (shownPanels.has('nyq') && lastFr) drawNyq(lastFr);
+    if (shownPanels.has('nyq') && results().fr) drawNyq(results());
   };
   $('nyqCount').onchange = () => {
-    if (shownPanels.has('nyq') && lastFr) drawNyq(lastFr);
+    if (shownPanels.has('nyq') && results().fr) drawNyq(results());
   };
 })();
 // SPDX-License-Identifier: Apache-2.0
@@ -18865,17 +18909,30 @@ document.querySelectorAll('[data-code]').forEach(b =>
 // here and such a button; tests/kinds.test.ts checks that they match)
 const CSV_EXPORTS = {
   time: () => {
-    if (!lastSim) return null;
+    const { sim, sweep } = results();
+    if (!sim) return null;
     if ($('diagPlant').checked) {
       const s = plantAlone()[0];
       return { text: plantCSV(s.x, s.y), name: 'plant_response.csv' };
     }
-    return { text: timeCSV(lastSim, lastSweep, plantAlone()[0]?.y ?? null), name: 'time_response.csv' };
+    return { text: timeCSV(sim, sweep, plantAlone()[0]?.y ?? null), name: 'time_response.csv' };
   },
-  bode: () => lastFr && { text: freqCSV(lastFrB || lastFr), name: 'frequency_response.csv' },
-  nyq: () => lastFr && { text: nyqCSV(lastFr), name: 'nyquist.csv' },
-  nich: () => lastFr && { text: nichCSV(lastFr), name: 'nichols.csv' },
-  pz: () => lastPZ && { text: pzCSV(lastPZ), name: 'poles_zeros.csv' },
+  bode: () => {
+    const { fr, frB } = results();
+    return fr && { text: freqCSV(frB || fr), name: 'frequency_response.csv' };
+  },
+  nyq: () => {
+    const fr = results().fr;
+    return fr && { text: nyqCSV(fr), name: 'nyquist.csv' };
+  },
+  nich: () => {
+    const fr = results().fr;
+    return fr && { text: nichCSV(fr), name: 'nichols.csv' };
+  },
+  pz: () => {
+    const pz = results().pz;
+    return pz && { text: pzCSV(pz), name: 'poles_zeros.csv' };
+  },
   tf: () => ({ text: tfCSV(), name: 'transfer_functions.csv' }),
   loop: () => ({ text: loopCSV(), name: 'loop_transfer_functions.csv' }),
 };
@@ -19102,6 +19159,7 @@ function dropAtRows(
    boundary between two columns changes their widths; the plots keep their own height handles. On a narrow
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 41-view.ts (normTiles); 79-layout.ts applies it. */
+
 
 
 
@@ -19467,7 +19525,7 @@ if (typeof ResizeObserver !== 'undefined')
 // The transfer functions of the loop chosen with the buttons of their panel
 LOOP_TFS.forEach(([k]) => (loopBox(k).onchange = renderFormulas));
 // The transfer functions whose poles are listed, chosen with the buttons of their panel
-POLE_TFS.forEach(([k]) => (polesBox(k).onchange = renderPoles));
+POLE_TFS.forEach(([k]) => (polesBox(k).onchange = () => renderPoles(results())));
 // Bottom edge of a panel of formulas: the formulas are scaled to fit the height (their size, layout.texFs or
 // layout.loopFs)
 function tfGrip(g, panel) {
@@ -21445,7 +21503,7 @@ let playing = 0; // the animation frame of the play button, 0 when it is not pla
 function showNyqMap() {
   if (!shownPanels.has('nyq')) return;
   syncNyqMap();
-  if (lastFr) drawNyq(lastFr);
+  if (results().fr) drawNyq(results());
   drawNyqMap();
 }
 // Play: move along the whole contour in about 10 s (from the start when at the end); pressed again, stop
@@ -21921,8 +21979,9 @@ function gradeTask() {
     )}</span>`;
     return;
   }
-  const stable = !!lastPZ && lastPZ.cl.every(z => z[0] < 0),
-    ev = evalSpecs(lastSim, lastFr, lastPZ, { ...S, spec: taskSpecs(t) }),
+  const { sim, fr, pz } = results(),
+    stable = !!pz && pz.cl.every(z => z[0] < 0),
+    ev = evalSpecs(sim, fr, pz, { ...S, spec: taskSpecs(t) }),
     keys = DESIGN_SPECS[S.task.kind].filter(k => t.specs[k] !== undefined),
     rows = keys.map(k => {
       const e = ev[k],
@@ -21936,7 +21995,7 @@ function gradeTask() {
       ok: stable && kv >= t.kv - 1e-9,
       html: `${stable && kv >= t.kv - 1e-9 ? '✓' : '✗'} ${kvText(t.kv)}${T(': ')}${isFinite(kv) ? numStr(kv) : '∞'}`,
     });
-  const dm = t.dist && lastSim && !lastSim.diverged ? distMetrics(lastSim, S) : null;
+  const dm = t.dist && sim && !sim.diverged ? distMetrics(sim, S) : null;
   if (t.dist) {
     const okDev = stable && !!dm && dm.dev <= t.dist.dev,
       okRec = stable && !!dm && dm.rec !== null && dm.rec <= t.dist.rec;
@@ -22046,6 +22105,7 @@ on('cardShown', card => {
 
 
 
+
 // a gain as a ratio with its decibels
 const ratioText = (db) => `${numStr(10 ** (db / 20))} (${fmtNum(db, 2, ' dB')})`;
 // the texts of the tab for the plant alone (P) and for the feedback system (Gyr)
@@ -22073,9 +22133,9 @@ const SINE_TEXT = {
 };
 // why the output of the chosen system does not settle to a sine: an unstable plant or closed loop, a pole of the
 // plant on the imaginary axis; null when it does
-function sineUnstable(plant) {
+function sineUnstable(plant, r) {
   if (!plant)
-    return lastPZ && !lastPZ.cl.every(z => z[0] < 0)
+    return r.pz && !r.pz.cl.every(z => z[0] < 0)
       ? T('The closed loop is unstable: the output does not settle to a sine.')
       : null;
   const stab = plantStability();
@@ -22089,13 +22149,13 @@ function sineUnstable(plant) {
 /** The contents of the tab for the system chosen in the block diagram panel: the input, the amplitude ratio, phase
  *  shift and time delay of the simulated steady state and the gain and phase of P(jω) (plant alone) or Gyr(jω)
  *  (feedback system), and whether they can be compared (a system that settles, long enough, nothing else acting) */
-function renderSine() {
-  const s = sineNow(),
+function renderSine(r) {
+  const s = sineNow(r),
     plant = $('diagPlant').checked,
     tx = SINE_TEXT[plant ? 'plant' : 'loop'],
     inp = $('sineW');
   if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
-  syncSineSlider();
+  syncSineSlider(r);
   if (!s) {
     $('bodeSine').innerHTML = `<p class="note">${T(tx.intro)}</p>`;
     return;
@@ -22109,7 +22169,7 @@ function renderSine() {
       [T(tx.gain), ratioText(s.theory.db)],
       [T(tx.phase), fmtNum(s.theory.ph, 1, '°')],
     ],
-    why = sineUnstable(plant),
+    why = sineUnstable(plant, r),
     notes = [];
   if (why) notes.push(why);
   else if (s.short) notes.push(T('Fewer than two periods of the sine within the simulation time: lengthen it.'));
@@ -22129,12 +22189,13 @@ function renderSine() {
 // the block diagram panel; the simulation time long enough for the slowest pole (of the plant alone, or of the
 // closed loop) to settle and three more periods (at least 20 points a period); the curve P(jω) or Gyr(jω) shown
 function useSine() {
-  const w = clampW(parseFloat($('sineW').value));
+  const r = results(),
+    w = clampW(parseFloat($('sineW').value), r);
   if (!(w > 0) || !isFinite(w)) return;
   $('sineW').value = String(w);
   const plant = $('diagPlant').checked,
     tf = PLANTS[S.plant].tf(S),
-    poles = plant ? polyRoots(tf.den) : (lastPZ?.cl ?? []),
+    poles = plant ? polyRoots(tf.den) : (r.pz?.cl ?? []),
     re = poles.map(z => Math.abs(z[0])).filter(x => x > 1e-9),
     sigma = re.length ? Math.min(...re) : 1,
     Tp = (2 * Math.PI) / w,
@@ -22160,18 +22221,18 @@ function sineOnPlant(w, A) {
 /* ---- ω within the frequency range of the Bode plot: a slider on a logarithmic scale, and − + steps ---- */
 const SL_MAX = 1000;
 // the frequency range of the Bode plot (its automatic or hand-set range)
-function sineRange() {
-  const f = lastFrB || lastFr;
+function sineRange(r) {
+  const f = r.frB || r.fr;
   return f && f.W.length > 1 ? [f.W[0], f.W[f.W.length - 1]] : [1e-2, 1e2];
 }
 // ω kept within the range, to four significant digits
-const clampW = (w) => {
-  const [lo, hi] = sineRange();
+const clampW = (w, r) => {
+  const [lo, hi] = sineRange(r);
   return +Math.min(hi, Math.max(lo, w)).toPrecision(4);
 };
 /** The slider at the ω of the input box, with the ends of the range beside it */
-function syncSineSlider() {
-  const [lo, hi] = sineRange(),
+function syncSineSlider(r) {
+  const [lo, hi] = sineRange(r),
     w = parseFloat($('sineW').value),
     sl = $('sineSl');
   $('sineW').min = String(+lo.toPrecision(4));
@@ -22179,17 +22240,18 @@ function syncSineSlider() {
   $('sineLo').textContent = numStr(+lo.toPrecision(3));
   $('sineHi').textContent = numStr(+hi.toPrecision(3));
   if (document.activeElement !== sl && w > 0)
-    sl.value = String(Math.round((SL_MAX * Math.log(clampW(w) / lo)) / Math.log(hi / lo)));
+    sl.value = String(Math.round((SL_MAX * Math.log(clampW(w, r) / lo)) / Math.log(hi / lo)));
 }
 // a new ω from the controls: shown, and applied at once while the reference is a sine
 function setSineW(w, apply) {
   if (!(w > 0) || !isFinite(w)) return;
-  $('sineW').value = String(clampW(w));
-  syncSineSlider();
+  const r = results();
+  $('sineW').value = String(clampW(w, r));
+  syncSineSlider(r);
   if (apply && S.refType === 'sine') useSine();
 }
 $('sineSl').oninput = () => {
-  const [lo, hi] = sineRange();
+  const [lo, hi] = sineRange(results());
   // two significant digits while dragging the slider (1.2, 0.35, 47, …)
   $('sineW').value = String(+(lo * (hi / lo) ** (+$('sineSl').value / SL_MAX)).toPrecision(2));
 };
@@ -22207,7 +22269,7 @@ $('sineUse').onclick = useSine;
 // its contents follow the system chosen in the block diagram panel
 (['diagLoop', 'diagPlant']).forEach(id =>
   $(id).addEventListener('change', () => {
-    renderSine();
+    renderSine(results());
     if (S.refType === 'sine') redraw(); // the marks on the Bode plot
   }),
 );
@@ -22226,15 +22288,16 @@ on('computed', renderSine);
 
 
 
+
 // the curve of the standard second-order loop: overshoot against phase margin (ζ from 0.01 to 1)
 const FT_CURVE = Array.from({ length: 200 }, (_, i) => 0.01 + (0.99 * i) / 199).map(z => [pmOfZeta(z), osOfZeta(z)]);
 /** The tab: the overshoot–phase-margin curve of the standard loop with this loop on it, and a table of the
  *  predictions from the phase margin, ωgc and ωBW beside the simulated step response */
-function renderFreqTime() {
-  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'freqtime' || !lastFr) return;
-  const fr = lastFr,
-    stable = !lastPZ || lastPZ.cl.every(z => z[0] < 0),
-    step = S.refType === 'step' && lastSim && !lastSim.diverged ? finalValueMetrics(lastSim.T, lastSim.Y, S.rT0) : null,
+function renderFreqTime(r) {
+  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'freqtime' || !r.fr) return;
+  const fr = r.fr,
+    stable = !r.pz || r.pz.cl.every(z => z[0] < 0),
+    step = S.refType === 'step' && r.sim && !r.sim.diverged ? finalValueMetrics(r.sim.T, r.sim.Y, S.rT0) : null,
     p = stable ? freqTimePrediction(fr.pm, fr.wgc, fr.wbw) : null;
   plot($('cvFT'), {
     series: [
@@ -22300,7 +22363,7 @@ onPanel('bode', renderFreqTime, 'after');
 // the canvas has a size only once its tab is shown
 $('binfo')
   .querySelectorAll('.ptab')
-  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'freqtime' && renderFreqTime()));
+  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'freqtime' && renderFreqTime(results())));
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade card: the structure, its parameters, and its response beside feedback alone ================= */
@@ -23011,6 +23074,7 @@ on('computed', () => {
 
 
 
+
 // the system shown in the tab (not saved)
 let gpSys = 'P';
 // "s = a" for a root, "s = a ± bj" for a pair (one of each pair)
@@ -23045,10 +23109,11 @@ function causes(g, name) {
 }
 /** The tab: the gain, the phases of the system, of the minimum-phase system with the same gain and from the slope
  *  of the gain, and what makes them differ */
-function renderGainPhase() {
-  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'gainphase' || !lastFr) return;
+function renderGainPhase(r) {
+  const fr = r.fr;
+  if (!shownPanels.has('bode') || layout.itabs.binfo !== 'gainphase' || !fr) return;
   const tf = gainPhaseTF(gpSys),
-    g = gainPhase(tf.num, tf.den, tf.L, lastFr.W),
+    g = gainPhase(tf.num, tf.den, tf.L, fr.W),
     name = gpSys === 'P' ? 'P(s)' : 'L(s)',
     color = gpSys === 'P' ? COLORS.plant : COLORS.output;
   if (!g) {
@@ -23084,7 +23149,7 @@ function renderGainPhase() {
     ylabel: T('Phase [deg]'),
   });
   const lines = causes(g, name),
-    wgc = lastFr.wgc,
+    wgc = fr.wgc,
     lag = wgc ? extraLag(g, wgc) : null;
   $('gpInfo').innerHTML =
     `<p>${lines[0]}</p>` +
@@ -23107,11 +23172,11 @@ onPanel('bode', renderGainPhase, 'after');
 // the canvases have a size only once the tab is shown
 $('binfo')
   .querySelectorAll('.ptab')
-  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'gainphase' && renderGainPhase()));
+  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'gainphase' && renderGainPhase(results())));
 document.querySelectorAll('input[name=gpSys]').forEach(r =>
   r.addEventListener('change', () => {
     gpSys = r.value;
-    renderGainPhase();
+    renderGainPhase(results());
   }),
 );
 // SPDX-License-Identifier: Apache-2.0

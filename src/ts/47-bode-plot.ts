@@ -4,7 +4,8 @@
 import { onPanel } from './05-hooks.ts';
 import { T, TXT_BODE_RANGE, TXT_BODE_UNSTABLE } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastFr, lastFrB, lastPZ, lastSweep } from './11-state.ts';
+import { S } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { bodeAsymptote } from './19-bode-asymptote.ts';
 import type { BodeAsymptote } from './19-bode-asymptote.ts';
 import { evalSpecs, specIcon, specOn } from './27-specs.ts';
@@ -118,7 +119,9 @@ function bodeNoteHTML(fr: FreqResult): string {
 }
 // Bode plot: gain and phase of the selected curves (and of L(jω) for each sweep run), with the margins.
 // The curves are drawn from frB (the range set by hand, or the automatic one); the margins always come from fr.
-export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
+export function drawBode(r: Readonly<Results>) {
+  const fr = r.fr!,
+    frB = r.frB || fr;
   const showL = $('bodeL').checked,
     showS = $('bodeS').checked,
     spec = (k: SpecKey) => S.spec.show && specOn(k);
@@ -129,11 +132,11 @@ export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
     if (fr.wpc) vl.push({ v: fr.wpc, color: COLORS.alert, label: 'ωpc' });
   }
   // with a sine input: its frequency, the point of P(jω) or Gyr(jω) (o) and the simulated steady state (×)
-  const sine = sineMarks(frB);
+  const sine = sineMarks(frB, r);
   if (sine) vl.push(sine.line);
-  const sw = showL ? sweepSeries(r => ({ x: (r.frB || r.fr).W, y: (r.frB || r.fr).mag })) : [],
-    swp = showL ? sweepSeries(r => ({ x: (r.frB || r.fr).W, y: (r.frB || r.fr).ph })) : [],
-    runs = showL ? (lastSweep || []).map(r => r.frB || r.fr) : [];
+  const sw = showL ? sweepSeries(r.sweep, w => ({ x: (w.frB || w.fr).W, y: (w.frB || w.fr).mag })) : [],
+    swp = showL ? sweepSeries(r.sweep, w => ({ x: (w.frB || w.fr).W, y: (w.frB || w.fr).ph })) : [],
+    runs = showL ? (r.sweep || []).map(w => w.frB || w.fr) : [];
   const A = bodeAsymCurves(frB);
   const named = sets.length > 0 || sw.length > 0 || !!A.asym; // a legend whenever a curve is shown, also a single one
   const curves = (key: 'mag' | 'ph') =>
@@ -182,15 +185,18 @@ export function drawBode(fr: FreqResult, frB: FreqResult = fr) {
     yticks: phaseTicks,
   });
   showBodeRange(frB, frB !== fr);
-  $('margins').innerHTML = metricsHTML(marginMetrics(fr));
+  $('margins').innerHTML = metricsHTML(marginMetrics(r));
   $('bodeNote').innerHTML = bodeNoteHTML(fr);
 }
 
 // The marks of a sine input on the Bode plot: a vertical line at its ω, P(jω) or Gyr(jω) (the system chosen in the
 // block diagram panel) as a circle and the measured steady state as a cross; the phases shifted by whole turns to the
 // continuous phase curve of P or Gyr
-function sineMarks(fr: FreqResult): { line: PlotLine; gain: PlotPoint[]; phase: PlotPoint[] } | null {
-  const s = sineNow();
+function sineMarks(
+  fr: FreqResult,
+  r: Readonly<Results>,
+): { line: PlotLine; gain: PlotPoint[]; phase: PlotPoint[] } | null {
+  const s = sineNow(r);
   if (!s || s.w < fr.W[0] || s.w > fr.W[fr.W.length - 1]) return null;
   // the continuous phase of P or Gyr at ω (interpolated in log ω)
   const W = fr.W,
@@ -244,10 +250,11 @@ function bodeCurves(fr: FreqResult): BodeCurve[] {
 }
 
 // Stability margins and closed-loop peaks (the closed-loop values only when the closed loop is stable)
-function marginMetrics(fr: FreqResult): Metric[] {
-  const f = fmtNum,
-    ev = evalSpecs(),
-    clOK = !lastPZ || lastPZ.cl.every(z => z[0] < 0);
+function marginMetrics(r: Readonly<Results>): Metric[] {
+  const fr = r.fr!,
+    f = fmtNum,
+    ev = evalSpecs(r.sim, r.fr, r.pz),
+    clOK = !r.pz || r.pz.cl.every(z => z[0] < 0);
   const withDb = (x: number) => {
     const db = 20 * Math.log10(x);
     return `${numStr(x)} (${f(Math.abs(db) < 0.005 ? 0 : db, 2, ' dB')})`;
@@ -300,4 +307,4 @@ const ASYM_NOTES = [
 ];
 
 // the Bode plot panel (the tabs under it add what follows its view, with onPanel(..., 'after'))
-onPanel('bode', () => lastFr && drawBode(lastFr, lastFrB || lastFr));
+onPanel('bode', r => r.fr && drawBode(r));

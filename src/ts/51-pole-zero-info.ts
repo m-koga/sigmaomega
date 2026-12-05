@@ -4,7 +4,7 @@
 import { onPanel } from './05-hooks.ts';
 import { LANG, T, TXT_PZ1, TXT_PZ2, TXT_PZ3 } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastPZ } from './11-state.ts';
+import { S } from './11-state.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
 import { locus, rules, stableKRanges } from './23-loop-analysis.ts';
 import { poleRegion, specKRanges } from './27-specs.ts';
@@ -224,4 +224,4 @@ function paramRangeInfo() {
 }
 
 // the text under the pole-zero map, after the map
-onPanel('pz', () => lastPZ && pzInfo(lastPZ), 'after');
+onPanel('pz', r => r.pz && pzInfo(r.pz), 'after');

@@ -4,7 +4,8 @@
 import { emit, on, onPanel } from './05-hooks.ts';
 import { T, UIFONT } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S, lastPZ, lastSweep } from './11-state.ts';
+import { S } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
 import { rules } from './23-loop-analysis.ts';
 import { poleRegion } from './27-specs.ts';
@@ -22,8 +23,8 @@ export let pzView: PZView | null = null,
 const LOCUS_COLOR = COLORS.locus;
 // Points used for the automatic view: visible poles/zeros, plus the main part of the root locus
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible
-function pzAutoPts(pz: PZResult): PZPoint[] {
-  const pts = pzVisible(pz).concat(pzSweepPts());
+function pzAutoPts(pz: PZResult, runs: SweepRun[] | null): PZPoint[] {
+  const pts = pzVisible(pz).concat(pzSweepPts(runs));
   if ($('pzLocus').checked) {
     const R = 3 * Math.max(1, ...pts.map(q => Math.hypot(q.z[0], q.z[1])));
     const param = locusParam(),
@@ -65,10 +66,10 @@ function pzVisible(pz: PZResult): PZPoint[] {
   return out;
 }
 // Closed-loop poles of the sweep (drawn when the closed-loop poles are shown)
-function pzSweepPts(): PZPoint[] {
-  if (!lastSweep || !$('pzCL').checked) return [];
+function pzSweepPts(runs: SweepRun[] | null): PZPoint[] {
+  if (!runs || !$('pzCL').checked) return [];
   const out: PZPoint[] = [];
-  lastSweep.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
+  runs.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
   return out;
 }
 export const PZM = { l: 58, r: 16, t: 12, b: 36 };
@@ -134,13 +135,16 @@ export interface PZFrame {
   ymax: number;
   X: (x: number) => number;
   Y: (y: number) => number;
+  /** the runs of the parameter sweep (their closed-loop poles are drawn) */
+  sweep: SweepRun[] | null;
 }
 
 // Draw the pole-zero map: half-planes and grid, ζ–ωn grid, design region, root locus, poles and zeros,
 // axes and legend. Also records the drawn points (pzPts, pzLocusPts) for the tooltip and clicks.
-export function drawPZ(pz: PZResult | null) {
+export function drawPZ(r: Readonly<Results>) {
+  const pz = r.pz;
   syncLocusParams();
-  const f = pz && pzFrame(pz);
+  const f = pz && pzFrame(pz, r.sweep);
   if (!pz || !f) return;
   const { g, m, pw, ph } = f;
   g.save();
@@ -165,7 +169,7 @@ export function drawPZ(pz: PZResult | null) {
 }
 
 // Size the canvas, clear it and set up the view (the automatic one unless zoomed or panned)
-function pzFrame(pz: PZResult): PZFrame | null {
+function pzFrame(pz: PZResult, sweep: SweepRun[] | null): PZFrame | null {
   const cv = $('cvPZ'),
     dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth,
@@ -179,7 +183,7 @@ function pzFrame(pz: PZResult): PZFrame | null {
   const m = PZM,
     pw = W - m.l - m.r,
     ph = H - m.t - m.b,
-    v = pzView || pzAutoView(pzAutoPts(pz), pw, ph);
+    v = pzView || pzAutoView(pzAutoPts(pz, sweep), pw, ph);
   $('pzTools').classList.toggle('zoomed', !!pzView); // zoomed or panned: the buttons stay, for "Fit"
   const ox = m.l + pw / 2,
     oy = m.t + ph / 2;
@@ -196,6 +200,7 @@ function pzFrame(pz: PZResult): PZFrame | null {
     ymax: v.cy + ph / 2 / v.k,
     X: x => ox + (x - v.cx) * v.k,
     Y: y => oy - (y - v.cy) * v.k,
+    sweep,
   };
 }
 
@@ -337,7 +342,7 @@ function pzCross(g: CanvasRenderingContext2D, px: number, py: number, size: numb
 function drawPZPoints(f: PZFrame, pts: PZPoint[]) {
   const { g, X, Y } = f;
   pzPts = [];
-  pzSweepPts().forEach(q => {
+  pzSweepPts(f.sweep).forEach(q => {
     const px = X(q.z[0]),
       py = Y(q.z[1]);
     pzPts.push({ px, py, p: q });
@@ -429,7 +434,8 @@ function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null = null) 
     if (rl.crossings.length) leg.push(['ix', T('Imaginary-axis crossing')]);
     if (rl.departures.length || rl.arrivals.length) leg.push(['an', T('Departure or arrival angle')]);
   }
-  if (pzSweepPts().length && lastSweep) lastSweep.forEach((r, i) => leg.push(['sw' + i, T(sweepName(S.sweep.p, r.v))]));
+  if (pzSweepPts(f.sweep).length && f.sweep)
+    f.sweep.forEach((r, i) => leg.push(['sw' + i, T(sweepName(S.sweep.p, r.v))]));
   pzLegendKeys = leg.map(l => l[0]);
   if (!leg.length) return;
   const { g, m } = f,
@@ -487,16 +493,16 @@ function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null = null) 
 export function resetPZView() {
   pzView = null;
 }
-export function pzCurrentView(): PZView {
+export function pzCurrentView(r: Readonly<Results>): PZView {
   if (!pzView) {
     const cv = $('cvPZ');
-    pzView = lastPZ
-      ? pzAutoView(pzAutoPts(lastPZ), cv.clientWidth - PZM.l - PZM.r, cv.clientHeight - PZM.t - PZM.b)
+    pzView = r.pz
+      ? pzAutoView(pzAutoPts(r.pz, r.sweep), cv.clientWidth - PZM.l - PZM.r, cv.clientHeight - PZM.t - PZM.b)
       : { cx: 0, cy: 0, k: 50 };
   }
   return pzView;
 }
 
 // the pole-zero map panel (the text under it follows, 51-pole-zero-info.ts)
-onPanel('pz', () => lastPZ && drawPZ(lastPZ));
+onPanel('pz', r => r.pz && drawPZ(r));
 on('viewsReset', resetPZView);

@@ -16,9 +16,9 @@ test('dragging a pole of the plant on the pole-zero map moves it: the plant beco
   await showTab(page, 'pz');
   await page.locator('#cvPZ').scrollIntoViewIfNeeded();
   const q = await page.evaluate(() => {
-    drawPZ(lastPZ); // the points as drawn now, in the panel's present size
+    drawPZ(results()); // the points as drawn now, in the panel's present size
     const p = pzPts.find(q => q.p.k === 'pp')!;
-    return { x: p.px, y: p.py, k: pzCurrentView().k };
+    return { x: p.px, y: p.py, k: pzCurrentView(results()).k };
   });
   const b = await boxOf(page, '#cvPZ');
   await page.mouse.move(b.x + q.x, b.y + q.y);
@@ -30,7 +30,7 @@ test('dragging a pole of the plant on the pole-zero map moves it: the plant beco
   expect(await page.evaluate(() => [S.plant, S.cDenStr, S.cNumStr, S.L])).toEqual(['custom', '(s+3)', '3', 0]);
   await expect(page.locator('#cDen')).toHaveValue('(s+3)');
   // the closed loop follows
-  expect(await page.evaluate(() => lastPZ!.cl.every(z => z[0] < 0))).toBe(true);
+  expect(await page.evaluate(() => results().pz!.cl.every(z => z[0] < 0))).toBe(true);
 });
 
 test('second-order approximation and modes under the time response, with their curves', async ({ page }) => {
@@ -41,7 +41,10 @@ test('second-order approximation and modes under the time response, with their c
     update();
   });
   // the names of the extra curves drawn on the time response
-  const series = () => page.evaluate(() => [...so2Series(lastSim!), ...modeSeries(lastSim!)].map(c => c.name ?? ''));
+  const series = () =>
+    page.evaluate(() =>
+      [...so2Series(results().sim!, results().pz), ...modeSeries(results().sim!)].map(c => c.name ?? ''),
+    );
   await page.click('#itab-so2');
   await expect(page.locator('#so2Box')).toContainText('ζ = 0.3536');
   await expect(page.locator('#so2Box tbody tr')).toHaveCount(4);
@@ -78,7 +81,7 @@ test('lead design on the root locus: the steps, the closed-loop poles and Apply'
   expect(
     await page.evaluate(() => [
       S.mode,
-      lastPZ!.cl.some(z => Math.abs(z[0] + 2) < 1e-3 && Math.abs(Math.abs(z[1]) - 2 * Math.sqrt(3)) < 1e-3),
+      results().pz!.cl.some(z => Math.abs(z[0] + 2) < 1e-3 && Math.abs(Math.abs(z[1]) - 2 * Math.sqrt(3)) < 1e-3),
     ]),
   ).toEqual(['lead', true]);
 });

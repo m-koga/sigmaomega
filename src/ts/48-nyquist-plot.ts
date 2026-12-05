@@ -2,14 +2,17 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot ================= */
 import { onPanel } from './05-hooks.ts';
-import { S, lastFr, lastPZ } from './11-state.ts';
+import { S } from './11-state.ts';
+import type { Results } from './11-state.ts';
 import { nyqCount, nyqPath } from './23-loop-analysis.ts';
 import { specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';
 import { $, ctx2d } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { plot } from './45-plot.ts';
-export function drawNyq(fr: FreqResult) {
+// The Nyquist plot from the results (with a frequency response)
+export function drawNyq(r: Readonly<Results>) {
+  const fr = r.fr!;
   const re = fr.Lc.map(z => z[0]),
     im = fr.Lc.map(z => z[1]);
   let x0 = -2,
@@ -42,7 +45,7 @@ export function drawNyq(fr: FreqResult) {
   plot(cv, {
     series: [
       { x: re, y: im.map(v => -v), color: COLORS.negativeFreq, width: 1.4, dash: [5, 4], name: 'ω < 0' },
-      ...sweepSeries(r => ({ x: r.fr.Lc.map(z => z[0]), y: r.fr.Lc.map(z => z[1]) })),
+      ...sweepSeries(r.sweep, w => ({ x: w.fr.Lc.map(z => z[0]), y: w.fr.Lc.map(z => z[1]) })),
       { x: re, y: im, color: COLORS.output, width: 2.2, name: 'ω > 0' },
     ],
     xmin: x0,
@@ -53,7 +56,7 @@ export function drawNyq(fr: FreqResult) {
     ylabel: 'Im L(jω)',
     points: [{ x: -1, y: 0, color: COLORS.alert }],
     circles: [
-      ...($('nyqMs').checked && fr.ms !== null && fr.ms > 0 && (!lastPZ || lastPZ.cl.every(z => z[0] < 0))
+      ...($('nyqMs').checked && fr.ms !== null && fr.ms > 0 && (!r.pz || r.pz.cl.every(z => z[0] < 0))
         ? [{ cx: -1, cy: 0, r: 1 / (fr.ms as number), color: COLORS.sensitivity, dash: [6, 4] }]
         : []),
       ...(S.spec.show && specOn('ms')
@@ -163,4 +166,4 @@ function drawNyqCrossings(cv: HTMLCanvasElement) {
 }
 
 // the Nyquist plot panel
-onPanel('nyq', () => lastFr && drawNyq(lastFr));
+onPanel('nyq', r => r.fr && drawNyq(r));

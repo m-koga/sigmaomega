@@ -6,7 +6,7 @@ import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
 import { distMetrics } from './15-frequency.ts';
-import { S, lastFr, lastPZ, lastSim } from './11-state.ts';
+import { S, results } from './11-state.ts';
 import {
   chooseExercise,
   setController,
@@ -133,8 +133,9 @@ function gradeTask() {
     )}</span>`;
     return;
   }
-  const stable = !!lastPZ && lastPZ.cl.every(z => z[0] < 0),
-    ev = evalSpecs(lastSim, lastFr, lastPZ, { ...S, spec: taskSpecs(t) }),
+  const { sim, fr, pz } = results(),
+    stable = !!pz && pz.cl.every(z => z[0] < 0),
+    ev = evalSpecs(sim, fr, pz, { ...S, spec: taskSpecs(t) }),
     keys = DESIGN_SPECS[S.task.kind].filter(k => t.specs[k] !== undefined),
     rows = keys.map(k => {
       const e = ev[k],
@@ -148,7 +149,7 @@ function gradeTask() {
       ok: stable && kv >= t.kv - 1e-9,
       html: `${stable && kv >= t.kv - 1e-9 ? '✓' : '✗'} ${kvText(t.kv)}${T(': ')}${isFinite(kv) ? numStr(kv) : '∞'}`,
     });
-  const dm = t.dist && lastSim && !lastSim.diverged ? distMetrics(lastSim, S) : null;
+  const dm = t.dist && sim && !sim.diverged ? distMetrics(sim, S) : null;
   if (t.dist) {
     const okDev = stable && !!dm && dm.dev <= t.dist.dev,
       okRec = stable && !!dm && dm.rec !== null && dm.rec <= t.dist.rec;

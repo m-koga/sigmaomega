@@ -204,7 +204,7 @@ async function measureCase(page: Page, c: Case, runs: number): Promise<CaseResul
         }).med,
         deferred: time(() => {
           renderRouth();
-          renderSSE();
+          renderSSE(results());
         }).med,
         sweep: sweep ? time(() => sweepRuns()).med : 0,
         redraw: time(() => redraw()).med,
@@ -316,12 +316,12 @@ p(`| Ready: plots drawn, inputs usable | ${ms(s1.ready)} ms | ${ms(s4.ready)} ms
 p(`| Formulas typeset (MathJax) | ${ms(s1.formulas)} ms | ${ms(s4.formulas)} ms |`);
 p();
 
-const results: [Case, CaseResult][] = [];
+const caseResults: [Case, CaseResult][] = [];
 {
   const page = await openPage(1);
   await page.goto('file://' + html);
   await page.waitForFunction(() => document.querySelector('#tex-C svg'));
-  for (const c of cases) results.push([c, await measureCase(page, c, c.sweep ? 7 : 15)]);
+  for (const c of cases) caseResults.push([c, await measureCase(page, c, c.sweep ? 7 : 15)]);
   await page.close();
 }
 p('### Computing and drawing, by part (this computer)');
@@ -334,7 +334,7 @@ p(
   '| Settings | Substeps | Simulation | Frequency response | Poles | Root locus | Analyses | Sweep | Drawing | All (update) | All, slowest run | Routh and steady-state panels |',
 );
 p('|---|---|---|---|---|---|---|---|---|---|---|---|');
-for (const [c, r] of results)
+for (const [c, r] of caseResults)
   p(
     `| ${c.name} | ${r.substeps * 4000} | ${ms(r.simulate)} | ${ms(r.freq)} | ${ms(r.poles)} | ${ms(r.locus)} | ${ms(r.analyses)} | ${c.sweep ? ms(r.sweep) : '—'} | ${ms(r.redraw)} | ${ms(r.update)} | ${ms(r.updateMax)} | ${ms(r.deferred)} |`,
   );
@@ -345,7 +345,7 @@ p(
   '| Settings | Panels of a first visit (block diagram, time response, formulas) | Every panel (with the pole-zero map and its root locus) |',
 );
 p('|---|---|---|');
-for (const [c, r] of results) p(`| ${c.name} | ${ms(r.updateFew)} ms | ${ms(r.update)} ms |`);
+for (const [c, r] of caseResults) p(`| ${c.name} | ${ms(r.updateFew)} ms | ${ms(r.update)} ms |`);
 p();
 
 const slow: [Case, CaseResult][] = [];
@@ -360,7 +360,7 @@ p(`### Computing and drawing everything again (update), this computer and ${SLOW
 p();
 p(`| Settings | This computer | Processor ${SLOW}× slower |`);
 p('|---|---|---|');
-results.forEach(([c, r], i) => p(`| ${c.name} | ${ms(r.update)} ms | ${ms(slow[i][1].update)} ms |`));
+caseResults.forEach(([c, r], i) => p(`| ${c.name} | ${ms(r.update)} ms | ${ms(slow[i][1].update)} ms |`));
 p();
 
 // changing the language: every text of the page and the manual again, with every panel shown

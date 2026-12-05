@@ -56,24 +56,22 @@ export function defaults() {
 export const noiseOn = (st: State = S) => st.nOn && st.noise > 0;
 defaults();
 export let ghosts: Ghost[] = [];
-// Results of the last update() (62-update.ts), drawn by redraw(); set with setResults
-export let lastSim: SimResult | null = null,
-  lastFr: FreqResult | null = null,
-  lastFrB: FreqResult | null = null,
-  lastPZ: PZResult | null = null,
-  lastSweep: SweepRun[] | null = null;
-export function setResults(r: {
-  sim?: SimResult | null;
-  fr?: FreqResult | null;
-  frB?: FreqResult | null;
-  pz?: PZResult | null;
-  sweep?: SweepRun[] | null;
-}) {
-  if (r.sim !== undefined) lastSim = r.sim;
-  if (r.fr !== undefined) lastFr = r.fr;
-  if (r.frB !== undefined) lastFrB = r.frB;
-  if (r.pz !== undefined) lastPZ = r.pz;
-  if (r.sweep !== undefined) lastSweep = r.sweep;
+/** The results of the last update() (62-update.ts): the simulation, the frequency response (and that over the
+ *  range of the Bode plot), the poles and zeros, and the runs of the parameter sweep; none before the first */
+export interface Results {
+  sim: SimResult | null;
+  fr: FreqResult | null;
+  frB: FreqResult | null;
+  pz: PZResult | null;
+  sweep: SweepRun[] | null;
+}
+const RESULTS: Results = { sim: null, fr: null, frB: null, pz: null, sweep: null };
+/** The results, set only by update() with setResults. update() and redraw() give them to the panels they draw
+ *  (onPanel and the hooks 'computed' and 'sweepComputed', 05-hooks.ts); the controls read them here when the user
+ *  acts (zoom, tooltips, export) */
+export const results = (): Readonly<Results> => RESULTS;
+export function setResults(r: Partial<Results>) {
+  Object.assign(RESULTS, r);
 }
 // Controllers handled as transfer functions (lead, lag, custom)
 export const isTFMode = (st: State = S) => CONTROLLERS[st.mode].kind === 'tf';

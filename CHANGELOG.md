@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.7 (2026-12-05)
+- Development: the results of update() are passed to what draws them. update() keeps them in one object (results(): sim, fr, frB, pz, sweep) and gives it to the drawing of each panel (onPanel) and to the hooks computed and sweepComputed; the plots and panels of text (files 45–69) take the results as an argument (drawTime(r), drawBode(r), drawNyq(r), drawPZ(r), the poles, the steady-state errors, the second-order approximation, the modes, the sweep table) instead of reading the globals lastSim, lastFr, lastFrB, lastPZ and lastSweep, which are gone. The controls read results() when the user acts (zoom, tooltips, export). tests/modules.test.ts checks that only update() sets the results and that the files 45–69 do not read them. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.6 (2026-12-05)
 - Development: 41-view.ts (33 exports) is split in two: 41-view.ts keeps the colours, the panels of the plot area and the zoomed views of the plots; the new 42-layout.ts holds the layout (the arrangements of the panels in rows and free columns, the shown panels, the areas under the plots and their tabs, the defaults and the stored layout). What is shown and computed is unchanged (pixel comparison identical).
 
