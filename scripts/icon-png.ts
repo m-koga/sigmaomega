@@ -10,10 +10,10 @@
 // The manifest and the 192/512 icons are used only by the GitHub Pages site (npm run pages, scripts/pages.ts).
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium; Python 3 with Pillow
 // makes the files smaller.
-import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { launchBrowser } from './browser.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(root, 'src');
@@ -40,9 +40,7 @@ export function iconSvg(mode: Mode) {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const chrome =
-    process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
-  const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+  const browser = await launchBrowser();
   for (const { file, size, mode } of ICONS) {
     const out = path.join(SRC, file);
     const page = await browser.newPage({ viewport: { width: size, height: size } });

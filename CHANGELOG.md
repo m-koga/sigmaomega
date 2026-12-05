@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.1 (2026-12-05)
+- Development: the development scripts follow the same limits as the app (at most 600 lines per file and 80 lines per function, checked by tests/modules.test.ts): the user manual script is split into the paths, the HTML, the PDF, the screenshots and their list, and its figures into the SVG plotter and the figures; the accuracy script into the references, the cases of the responses and those of the analyses. The scripts start the browser through one shared file (scripts/browser.ts). The manual, its figures and the accuracy tables they make are unchanged.
+
 ## v1.135.0 (2026-12-05)
 - SIMC also gives a PID controller: from the second-order + dead time model k, τ1, τ2, θ that the half rule of Skogestad makes from the transfer function of the plant, Kc = τ1/(k(τc + θ)), τI = min(τ1, 4(τc + θ)), τD = τ2 (series form, applied as the ideal form); for a plant whose poles are one complex pair, the settings for that pair. The model is shown in the card. The automatic τc is the dead time of the model (L for PI, θ for PID).
 

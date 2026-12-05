@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.1',
+    d: '2026-12-05',
+    en: [
+      'Development: the development scripts follow the same limits as the app (at most 600 lines per file and 80 lines per function, checked by tests/modules.test.ts): the user manual script is split into the paths, the HTML, the PDF, the screenshots and their list, and its figures into the SVG plotter and the figures; the accuracy script into the references, the cases of the responses and those of the analyses. The scripts start the browser through one shared file (scripts/browser.ts). The manual, its figures and the accuracy tables they make are unchanged.',
+    ],
+    ja: [
+      '開発：開発用のスクリプトもアプリと同じ上限（ファイル 600 行、関数 80 行。tests/modules.test.ts が確かめる）を守るようにした。利用者マニュアルのスクリプトをファイルの場所・HTML・PDF・スクリーンショットとその一覧に、説明の図を SVG の描画と図に、数値精度のスクリプトを参照解・応答の場合・解析の場合に分けた。ブラウザの起動は 1 つの共通のファイル（scripts/browser.ts）にまとめた。作られるマニュアル・図・精度の表は変わらない。',
+    ],
+  },
+  {
     v: '1.135.0',
     d: '2026-12-05',
     en: [

@@ -7,13 +7,13 @@
 //   npm run build && npm run shots && npm run build
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium. Needs Python 3 with
 // Pillow to convert the PNG screenshots to WebP.
-import { chromium } from '@playwright/test';
 import { SHOT_WIDTH } from './build.ts';
 import type { Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { launchBrowser } from './browser.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(root, 'src', 'help-img');
@@ -112,9 +112,7 @@ im.save(sys.argv[2], 'WEBP', quality=int(sys.argv[4]), method=6)`,
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const chrome =
-    process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
-  const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+  const browser = await launchBrowser();
   fs.mkdirSync(OUT, { recursive: true });
   // every language that has the manual (src/help/<lang>.html), or those given: npm run shots -- fr de
   const langs = process.argv.slice(2).length

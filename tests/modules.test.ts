@@ -99,7 +99,8 @@ const parse = (text: string) =>
   (prettier as unknown as { __debug: { parse(t: string, o: object): Promise<{ ast: unknown }> } }).__debug.parse(text, {
     parser: 'babel-ts',
   });
-test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
+/** The functions of the files longer than MAX_FUNCTION_LINES, as 'file:line name: n lines' */
+async function longFunctions(texts: [string, string][]): Promise<string[]> {
   const long: string[] = [];
   const walk = (n: unknown, file: string, name: string) => {
     if (!n || typeof n !== 'object') return;
@@ -123,10 +124,14 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
       else walk(v, file, child);
     }
   };
-  for (const f of files) {
-    const { ast } = await parse(source(f));
+  for (const [f, text] of texts) {
+    const { ast } = await parse(text);
     walk(ast, f, '');
   }
+  return long;
+}
+test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
+  const long = await longFunctions(files.map(f => [f, source(f)]));
   assert.deepEqual(long, [], `functions longer than ${MAX_FUNCTION_LINES} lines:\n` + long.join('\n'));
 });
 
@@ -184,4 +189,41 @@ test('every export is used outside its file', () => {
     }
   }
   assert.deepEqual(unused, []);
+});
+
+/* The development scripts (scripts/*.ts) follow the same rules of size: each starts with its title after the license
+   lines, holds one topic in at most MAX_FILE_LINES lines, and has no function longer than MAX_FUNCTION_LINES. They
+   start the browser only through scripts/browser.ts. */
+const SCRIPTS = path.join(import.meta.dirname, '..', 'scripts');
+const scripts = fs
+  .readdirSync(SCRIPTS)
+  .filter(f => f.endsWith('.ts'))
+  .sort();
+const script = (f: string) => fs.readFileSync(path.join(SCRIPTS, f), 'utf8');
+
+test('every script starts with its title after the license lines', () => {
+  assert.deepEqual(
+    scripts.filter(f => !/^(?:\/\/[^\n]*\n){2}(?:\/\/|\/\*) \S/.test(script(f))),
+    [],
+  );
+});
+
+test(`no script is longer than ${MAX_FILE_LINES} lines`, () => {
+  const long = scripts
+    .map(f => [f, script(f).split('\n').length - 1] as const)
+    .filter(([, n]) => n > MAX_FILE_LINES)
+    .map(([f, n]) => `${f}: ${n} lines`);
+  assert.deepEqual(long, []);
+});
+
+test(`no function of a script is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
+  const long = await longFunctions(scripts.map(f => [f, script(f)]));
+  assert.deepEqual(long, [], `functions longer than ${MAX_FUNCTION_LINES} lines:\n` + long.join('\n'));
+});
+
+test('the scripts start the browser through scripts/browser.ts', () => {
+  assert.deepEqual(
+    scripts.filter(f => f !== 'browser.ts' && /chromium\.launch|CHROME_PATH \|\|/.test(code(script(f)))),
+    [],
+  );
 });

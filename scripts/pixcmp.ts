@@ -3,9 +3,9 @@
 // Render an old and a new build with the same settings and compare every canvas (and the metric text) exactly.
 // Usage: npm run pixcmp -- <old index.html> [<new index.html>]   (the new one defaults to ./index.html)
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium.
-import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { launchBrowser } from './browser.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const [oldArg, newArg] = process.argv.slice(2);
@@ -36,9 +36,7 @@ const cases: Case[] = [
   { name: 'zoomed', s: { plant: 'integ', mode: 'PD' }, zoom: true },
 ];
 
-const chrome =
-  process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
-const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+const browser = await launchBrowser();
 
 async function render(file: string, c: Case) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });

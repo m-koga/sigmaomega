@@ -7,20 +7,18 @@
 // Usage: npm run performance   (about eight minutes)
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium. MathJax is served from
 // node_modules and the web fonts are left out, so the network is not measured (its share is estimated separately).
-import { chromium } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { launchBrowser } from './browser.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const html = path.join(root, 'index.html');
 const mathjaxFile = path.join(root, 'node_modules/mathjax/es5/tex-svg.js');
 const mathjax = fs.readFileSync(mathjaxFile);
-const chrome =
-  process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
-const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+const browser = await launchBrowser();
 const SLOW = 4; // CPU slowdown for the second set of measurements
 
 /** Settings of a case: a scenario example, or changes to the defaults */

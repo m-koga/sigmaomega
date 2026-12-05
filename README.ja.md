@@ -179,7 +179,7 @@ npm run test:watch                                 # 変更のたびに自動で
 | `publish-edits.test.ts` | 文字列の置き換えによる公開（`scripts/publish-edits.ts`）：置き換えで新しいページになること、各置き換え元が適用時に 1 か所だけであること（何度も現れる行、先頭と末尾の行も）、散らばった変更を 64 個以内にまとめること、公開後に読んで確かめる行（変わった行、削除した行の前後、長い部分の見本）。詰めたページのスクリプトが空白だけを除き、行を保ち、長い空白の並びがなく、構文として正しいこと |
 | `help.test.ts` | 利用者マニュアル：ページのすべての言語にあること（`src/help/<言語>.html`）。すべての図と表に id と説明文があり本文から参照されていること、すべての参照に行き先があること、どの言語も英語版と同じ章・図・表・参照・スクリーンショット・構造（段落、箇条書き、表、キー、コード）を持つこと |
 | `pages.test.ts` | GitHub Pages 用のファイル（`scripts/pages.ts`）：ページと `index.html` の違いがマニフェストへのリンクとテーマの色だけであること、マニフェストに名前と、正しい大きさで実在するアイコンがあること |
-| `modules.test.ts` | `src/ts` の層：すべてのファイルが番号でいずれかの層にあり、タイトルで始まること。各ファイルは番号の小さいファイルからだけ import すること（循環がない）、40 より小さい番号のファイル（基礎・モデル・計算）はページに触れないこと。600 行を超えるファイル（更新履歴を除く）と 80 行を超える関数がないこと。export した名前はすべてファイルの外で使われること。制御対象・制御器（`mode`、`lastPid`）・入力した伝達関数の項目に代入するのは `11-state.ts` と `12-settings-changes.ts` だけ、パラメータの掃引の設定に代入するのは `11-state.ts` と `28-sweep.ts` だけ、手で決めたボード線図の範囲に代入するのは `11-state.ts` と `15-frequency.ts` だけであること |
+| `modules.test.ts` | `src/ts` の層：すべてのファイルが番号でいずれかの層にあり、タイトルで始まること。各ファイルは番号の小さいファイルからだけ import すること（循環がない）、40 より小さい番号のファイル（基礎・モデル・計算）はページに触れないこと。600 行を超えるファイル（更新履歴を除く）と 80 行を超える関数がないこと。export した名前はすべてファイルの外で使われること。制御対象・制御器（`mode`、`lastPid`）・入力した伝達関数の項目に代入するのは `11-state.ts` と `12-settings-changes.ts` だけ、パラメータの掃引の設定に代入するのは `11-state.ts` と `28-sweep.ts` だけ、手で決めたボード線図の範囲に代入するのは `11-state.ts` と `15-frequency.ts` だけであること。開発用のスクリプト（`scripts/*.ts`）もタイトルで始まり、600 行以内で、80 行を超える関数がなく、ブラウザは `scripts/browser.ts` を通してだけ起動すること |
 | `hooks.test.ts` | `05-hooks.ts` のフック：登録した順に `emit` の引数で呼ばれること。すべての図を描くファイルが `onPanel` で登録していること。文字のパネルが `update()` に従い、設定を置き換えると入力欄を作り直すこと。例題を読み込むと、各ファイルが自分の設定を確かめること |
 | `license-headers.test.ts` | すべてのソースファイルの先頭に、SPDX のライセンス識別子と著作権の行があること |
 | `tutorial.test.ts` | 利用者マニュアルの章「例題で試す」に書いた数値：4 つの演習の各手順（手での調整、チューニング則、K_I の掃引、目標値の重み、不安定な系の安定化）が本文どおりの値になること |
@@ -269,7 +269,7 @@ GitHub に push すると、GitHub Actions（`.github/workflows/test.yml`）で�
 | `src/icon-192.png`、`src/icon-512.png`、`src/icon-maskable-512.png` | ウェブアプリマニフェストのアイコン（角丸あり。マスカブルは Android 用で、角丸なし・図案を 80 % に縮小）。これも `npm run icon` で作る |
 | `src/manifest.webmanifest` | GitHub Pages 用のウェブアプリマニフェスト（名前、色、アイコン） |
 | `src/help/<言語>.html` | ページの各言語の利用者マニュアル。章ごとに `<section id="…" title="…">` を 1 つ置き、ビルドがスクリプトに入れる |
-| `docs/manual/` | Markdown（`manual.ja.md`、`manual.en.md`。手で書く）と PDF（`SigmaOmega-manual.<言語>.pdf`。生成物）の利用者マニュアルと、そのスクリーンショット（`img/`）と説明の図（`fig/`。`scripts/manual-figures.ts` が式から作る SVG）。`npm run manual`（`scripts/manual.ts`）が Markdown の生成部分（`<!-- BEGIN:名前 -->` … `<!-- END:名前 -->`：版、目次、制御対象・目標値・設計仕様の一覧、`scripts/manual-examples.ts` が作る 8 章の各演習の例）をページから作り、Chrome で PDF を書き出す（表紙は `scripts/manual-cover.ts` が 2 枚描く。1 ページ目は濃い色、2 ページ目は印刷向けの白地。pypdf があればフッターの無い表紙を 1・2 ページ目に重ねる）。`npm run manual -- --shots` は先にスクリーンショットを撮り（`--shots=名前,…` で一部だけ）、注目箇所に番号 ①②…（`MANUAL_SHOTS` の `marks`）を描く。番号は図の下の説明で説明する |
+| `docs/manual/` | Markdown（`manual.ja.md`、`manual.en.md`。手で書く）と PDF（`SigmaOmega-manual.<言語>.pdf`。生成物）の利用者マニュアルと、そのスクリーンショット（`img/`）と説明の図（`fig/`。`scripts/manual-figures.ts` が式から作る SVG）。`npm run manual`（`scripts/manual.ts`）が Markdown の生成部分（`<!-- BEGIN:名前 -->` … `<!-- END:名前 -->`：版、目次、制御対象・目標値・設計仕様の一覧、`scripts/manual-examples.ts` が作る 8 章の各演習の例）をページから作り、Chrome で PDF を書き出す（表紙は `scripts/manual-cover.ts` が 2 枚描く。1 ページ目は濃い色、2 ページ目は印刷向けの白地。pypdf があればフッターの無い表紙を 1・2 ページ目に重ねる）。`npm run manual -- --shots` は先にスクリーンショットを撮り（`--shots=名前,…` で一部だけ）、注目箇所に番号 ①②…（`MANUAL_SHOTS` の `marks`）を描く。番号は図の下の説明で説明する。スクリプトは話題ごとに分かれている：ファイルの場所（`manual-paths.ts`）、Markdown から HTML（`manual-html.ts`）、PDF（`manual-pdf.ts`）、スクリーンショットの撮影（`manual-shots.ts`）とその一覧（`manual-shots-screen.ts`、`manual-shots-examples.ts`、`manual-shots-chapter10.ts`）。説明の図は `manual-plot.ts` の小さな SVG の描画を使う |
 | `src/help-img/` | 利用者マニュアルのスクリーンショット `<名前>.<言語>.webp`。マニュアルのすべての言語の分がある（`npm run shots`、一部の言語だけなら `npm run shots -- fr de`。`scripts/help-shots.ts` で作る） |
 | `src/ts/01-changelog.ts` … `99-init.ts` | TypeScript で書いたスクリプト。層に分け、1 ファイルに 1 つの話題を置いています（[スクリプトの構成](#スクリプトの構成) を参照）。基礎 01–09（更新履歴、翻訳、複素数と多項式、構文解析、物理モデル）、モデル 10–14（定義、状態）、計算 15–39（周波数応答、シミュレーション、ループ、Routh–Hurwitz の判定、ボード線図の折れ線近似、ナイキストの安定判別、根軌跡の作図規則、定常偏差、現在のループの解析、調整則、補償器の設計、演習、設計仕様、パラメータの掃引、極と零点からの制御対象、2次系近似、応答のモード）、ページの基礎 40–44（要素とファイル、表示の状態）、表示 45–69（図、極・零点配置、ブロック線図、設定の表示、式、極、Routh の判定、図の下の説明、定常偏差、設計のカード、掃引、更新と再描画、2次系近似、モード、ナイキスト経路の写像）、操作 70–98（設定パネル、制御器の入力、演習、設計の操作、設定パネルの固定部分、図の操作、書き出し、行による配置、自由な配置、ページのレイアウト、例題とそのカード、メニューバー、ブロック線図の拡大、利用者マニュアル、言語の切り替え、ナイキスト経路をたどる操作）、99 起動処理。各ファイルは、使うものを番号の小さいファイルから import する ES モジュールです。ビルドでファイル名の順に 1 つのスクリプトにつなげます。 |
 | `src/ts/types.d.ts` | スクリプト全体で使う型：状態 `State`、レイアウト `Layout`、例題 `Scenario`、多項式 `Poly`、複素数 `Complex`、翻訳辞書、MathJax などのグローバルな名前 |
@@ -278,7 +278,8 @@ GitHub に push すると、GitHub Actions（`.github/workflows/test.yml`）で�
 | `tsconfig.node.json` | ビルド用のプログラムとテスト（`scripts/`、`tests/`、`ui/`、`playwright.config.ts`）の型チェックの設定 |
 | `CONTRIBUTING.md`、`CONTRIBUTING.ja.md` | 準備、ビルド、テスト、貢献の方法と、変更するときの決まり |
 | `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | 時間効率の計測と結果、それをブラウザで計測するスクリプト（`npm run performance`） |
-| `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts` | 数値精度の評価と結果、それを計算するスクリプト（`npm run accuracy`） |
+| `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts` | 数値精度の評価と結果、それを計算するスクリプト（`npm run accuracy`。参照解は `scripts/accuracy-reference.ts`、応答の場合は `accuracy-cases.ts`、解析の場合は `accuracy-analyses.ts`） |
+| `scripts/browser.ts` | 開発用スクリプト（スクリーンショット・PDF・ピクセル比較・時間の計測）のブラウザ：`CHROME_PATH`、なければ `/usr/bin/google-chrome`、それもなければ Playwright の Chromium |
 | `CLAUDE.md`、`.claude/` | 開発者（メンテナー）専用：開発者が使う AI のコーディング支援ツール（Claude Code）向けの手順（スキルは日本語）。`.claude/README.md` を参照。利用や貢献には不要 |
 | `LICENSE`、`NOTICE` | Apache License 2.0 の本文と、複製に引き継ぐ著作権・帰属の表示 |
 | `tests/app-api.d.ts` | テストから見たページのスクリプトの型：`src/ts` が export するすべての名前とその型。ブラウザのテストがページ内で実行するコードのために、グローバルとしても宣言する（`npm run typecheck` が生成。直接編集しない） |
@@ -336,7 +337,7 @@ layout（41：大きさ、図、折りたたみ） ──▶ applyLayout() (79) 
 - レイアウト（`layout`、`41-view.ts`。表示に反映するのは `79-layout.ts`）は設定とは別に扱います。ブラウザに保存され、例題と一緒に保存することもできます。
 - グラフの色は、`41-view.ts` の先頭の `COLORS` に役割の名前（`output`、`alert`、`spec` など）で並べています。
 - よくある変更：制御対象・制御器・パラメータ・調整則・パネルやグラフ・設計仕様・補償器の設計法・言語の追加 → [制御対象・制御器・調整則・パネル・設計仕様・言語の追加](#制御対象制御器調整則パネル設計仕様言語の追加)。画面の文字列 → 英語で `T('…')` と書き、訳を `src/i18n.json` に追加。id を持つ要素の追加 → `npm run build` で要素の型が更新される。
-- 関数は 80 行以内にします（`tests/modules.test.ts`）。長くなる関数は、何をするかをコメントに書いた名前付きの部分に分けます（例：`drawBode` は `bodeAsymCurves`、`bodeGainRange`、`bodePhaseRange`、`bodeNoteHTML` を使う）。数行を超えるイベント処理も名前付きの関数にし、そのカードの `build…()` で割り当てます。
+- 関数は 80 行以内にします（`tests/modules.test.ts`）。長くなる関数は、何をするかをコメントに書いた名前付きの部分に分けます（例：`drawBode` は `bodeAsymCurves`、`bodeGainRange`、`bodePhaseRange`、`bodeNoteHTML` を使う）。数行を超えるイベント処理も名前付きの関数にし、そのカードの `build…()` で割り当てます。`scripts/` の開発用スクリプトも、ファイル 600 行・関数 80 行の上限を守ります。
 - 表示を変えないはずのリファクタリングは、前のビルドと `npm run pixcmp` で比べて確かめます。すべての canvas、指標と解析のパネル（ラウス表、定常偏差、ボード線図の漸近線、ナイキストの安定判別、根軌跡の作図規則、自動調整と補償器設計のカード（設計法ごと））の文字列、部品のすべての組み合わせのブロック線図を比べます。
 - 使われていない変数や引数は型エラーになります（`noUnusedLocals`、`noUnusedParameters`）。残す必要がある引数は、名前の先頭に下線を付けます（`_t`）。
 
