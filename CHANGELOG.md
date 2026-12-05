@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.3 (2026-12-05)
+- Development: the browser tests ui/details.spec.ts (698 lines) and ui/plots.spec.ts (621 lines) are split by topic: details (less frequent paths of the plots), cards (cards of the settings panel and the change log), scenarios (scenarios and saving files), areas (the areas under the plots), plots, block-diagram and sine-gain-phase (the tabs of the Bode plot). The long test of the sine input is split in two; the other tests are unchanged.
+
 ## v1.135.2 (2026-12-05)
 - Development: the browser tests of the layout (880 lines) are split by topic into ui/layout.spec.ts (window sizes, folding, scrolling, resetting the layout), ui/menubar.spec.ts (the menus and their drop-down lists) and ui/panels.spec.ts (the transfer functions, the block diagram and the × of a panel); the tests themselves are unchanged.
 

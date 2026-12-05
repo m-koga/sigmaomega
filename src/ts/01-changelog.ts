@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.3',
+    d: '2026-12-05',
+    en: [
+      'Development: the browser tests ui/details.spec.ts (698 lines) and ui/plots.spec.ts (621 lines) are split by topic: details (less frequent paths of the plots), cards (cards of the settings panel and the change log), scenarios (scenarios and saving files), areas (the areas under the plots), plots, block-diagram and sine-gain-phase (the tabs of the Bode plot). The long test of the sine input is split in two; the other tests are unchanged.',
+    ],
+    ja: [
+      '開発：ブラウザのテスト ui/details.spec.ts（698 行）と ui/plots.spec.ts（621 行）を話題ごとに分けた：details（図の使われる頻度の低い操作）、cards（設定パネルのカードと更新履歴）、scenarios（例題とファイルの保存）、areas（図の下の区画）、plots、block-diagram、sine-gain-phase（ボード線図のタブ）。正弦波入力の長いテストは 2 つに分けた。ほかのテストは変わらない。',
+    ],
+  },
+  {
     v: '1.135.2',
     d: '2026-12-05',
     en: [
