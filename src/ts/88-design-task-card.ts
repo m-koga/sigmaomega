@@ -108,7 +108,7 @@ function setUpTask() {
   S.tdof = false;
   S.sat = false;
   S.dOn = false;
-  S.noise = 0;
+  S.nOn = false;
   S.spec = { ...taskSpecs(t), show: true };
   // a compensator starts as a gain of 1 (a lead with α = 1)
   setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });

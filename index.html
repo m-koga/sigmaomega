@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.131.0">
+<meta name="version" content="1.132.0">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -689,6 +689,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 
     <div class="card">
       <h2 data-i18n>Measurement noise n</h2>
+      <label class="chk"><input type="checkbox" id="nOn"><span data-i18n>Add measurement noise (on the measured output)</span></label>
       <div id="input-params"></div>
     </div>
 
@@ -3341,6 +3342,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.132.0',
+    d: '2026-12-05',
+    en: [
+      'The card Measurement noise n has a check box “Add measurement noise (on the measured output)”, like the disturbance: the noise is added only when it is checked (its standard deviation, now 0.02 by default, is dimmed while it is not). A scenario saved by an earlier version adds the noise when its standard deviation is above 0, as before.',
+    ],
+    ja: [
+      '「観測ノイズ n」のカードに、外乱と同じくチェックボックス「観測ノイズを加える（出力の測定値）」を付けた。ノイズはチェックしたときだけ加わる（標準偏差の既定値は 0.02 にし、チェックを外している間は薄く表示する）。以前の版で保存した例題は、これまでどおり標準偏差が 0 より大きければノイズを加える。',
+    ],
+  },
+  {
     v: '1.131.0',
     d: '2026-12-04',
     en: [
@@ -4136,6 +4147,7 @@ const I18N = {
 "PI-D (derivative acts on output y only)": {"ja":"微分先行型 PI-D（D 項を出力 y にのみ作用）","zh":"微分先行 PI-D（D 项仅作用于输出 y）","ko":"미분 선행형 PI-D (D 항을 출력 y에만 적용)","th":"PI-D (เทอม D กระทำต่อเอาต์พุต y เท่านั้น)","fr":"PI-D (dérivée sur la sortie y seulement)","de":"PI-D (D-Anteil nur auf den Ausgang y)","es":"PI-D (la derivada actúa solo sobre la salida y)","pt":"PI-D (derivada atua apenas na saída y)","ru":"ПИ-Д (Д-составляющая только по выходу y)"},
 "Measurement noise n": {"ja":"観測ノイズ n","zh":"测量噪声 n","ko":"측정 잡음 n","th":"สัญญาณรบกวนการวัด n","fr":"Bruit de mesure n","de":"Messrauschen n","es":"Ruido de medida n","pt":"Ruído de medição n","ru":"Шум измерений n"},
 "Add step disturbance (at plant input)": {"ja":"ステップ外乱を加える（制御対象の入力端）","zh":"施加阶跃扰动（被控对象输入端）","ko":"스텝 외란 인가 (제어 대상 입력단)","th":"เพิ่มการรบกวนแบบขั้น (ที่อินพุตของระบบที่ถูกควบคุม)","fr":"Ajouter une perturbation en échelon (à l’entrée du procédé)","de":"Sprungförmige Störung hinzufügen (am Streckeneingang)","es":"Añadir perturbación escalón (a la entrada de la planta)","pt":"Adicionar perturbação em degrau (na entrada da planta)","ru":"Добавить ступенчатое возмущение (на входе объекта)"},
+"Add measurement noise (on the measured output)": {"ja":"観測ノイズを加える（出力の測定値）","zh":"加入测量噪声（加在测得的输出上）","ko":"측정 잡음 추가 (측정된 출력에)","th":"เพิ่มสัญญาณรบกวนการวัด (ที่เอาต์พุตที่วัดได้)","fr":"Ajouter un bruit de mesure (sur la sortie mesurée)","de":"Messrauschen hinzufügen (am gemessenen Ausgang)","es":"Añadir ruido de medida (en la salida medida)","pt":"Adicionar ruído de medição (na saída medida)","ru":"Добавить шум измерений (к измеренному выходу)"},
 "Actuator saturation": {"ja":"操作量の飽和","zh":"控制量饱和","ko":"조작량 포화","th":"การอิ่มตัวของสัญญาณควบคุม","fr":"Saturation de l’actionneur","de":"Stellgrößenbegrenzung","es":"Saturación del actuador","pt":"Saturação do atuador","ru":"Насыщение исполнительного устройства"},
 "Enable saturation": {"ja":"飽和を有効にする","zh":"启用饱和","ko":"포화 사용","th":"เปิดใช้การอิ่มตัว","fr":"Activer la saturation","de":"Begrenzung aktivieren","es":"Activar la saturación","pt":"Ativar saturação","ru":"Включить насыщение"},
 "Anti-windup (conditional integration)": {"ja":"アンチワインドアップ（条件付き積分）","zh":"抗积分饱和（条件积分）","ko":"안티 와인드업 (조건부 적분)","th":"แอนติไวนด์อัป (อินทิเกรตแบบมีเงื่อนไข)","fr":"Anti-emballement (intégration conditionnelle)","de":"Anti-Windup (bedingte Integration)","es":"Antiwindup (integración condicional)","pt":"Anti-windup (integração condicional)","ru":"Защита от интегрального насыщения (условное интегрирование)"},
@@ -6448,7 +6460,7 @@ const INPUTS = {
     min: 0,
     max: 0.2,
     step: 0.005,
-    val: 0,
+    val: 0.02, // added when the noise is turned on (nOn)
     hard: [0, 1e3],
   },
 };
@@ -6695,6 +6707,7 @@ function defaults() {
   S.mode = 'PID';
   S.dOnMeas = false;
   S.dOn = false;
+  S.nOn = false;
   S.sat = false;
   S.aw = true;
   S.cNumStr = '1';
@@ -6720,6 +6733,8 @@ function defaults() {
   S.sweep = { on: false, p: 'Kp', vals: [1, 2, 4, 8] };
   S.wr = { on: false, lo: 0.01, hi: 100, sig: '' };
 }
+/** Whether the measurement noise is added: turned on, with a standard deviation above 0 */
+const noiseOn = (st = S) => st.nOn && st.noise > 0;
 defaults();
 let ghosts = [];
 // Results of the last update() (62-update.ts), drawn by redraw(); set with setResults
@@ -7525,7 +7540,7 @@ function delayLine(d) {
 // Measurement noise: normal with standard deviation st.noise, from a fixed seed (the same settings give the same
 // noise every time); zero without drawing numbers when there is no noise
 function noiseSource(st) {
-  if (!(st.noise > 0)) return () => 0;
+  if (!noiseOn(st)) return () => 0;
   const rnd = mulberry32(12345);
   return () => {
     const u1 = rnd() || 1e-12,
@@ -10137,7 +10152,7 @@ function quizState(q, st = S) {
     tdof: false,
     sat: false,
     dOn: false,
-    noise: 0,
+    nOn: false,
   };
 }
 /** The loop of exercise n of a kind (the same number always gives the same problem) */
@@ -11266,7 +11281,7 @@ function taskState(
     tdof: false,
     sat: false,
     dOn: false,
-    noise: 0,
+    nOn: false,
     ...(t.phys ? { plant: t.phys.model, ...t.phys.params } : {}),
     ...t.setup,
     ...ctrl,
@@ -11355,7 +11370,7 @@ function samePlant(t, st = S) {
 function taskConditions(t, st = S) {
   const want = taskState(t, {}, st),
     have = st,
-    keys = ['Tsim', 'refType', 'R', 'rT0', 'sat', 'dOn', 'noise', ...Object.keys(t.setup ?? {})].filter(
+    keys = ['Tsim', 'refType', 'R', 'rT0', 'sat', 'dOn', 'nOn', ...Object.keys(t.setup ?? {})].filter(
       k => !FREE_KEYS.includes(k) && (k !== 'umax' || !!t.setup?.sat) && (!['d', 'td'].includes(k) || !!t.setup?.dOn),
     );
   return samePlant(t, st) && keys.every(k => have[k] === want[k]);
@@ -11447,7 +11462,7 @@ function sineResponse(
       ph: ((Math.atan2(g[1], g[0]) - (sys === 'plant' ? w * tf.L : 0)) * 180) / Math.PI,
     },
     // the disturbance, the noise and the saturation act only on the feedback system
-    base = { w, A: st.R, theory, sys, others: sys === 'loop' && (st.dOn || st.noise > 0 || st.sat) };
+    base = { w, A: st.R, theory, sys, others: sys === 'loop' && (st.dOn || noiseOn(st) || st.sat) };
   const tEnd = sim.T[sim.T.length - 1],
     P = st.rPer;
   if (sim.diverged || tEnd - st.rT0 < 2 * P) return { ...base, short: true, measured: null, settled: false };
@@ -14684,7 +14699,7 @@ function diagramParts(st = S) {
   return {
     sat: st.sat,
     d: st.dOn,
-    n: st.noise > 0,
+    n: noiseOn(st),
     two: PID_MODES.includes(st.mode) && (st.tdof || (st.dOnMeas && hasTerm(st, 'D'))),
   };
 }
@@ -14891,6 +14906,7 @@ function syncControls() {
   $('mode').value = S.mode;
   $('dOnMeas').checked = S.dOnMeas;
   $('dOn').checked = S.dOn;
+  $('nOn').checked = S.nOn;
   $('sat').checked = S.sat;
   $('aw').checked = S.aw;
   $('tdof').checked = S.tdof;
@@ -14900,6 +14916,7 @@ function syncControls() {
   info.innerHTML = html;
   info.style.display = html ? '' : 'none';
   $('dist-params').classList.toggle('disabled', !S.dOn);
+  $('input-params').classList.toggle('disabled', !S.nOn);
   $('sat-params').classList.toggle('disabled', !S.sat);
   labelOf('aw').classList.toggle('disabled', !S.sat || !hasTerm(S, 'I'));
   syncBlockDiagram();
@@ -15679,7 +15696,7 @@ function sseNotesHTML(differ, pz) {
         )
       : '',
     S.sat ? T('With the saturation of u, the simulation can differ from these linear results.') : '',
-    S.noise > 0 ? T('With measurement noise, the simulated error fluctuates.') : '',
+    noiseOn() ? T('With measurement noise, the simulated error fluctuates.') : '',
   ]
     .filter(Boolean)
     .map(t => `<p class="note">${t}</p>`)
@@ -16348,7 +16365,7 @@ function renderModes() {
   }
   r.modes = sortedModes(r);
   const parts = r.modes.flatMap(modeParts),
-    d = S.dOn || S.sat || S.noise > 0 ? null : simDifference(r),
+    d = S.dOn || S.sat || noiseOn() ? null : simDifference(r),
     t = r.t0 ? T(' (t measured from t₀ = {t} s)', { t: numStr(r.t0) }) : '';
   box.innerHTML =
     `<p>${T('Partial fractions of Y(s) = Gyr(s) R(s): each pole of Y(s) gives a term of y(t){t}.', { t })}</p>` +
@@ -17785,7 +17802,7 @@ $('mode').onchange = () => {
   renderTeX();
   update();
 };
-(['dOnMeas', 'dOn', 'sat', 'aw', 'tdof']).forEach(
+(['dOnMeas', 'dOn', 'nOn', 'sat', 'aw', 'tdof']).forEach(
   id =>
     ($(id).onchange = () => {
       S[id] = $(id).checked;
@@ -19839,6 +19856,9 @@ function applyScenario(data, opts = {}) {
   if (!data || typeof data !== 'object' || !data.S) throw new Error('format');
   defaults();
   scMerge(S, data.S);
+  // a scenario saved before the noise had its switch (1.132.0) adds the noise when its standard deviation is above 0
+  const saved = (data.S ?? {});
+  if (!Object.hasOwn(saved, 'nOn')) S.nOn = typeof saved.noise === 'number' && saved.noise > 0;
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them
@@ -21473,7 +21493,7 @@ function setUpTask() {
   S.tdof = false;
   S.sat = false;
   S.dOn = false;
-  S.noise = 0;
+  S.nOn = false;
   S.spec = { ...taskSpecs(t), show: true };
   // a compensator starts as a gain of 1 (a lead with α = 1)
   setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });

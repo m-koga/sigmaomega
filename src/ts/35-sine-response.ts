@@ -3,7 +3,7 @@
 /* ================= Sine input: the steady-state sine of the output against P(jω) (plant alone) or Gyr(jω) (feedback system) ================= */
 import { polyRoots } from './03-math.ts';
 import { PLANTS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { S, noiseOn } from './11-state.ts';
 import { evalPr, evalT } from './15-frequency.ts';
 
 /** A sine fitted to y over [t1, t2]: y ≈ M sin(ω(t − t0) + φ) + c (least squares); null with too few points */
@@ -71,7 +71,7 @@ export function sineResponse(
       ph: ((Math.atan2(g[1], g[0]) - (sys === 'plant' ? w * tf.L : 0)) * 180) / Math.PI,
     },
     // the disturbance, the noise and the saturation act only on the feedback system
-    base = { w, A: st.R, theory, sys, others: sys === 'loop' && (st.dOn || st.noise > 0 || st.sat) };
+    base = { w, A: st.R, theory, sys, others: sys === 'loop' && (st.dOn || noiseOn(st) || st.sat) };
   const tEnd = sim.T[sim.T.length - 1],
     P = st.rPer;
   if (sim.diverged || tEnd - st.rT0 < 2 * P) return { ...base, short: true as const, measured: null, settled: false };

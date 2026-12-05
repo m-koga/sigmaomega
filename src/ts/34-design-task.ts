@@ -254,7 +254,7 @@ export function taskState(
     tdof: false,
     sat: false,
     dOn: false,
-    noise: 0,
+    nOn: false,
     ...(t.phys ? { plant: t.phys.model, ...t.phys.params } : {}),
     ...t.setup,
     ...ctrl,
@@ -343,7 +343,7 @@ export function samePlant(t: DesignTask, st: State = S): boolean {
 export function taskConditions(t: DesignTask, st: State = S): boolean {
   const want = taskState(t, {}, st) as unknown as Record<string, unknown>,
     have = st as unknown as Record<string, unknown>,
-    keys = ['Tsim', 'refType', 'R', 'rT0', 'sat', 'dOn', 'noise', ...Object.keys(t.setup ?? {})].filter(
+    keys = ['Tsim', 'refType', 'R', 'rT0', 'sat', 'dOn', 'nOn', ...Object.keys(t.setup ?? {})].filter(
       k => !FREE_KEYS.includes(k) && (k !== 'umax' || !!t.setup?.sat) && (!['d', 'td'].includes(k) || !!t.setup?.dOn),
     );
   return samePlant(t, st) && keys.every(k => have[k] === want[k]);

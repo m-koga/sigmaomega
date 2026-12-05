@@ -89,7 +89,7 @@ export function quizState(q: QuizLoop, st: State = S): State {
     tdof: false,
     sat: false,
     dOn: false,
-    noise: 0,
+    nOn: false,
   };
 }
 /** The loop of exercise n of a kind (the same number always gives the same problem) */

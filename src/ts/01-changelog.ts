@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.132.0',
+    d: '2026-12-05',
+    en: [
+      'The card Measurement noise n has a check box “Add measurement noise (on the measured output)”, like the disturbance: the noise is added only when it is checked (its standard deviation, now 0.02 by default, is dimmed while it is not). A scenario saved by an earlier version adds the noise when its standard deviation is above 0, as before.',
+    ],
+    ja: [
+      '「観測ノイズ n」のカードに、外乱と同じくチェックボックス「観測ノイズを加える（出力の測定値）」を付けた。ノイズはチェックしたときだけ加わる（標準偏差の既定値は 0.02 にし、チェックを外している間は薄く表示する）。以前の版で保存した例題は、これまでどおり標準偏差が 0 より大きければノイズを加える。',
+    ],
+  },
+  {
     v: '1.131.0',
     d: '2026-12-04',
     en: [

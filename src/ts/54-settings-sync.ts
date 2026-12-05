@@ -15,6 +15,7 @@ export function syncControls() {
   $('mode').value = S.mode;
   $('dOnMeas').checked = S.dOnMeas;
   $('dOn').checked = S.dOn;
+  $('nOn').checked = S.nOn;
   $('sat').checked = S.sat;
   $('aw').checked = S.aw;
   $('tdof').checked = S.tdof;
@@ -24,6 +25,7 @@ export function syncControls() {
   info.innerHTML = html;
   info.style.display = html ? '' : 'none';
   $('dist-params').classList.toggle('disabled', !S.dOn);
+  $('input-params').classList.toggle('disabled', !S.nOn);
   $('sat-params').classList.toggle('disabled', !S.sat);
   labelOf('aw').classList.toggle('disabled', !S.sat || !hasTerm(S, 'I'));
   syncBlockDiagram();

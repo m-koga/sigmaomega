@@ -277,7 +277,7 @@ $('mode').onchange = () => {
   renderTeX();
   update();
 };
-(['dOnMeas', 'dOn', 'sat', 'aw', 'tdof'] as const).forEach(
+(['dOnMeas', 'dOn', 'nOn', 'sat', 'aw', 'tdof'] as const).forEach(
   id =>
     ($(id).onchange = () => {
       S[id] = $(id).checked;

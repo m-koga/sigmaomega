@@ -149,6 +149,7 @@ interface ElementById {
   "mview": HTMLSelectElement;
   "nichNote": HTMLDivElement;
   "ninfo": HTMLDivElement;
+  "nOn": HTMLInputElement;
   "nyqCount": HTMLInputElement;
   "nyqCrit": HTMLDivElement;
   "nyqMapPlay": HTMLButtonElement;

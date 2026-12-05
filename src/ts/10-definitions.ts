@@ -304,7 +304,7 @@ export const INPUTS = {
     min: 0,
     max: 0.2,
     step: 0.005,
-    val: 0,
+    val: 0.02, // added when the noise is turned on (nOn)
     hard: [0, 1e3],
   },
 } satisfies ParamDefs;

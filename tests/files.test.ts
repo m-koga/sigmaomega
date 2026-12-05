@@ -74,6 +74,20 @@ test('scenarios: transfer functions that cannot be read fall back to the default
   assert.deepEqual(plain([a.S.ccNumStr, a.S.ccDenStr, a.S.ccNum, a.S.ccDen]), ['1', '1', [1], [1]]);
 });
 
+test('scenarios saved before the noise had its switch (1.132.0): the noise is on when σ > 0', () => {
+  const a = fresh();
+  for (const [S, on] of [
+    [{ noise: 0.05 }, true],
+    [{ noise: 0 }, false],
+    [{}, false],
+    [{ noise: 0.05, nOn: false }, false],
+    [{ noise: 0.05, nOn: true }, true],
+  ] as const) {
+    a.applyScenario({ S } as unknown as Scenario);
+    assert.equal(a.S.nOn, on, JSON.stringify(S));
+  }
+});
+
 test('scenarios: every example loads and simulates', () => {
   const a = fresh();
   a.SC_EXAMPLES.forEach(e => {

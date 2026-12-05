@@ -164,6 +164,9 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   if (!data || typeof data !== 'object' || !data.S) throw new Error('format');
   defaults();
   scMerge(S, data.S);
+  // a scenario saved before the noise had its switch (1.132.0) adds the noise when its standard deviation is above 0
+  const saved = (data.S ?? {}) as Partial<Record<string, unknown>>;
+  if (!Object.hasOwn(saved, 'nOn')) S.nOn = typeof saved.noise === 'number' && saved.noise > 0;
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them

@@ -103,7 +103,7 @@ Anti-windup (conditional integration) and PI-D are available only for P/PI/PD/PI
 
 ### 3.3 Reference, disturbance and noise
 
-Each is set in its own card of System setup: Reference r(t), Disturbance d and Measurement noise n (one card until 1.130).
+Each is set in its own card of System setup: Reference r(t), Disturbance d and Measurement noise n (one card until 1.130). The disturbance and the noise are each turned on with a check box in their card (their inputs are dimmed while off); the noise is added only when it is on and its standard deviation σ_n is above 0 (by default 0.02). A scenario saved before the noise had its check box (1.132.0) turns it on when its σ_n is above 0.
 
 - Reference r(t): step, ramp (constant velocity), parabola (constant acceleration), trapezoid, pulse (single), square wave, sine wave, impulse A δ(t − t_0). The start time t_0 is set, together with the size, slope, period T_p and so on for each kind. The impulse is applied in the simulation as a pulse of area A over the substep that contains t_0; the recorded r and u leave it out (a vertical line marks t_0).
 - Disturbance: a step added at the plant input, with its size d and the time it is applied.

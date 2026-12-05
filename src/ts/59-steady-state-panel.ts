@@ -5,7 +5,7 @@ import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
 import { REF_TYPES } from './10-definitions.ts';
-import { S, lastPZ, lastSim } from './11-state.ts';
+import { S, lastPZ, lastSim, noiseOn } from './11-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 import type { ErrorConstants } from './22-steady-state-error.ts';
@@ -126,7 +126,7 @@ function sseNotesHTML(differ: boolean, pz: PZResult | null): string {
         )
       : '',
     S.sat ? T('With the saturation of u, the simulation can differ from these linear results.') : '',
-    S.noise > 0 ? T('With measurement noise, the simulated error fluctuates.') : '',
+    noiseOn() ? T('With measurement noise, the simulated error fluctuates.') : '',
   ]
     .filter(Boolean)
     .map(t => `<p class="note">${t}</p>`)

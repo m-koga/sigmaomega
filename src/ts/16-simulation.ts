@@ -3,7 +3,7 @@
 /* ================= Simulation ================= */
 import { pAddDesc, pMul, pade3, polyRoots } from './03-math.ts';
 import { PLANTS, hasTerm, refKind } from './10-definitions.ts';
-import { S, ctrlRational, isTFMode, refValue } from './11-state.ts';
+import { S, ctrlRational, isTFMode, noiseOn, refValue } from './11-state.ts';
 import { evalCP, evalT, freqRange, spWeights } from './15-frequency.ts';
 
 export function mulberry32(a: number): () => number {
@@ -246,7 +246,7 @@ export function delayLine(d: number): (u: number) => number {
 // Measurement noise: normal with standard deviation st.noise, from a fixed seed (the same settings give the same
 // noise every time); zero without drawing numbers when there is no noise
 export function noiseSource(st: State): () => number {
-  if (!(st.noise > 0)) return () => 0;
+  if (!noiseOn(st)) return () => 0;
   const rnd = mulberry32(12345);
   return () => {
     const u1 = rnd() || 1e-12,

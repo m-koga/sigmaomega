@@ -638,8 +638,13 @@ test('the block diagram shows the saturation, the disturbance and the noise only
   expect(w1).toBeLessThan(w2);
   // the noise is in the feedback path: the width stays
   await openCard(page, 'noise');
+  // the standard deviation is set while the noise is off (its inputs dimmed): nothing added yet
+  await expect(page.locator('#input-params')).toHaveClass(/disabled/);
   await page.fill('#v-noise', '0.05');
   await page.press('#v-noise', 'Enter');
+  expect(await parts()).toEqual([true, true, false]);
+  await page.check('#nOn');
+  await expect(page.locator('#input-params')).not.toHaveClass(/disabled/);
   expect(await parts()).toEqual([true, true, true]);
   expect(await width()).toBe(w2);
   // the scale stays: a shorter drawing is narrower on the page

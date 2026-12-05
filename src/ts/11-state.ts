@@ -26,6 +26,7 @@ export function defaults() {
   S.mode = 'PID';
   S.dOnMeas = false;
   S.dOn = false;
+  S.nOn = false;
   S.sat = false;
   S.aw = true;
   S.cNumStr = '1';
@@ -51,6 +52,8 @@ export function defaults() {
   S.sweep = { on: false, p: 'Kp', vals: [1, 2, 4, 8] };
   S.wr = { on: false, lo: 0.01, hi: 100, sig: '' };
 }
+/** Whether the measurement noise is added: turned on, with a standard deviation above 0 */
+export const noiseOn = (st: State = S) => st.nOn && st.noise > 0;
 defaults();
 export let ghosts: Ghost[] = [];
 // Results of the last update() (62-update.ts), drawn by redraw(); set with setResults

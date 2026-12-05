@@ -4,7 +4,7 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
-import { S, lastSim } from './11-state.ts';
+import { S, lastSim, noiseOn } from './11-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
 import type { Mode, ModeResult } from './31-modes.ts';
@@ -82,7 +82,7 @@ function renderModes() {
   }
   r.modes = sortedModes(r);
   const parts = r.modes.flatMap(modeParts),
-    d = S.dOn || S.sat || S.noise > 0 ? null : simDifference(r),
+    d = S.dOn || S.sat || noiseOn() ? null : simDifference(r),
     t = r.t0 ? T(' (t measured from t₀ = {t} s)', { t: numStr(r.t0) }) : '';
   box.innerHTML =
     `<p>${T('Partial fractions of Y(s) = Gyr(s) R(s): each pole of Y(s) gives a term of y(t){t}.', { t })}</p>` +

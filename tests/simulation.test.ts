@@ -241,13 +241,20 @@ test('metrics of the plant alone: relative to its own final value', () => {
   assert.deepEqual([...a.plantMetrics(a.simulatePlant())[0]], [a.T('Final value'), '—']);
 });
 
-test('measurement noise: none gives identical runs, noise changes the output only around its mean', () => {
+test('measurement noise: added only when turned on with σ > 0, it changes the output only around its mean', () => {
   const a = fresh();
   Object.assign(a.S, { plant: 'first', mode: 'PI', Kp: 2, Ki: 1, Tsim: 20 });
   const y1 = a.simulate().Y,
     y2 = a.simulate().Y;
   assert.ok(y1.every((v, i) => v === y2[i]));
+  // a standard deviation without the switch, or the switch with σ = 0: no noise
   a.S.noise = 0.05;
+  assert.ok(a.simulate().Y.every((v: number, i: number) => v === y1[i]));
+  Object.assign(a.S, { nOn: true, noise: 0 });
+  assert.ok(a.simulate().Y.every((v: number, i: number) => v === y1[i]));
+  assert.equal(a.noiseOn(), false);
+  a.S.noise = 0.05;
+  assert.equal(a.noiseOn(), true);
   const yn = a.simulate().Y;
   const diff = yn.map((v, i) => v - y1[i]).slice(2000);
   const mean = diff.reduce((s, v) => s + v, 0) / diff.length;

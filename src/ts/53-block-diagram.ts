@@ -8,7 +8,7 @@
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { PID_MODES, PLANTS, hasTerm } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { S, noiseOn } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { $, byId } from './40-dom.ts';
 interface DiagramParts {
@@ -26,7 +26,7 @@ function diagramParts(st: State = S): DiagramParts {
   return {
     sat: st.sat,
     d: st.dOn,
-    n: st.noise > 0,
+    n: noiseOn(st),
     two: PID_MODES.includes(st.mode) && (st.tdof || (st.dOnMeas && hasTerm(st, 'D'))),
   };
 }

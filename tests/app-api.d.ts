@@ -279,6 +279,7 @@ interface AppApi {
   niceTicks: typeof import('../src/ts/45-plot.ts').niceTicks;
   nichCSV: typeof import('../src/ts/76-export.ts').nichCSV;
   nmpFigure: typeof import('../src/ts/08-physical-figures.ts').nmpFigure;
+  noiseOn: typeof import('../src/ts/11-state.ts').noiseOn;
   noiseSource: typeof import('../src/ts/16-simulation.ts').noiseSource;
   normRows: typeof import('../src/ts/41-view.ts').normRows;
   normTiles: typeof import('../src/ts/41-view.ts').normTiles;
@@ -798,6 +799,7 @@ declare var nT: AppApi['nT'];
 declare var niceTicks: AppApi['niceTicks'];
 declare var nichCSV: AppApi['nichCSV'];
 declare var nmpFigure: AppApi['nmpFigure'];
+declare var noiseOn: AppApi['noiseOn'];
 declare var noiseSource: AppApi['noiseSource'];
 declare var normRows: AppApi['normRows'];
 declare var normTiles: AppApi['normTiles'];

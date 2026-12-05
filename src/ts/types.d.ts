@@ -61,6 +61,7 @@ interface State extends ParamValues {
   // reference, noise, disturbance, saturation
   refType: string;
   dOn: boolean;
+  nOn: boolean; // add the measurement noise (of standard deviation noise)
   dOnMeas: boolean;
   sat: boolean;
   aw: boolean;
