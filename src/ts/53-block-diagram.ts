@@ -88,6 +88,7 @@ function diagramPlantAlone(d: DiagramPen): { svg: string; w: number } {
 function diagramController(d: DiagramPen, two: boolean): number {
   const Y = DIAG_Y;
   d.text(18, 50, 'r', IT);
+  d.link(8, 34, 24, 22, 'ref', 'Reference r(t)');
   if (two) {
     d.line(20, Y, 58, Y);
     d.rect(60, 38, 96, 44);
@@ -135,6 +136,7 @@ function diagramForward(d: DiagramPen, p: DiagramParts, out: number): { pl: numb
     d.line(cx, 12, cx, 45, true, 'd');
     d.circle(cx, Y, 13, 'd');
     d.text(cx + 7, 14, 'd', IT + ' data-part="d"');
+    d.link(cx - 7, 1, 28, 43, 'dist', 'Disturbance d');
     out = cx + 13;
     next = out + 44;
   } else if (p.sat) next = out + 44;
@@ -163,6 +165,7 @@ function diagramFeedback(d: DiagramPen, p: DiagramParts, br: number, pl: number)
     d.circle(cx, FB, 12, 'n');
     d.line(cx, 162, cx, 149, true, 'n');
     d.text(cx + 8, 162, 'n', IT + ' data-part="n"');
+    d.link(cx - 7, 149, 28, 16, 'noise', 'Measurement noise n');
     from = cx - 12;
   }
   if (p.two) {

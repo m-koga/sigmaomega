@@ -464,7 +464,8 @@ body.pdrag,body.pdrag *{cursor:grabbing !important;user-select:none}
 .dg-left:hover > .dg-tools{opacity:1}
 #diagBox.zoomed svg{cursor:grab}
 #diagBox.panning svg{cursor:grabbing}
-/* a block that opens its card of the settings panel (P(s), C(s), the saturation): marked under the pointer and with the keyboard */
+/* a block or signal that opens its card of the settings panel (P(s), C(s), the saturation, r, d, n): marked under
+   the pointer and with the keyboard */
 #diagBox .dg-link{fill:transparent;cursor:pointer;outline:none}
 #diagBox .dg-link:hover,#diagBox .dg-link:focus-visible{fill:#c628281a;stroke:#c62828;stroke-width:2}
 #diagBox.panning .dg-link{cursor:grabbing}

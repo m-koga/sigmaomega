@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.133.0 (2026-12-05)
+- The signals r, d and n of the block diagram show their cards too: System setup › Reference r(t), Disturbance d and Measurement noise n.
+
 ## v1.132.0 (2026-12-05)
 - The card Measurement noise n has a check box “Add measurement noise (on the measured output)”, like the disturbance: the noise is added only when it is checked (its standard deviation, now 0.02 by default, is dimmed while it is not). A scenario saved by an earlier version adds the noise when its standard deviation is above 0, as before.
 

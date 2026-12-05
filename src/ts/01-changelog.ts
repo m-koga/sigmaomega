@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.133.0',
+    d: '2026-12-05',
+    en: [
+      'The signals r, d and n of the block diagram show their cards too: System setup › Reference r(t), Disturbance d and Measurement noise n.',
+    ],
+    ja: [
+      'ブロック線図の信号 r・d・n からも、それぞれ「系の設定」の「目標値 r(t)」「外乱 d」「観測ノイズ n」のカードを表示するようにした。',
+    ],
+  },
+  {
     v: '1.132.0',
     d: '2026-12-05',
     en: [

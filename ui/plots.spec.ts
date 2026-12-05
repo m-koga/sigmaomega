@@ -293,7 +293,7 @@ test('the block diagram zooms, pans, shows all and saves a PNG like the plots', 
   expect(data.readUInt32BE(16)).toBe(Math.round((await boxOf(page, '#diagBox svg')).width * 2));
 });
 
-test('the blocks P(s), C(s), C_r(s) and the saturation of the block diagram open their cards (click, keyboard, the plant-alone form; not after a pan)', async ({
+test('the blocks P(s), C(s), C_r(s), the saturation and the signals r, d, n of the block diagram open their cards (click, keyboard, the plant-alone form; not after a pan)', async ({
   page,
 }) => {
   const card = page.locator('.side > .card[data-card=plant]'),
@@ -321,7 +321,7 @@ test('the blocks P(s), C(s), C_r(s) and the saturation of the block diagram open
   await shown('tune');
   await page.hover('#diagBox svg');
   await page.click('.plot-tools[data-for=diagBox] [data-z=in]');
-  const b = await boxOf(page, '#diagBox .dg-link');
+  const b = await boxOf(page, '#diagBox .dg-link[data-card=plant]');
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2, { steps: 4 });
@@ -330,12 +330,17 @@ test('the blocks P(s), C(s), C_r(s) and the saturation of the block diagram open
   await page.click('.plot-tools[data-for=diagBox] [data-z=fit]');
   // C(s) opens the controller card, the saturation (drawn when it is applied) its card; in the 2-DOF form both
   // C_r(s) and C(s) on the feedback path open the controller card
+  // the signals r, d and n (d and n drawn while they are added) open the cards of the reference, the disturbance and
+  // the noise
   for (const [k, sel] of [
     ['ctrl', '.side > .card[data-card=ctrl]'],
     ['sat', '.side > .card[data-card=sat]'],
+    ['ref', '.side > .card[data-card=ref]'],
+    ['dist', '.side > .card[data-card=dist]'],
+    ['noise', '.side > .card[data-card=noise]'],
   ] as const) {
     await page.evaluate(() => {
-      S.sat = true;
+      Object.assign(S, { sat: true, dOn: true, nOn: true });
       update();
     });
     await shown('tune');
@@ -343,11 +348,12 @@ test('the blocks P(s), C(s), C_r(s) and the saturation of the block diagram open
     await expect(page.locator(sel)).toBeVisible();
   }
   await page.evaluate(() => {
-    S.tdof = true;
+    Object.assign(S, { tdof: true, dOn: false, nOn: false });
     update();
   });
-  await expect(page.locator('#diagBox .dg-link')).toHaveCount(4);
+  await expect(page.locator('#diagBox .dg-link')).toHaveCount(5);
   expect(await page.locator('#diagBox .dg-link').evaluateAll(l => l.map(e => e.getAttribute('data-card')))).toEqual([
+    'ref',
     'ctrl',
     'sat',
     'plant',
@@ -357,8 +363,7 @@ test('the blocks P(s), C(s), C_r(s) and the saturation of the block diagram open
   await page.locator('#diagBox .dg-link[data-card=ctrl]').last().click();
   await expect(page.locator('.side > .card[data-card=ctrl]')).toBeVisible();
   await page.evaluate(() => {
-    S.sat = false;
-    S.tdof = false;
+    Object.assign(S, { sat: false, tdof: false, dOn: false, nOn: false });
     update();
   });
   // the plant alone

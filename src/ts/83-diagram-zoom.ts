@@ -158,8 +158,9 @@ const endDrag = () => {
 };
 box.addEventListener('pointerup', endDrag);
 box.addEventListener('pointercancel', endDrag);
-// A block of the diagram (P(s), C(s), C_r(s), the saturation) opens its card of the settings panel, with a click (not at the end of a drag: the
-// click then goes to the area, which captured the pointer) or with Enter or Space
+// A block of the diagram (P(s), C(s), C_r(s), the saturation) or a signal (r, d, n) opens its card of the settings
+// panel, with a click (not at the end of a drag: the click then goes to the area, which captured the pointer) or
+// with Enter or Space
 const linkOf = (e: Event) => (e.target as Element).closest<SVGElement>('.dg-link');
 box.addEventListener('click', e => {
   const l = linkOf(e);
