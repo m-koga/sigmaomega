@@ -94,17 +94,15 @@ test('tuning rules: every rule gives gains for a first-order lag + dead time pla
     for (const type of b.TUNE_TYPES) {
       const r = b.tuneRule(k, type);
       if (r.err !== undefined) {
-        // IMC gives PI and PID, SIMC (first-order model) only PI
-        assert.ok(
-          ['imc P noP', 'simc P simcPI', 'simc PID simcPI'].includes(`${k} ${type} ${r.err}`),
-          `${k} ${type} ${r.err}`,
-        );
+        // IMC and SIMC give PI and PID
+        assert.ok(['imc P noP', 'simc P simcP'].includes(`${k} ${type} ${r.err}`), `${k} ${type} ${r.err}`);
         continue;
       }
       assert.ok(r.Kp > 0 && Number.isFinite(r.Kp), `${k} ${type}: Kp`);
       assert.equal(r.Ti !== undefined, type !== 'P', `${k} ${type}: Ti only with an integral term`);
       assert.equal(r.Td !== undefined, type === 'PID', `${k} ${type}: Td only with a derivative term`);
-      assert.equal(r.model.kind, rule.model, `${k}: uses its model`);
+      // the model of the rule (SIMC: the half rule for PID)
+      assert.equal(r.model.kind, type === 'PID' && 'pid' in rule ? 'half' : rule.model, `${k}: uses its model`);
     }
   }
 });

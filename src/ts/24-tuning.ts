@@ -32,7 +32,20 @@ interface UltimateModel {
   wu: number;
   sgn: number;
 }
-type PlantModel = StepModel | UltimateModel;
+/** Second-order + dead time model by the half rule of SIMC (from the transfer function): gain k (k′ with an
+ *  integrator), the time constants τ1 (null with an integrator) and τ2, the effective dead time θ; or, for a plant
+ *  whose poles are one complex pair, its τ0 = 1/ωn and ζ; sign of the gain */
+interface HalfModel {
+  err?: undefined;
+  kind: 'half';
+  k: number;
+  tau1: number | null;
+  tau2: number;
+  theta: number;
+  osc: { tau0: number; zeta: number } | null;
+  sgn: number;
+}
+type PlantModel = StepModel | UltimateModel | HalfModel;
 /** Gains of the standard form (Kp, Ti, Td) and the tuning parameter of the rule (λ of IMC, τc of SIMC) */
 interface TuneGains {
   Kp: number;
@@ -63,7 +76,12 @@ interface RuleBase {
     gains of the standard form for the controller type (positive DC gain; the sign is applied by tuneRule),
     or why the rule cannot give that type. lam: IMC filter time constant (null: automatic) */
 type TuneRuleDef =
-  | (RuleBase & { model: 'step'; gains: (m: StepModel, type: TuneType, lam: number | null) => TuneGains | TuneFail })
+  | (RuleBase & {
+      model: 'step';
+      gains: (m: StepModel, type: TuneType, lam: number | null) => TuneGains | TuneFail;
+      /** PID from the second-order model of the half rule (HalfModel) instead (SIMC) */
+      pid?: (h: HalfModel, lam: number | null) => TuneGains | TuneFail;
+    })
   | (RuleBase & { model: 'ult'; gains: (m: UltimateModel, type: TuneType) => TuneGains | TuneFail });
 // Rule given as a table of rows [P: Kp·R·L], [PI: Kp·R·L, Ti], [PID: Kp·R·L, Ti, Td] (Ti, Td from L and T)
 const reactionRule =
@@ -139,18 +157,33 @@ export const TUNE_RULES: Record<string, TuneRuleDef> = {
   },
   // Skogestad, J. Process Control 13 (2003) 291–309: for k e^{−θs}/(τ1 s + 1), Kc = τ1/(k(τc + θ)),
   // τI = min(τ1, 4(τc + θ)), τc = θ by default. k/τ1 is the slope R of the model (also with an integrator, τ1 = ∞).
-  // Its PID needs a second-order model (τD = τ2), which the reaction curve does not give.
+  // PI from the reaction curve; PID from the second-order model of the half rule, τD = τ2 (series form).
   simc: {
     label: 'SIMC (Skogestad)',
     model: 'step',
-    param: { label: 'Closed-loop time constant τc', value: 'τc = {l} (τc = L when blank)' },
+    param: { label: 'Closed-loop time constant τc', value: 'τc = {l} (the dead time of the model when blank)' },
     gains: (m, type, lam) => {
-      if (type !== 'PI') return { err: 'simcPI' };
+      if (type === 'P') return { err: 'simcP' };
       const tc = lam !== null && lam > 0 ? lam : m.L,
         s = tc + m.L;
       // without dead time τc = L = 0 gives an infinite gain: τc is then set by hand
       if (s < 1e-3 * m.tau) return { err: 'simcDead' };
       return { Kp: 1 / (m.R * s), Ti: m.T === null ? 4 * s : Math.min(m.T, 4 * s), lam: tc };
+    },
+    pid: (h, lam) => {
+      const tc = lam !== null && lam > 0 ? lam : h.theta,
+        s = tc + h.theta;
+      if (!(s > 0)) return { err: 'simcDead' };
+      // a complex pair (ζ < 1): the ideal form 2τ0ζ/(k(τc + θ)), 2τ0ζ, τ0/(2ζ)
+      if (h.osc) {
+        const { tau0, zeta } = h.osc;
+        return { Kp: (2 * tau0 * zeta) / (h.k * s), Ti: 2 * tau0 * zeta, Td: tau0 / (2 * zeta), lam: tc };
+      }
+      // the series form Kc (τI s + 1)/(τI s) (τD s + 1) as the ideal form
+      const Kc = (h.tau1 ?? 1) / (h.k * s),
+        tI = h.tau1 === null ? 4 * s : Math.min(h.tau1, 4 * s),
+        tD = h.tau2;
+      return { Kp: Kc * (1 + tD / tI), Ti: tI + tD, Td: (tI * tD) / (tI + tD), lam: tc };
     },
   },
 };
@@ -174,11 +207,17 @@ export function tuneErr(code: string): string {
       return T('Not applicable: the phase of P(jω) does not reach −180°, so the ultimate gain is infinite.');
     case 'simcDead':
       return T(
-        'Not applicable: the apparent dead time L is almost zero, so τc = L gives an infinite gain. Set the closed-loop time constant τc.',
+        'Not applicable: the dead time of the model is almost zero, so the automatic τc gives an infinite gain. Set the closed-loop time constant τc.',
       );
-    case 'simcPI':
+    case 'simcP':
+      return T('SIMC gives PI or PID controllers. Select PI or PID.');
+    case 'simcZero':
       return T(
-        'SIMC with a first-order lag + dead time model gives PI controllers (its PID needs a second-order model). Select PI.',
+        'Not applicable: SIMC (PID) makes its model by the half rule, which here takes no zero in the left half-plane. Try PI.',
+      );
+    case 'simcModel':
+      return T(
+        'Not applicable: SIMC (PID) needs real poles, or a single complex pair as the only poles. Try PI, or IMC.',
       );
     default:
       return T('IMC tuning gives PI or PID controllers. Select PI or PID.');
@@ -192,6 +231,61 @@ function plantPoleInfo(tf: TF): { unstable: boolean; integ: boolean; smin: numbe
     others = rs.filter(z => !tiny(z));
   const unstable = nz > 1 || others.some(z => z[0] > -1e-9);
   return { unstable, integ: nz === 1, smin: others.length ? Math.min(...others.map(z => -z[0])) : null };
+}
+// Second-order + dead time model by the half rule (Skogestad 2003): of the time constants τ(1) ≥ τ(2) ≥ … of the
+// real poles, τ1 = τ(1) and τ2 = τ(2) + τ(3)/2; the effective dead time θ is the dead time, the time constants
+// 1/z of the zeros in the right half-plane (inverse response), τ(3)/2 and all smaller time constants. With an
+// integrator, it takes the place of τ1 (τ2 = τ(1) + τ(2)/2, …). A plant whose poles are one complex pair keeps it.
+function plantHalfModel(st: State = S): HalfModel | TuneFail {
+  const tf = PLANTS[st.plant].tf(st),
+    num = trimPoly(tf.num),
+    den = trimPoly(tf.den),
+    pi = plantPoleInfo(tf);
+  if (pi.unstable) return { err: 'unstable' };
+  const c0 = lastOf(num),
+    // the gain: P(0), or lim s P(s) with an integrator (den = s·den′)
+    k = c0 / (pi.integ ? den[den.length - 2] : lastOf(den));
+  if (!(Math.abs(k) > 0) || !isFinite(k)) return { err: 'dc0' };
+  // a root counts as real when its imaginary part is tiny (repeated roots come out slightly complex)
+  const real = (z: Complex) => Math.abs(z[1]) <= 1e-4 * Math.hypot(z[0], z[1]);
+  const zeros = num.length > 1 ? polyRoots(num) : [];
+  if (zeros.some(z => !real(z) || z[0] < 0)) return { err: 'simcZero' };
+  const inverse = zeros.reduce((a, z) => a + 1 / z[0], 0),
+    poles = polyRoots(den).filter(z => Math.hypot(z[0], z[1]) >= 1e-9),
+    complex = poles.filter(z => !real(z)),
+    taus = poles
+      .filter(real)
+      .map(z => -1 / z[0])
+      .sort((a, b) => b - a);
+  const sgn = Math.sign(k),
+    kk = Math.abs(k),
+    L = tf.L + inverse;
+  if (complex.length) {
+    if (complex.length !== 2 || taus.length || pi.integ) return { err: 'simcModel' };
+    const wn = Math.hypot(complex[0][0], complex[0][1]);
+    return {
+      kind: 'half',
+      k: kk,
+      tau1: null,
+      tau2: 0,
+      theta: L,
+      osc: { tau0: 1 / wn, zeta: -complex[0][0] / wn },
+      sgn,
+    };
+  }
+  const t = (i: number) => taus[i] ?? 0,
+    // the time constants kept: τ1 (none with an integrator) and τ2
+    i2 = pi.integ ? 0 : 1,
+    rest = taus.slice(i2 + 2).reduce((a, v) => a + v, 0);
+  return {
+    kind: 'half',
+    k: kk,
+    tau1: pi.integ ? null : t(0),
+    tau2: t(i2) + t(i2 + 1) / 2,
+    theta: L + t(i2 + 1) / 2 + rest,
+    osc: null,
+    sgn,
+  };
 }
 // Reaction-curve model from the unit step response of P(s): tangent at the steepest point
 // returns {R (max slope), L (apparent dead time, including the plant dead time), K, T (null with an integrator), sgn}
@@ -282,7 +376,12 @@ export function tuneRule(method: string, type: string, lam: number | null = null
     m = sm;
     if (rule.needDead && sm.L < 1e-3 * sm.tau) return { err: 'noDead', model: m };
     if (rule.needT && sm.T === null) return { err: 'needT', model: m };
-    r = rule.gains(sm, tt, lam);
+    if (tt === 'PID' && rule.pid) {
+      const h = plantHalfModel(st);
+      if (h.err !== undefined) return { err: h.err, model: h };
+      m = h;
+      r = rule.pid(h, lam);
+    } else r = rule.gains(sm, tt, lam);
   }
   if ('err' in r) return { err: r.err, model: m };
   r.Kp *= m.sgn;

@@ -178,7 +178,7 @@ A model is identified from the plant, and the gains for the chosen rule and cont
 | CHR (set-point, 0% / 20% overshoot) | Step-response model |
 | CHR (disturbance, 0% / 20% overshoot) | Step-response model |
 | IMC | First-order lag + dead time model. Filter time constant λ given, or automatic (max(1.7L, 0.25T) for PI, max(0.8L, 0.25T) for PID) |
-| SIMC (Skogestad) | First-order lag + dead time model (also with an integrator). PI only: K_P = 1/(R(τc + L)), T_I = min(T, 4(τc + L)) (4(τc + L) with an integrator), where R = K/T is the slope of the model; the closed-loop time constant τc given, or τc = L (Skogestad 2003; without dead time τc must be given) |
+| SIMC (Skogestad) | PI from the first-order lag + dead time model of the step response (also with an integrator); PID from the second-order + dead time model of the half rule (k, τ1, τ2, θ from the transfer function: real poles, zeros only in the right half-plane, or a single complex pair; the series form Kc = τ1/(k(τc + θ)), τI = min(τ1, 4(τc + θ)), τD = τ2 converted to the ideal form; for a complex pair 2τ0ζ/(k(τc + θ)), 2τ0ζ, τ0/(2ζ)). PI: K_P = 1/(R(τc + L)), T_I = min(T, 4(τc + L)) (4(τc + L) with an integrator), where R = K/T is the slope of the model; the closed-loop time constant τc given, or the dead time of the model (L, or θ for PID) (Skogestad 2003; without dead time τc must be given) |
 
 For unstable plants, or types a rule does not cover, the reason is shown instead of gains.
 

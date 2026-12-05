@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.0 (2026-12-05)
+- SIMC also gives a PID controller: from the second-order + dead time model k, τ1, τ2, θ that the half rule of Skogestad makes from the transfer function of the plant, Kc = τ1/(k(τc + θ)), τI = min(τ1, 4(τc + θ)), τD = τ2 (series form, applied as the ideal form); for a plant whose poles are one complex pair, the settings for that pair. The model is shown in the card. The automatic τc is the dead time of the model (L for PI, θ for PID).
+
 ## v1.134.0 (2026-12-05)
 - Auto-tuning (tuning rules) has the SIMC rule of Skogestad (2003): a PI controller from the first-order lag + dead time model of the step response, K_P = 1/(R(τc + L)), T_I = min(T, 4(τc + L)), with the closed-loop time constant τc set by hand or τc = L. It also applies to a plant with an integrator.
 

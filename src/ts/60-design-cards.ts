@@ -81,7 +81,27 @@ export function renderTune() {
     out: string[] = [];
   if (m.err === undefined && m.kind === 'ult')
     out.push(T('Ultimate gain Ku = {Ku}, ultimate period Pu = {Pu} s', { Ku: n(m.sgn * m.Ku), Pu: n(m.Pu) }));
-  else if (m.err === undefined) {
+  else if (m.err === undefined && m.kind === 'half') {
+    const k = n(m.sgn * m.k),
+      th = n(m.theta);
+    out.push(
+      m.osc
+        ? T('Model by the half rule: k = {k}, τ0 = {t0}, ζ = {z}, θ = {th}', {
+            k,
+            t0: n(m.osc.tau0),
+            z: n(m.osc.zeta),
+            th,
+          })
+        : m.tau1 === null
+          ? T('Model by the half rule: k′ = {k} (integrator), τ2 = {t2}, θ = {th}', { k, t2: n(m.tau2), th })
+          : T('Model by the half rule: k = {k}, τ1 = {t1}, τ2 = {t2}, θ = {th}', {
+              k,
+              t1: n(m.tau1),
+              t2: n(m.tau2),
+              th,
+            }),
+    );
+  } else if (m.err === undefined) {
     out.push(
       m.K !== null
         ? T('Model from the step response of P(s) (tangent at the steepest point): K = {K}, T = {T}, L = {L}', {

@@ -247,7 +247,11 @@ test('analysis inputs: specification check boxes, tuning type and λ (τc of SIM
   await page.selectOption('#tuneMethod', 'simc');
   await expect(page.locator('#tuneLamL')).toHaveText('閉ループの時定数 τc');
   await expect(page.locator('#tuneOut')).toContainText('τc = 0.7');
+  // PID from the model of the half rule; no P controller
   await page.selectOption('#tuneType', 'PID');
+  await expect(page.locator('#tuneOut')).toContainText('半分則によるモデル');
+  await expect(page.locator('#tuneOut')).toContainText('TD');
+  await page.selectOption('#tuneType', 'P');
   await expect(page.locator('#tuneOut .err')).toBeVisible();
   await page.selectOption('#tuneMethod', 'zn-step');
   await expect(page.locator('#tuneLam')).toBeHidden();

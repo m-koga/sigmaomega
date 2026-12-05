@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.0',
+    d: '2026-12-05',
+    en: [
+      'SIMC also gives a PID controller: from the second-order + dead time model k, τ1, τ2, θ that the half rule of Skogestad makes from the transfer function of the plant, Kc = τ1/(k(τc + θ)), τI = min(τ1, 4(τc + θ)), τD = τ2 (series form, applied as the ideal form); for a plant whose poles are one complex pair, the settings for that pair. The model is shown in the card. The automatic τc is the dead time of the model (L for PI, θ for PID).',
+    ],
+    ja: [
+      'SIMC で PID 制御器も求めるようにした。制御対象の伝達関数から Skogestad の半分則で 2次遅れ＋むだ時間のモデル k、τ1、τ2、θ を作り、Kc = τ1/(k(τc + θ))、τI = min(τ1, 4(τc + θ))、τD = τ2（直列形。理想形に換算して適用）とする。極が 1 組の複素共役対だけの制御対象には、その対のための設定を使う。モデルはカードに表示する。自動の τc はモデルのむだ時間（PI は L、PID は θ）。',
+    ],
+  },
+  {
     v: '1.134.0',
     d: '2026-12-05',
     en: [

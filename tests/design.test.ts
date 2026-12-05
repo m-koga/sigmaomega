@@ -272,9 +272,48 @@ test('tuning: SIMC (Skogestad 2003) PI settings Kc = τ1/(k(τc + θ)), τI = mi
   assert.equal(a.tuneRule('simc', 'PI').err, 'simcDead');
   r = success(a.tuneRule('simc', 'PI', 0.5));
   assert.ok(near(r.Kp, 1 / (2 * 0.5), 0.01) && near(defined(r.Ti), 1, 0.01), `Kp ${r.Kp}, Ti ${r.Ti}`);
-  // P and PID are not given by the first-order model
-  assert.equal(a.tuneRule('simc', 'P').err, 'simcPI');
-  assert.equal(a.tuneRule('simc', 'PID').err, 'simcPI');
+  // no P controller
+  assert.equal(a.tuneRule('simc', 'P').err, 'simcP');
+});
+
+test('tuning: SIMC PID from the second-order model of the half rule, τD = τ2 (series form, shown as the ideal form)', () => {
+  const a = fresh();
+  // the series form Kc (τI s + 1)/(τI s)(τD s + 1) as the ideal form Kp, Ti, Td
+  const ideal = (Kc: number, tI: number, tD: number) => [Kc * (1 + tD / tI), tI + tD, (tI * tD) / (tI + tD)];
+  const pid = (num: string, den: string, lam: number | null = null) => {
+    a.setPlantTF(num, den, 0);
+    const r = success(a.tuneRule('simc', 'PID', lam));
+    return { r, m: r.model as { kind: string; k: number; tau1: number | null; tau2: number; theta: number } };
+  };
+  const close = (got: number[], want: number[], what: string) =>
+    got.forEach((v, i) => assert.ok(near(v, want[i], 1e-6 * (1 + Math.abs(want[i]))), `${what}: ${got} vs ${want}`));
+  // three real poles: τ1 = 1, τ2 = 0.5 + 0.2/2, θ = 0.2/2; τc = θ
+  let { r, m } = pid('1', '(s+1)(0.5s+1)(0.2s+1)');
+  close([m.k, defined(m.tau1), m.tau2, m.theta], [1, 1, 0.6, 0.1], 'model');
+  close([r.Kp, defined(r.Ti), defined(r.Td)], ideal(1 / 0.2, Math.min(1, 0.8), 0.6), 'gains');
+  // inverse response (the example of Skogestad's lectures has τ1 = 2, τ2 = 1.2): θ = 0.3 + 0.4/2
+  ({ r, m } = pid('-0.3s+1', '(2s+1)(s+1)(0.4s+1)', 0.5));
+  close([m.tau1 ?? 0, m.tau2, m.theta], [2, 1.2, 0.5], 'inverse response');
+  close([r.Kp, defined(r.Ti), defined(r.Td)], ideal(2 / 1, Math.min(2, 4), 1.2), 'inverse response gains');
+  // a repeated pole is real: (0.05s + 1)^3 adds 0.05/2 + 2·0.05 to θ
+  ({ m } = pid('1', '(2s+1)(s+1)(0.05s+1)^3'));
+  close([m.tau1 ?? 0, m.tau2, m.theta], [2, 1.025, 0.125], 'repeated poles');
+  // a complex pair (ζ < 1): Kp = 2τ0ζ/(k(τc + θ)), Ti = 2τ0ζ, Td = τ0/(2ζ)
+  Object.assign(a.S, { plant: 'second', K: 2, wn: 2, zeta: 0.5 });
+  r = success(a.tuneRule('simc', 'PID', 0.5));
+  close([r.Kp, defined(r.Ti), defined(r.Td)], [(2 * 0.5 * 0.5) / (2 * 0.5), 0.5, 0.5], 'complex pair');
+  assert.equal(a.tuneRule('simc', 'PID').err, 'simcDead', 'no dead time: τc = θ = 0 cannot be used');
+  // with an integrator: k′ = 2, τ2 = 0.5, Kc = 1/(k′(τc + θ)), τI = 4(τc + θ)
+  Object.assign(a.S, { plant: 'integ', K: 2, T: 0.5 });
+  r = success(a.tuneRule('simc', 'PID', 1));
+  close([r.Kp, defined(r.Ti), defined(r.Td)], ideal(1 / 2, 4, 0.5), 'integrator');
+  // what the half rule does not take here
+  a.setPlantTF('s+1', '(2s+1)(0.5s+1)(0.1s+1)', 0);
+  assert.equal(a.tuneRule('simc', 'PID').err, 'simcZero');
+  a.setPlantTF('1', '(s^2+s+1)(0.5s+1)', 0);
+  assert.equal(a.tuneRule('simc', 'PID').err, 'simcModel');
+  // PI still from the reaction curve
+  assert.equal(success(a.tuneRule('simc', 'PI')).model.kind, 'step');
 });
 
 test('disturbance metrics: analytical deviation and recovery time (PI cancelling the plant pole)', () => {
@@ -296,7 +335,18 @@ test('disturbance metrics: analytical deviation and recovery time (PI cancelling
 
 test('tuning: every reason a rule cannot be applied has its own message', () => {
   const a = fresh();
-  const codes = ['unstable', 'dc0', 'noDead', 'needT', 'noCross', 'imcMode', 'simcPI', 'simcDead'];
+  const codes = [
+    'unstable',
+    'dc0',
+    'noDead',
+    'needT',
+    'noCross',
+    'imcMode',
+    'simcP',
+    'simcDead',
+    'simcZero',
+    'simcModel',
+  ];
   const msgs = codes.map(c => a.tuneErr(c));
   assert.equal(new Set(msgs).size, codes.length);
   for (const m of msgs) assert.ok(m.length > 10, m);

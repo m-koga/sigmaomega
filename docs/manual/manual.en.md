@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.134.0** (2026-12-05)
+**Version 1.135.0** (2026-12-05)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -499,9 +499,9 @@ The step-response, CHR, IMC and SIMC rules use a first-order lag + dead time mod
 | CHR (disturbance, 0% overshoot) | 0.3/(*RL*) | 0.6/(*RL*), 4*L* | 0.95/(*RL*), 2.4*L*, 0.42*L* |
 | CHR (disturbance, 20% overshoot) | 0.7/(*RL*) | 0.7/(*RL*), 2.3*L* | 1.2/(*RL*), 2*L*, 0.42*L* |
 | IMC (first-order lag + dead time model) | — | (2*T*+*L*)/(2*K*λ), *T*+*L*/2 | (2*T*+*L*)/(*K*(2λ+*L*)), *T*+*L*/2, *TL*/(2*T*+*L*) |
-| SIMC (Skogestad) | — | 1/(*R*(τ<sub>c</sub>+*L*)), min(*T*, 4(τ<sub>c</sub>+*L*)) | — |
+| SIMC (Skogestad) | — | 1/(*R*(τ<sub>c</sub>+*L*)), min(*T*, 4(τ<sub>c</sub>+*L*)) | the series form *K*<sub>c</sub> = τ<sub>1</sub>/(*k*(τ<sub>c</sub>+θ)), τ<sub>I</sub> = min(τ<sub>1</sub>, 4(τ<sub>c</sub>+θ)), τ<sub>D</sub> = τ<sub>2</sub> converted to the ideal form |
 
-**Table 7.1** Tuning rules (the IMC filter time constant λ, unless given, is max(1.7*L*, 0.25*T*) for PI and max(0.8*L*, 0.25*T*) for PID; the closed-loop time constant τ<sub>c</sub> of SIMC [9], unless given, is *L*, and with an integrator *T*<sub>i</sub> = 4(τ<sub>c</sub>+*L*))
+**Table 7.1** Tuning rules (the IMC filter time constant λ, unless given, is max(1.7*L*, 0.25*T*) for PI and max(0.8*L*, 0.25*T*) for PID; the closed-loop time constant τ<sub>c</sub> of SIMC [9], unless given, is *L*, and with an integrator *T*<sub>i</sub> = 4(τ<sub>c</sub>+*L*); the PID of SIMC uses the second-order + dead time model *k*, τ<sub>1</sub>, τ<sub>2</sub>, θ made from the transfer function by the half rule: of the time constants of the real poles, largest first, τ<sub>2</sub> gets half of the third, and θ is the dead time plus the time constants of the zeros in the right half-plane, half of the third and all smaller ones; when the poles are a single complex pair, *K*<sub>P</sub> = 2τ<sub>0</sub>ζ/(*k*(τ<sub>c</sub>+θ)), *T*<sub>i</sub> = 2τ<sub>0</sub>ζ, *T*<sub>d</sub> = τ<sub>0</sub>/(2ζ))
 
 ![The auto-tuning card](img/tune-card.en.webp)
 
