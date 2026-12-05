@@ -31,7 +31,7 @@ test('a scenario saved with its layout restores both', async ({ page }) => {
   await page.evaluate(() => {
     shownPanels = new Set(['time']);
     panelsChanged();
-    $('bodeS').checked = false;
+    setViewOn('bodeS', false);
     layout.mview = 'cards';
   });
   await openCard(page, 'scen');

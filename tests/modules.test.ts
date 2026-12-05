@@ -200,6 +200,20 @@ test('the files that show the results take them as arguments; only update() sets
   assert.deepEqual(bad, []);
 });
 
+/* The options of the plots (the curves and marks chosen with the check boxes of the panels) are kept in 41-view.ts:
+   the files that draw (45-69) read them with viewOn(), never from the check boxes, so that a plot depends on the
+   results, the settings and the options, not on the page. */
+test('the plots read their options with viewOn(), not from the check boxes', () => {
+  const bad = files
+    .filter(f => num(f) >= 45 && num(f) <= 69)
+    .flatMap(f =>
+      code(source(f))
+        .split('\n')
+        .flatMap((l, i) => (/\.checked\b(?!\s*=[^=])/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
+    );
+  assert.deepEqual(bad, []);
+});
+
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */
 test('every export is used outside its file', () => {

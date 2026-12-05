@@ -8,7 +8,7 @@ import { nyqCount, nyqPath } from './23-loop-analysis.ts';
 import { specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';
 import { $, ctx2d } from './40-dom.ts';
-import { COLORS } from './41-view.ts';
+import { COLORS, viewOn } from './41-view.ts';
 import { plot } from './45-plot.ts';
 // The Nyquist plot from the results (with a frequency response)
 export function drawNyq(r: Readonly<Results>) {
@@ -56,7 +56,7 @@ export function drawNyq(r: Readonly<Results>) {
     ylabel: 'Im L(jω)',
     points: [{ x: -1, y: 0, color: COLORS.alert }],
     circles: [
-      ...($('nyqMs').checked && fr.ms !== null && fr.ms > 0 && (!r.pz || r.pz.cl.every(z => z[0] < 0))
+      ...(viewOn('nyqMs') && fr.ms !== null && fr.ms > 0 && (!r.pz || r.pz.cl.every(z => z[0] < 0))
         ? [{ cx: -1, cy: 0, r: 1 / (fr.ms as number), color: COLORS.sensitivity, dash: [6, 4] }]
         : []),
       ...(S.spec.show && specOn('ms')
@@ -65,7 +65,7 @@ export function drawNyq(r: Readonly<Results>) {
     ],
     vlines: [{ v: 0, color: COLORS.zeroLine, dash: [] }],
   });
-  if ($('nyqCount').checked) drawNyqCrossings(cv);
+  if (viewOn('nyqCount')) drawNyqCrossings(cv);
   if (nyqMapAt !== null) drawNyqMapMarker(cv, nyqMapAt);
 }
 /** The point of the Nyquist contour whose image is marked on the plot (an index of its samples), or null */

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.7">
+<meta name="version" content="1.135.8">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3342,6 +3342,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.135.8',
+    d: '2026-12-05',
+    en: [
+      'Development: the options of the plots are kept as state, not in the check boxes. The curves, marks and tables chosen with the check boxes of the panels, and whether the block diagram panel shows the plant alone, are kept in 41-view.ts (viewOn, setViewOn); a change of a check box sets its option first, and the check boxes show the options. The plots and panels (files 45–69) read the options with viewOn() instead of the check boxes (32 places), so that a plot depends only on the results, the settings and the options; tests/modules.test.ts checks this. A scenario saves and loads the options directly. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：図の表示項目を、チェックボックスではなく状態として持つようにした。パネルのチェックボックスで選ぶ曲線・印・表と、ブロック線図の区画で制御対象だけを表示するかは 41-view.ts が持ち（viewOn、setViewOn）、チェックボックスを変えると先にその項目が変わり、チェックボックスは項目を映す。図と文字のパネル（45–69 のファイル）は、チェックボックス（32 か所）ではなく viewOn() で項目を読むので、図は結果・設定・表示項目だけで決まる。これは tests/modules.test.ts が確かめる。例題は表示項目を直接保存し、読み込む。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
   {
     v: '1.135.7',
     d: '2026-12-05',
@@ -12483,7 +12493,7 @@ function applyStaticI18n() {
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= View basics: colours, the panels of the plot area and the views of the plots ================= */
+/* ================= View basics: colours, the panels of the plot area, the views of the plots and their options ================= */
 
 
 /* Colours of the plots, by role (the colours of the page itself are in style.css) */
@@ -12618,6 +12628,79 @@ function resetPlotView(id) {
 }
 const toU = (v, lx) => (lx ? Math.log10(v) : v),
   fromU = (u, lx) => (lx ? Math.pow(10, u) : u);
+
+/* ---- Options of the plots: the curves, marks and tables shown, chosen with the check boxes of the panels ----
+   The options are kept here; the check boxes show them. A change of a box sets its option before the handlers of
+   the box run (a listener of the whole page, in the capture phase), so the plots read the options, never the boxes.
+   The options are saved with a scenario (viewOptions). diagPlant: the block diagram panel shows the plant alone
+   (its radio button diagLoop: the feedback system). */
+const VIEW_DEFAULTS = {
+  bodeL: true,
+  bodeP: false,
+  bodeC: false,
+  bodeS: false,
+  bodeT: false,
+  bodeD: false,
+  bodeR: false,
+  bodeA: false,
+  bodeAc: false,
+  timePlant: false,
+  diagPlant: false,
+  timeSO2: false,
+  timeModes: false,
+  loopL: true,
+  loopS: false,
+  loopT: false,
+  loopR: true,
+  loopD: false,
+  polesP: true,
+  polesC: true,
+  polesL: false,
+  polesS: false,
+  polesT: true,
+  polesR: false,
+  polesD: false,
+  nyqMs: true,
+  nyqCount: false,
+  pzPlant: true,
+  pzCtrl: false,
+  pzCL: true,
+  pzLocus: true,
+  pzRules: false,
+  pzGrid: false,
+};
+
+const VIEW_KEYS = Object.keys(VIEW_DEFAULTS);
+const VIEW = { ...VIEW_DEFAULTS };
+const isViewKey = (k) => Object.hasOwn(VIEW_DEFAULTS, k);
+/** Whether an option of the plots is on */
+const viewOn = (k) => VIEW[k];
+/** Turn an option of the plots on or off, and show it in its check box */
+function setViewOn(k, on) {
+  VIEW[k] = on;
+  showViewBox(k);
+}
+// The check box of an option as the option (and the radio button of the feedback system as the opposite of diagPlant)
+function showViewBox(k) {
+  const el = document.getElementById(k);
+  if (el) el.checked = VIEW[k];
+  const loop = document.getElementById('diagLoop');
+  if (k === 'diagPlant' && loop) loop.checked = !VIEW[k];
+}
+/** The options, as saved with a scenario */
+const viewOptions = () => ({ ...VIEW });
+// A change of a check box (by the user, or a change event sent by a script) sets its option first
+document.addEventListener(
+  'change',
+  e => {
+    const el = e.target;
+    if (!el || typeof el.id !== 'string') return;
+    if (isViewKey(el.id)) VIEW[el.id] = el.checked;
+    else if (el.id === 'diagLoop') VIEW.diagPlant = !el.checked;
+  },
+  true,
+);
+VIEW_KEYS.forEach(showViewBox);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout: the arrangements of the panels, the shown panels, the areas under the plots, the stored layout ================= */
@@ -13351,17 +13434,17 @@ function plantSim() {
 /** The sine input of the system chosen in the block diagram panel: the plant alone against P(jω), or the feedback
  *  system against Gyr(jω) (for the tab "Sine input" and its marks on the Bode plot) */
 function sineNow(r) {
-  const plant = $('diagPlant').checked;
+  const plant = viewOn('diagPlant');
   return sineResponse(plant ? plantSim() : r.sim, plant ? 'plant' : 'loop');
 }
 function plantAlone() {
-  if (!$('timePlant').checked && !$('diagPlant').checked) return [];
+  if (!viewOn('timePlant') && !viewOn('diagPlant')) return [];
   const r = plantSim();
   return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T('Plant alone (open loop)') }];
 }
 // The step response of the second-order approximation by the dominant poles, when chosen (dashed)
 function so2Series(sim, pz) {
-  if (!$('timeSO2').checked || !pz) return [];
+  if (!viewOn('timeSO2') || !pz) return [];
   const a = dominantApprox(pz),
     yf = stepFinal();
   if (!a || yf === null) return [];
@@ -13370,7 +13453,7 @@ function so2Series(sim, pz) {
 }
 // The term of each pole of the response (its modes) as thin curves, when chosen: at most 8, the forced response dashed
 function modeSeries(sim) {
-  const r = $('timeModes').checked ? responseModes() : null;
+  const r = viewOn('timeModes') ? responseModes() : null;
   if (!r) return [];
   const pole = (z) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(z[1])}j`);
   return sortedModes(r)
@@ -13387,7 +13470,7 @@ function modeSeries(sim) {
 // Time response: output y(t) and control input u(t) with their metrics, from the results (with a simulation)
 function drawTime(r) {
   const sim = r.sim;
-  const only = $('diagPlant').checked;
+  const only = viewOn('diagPlant');
   (['tTitleCL', 'uTitleCL']).forEach(id => ($(id).hidden = only));
   (['tTitleP', 'uTitleP']).forEach(id => ($(id).hidden = !only));
   if (only) {
@@ -13701,9 +13784,13 @@ onPanel('time', r => r.sim && drawTime(r));
 
 
 
+
 function bodeDescDefault() {
   const on = [...document.querySelectorAll('#bodeOpts .ctg')]
-    .filter(l => l.querySelector('input')?.checked)
+    .filter(l => {
+      const id = l.querySelector('input')?.id ?? '';
+      return (VIEW_KEYS).includes(id) && viewOn(id);
+    })
     .map(l => T(l.dataset.desc || l.title));
   $('bodeDesc').textContent = on.length ? on.join(' ／ ') : T('Select the curves to show');
 }
@@ -13729,8 +13816,8 @@ function bodeDescDefault() {
 
 
 function bodeAsymCurves(frB) {
-  const showParts = $('bodeAc').checked,
-    drawSum = $('bodeA').checked,
+  const showParts = viewOn('bodeAc'),
+    drawSum = viewOn('bodeA'),
     asym = drawSum || showParts ? bodeAsymptote() : null,
     W = frB.W;
   if (!asym) return { asym, gain: [], phase: [], gainPts: [], phasePts: [], parts: () => [] };
@@ -13809,8 +13896,8 @@ function bodeNoteHTML(fr) {
 function drawBode(r) {
   const fr = r.fr,
     frB = r.frB || fr;
-  const showL = $('bodeL').checked,
-    showS = $('bodeS').checked,
+  const showL = viewOn('bodeL'),
+    showS = viewOn('bodeS'),
     spec = (k) => S.spec.show && specOn(k);
   const sets = bodeCurves(frB),
     vl = [];
@@ -13924,7 +14011,7 @@ function bodeCurves(fr) {
     dash,
     width,
   ) => {
-    if ($(id).checked) sets.push({ name, mag: r.mag, ph: r.ph, color, dash, width });
+    if (viewOn(id)) sets.push({ name, mag: r.mag, ph: r.ph, color, dash, width });
   };
   add('bodeP', 'P(jω)', fr.P, COLORS.plant, [7, 4], 2);
   add('bodeC', 'C(jω)', fr.C, COLORS.input, [2, 3], 2.2);
@@ -14053,7 +14140,7 @@ function drawNyq(r) {
     ylabel: 'Im L(jω)',
     points: [{ x: -1, y: 0, color: COLORS.alert }],
     circles: [
-      ...($('nyqMs').checked && fr.ms !== null && fr.ms > 0 && (!r.pz || r.pz.cl.every(z => z[0] < 0))
+      ...(viewOn('nyqMs') && fr.ms !== null && fr.ms > 0 && (!r.pz || r.pz.cl.every(z => z[0] < 0))
         ? [{ cx: -1, cy: 0, r: 1 / (fr.ms), color: COLORS.sensitivity, dash: [6, 4] }]
         : []),
       ...(S.spec.show && specOn('ms')
@@ -14062,7 +14149,7 @@ function drawNyq(r) {
     ],
     vlines: [{ v: 0, color: COLORS.zeroLine, dash: [] }],
   });
-  if ($('nyqCount').checked) drawNyqCrossings(cv);
+  if (viewOn('nyqCount')) drawNyqCrossings(cv);
   if (nyqMapAt !== null) drawNyqMapMarker(cv, nyqMapAt);
 }
 /** The point of the Nyquist contour whose image is marked on the plot (an index of its samples), or null */
@@ -14283,7 +14370,7 @@ const LOCUS_COLOR = COLORS.locus;
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible
 function pzAutoPts(pz, runs) {
   const pts = pzVisible(pz).concat(pzSweepPts(runs));
-  if ($('pzLocus').checked) {
+  if (viewOn('pzLocus')) {
     const R = 3 * Math.max(1, ...pts.map(q => Math.hypot(q.z[0], q.z[1])));
     const param = locusParam(),
       v0 = param ? S[param] : 1;
@@ -14295,7 +14382,7 @@ function pzAutoPts(pz, runs) {
       });
     });
   }
-  const r = $('pzRules').checked && !locusParam() ? rules() : null;
+  const r = viewOn('pzRules') && !locusParam() ? rules() : null;
   if (r) {
     r.breakaway.forEach(b => pts.push({ z: b.s, k: 'rl' }));
     r.crossings.forEach(c => pts.push({ z: [0, c.w], k: 'rl' }));
@@ -14310,22 +14397,22 @@ function pzAutoPts(pz, runs) {
 const PZC = { plant: COLORS.output, ctrl: COLORS.input, cl: COLORS.alert };
 function pzVisible(pz) {
   const out = [];
-  if ($('pzPlant').checked) {
+  if (viewOn('pzPlant')) {
     pz.pp.forEach(z => out.push({ z, k: 'pp' }));
     pz.pz.forEach(z => out.push({ z, k: 'pz' }));
   }
-  if ($('pzCtrl').checked) {
+  if (viewOn('pzCtrl')) {
     pz.cp.forEach(z => out.push({ z, k: 'cp' }));
     pz.cz.forEach(z => out.push({ z, k: 'cz' }));
   }
-  if ($('pzCL').checked) {
+  if (viewOn('pzCL')) {
     pz.cl.forEach(z => out.push({ z, k: 'cl' }));
   }
   return out;
 }
 // Closed-loop poles of the sweep (drawn when the closed-loop poles are shown)
 function pzSweepPts(runs) {
-  if (!runs || !$('pzCL').checked) return [];
+  if (!runs || !viewOn('pzCL')) return [];
   const out = [];
   runs.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
   return out;
@@ -14410,13 +14497,13 @@ function drawPZ(r) {
   g.rect(m.l, m.t, pw, ph);
   g.clip();
   drawPZBackground(f);
-  if ($('pzGrid').checked) drawDampingGrid(f);
+  if (viewOn('pzGrid')) drawDampingGrid(f);
   const reg = poleRegion();
   if (reg && S.spec.show) drawDesignRegion(f, reg);
   pzLocusPts = [];
-  if ($('pzLocus').checked) drawRootLocus(f);
+  if (viewOn('pzLocus')) drawRootLocus(f);
   // the construction rules are those of the locus over the loop gain
-  const rl = $('pzRules').checked && !locusParam() ? rules() : null;
+  const rl = viewOn('pzRules') && !locusParam() ? rules() : null;
   if (rl) emit('pzUnder', f, rl); // the construction rules (67-locus-rules-draw.ts)
   const pts = pzVisible(pz);
   drawPZPoints(f, pts);
@@ -14673,17 +14760,17 @@ function drawPZLegend(f, pts, rl = null) {
   const add = (k, label) => {
     if (present.has(k)) leg.push([k, T(label)]);
   };
-  if ($('pzPlant').checked) {
+  if (viewOn('pzPlant')) {
     add('pp', 'Plant pole');
     add('pz', 'Plant zero');
   }
-  if ($('pzCtrl').checked) {
+  if (viewOn('pzCtrl')) {
     add('cp', 'Controller pole');
     add('cz', 'Controller zero');
   }
-  if ($('pzCL').checked) add('cl', 'Closed-loop pole');
+  if (viewOn('pzCL')) add('cl', 'Closed-loop pole');
   const lp = locusParam();
-  if ($('pzLocus').checked && pzLocusPts.length)
+  if (viewOn('pzLocus') && pzLocusPts.length)
     leg.push(['rl', lp ? T('Root locus ({p})', { p: plainLabel(lp) }) : T('Root locus')]);
   if (rl) {
     if (rl.segments.length) leg.push(['ra', T('Root locus on the real axis')]);
@@ -15102,6 +15189,7 @@ function pzWorldAt(r, mx, my) {
 
 
 
+
 const DIAG_H = 172, // height of the drawing (the scale is kept when its width changes)
   DIAG_W_FULL = 680; // width with every part (the width of the area it is drawn for)
 function diagramParts(st = S) {
@@ -15271,7 +15359,7 @@ function diagramSVG(p) {
 let diagKey = '';
 // Draws the block diagram again when its parts or the language changed, then its labels
 function syncBlockDiagram() {
-  const plant = $('diagPlant').checked,
+  const plant = viewOn('diagPlant'),
     p = plant ? { sat: false, d: false, n: false, two: false, plant } : diagramParts(),
     key = JSON.stringify(p) + LANG,
     box = $('diagBox');
@@ -15423,6 +15511,7 @@ function syncTimeSliders() {
 
 
 
+
 /* ---- Formulas of P(s) and C(s) with the numbers substituted ----
    Shown one below the other at the left, each a formula of its own; their left-hand sides are given the same width
    (that of the widest, C_r(s) with a 2-DOF PID, otherwise C(s)), so that the equals signs line up */
@@ -15559,7 +15648,7 @@ const loopBox = (k) => byId(`loop${k}`);
 function loopTeXLines() {
   const g = loopTFs(),
     two = twoDofShown();
-  return LOOP_TFS.filter(([k]) => loopBox(k).checked).flatMap(([k, name, def]) => {
+  return LOOP_TFS.filter(([k]) => viewOn(`loop${k}`)).flatMap(([k, name, def]) => {
     const d = k === 'R' ? `\\dfrac{${two ? 'C_r(s)' : 'C(s)'}P(s)}{1+L(s)}` : def,
       red = reduceLoopTF(g[k]),
       lines = [`\\rlap{${name}}\\hphantom{G_{yr}(s)}=${d}=${loopTFTeX(g[k])}`];
@@ -15569,7 +15658,7 @@ function loopTeXLines() {
 }
 // Note under the formulas: what to do when none is chosen, otherwise that they are not reduced
 function loopNote() {
-  byId('loopNote').textContent = LOOP_TFS.some(([k]) => loopBox(k).checked)
+  byId('loopNote').textContent = LOOP_TFS.some(([k]) => viewOn(`loop${k}`))
     ? T(
         'Each rational function is written first as it is built, with common factors of the numerator and the denominator kept; where there are such factors, the line below it gives the reduced form.',
       )
@@ -15635,6 +15724,7 @@ window.renderTeX = renderTeX;
 
 
 
+
 // Order of the transfer functions and their names in the table
 const POLE_TFS = [
   ['P', 'P(s)'],
@@ -15675,7 +15765,7 @@ function renderPoles(r) {
   const pz = r.pz;
   if (!pz) return;
   const all = loopPoles(S, pz),
-    chosen = POLE_TFS.filter(([k]) => polesBox(k).checked);
+    chosen = POLE_TFS.filter(([k]) => viewOn(`poles${k}`));
   byId('polesBox').innerHTML = chosen.length
     ? `<table class="pzt"><thead><tr><th>${T('Transfer function')}</th><th>${T('Poles')}</th><th>${T('Zeros')}</th></tr></thead><tbody>${chosen.map(([k, name]) => poleRows(name, all[k].poles, all[k].zeros)).join('')}</tbody></table>`
     : '';
@@ -18681,6 +18771,7 @@ function movePlantPoint(kind, at, mx, my) {
 
 
 
+
 /** A cell of a CSV file */
 
 const csvNum = (v) =>
@@ -18911,7 +19002,7 @@ const CSV_EXPORTS = {
   time: () => {
     const { sim, sweep } = results();
     if (!sim) return null;
-    if ($('diagPlant').checked) {
+    if (viewOn('diagPlant')) {
       const s = plantAlone()[0];
       return { text: plantCSV(s.x, s.y), name: 'plant_response.csv' };
     }
@@ -20330,50 +20421,6 @@ function applyScenario(data, opts = {}) {
   renderTeX();
   update();
 }
-// Curves and options of the plots (check boxes) that are saved with the layout
-const VIEW_CHECKS = [
-  'bodeL',
-  'bodeP',
-  'bodeC',
-  'bodeS',
-  'bodeT',
-  'bodeD',
-  'bodeR',
-  'bodeA',
-  'bodeAc',
-  'timePlant',
-  'diagPlant',
-  'timeSO2',
-  'timeModes',
-  'loopL',
-  'loopS',
-  'loopT',
-  'loopR',
-  'loopD',
-  'polesP',
-  'polesC',
-  'polesL',
-  'polesS',
-  'polesT',
-  'polesR',
-  'polesD',
-  'nyqMs',
-  'nyqCount',
-  'pzPlant',
-  'pzCtrl',
-  'pzCL',
-  'pzLocus',
-  'pzRules',
-  'pzGrid',
-];
-function viewOptions() {
-  const o = {};
-  VIEW_CHECKS.forEach(id => {
-    const el = $(id);
-    if (el) o[id] = !!el.checked;
-  });
-  return o;
-}
 // Layout stored in a scenario: only known keys with valid values are taken
 function scLayout(src) {
   const L = defaultLayout();
@@ -20426,17 +20473,18 @@ function applyScenarioLayout(d) {
   applyLayout(); // the phone view stays as it is
   const view = d.view;
   if (view && typeof view === 'object')
-    VIEW_CHECKS.forEach(id => {
-      const el = $(id),
-        v = view[id];
-      if (el && typeof v === 'boolean') el.checked = v;
+    VIEW_KEYS.forEach(id => {
+      const v = view[id];
+      if (typeof v === 'boolean') setViewOn(id, v);
     });
   // the system of the block diagram panel: diagPlant, saved as timePlantOnly before v1.118.0
-  if (view && typeof view === 'object') {
-    if (typeof view.diagPlant !== 'boolean' && typeof view.timePlantOnly === 'boolean')
-      $('diagPlant').checked = view.timePlantOnly;
-    $('diagLoop').checked = !$('diagPlant').checked;
-  }
+  if (
+    view &&
+    typeof view === 'object' &&
+    typeof view.diagPlant !== 'boolean' &&
+    typeof view.timePlantOnly === 'boolean'
+  )
+    setViewOn('diagPlant', view.timePlantOnly);
   if (typeof bodeDescDefault === 'function') bodeDescDefault();
 }
 function PLOT_VIEWS_RESET() {
@@ -22106,6 +22154,7 @@ on('cardShown', card => {
 
 
 
+
 // a gain as a ratio with its decibels
 const ratioText = (db) => `${numStr(10 ** (db / 20))} (${fmtNum(db, 2, ' dB')})`;
 // the texts of the tab for the plant alone (P) and for the feedback system (Gyr)
@@ -22151,7 +22200,7 @@ function sineUnstable(plant, r) {
  *  (feedback system), and whether they can be compared (a system that settles, long enough, nothing else acting) */
 function renderSine(r) {
   const s = sineNow(r),
-    plant = $('diagPlant').checked,
+    plant = viewOn('diagPlant'),
     tx = SINE_TEXT[plant ? 'plant' : 'loop'],
     inp = $('sineW');
   if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
@@ -22182,7 +22231,7 @@ function renderSine(r) {
   else notes.push(T(tx.settled));
   if (s.others)
     notes.push(T('The disturbance, the noise or the saturation also acts on the output, so it is not Gyr(jω) alone.'));
-  if (!$(plant ? 'bodeP' : 'bodeR').checked) notes.push(T(tx.curve));
+  if (!viewOn(plant ? 'bodeP' : 'bodeR')) notes.push(T(tx.curve));
   $('bodeSine').innerHTML = metricsHTML(rows) + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
 // "Input a sine at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the system chosen in
@@ -22193,7 +22242,7 @@ function useSine() {
     w = clampW(parseFloat($('sineW').value), r);
   if (!(w > 0) || !isFinite(w)) return;
   $('sineW').value = String(w);
-  const plant = $('diagPlant').checked,
+  const plant = viewOn('diagPlant'),
     tf = PLANTS[S.plant].tf(S),
     poles = plant ? polyRoots(tf.den) : (r.pz?.cl ?? []),
     re = poles.map(z => Math.abs(z[0])).filter(x => x > 1e-9),
@@ -22203,7 +22252,7 @@ function useSine() {
     cap = (4000 / 20) * Tp,
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
   sineReference(Tp, Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need)));
-  $(plant ? 'bodeP' : 'bodeR').checked = true; // the curve that the points lie on
+  setViewOn(plant ? 'bodeP' : 'bodeR', true); // the curve that the points lie on
   buildRef();
   buildStatic();
   update();
@@ -22211,8 +22260,7 @@ function useSine() {
 /** The sine A sin ωt of an exercise as the reference, driving the plant alone (whose G(jω) the exercise asks for),
  *  with the tab "Sine input" of the Bode plot shown: the simulated amplitude and phase can be compared with the answers */
 function sineOnPlant(w, A) {
-  $('diagPlant').checked = true;
-  $('diagLoop').checked = false;
+  setViewOn('diagPlant', true);
   setParam('R', A);
   $('sineW').value = String(w);
   setInfoTab('binfo', 'sinein');
@@ -22628,6 +22676,7 @@ on('computed', () => {
 
 
 
+
 // whether the answer is shown (the plant can then be used), and the exercise the card shows (kind:number)
 let qzShown = false,
   qzStepN = 0, // the number of solution steps shown
@@ -23006,8 +23055,7 @@ function useQuizPlant() {
 // The partial fractions: the unit step response of G(s) itself (the plant alone, chosen in the block diagram panel)
 // over about 6 time constants of its slowest pole a (10, 20 or 50 s at most), drawn dashed in the time response
 function stepOnPlant(a) {
-  $('diagPlant').checked = true;
-  $('diagLoop').checked = false;
+  setViewOn('diagPlant', true);
   stepReference();
   setSimTime([2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50);
   buildRef();

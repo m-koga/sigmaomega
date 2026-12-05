@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= View basics: colours, the panels of the plot area and the views of the plots ================= */
+/* ================= View basics: colours, the panels of the plot area, the views of the plots and their options ================= */
 import { PLOTS } from './10-definitions.ts';
 
 /* Colours of the plots, by role (the colours of the page itself are in style.css) */
@@ -135,3 +135,76 @@ export function resetPlotView(id: string) {
 }
 export const toU = (v: number, lx: boolean) => (lx ? Math.log10(v) : v),
   fromU = (u: number, lx: boolean) => (lx ? Math.pow(10, u) : u);
+
+/* ---- Options of the plots: the curves, marks and tables shown, chosen with the check boxes of the panels ----
+   The options are kept here; the check boxes show them. A change of a box sets its option before the handlers of
+   the box run (a listener of the whole page, in the capture phase), so the plots read the options, never the boxes.
+   The options are saved with a scenario (viewOptions). diagPlant: the block diagram panel shows the plant alone
+   (its radio button diagLoop: the feedback system). */
+const VIEW_DEFAULTS = {
+  bodeL: true,
+  bodeP: false,
+  bodeC: false,
+  bodeS: false,
+  bodeT: false,
+  bodeD: false,
+  bodeR: false,
+  bodeA: false,
+  bodeAc: false,
+  timePlant: false,
+  diagPlant: false,
+  timeSO2: false,
+  timeModes: false,
+  loopL: true,
+  loopS: false,
+  loopT: false,
+  loopR: true,
+  loopD: false,
+  polesP: true,
+  polesC: true,
+  polesL: false,
+  polesS: false,
+  polesT: true,
+  polesR: false,
+  polesD: false,
+  nyqMs: true,
+  nyqCount: false,
+  pzPlant: true,
+  pzCtrl: false,
+  pzCL: true,
+  pzLocus: true,
+  pzRules: false,
+  pzGrid: false,
+};
+export type ViewKey = keyof typeof VIEW_DEFAULTS;
+export const VIEW_KEYS = Object.keys(VIEW_DEFAULTS) as ViewKey[];
+const VIEW: Record<ViewKey, boolean> = { ...VIEW_DEFAULTS };
+const isViewKey = (k: string): k is ViewKey => Object.hasOwn(VIEW_DEFAULTS, k);
+/** Whether an option of the plots is on */
+export const viewOn = (k: ViewKey): boolean => VIEW[k];
+/** Turn an option of the plots on or off, and show it in its check box */
+export function setViewOn(k: ViewKey, on: boolean) {
+  VIEW[k] = on;
+  showViewBox(k);
+}
+// The check box of an option as the option (and the radio button of the feedback system as the opposite of diagPlant)
+function showViewBox(k: ViewKey) {
+  const el = document.getElementById(k) as HTMLInputElement | null;
+  if (el) el.checked = VIEW[k];
+  const loop = document.getElementById('diagLoop') as HTMLInputElement | null;
+  if (k === 'diagPlant' && loop) loop.checked = !VIEW[k];
+}
+/** The options, as saved with a scenario */
+export const viewOptions = (): Record<string, boolean> => ({ ...VIEW });
+// A change of a check box (by the user, or a change event sent by a script) sets its option first
+document.addEventListener(
+  'change',
+  e => {
+    const el = e.target as HTMLInputElement | null;
+    if (!el || typeof el.id !== 'string') return;
+    if (isViewKey(el.id)) VIEW[el.id] = el.checked;
+    else if (el.id === 'diagLoop') VIEW.diagPlant = !el.checked;
+  },
+  true,
+);
+VIEW_KEYS.forEach(showViewBox);

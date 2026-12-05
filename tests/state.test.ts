@@ -65,3 +65,14 @@ test('the parameter sweep does not change the settings while it runs', () => {
   assert.equal(JSON.stringify(a.S), before);
   assert.equal(runs?.length, 2);
 });
+
+test('the options of the plots: their defaults, set and read without the page, and saved as a whole', () => {
+  const a = fresh();
+  assert.equal(a.viewOn('bodeL'), true);
+  assert.equal(a.viewOn('diagPlant'), false);
+  a.setViewOn('diagPlant', true);
+  assert.equal(a.viewOn('diagPlant'), true);
+  const o = a.viewOptions();
+  assert.deepEqual(Object.keys(o).sort(), [...a.VIEW_KEYS].sort());
+  assert.equal(o.diagPlant, true);
+});

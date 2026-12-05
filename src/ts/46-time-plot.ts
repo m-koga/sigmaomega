@@ -16,7 +16,7 @@ import { approxStep, dominantApprox, stepFinal } from './30-second-order.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
 import { sineResponse } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
-import { COLORS } from './41-view.ts';
+import { COLORS, viewOn } from './41-view.ts';
 import { GHOST_COLORS, fmtNum, metricCols, metricsHTML, plot, stretch } from './45-plot.ts';
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun: { key: string; run: ReturnType<typeof simulatePlant> } | null = null;
@@ -29,17 +29,17 @@ function plantSim(): ReturnType<typeof simulatePlant> {
 /** The sine input of the system chosen in the block diagram panel: the plant alone against P(jω), or the feedback
  *  system against Gyr(jω) (for the tab "Sine input" and its marks on the Bode plot) */
 export function sineNow(r: Readonly<Results>) {
-  const plant = $('diagPlant').checked;
+  const plant = viewOn('diagPlant');
   return sineResponse(plant ? plantSim() : r.sim, plant ? 'plant' : 'loop');
 }
 export function plantAlone(): PlotSeries[] {
-  if (!$('timePlant').checked && !$('diagPlant').checked) return [];
+  if (!viewOn('timePlant') && !viewOn('diagPlant')) return [];
   const r = plantSim();
   return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T('Plant alone (open loop)') }];
 }
 // The step response of the second-order approximation by the dominant poles, when chosen (dashed)
 export function so2Series(sim: SimResult, pz: PZResult | null): PlotSeries[] {
-  if (!$('timeSO2').checked || !pz) return [];
+  if (!viewOn('timeSO2') || !pz) return [];
   const a = dominantApprox(pz),
     yf = stepFinal();
   if (!a || yf === null) return [];
@@ -48,7 +48,7 @@ export function so2Series(sim: SimResult, pz: PZResult | null): PlotSeries[] {
 }
 // The term of each pole of the response (its modes) as thin curves, when chosen: at most 8, the forced response dashed
 export function modeSeries(sim: SimResult): PlotSeries[] {
-  const r = $('timeModes').checked ? responseModes() : null;
+  const r = viewOn('timeModes') ? responseModes() : null;
   if (!r) return [];
   const pole = (z: Complex) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(z[1])}j`);
   return sortedModes(r)
@@ -65,7 +65,7 @@ export function modeSeries(sim: SimResult): PlotSeries[] {
 // Time response: output y(t) and control input u(t) with their metrics, from the results (with a simulation)
 export function drawTime(r: Readonly<Results>) {
   const sim = r.sim!;
-  const only = $('diagPlant').checked;
+  const only = viewOn('diagPlant');
   (['tTitleCL', 'uTitleCL'] as const).forEach(id => ($(id).hidden = only));
   (['tTitleP', 'uTitleP'] as const).forEach(id => ($(id).hidden = !only));
   if (only) {

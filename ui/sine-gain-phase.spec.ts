@@ -209,7 +209,7 @@ test('sine input: the notes when the output cannot settle to a sine, or is not t
   // the curve of Gyr(jω) hidden on the Bode plot: a note to show it
   await set({ dOn: false });
   await page.evaluate(() => {
-    $('bodeR').checked = false;
+    setViewOn('bodeR', false);
     update();
   });
   await has('Turn on Gyr(jω) in the tab Curves to see the curve that the points lie on.');
@@ -219,7 +219,6 @@ test('sine input: the notes when the output cannot settle to a sine, or is not t
   // the plant alone: unstable, and with a pole on the imaginary axis
   await page.evaluate(() => {
     $('diagPlant').checked = true;
-    $('diagLoop').checked = false;
     $('diagPlant').dispatchEvent(new Event('change', { bubbles: true }));
   });
   await set({ plant: 'unstable' }, true);

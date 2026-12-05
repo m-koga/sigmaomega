@@ -11,7 +11,7 @@ import { rules } from './23-loop-analysis.ts';
 import { poleRegion } from './27-specs.ts';
 import { SWEEP_COLORS, plainLabel, sweepName } from './28-sweep.ts';
 import { $, ctx2d } from './40-dom.ts';
-import { COLORS } from './41-view.ts';
+import { COLORS, viewOn } from './41-view.ts';
 import { locusParam, shownLocus, syncLocusParams } from './44-locus-param.ts';
 import { niceTicks, strokeLine } from './45-plot.ts';
 
@@ -25,7 +25,7 @@ const LOCUS_COLOR = COLORS.locus;
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible
 function pzAutoPts(pz: PZResult, runs: SweepRun[] | null): PZPoint[] {
   const pts = pzVisible(pz).concat(pzSweepPts(runs));
-  if ($('pzLocus').checked) {
+  if (viewOn('pzLocus')) {
     const R = 3 * Math.max(1, ...pts.map(q => Math.hypot(q.z[0], q.z[1])));
     const param = locusParam(),
       v0 = param ? S[param] : 1;
@@ -37,7 +37,7 @@ function pzAutoPts(pz: PZResult, runs: SweepRun[] | null): PZPoint[] {
       });
     });
   }
-  const r = $('pzRules').checked && !locusParam() ? rules() : null;
+  const r = viewOn('pzRules') && !locusParam() ? rules() : null;
   if (r) {
     r.breakaway.forEach(b => pts.push({ z: b.s, k: 'rl' }));
     r.crossings.forEach(c => pts.push({ z: [0, c.w], k: 'rl' }));
@@ -52,22 +52,22 @@ function pzAutoPts(pz: PZResult, runs: SweepRun[] | null): PZPoint[] {
 const PZC = { plant: COLORS.output, ctrl: COLORS.input, cl: COLORS.alert };
 function pzVisible(pz: PZResult): PZPoint[] {
   const out: PZPoint[] = [];
-  if ($('pzPlant').checked) {
+  if (viewOn('pzPlant')) {
     pz.pp.forEach(z => out.push({ z, k: 'pp' }));
     pz.pz.forEach(z => out.push({ z, k: 'pz' }));
   }
-  if ($('pzCtrl').checked) {
+  if (viewOn('pzCtrl')) {
     pz.cp.forEach(z => out.push({ z, k: 'cp' }));
     pz.cz.forEach(z => out.push({ z, k: 'cz' }));
   }
-  if ($('pzCL').checked) {
+  if (viewOn('pzCL')) {
     pz.cl.forEach(z => out.push({ z, k: 'cl' }));
   }
   return out;
 }
 // Closed-loop poles of the sweep (drawn when the closed-loop poles are shown)
 function pzSweepPts(runs: SweepRun[] | null): PZPoint[] {
-  if (!runs || !$('pzCL').checked) return [];
+  if (!runs || !viewOn('pzCL')) return [];
   const out: PZPoint[] = [];
   runs.forEach((r, i) => r.pz.cl.forEach(z => out.push({ z, k: 'sw', i, v: r.v })));
   return out;
@@ -152,13 +152,13 @@ export function drawPZ(r: Readonly<Results>) {
   g.rect(m.l, m.t, pw, ph);
   g.clip();
   drawPZBackground(f);
-  if ($('pzGrid').checked) drawDampingGrid(f);
+  if (viewOn('pzGrid')) drawDampingGrid(f);
   const reg = poleRegion();
   if (reg && S.spec.show) drawDesignRegion(f, reg);
   pzLocusPts = [];
-  if ($('pzLocus').checked) drawRootLocus(f);
+  if (viewOn('pzLocus')) drawRootLocus(f);
   // the construction rules are those of the locus over the loop gain
-  const rl = $('pzRules').checked && !locusParam() ? rules() : null;
+  const rl = viewOn('pzRules') && !locusParam() ? rules() : null;
   if (rl) emit('pzUnder', f, rl); // the construction rules (67-locus-rules-draw.ts)
   const pts = pzVisible(pz);
   drawPZPoints(f, pts);
@@ -415,17 +415,17 @@ function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null = null) 
   const add = (k: string, label: string) => {
     if (present.has(k)) leg.push([k, T(label)]);
   };
-  if ($('pzPlant').checked) {
+  if (viewOn('pzPlant')) {
     add('pp', 'Plant pole');
     add('pz', 'Plant zero');
   }
-  if ($('pzCtrl').checked) {
+  if (viewOn('pzCtrl')) {
     add('cp', 'Controller pole');
     add('cz', 'Controller zero');
   }
-  if ($('pzCL').checked) add('cl', 'Closed-loop pole');
+  if (viewOn('pzCL')) add('cl', 'Closed-loop pole');
   const lp = locusParam();
-  if ($('pzLocus').checked && pzLocusPts.length)
+  if (viewOn('pzLocus') && pzLocusPts.length)
     leg.push(['rl', lp ? T('Root locus ({p})', { p: plainLabel(lp) }) : T('Root locus')]);
   if (rl) {
     if (rl.segments.length) leg.push(['ra', T('Root locus on the real axis')]);

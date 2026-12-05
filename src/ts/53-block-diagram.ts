@@ -11,6 +11,7 @@ import { PID_MODES, PLANTS, hasTerm } from './10-definitions.ts';
 import { S, noiseOn } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { $, byId } from './40-dom.ts';
+import { viewOn } from './41-view.ts';
 interface DiagramParts {
   sat: boolean;
   d: boolean;
@@ -189,7 +190,7 @@ export function diagramSVG(p: DiagramParts): { svg: string; w: number } {
 let diagKey = '';
 // Draws the block diagram again when its parts or the language changed, then its labels
 export function syncBlockDiagram() {
-  const plant = $('diagPlant').checked,
+  const plant = viewOn('diagPlant'),
     p: DiagramParts = plant ? { sat: false, d: false, n: false, two: false, plant } : diagramParts(),
     key = JSON.stringify(p) + LANG,
     box = $('diagBox');

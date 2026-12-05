@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.8 (2026-12-05)
+- Development: the options of the plots are kept as state, not in the check boxes. The curves, marks and tables chosen with the check boxes of the panels, and whether the block diagram panel shows the plant alone, are kept in 41-view.ts (viewOn, setViewOn); a change of a check box sets its option first, and the check boxes show the options. The plots and panels (files 45–69) read the options with viewOn() instead of the check boxes (32 places), so that a plot depends only on the results, the settings and the options; tests/modules.test.ts checks this. A scenario saves and loads the options directly. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.7 (2026-12-05)
 - Development: the results of update() are passed to what draws them. update() keeps them in one object (results(): sim, fr, frB, pz, sweep) and gives it to the drawing of each panel (onPanel) and to the hooks computed and sweepComputed; the plots and panels of text (files 45–69) take the results as an argument (drawTime(r), drawBode(r), drawNyq(r), drawPZ(r), the poles, the steady-state errors, the second-order approximation, the modes, the sweep table) instead of reading the globals lastSim, lastFr, lastFrB, lastPZ and lastSweep, which are gone. The controls read results() when the user acts (zoom, tooltips, export). tests/modules.test.ts checks that only update() sets the results and that the files 45–69 do not read them. What is shown and computed is unchanged (pixel comparison identical).
 

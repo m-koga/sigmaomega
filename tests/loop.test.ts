@@ -54,14 +54,14 @@ test('formulas: definition and rational function; dead time kept as e^{-Ls}; onl
   assert.match(a.loopTFTeX(d.L), /^\\dfrac\{\\left\(22s\^\{2\} \+ 41s \+ 20\\right\)e\^\{-0\.5s\}\}/);
   assert.match(a.loopTFTeX(d.S), /\+\\left\(22s\^\{2\} \+ 41s \+ 20\\right\)e\^\{-0\.5s\}\}$/);
   // the check boxes choose the formulas; the names line up (the width of G_yr(s))
-  for (const k of ['L', 'S', 'T', 'R', 'D']) (a.byId('loop' + k) as HTMLInputElement).checked = k === 'S' || k === 'D';
+  for (const k of ['L', 'S', 'T', 'R', 'D'] as const) a.setViewOn(`loop${k}`, k === 'S' || k === 'D');
   const lines = a.loopTeXLines();
   assert.equal(lines.length, 2);
   assert.ok(lines[0].startsWith('\\rlap{S(s)}\\hphantom{G_{yr}(s)}=\\dfrac{1}{1+L(s)}='));
   assert.ok(lines[1].startsWith('\\rlap{G_{yd}(s)}\\hphantom{G_{yr}(s)}=\\dfrac{P(s)}{1+L(s)}='));
   // with set-point weights, Gyr is defined with Cr(s)
   Object.assign(a.S, { tdof: true, bw: 0.5 });
-  (a.$('loopR') as HTMLInputElement).checked = true;
+  a.setViewOn('loopR', true);
   assert.ok(a.loopTeXLines().some(l => l.includes('\\dfrac{C_r(s)P(s)}{1+L(s)}')));
 });
 

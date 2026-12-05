@@ -38,6 +38,17 @@ const cases: Case[] = [
 
 const browser = await launchBrowser();
 
+// Every option of the plots compared turned on as by the user (a change event: the options follow their check boxes)
+function turnOnOptions(page: import('@playwright/test').Page) {
+  return page.evaluate(() => {
+    for (const id of ['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeD', 'bodeR', 'pzCtrl', 'pzGrid', 'pzLocus']) {
+      const e = document.getElementById(id) as HTMLInputElement | null;
+      if (!e) continue;
+      e.checked = true;
+      e.dispatchEvent(new Event('change'));
+    }
+  });
+}
 async function render(file: string, c: Case) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   await page.route('**/*', r => {
@@ -48,14 +59,11 @@ async function render(file: string, c: Case) {
   });
   await page.goto('file://' + file);
   await page.waitForFunction(() => document.querySelector('#tex-C svg'));
+  await turnOnOptions(page);
   await page.evaluate((c: Case) => {
     // Names of the page's script, declared as globals in tests/app-api.d.ts
     shownPanels = new Set(['time', 'bode', 'nyq', 'nich', 'pz']);
     panelsChanged();
-    for (const id of ['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeD', 'bodeR', 'pzCtrl', 'pzGrid', 'pzLocus']) {
-      const e = document.getElementById(id) as HTMLInputElement | null;
-      if (e) e.checked = true;
-    }
     if (c.s) Object.assign(S, c.s);
     if (c.sweep) S.sweep = { on: true, p: 'Kp', vals: [1, 2, 4] };
     if (c.spec) {

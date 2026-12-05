@@ -146,7 +146,10 @@ async function setCase(page: Page, c: Case) {
     const boxes = ['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeA', 'bodeAc', 'nyqCount', 'nyqMs'];
     for (const id of [...boxes, 'pzCtrl', 'pzGrid', 'pzLocus', 'pzRules']) {
       const e = document.getElementById(id) as HTMLInputElement | null;
-      if (e) e.checked = true;
+      if (e) {
+        e.checked = true;
+        e.dispatchEvent(new Event('change'));
+      }
     }
     buildPlant();
     buildCtrlCustom();

@@ -11,12 +11,16 @@ import type { BodeAsymptote } from './19-bode-asymptote.ts';
 import { evalSpecs, specIcon, specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
-import { COLORS } from './41-view.ts';
+import { COLORS, VIEW_KEYS, viewOn } from './41-view.ts';
+import type { ViewKey } from './41-view.ts';
 import { fmtNum, metricsHTML, niceTicks, plot, stretch } from './45-plot.ts';
 import { sineNow } from './46-time-plot.ts';
 export function bodeDescDefault() {
   const on = [...document.querySelectorAll<HTMLElement>('#bodeOpts .ctg')]
-    .filter(l => l.querySelector<HTMLInputElement>('input')?.checked)
+    .filter(l => {
+      const id = l.querySelector<HTMLInputElement>('input')?.id ?? '';
+      return (VIEW_KEYS as string[]).includes(id) && viewOn(id as ViewKey);
+    })
     .map(l => T(l.dataset.desc || l.title));
   $('bodeDesc').textContent = on.length ? on.join(' ／ ') : T('Select the curves to show');
 }
@@ -42,8 +46,8 @@ interface BodeAsymCurves {
   parts: (key: 'gain' | 'ph') => PlotSeries[];
 }
 function bodeAsymCurves(frB: FreqResult): BodeAsymCurves {
-  const showParts = $('bodeAc').checked,
-    drawSum = $('bodeA').checked,
+  const showParts = viewOn('bodeAc'),
+    drawSum = viewOn('bodeA'),
     asym = drawSum || showParts ? bodeAsymptote() : null,
     W = frB.W;
   if (!asym) return { asym, gain: [], phase: [], gainPts: [], phasePts: [], parts: () => [] };
@@ -122,8 +126,8 @@ function bodeNoteHTML(fr: FreqResult): string {
 export function drawBode(r: Readonly<Results>) {
   const fr = r.fr!,
     frB = r.frB || fr;
-  const showL = $('bodeL').checked,
-    showS = $('bodeS').checked,
+  const showL = viewOn('bodeL'),
+    showS = viewOn('bodeS'),
     spec = (k: SpecKey) => S.spec.show && specOn(k);
   const sets = bodeCurves(frB),
     vl: PlotLine[] = [];
@@ -237,7 +241,7 @@ function bodeCurves(fr: FreqResult): BodeCurve[] {
     dash: number[],
     width: number,
   ) => {
-    if ($(id).checked) sets.push({ name, mag: r.mag, ph: r.ph, color, dash, width });
+    if (viewOn(id)) sets.push({ name, mag: r.mag, ph: r.ph, color, dash, width });
   };
   add('bodeP', 'P(jω)', fr.P, COLORS.plant, [7, 4], 2);
   add('bodeC', 'C(jω)', fr.C, COLORS.input, [2, 3], 2.2);

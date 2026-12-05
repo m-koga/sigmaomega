@@ -10,6 +10,7 @@ import type { Results } from './11-state.ts';
 import { setParam, sineReference } from './12-settings-changes.ts';
 import { plantStability, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
+import { setViewOn, viewOn } from './41-view.ts';
 import { fmtNum, metricsHTML } from './45-plot.ts';
 import { sineNow } from './46-time-plot.ts';
 import { redraw, update } from './62-update.ts';
@@ -62,7 +63,7 @@ function sineUnstable(plant: boolean, r: Readonly<Results>): string | null {
  *  (feedback system), and whether they can be compared (a system that settles, long enough, nothing else acting) */
 function renderSine(r: Readonly<Results>) {
   const s = sineNow(r),
-    plant = $('diagPlant').checked,
+    plant = viewOn('diagPlant'),
     tx = SINE_TEXT[plant ? 'plant' : 'loop'],
     inp = $('sineW');
   if (document.activeElement !== inp) inp.value = String(+(s ? s.w : 1).toPrecision(4));
@@ -93,7 +94,7 @@ function renderSine(r: Readonly<Results>) {
   else notes.push(T(tx.settled));
   if (s.others)
     notes.push(T('The disturbance, the noise or the saturation also acts on the output, so it is not Gyr(jω) alone.'));
-  if (!$(plant ? 'bodeP' : 'bodeR').checked) notes.push(T(tx.curve));
+  if (!viewOn(plant ? 'bodeP' : 'bodeR')) notes.push(T(tx.curve));
   $('bodeSine').innerHTML = metricsHTML(rows) + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
 // "Input a sine at this ω": the reference becomes A sin ω(t − 0) (A = 1 when it was 0) and drives the system chosen in
@@ -104,7 +105,7 @@ function useSine() {
     w = clampW(parseFloat($('sineW').value), r);
   if (!(w > 0) || !isFinite(w)) return;
   $('sineW').value = String(w);
-  const plant = $('diagPlant').checked,
+  const plant = viewOn('diagPlant'),
     tf = PLANTS[S.plant].tf(S),
     poles = plant ? polyRoots(tf.den) : (r.pz?.cl ?? []),
     re = poles.map(z => Math.abs(z[0])).filter(x => x > 1e-9),
@@ -114,7 +115,7 @@ function useSine() {
     cap = (4000 / 20) * Tp,
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
   sineReference(Tp, Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need)));
-  $(plant ? 'bodeP' : 'bodeR').checked = true; // the curve that the points lie on
+  setViewOn(plant ? 'bodeP' : 'bodeR', true); // the curve that the points lie on
   buildRef();
   buildStatic();
   update();
@@ -122,8 +123,7 @@ function useSine() {
 /** The sine A sin ωt of an exercise as the reference, driving the plant alone (whose G(jω) the exercise asks for),
  *  with the tab "Sine input" of the Bode plot shown: the simulated amplitude and phase can be compared with the answers */
 export function sineOnPlant(w: number, A: number) {
-  $('diagPlant').checked = true;
-  $('diagLoop').checked = false;
+  setViewOn('diagPlant', true);
   setParam('R', A);
   $('sineW').value = String(w);
   setInfoTab('binfo', 'sinein');

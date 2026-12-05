@@ -9,6 +9,7 @@ import { spWeights } from './15-frequency.ts';
 import { loopTFs, reduceLoopTF } from './17-loop.ts';
 import type { LoopTF, LoopTFKey } from './17-loop.ts';
 import { $, byId } from './40-dom.ts';
+import { viewOn } from './41-view.ts';
 import { layout } from './42-layout.ts';
 /* ---- Formulas of P(s) and C(s) with the numbers substituted ----
    Shown one below the other at the left, each a formula of its own; their left-hand sides are given the same width
@@ -146,7 +147,7 @@ export const loopBox = (k: LoopTFKey) => byId(`loop${k}`) as HTMLInputElement;
 export function loopTeXLines(): string[] {
   const g = loopTFs(),
     two = twoDofShown();
-  return LOOP_TFS.filter(([k]) => loopBox(k).checked).flatMap(([k, name, def]) => {
+  return LOOP_TFS.filter(([k]) => viewOn(`loop${k}`)).flatMap(([k, name, def]) => {
     const d = k === 'R' ? `\\dfrac{${two ? 'C_r(s)' : 'C(s)'}P(s)}{1+L(s)}` : def,
       red = reduceLoopTF(g[k]),
       lines = [`\\rlap{${name}}\\hphantom{G_{yr}(s)}=${d}=${loopTFTeX(g[k])}`];
@@ -156,7 +157,7 @@ export function loopTeXLines(): string[] {
 }
 // Note under the formulas: what to do when none is chosen, otherwise that they are not reduced
 export function loopNote() {
-  byId('loopNote').textContent = LOOP_TFS.some(([k]) => loopBox(k).checked)
+  byId('loopNote').textContent = LOOP_TFS.some(([k]) => viewOn(`loop${k}`))
     ? T(
         'Each rational function is written first as it is built, with common factors of the numerator and the denominator kept; where there are such factors, the line below it gives the reduced form.',
       )

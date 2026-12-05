@@ -21,6 +21,7 @@ import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.t
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { quizSteps } from './33-quiz-steps.ts';
 import { $, byId } from './40-dom.ts';
+import { setViewOn } from './41-view.ts';
 import { renderTeX } from './55-formulas.ts';
 import { update } from './62-update.ts';
 import { blockQuizSVG } from './66-block-svg.ts';
@@ -408,8 +409,7 @@ function useQuizPlant() {
 // The partial fractions: the unit step response of G(s) itself (the plant alone, chosen in the block diagram panel)
 // over about 6 time constants of its slowest pole a (10, 20 or 50 s at most), drawn dashed in the time response
 function stepOnPlant(a: number) {
-  $('diagPlant').checked = true;
-  $('diagLoop').checked = false;
+  setViewOn('diagPlant', true);
   stepReference();
   setSimTime([2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50);
   buildRef();

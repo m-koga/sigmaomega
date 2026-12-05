@@ -8,7 +8,7 @@ import { S, defaults, ghosts } from './11-state.ts';
 import { checkSettings, setSwitch } from './12-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
-import { PLOT_VIEWS, storedPanels, withoutTex } from './41-view.ts';
+import { PLOT_VIEWS, setViewOn, storedPanels, VIEW_KEYS, viewOptions, withoutTex } from './41-view.ts';
 import { defaultLayout, infoTabs, layout, normRows, normTiles, saveLayout, setLayout } from './42-layout.ts';
 import { bodeDescDefault } from './47-bode-plot.ts';
 import { renderTeX } from './55-formulas.ts';
@@ -169,50 +169,6 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   renderTeX();
   update();
 }
-// Curves and options of the plots (check boxes) that are saved with the layout
-const VIEW_CHECKS = [
-  'bodeL',
-  'bodeP',
-  'bodeC',
-  'bodeS',
-  'bodeT',
-  'bodeD',
-  'bodeR',
-  'bodeA',
-  'bodeAc',
-  'timePlant',
-  'diagPlant',
-  'timeSO2',
-  'timeModes',
-  'loopL',
-  'loopS',
-  'loopT',
-  'loopR',
-  'loopD',
-  'polesP',
-  'polesC',
-  'polesL',
-  'polesS',
-  'polesT',
-  'polesR',
-  'polesD',
-  'nyqMs',
-  'nyqCount',
-  'pzPlant',
-  'pzCtrl',
-  'pzCL',
-  'pzLocus',
-  'pzRules',
-  'pzGrid',
-] as const;
-export function viewOptions(): Record<string, boolean> {
-  const o: Record<string, boolean> = {};
-  VIEW_CHECKS.forEach(id => {
-    const el = $(id);
-    if (el) o[id] = !!el.checked;
-  });
-  return o;
-}
 // Layout stored in a scenario: only known keys with valid values are taken
 export function scLayout(src: any): Layout {
   const L: Layout = defaultLayout();
@@ -265,17 +221,18 @@ export function applyScenarioLayout(d: Scenario) {
   applyLayout(); // the phone view stays as it is
   const view = d.view;
   if (view && typeof view === 'object')
-    VIEW_CHECKS.forEach(id => {
-      const el = $(id),
-        v = view[id];
-      if (el && typeof v === 'boolean') el.checked = v;
+    VIEW_KEYS.forEach(id => {
+      const v = view[id];
+      if (typeof v === 'boolean') setViewOn(id, v);
     });
   // the system of the block diagram panel: diagPlant, saved as timePlantOnly before v1.118.0
-  if (view && typeof view === 'object') {
-    if (typeof view.diagPlant !== 'boolean' && typeof view.timePlantOnly === 'boolean')
-      $('diagPlant').checked = view.timePlantOnly;
-    $('diagLoop').checked = !$('diagPlant').checked;
-  }
+  if (
+    view &&
+    typeof view === 'object' &&
+    typeof view.diagPlant !== 'boolean' &&
+    typeof view.timePlantOnly === 'boolean'
+  )
+    setViewOn('diagPlant', view.timePlantOnly);
   if (typeof bodeDescDefault === 'function') bodeDescDefault();
 }
 function PLOT_VIEWS_RESET() {

@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.8',
+    d: '2026-12-05',
+    en: [
+      'Development: the options of the plots are kept as state, not in the check boxes. The curves, marks and tables chosen with the check boxes of the panels, and whether the block diagram panel shows the plant alone, are kept in 41-view.ts (viewOn, setViewOn); a change of a check box sets its option first, and the check boxes show the options. The plots and panels (files 45–69) read the options with viewOn() instead of the check boxes (32 places), so that a plot depends only on the results, the settings and the options; tests/modules.test.ts checks this. A scenario saves and loads the options directly. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：図の表示項目を、チェックボックスではなく状態として持つようにした。パネルのチェックボックスで選ぶ曲線・印・表と、ブロック線図の区画で制御対象だけを表示するかは 41-view.ts が持ち（viewOn、setViewOn）、チェックボックスを変えると先にその項目が変わり、チェックボックスは項目を映す。図と文字のパネル（45–69 のファイル）は、チェックボックス（32 か所）ではなく viewOn() で項目を読むので、図は結果・設定・表示項目だけで決まる。これは tests/modules.test.ts が確かめる。例題は表示項目を直接保存し、読み込む。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.7',
     d: '2026-12-05',
     en: [

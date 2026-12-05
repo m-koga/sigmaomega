@@ -9,7 +9,8 @@ import { S, refValue, results } from './11-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { ctrlTF, loopTFs } from './17-loop.ts';
 import type { LoopTFKey } from './17-loop.ts';
-import { $, copyText, saveFile, toast } from './40-dom.ts';
+import { copyText, saveFile, toast } from './40-dom.ts';
+import { viewOn } from './41-view.ts';
 import { plantAlone } from './46-time-plot.ts';
 import { twoDofShown } from './55-formulas.ts';
 
@@ -243,7 +244,7 @@ export const CSV_EXPORTS: Record<string, () => CsvFile> = {
   time: () => {
     const { sim, sweep } = results();
     if (!sim) return null;
-    if ($('diagPlant').checked) {
+    if (viewOn('diagPlant')) {
       const s = plantAlone()[0];
       return { text: plantCSV(s.x, s.y), name: 'plant_response.csv' };
     }
