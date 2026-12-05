@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.134.0 (2026-12-05)
+- Auto-tuning (tuning rules) has the SIMC rule of Skogestad (2003): a PI controller from the first-order lag + dead time model of the step response, K_P = 1/(R(τc + L)), T_I = min(T, 4(τc + L)), with the closed-loop time constant τc set by hand or τc = L. It also applies to a plant with an integrator.
+
 ## v1.133.1 (2026-12-05)
 - Fix: the block diagram is a little taller, so that the label n of the noise and its mark under the pointer are no longer cut at the bottom.
 

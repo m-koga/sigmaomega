@@ -241,6 +241,42 @@ test('tuning: every rule and controller type against the published tables (FOPDT
     }
 });
 
+test('tuning: SIMC (Skogestad 2003) PI settings Kc = τ1/(k(τc + θ)), τI = min(τ1, 4(τc + θ)), τc = θ by default', () => {
+  const a = fresh();
+  const pi = (K: number, T: number, L: number, lam: number | null = null) => {
+    Object.assign(a.S, { plant: 'dead', K, T, L });
+    return success(a.tuneRule('simc', 'PI', lam));
+  };
+  // the example of Skogestad (k = 1, τ1 = 2.5, θ = 1.47, τc = θ): Kc = 0.85, τI = τ1
+  let r = pi(1, 2.5, 1.47);
+  // (the model from the tangent of the sampled step response is within 1 %, as for the other rules)
+  assert.ok(near(r.Kp, 2.5 / (2 * 1.47), 0.0085) && near(r.Kp, 0.85, 0.01), `Kp ${r.Kp}`);
+  assert.ok(near(defined(r.Ti), 2.5, 0.025) && near(defined(r.lam), 1.47, 0.015));
+  assert.equal(r.Td, undefined);
+  // τc set by hand
+  r = pi(2, 1, 0.5, 0.25);
+  assert.ok(near(r.Kp, 1 / (2 * 0.75), 0.007) && near(defined(r.Ti), 1, 0.01), `Kp ${r.Kp}, Ti ${r.Ti}`);
+  // a slow plant: τI = 4(τc + θ) < τ1
+  r = pi(1, 20, 0.5);
+  assert.ok(near(r.Kp, 20, 0.2) && near(defined(r.Ti), 4, 0.04), `Kp ${r.Kp}, Ti ${r.Ti}`);
+  // a negative gain: the sign of the controller follows
+  assert.ok(pi(-2, 1, 0.5).Kp < 0);
+  // with an integrator (k' = R, τ1 = ∞): Kc = 1/(k'(τc + θ)), τI = 4(τc + θ)
+  Object.assign(a.S, { plant: 'integ', K: 2, T: 0.5 });
+  r = success(a.tuneRule('simc', 'PI'));
+  const m = r.model as { R: number; L: number; T: number | null };
+  assert.equal(m.T, null);
+  assert.ok(near(r.Kp, 1 / (m.R * 2 * m.L), 1e-9) && near(defined(r.Ti), 8 * m.L, 1e-9));
+  // without dead time: τc = L = 0 cannot be used, a τc set by hand can (Kc = τ1/(kτc), τI = min(τ1, 4τc))
+  Object.assign(a.S, { plant: 'first', K: 2, T: 1 });
+  assert.equal(a.tuneRule('simc', 'PI').err, 'simcDead');
+  r = success(a.tuneRule('simc', 'PI', 0.5));
+  assert.ok(near(r.Kp, 1 / (2 * 0.5), 0.01) && near(defined(r.Ti), 1, 0.01), `Kp ${r.Kp}, Ti ${r.Ti}`);
+  // P and PID are not given by the first-order model
+  assert.equal(a.tuneRule('simc', 'P').err, 'simcPI');
+  assert.equal(a.tuneRule('simc', 'PID').err, 'simcPI');
+});
+
 test('disturbance metrics: analytical deviation and recovery time (PI cancelling the plant pole)', () => {
   // P = 1/(2s+1), C = 4 + 2/s: a unit step disturbance gives y_d(t) = (e^{−t/2} − e^{−2t})/3
   const a = fresh();
@@ -260,7 +296,7 @@ test('disturbance metrics: analytical deviation and recovery time (PI cancelling
 
 test('tuning: every reason a rule cannot be applied has its own message', () => {
   const a = fresh();
-  const codes = ['unstable', 'dc0', 'noDead', 'needT', 'noCross', 'imcMode'];
+  const codes = ['unstable', 'dc0', 'noDead', 'needT', 'noCross', 'imcMode', 'simcPI', 'simcDead'];
   const msgs = codes.map(c => a.tuneErr(c));
   assert.equal(new Set(msgs).size, codes.length);
   for (const m of msgs) assert.ok(m.length > 10, m);

@@ -19,6 +19,7 @@ const ALLOWED = new Set([
   'Kerner',
   'Padé',
   'Pade',
+  'Skogestad',
   'Noto',
   'Ziegler',
   'Nichols',

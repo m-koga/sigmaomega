@@ -6,7 +6,7 @@ import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { SPECS, SPEC_KEYS } from './10-definitions.ts';
 import { S } from './11-state.ts';
-import { tuneErr, tuneGains, tuneRule } from './24-tuning.ts';
+import { TUNE_RULES, tuneErr, tuneGains, tuneRule } from './24-tuning.ts';
 import type { TuneResult } from './24-tuning.ts';
 import { COMP_METHODS, compDesign, isCompMethod } from './25-compensator.ts';
 import type { CompDesign, CompMethod, CompSettings } from './25-compensator.ts';
@@ -67,8 +67,10 @@ function tuneVisible() {
 export function renderTune() {
   const box = $('tuneOut');
   if (!box) return;
-  const imc = S.tune.method === 'imc';
-  $('tuneLam').style.display = $('tuneLamL').style.display = imc ? '' : 'none';
+  // the tuning parameter of the rule (λ of IMC, τc of SIMC), when it has one
+  const param = TUNE_RULES[S.tune.method]?.param;
+  $('tuneLam').style.display = $('tuneLamL').style.display = param ? '' : 'none';
+  if (param) $('tuneLamL').textContent = T(param.label);
   if (!tuneVisible()) {
     lastTune = null;
     return;
@@ -95,7 +97,7 @@ export function renderTune() {
   }
   if (r.err !== undefined) out.push(`<span class="err">${tuneErr(r.err)}</span>`);
   else {
-    if (imc) out.push(T('λ = {l} (automatic value when blank)', { l: n(r.lam ?? NaN) }));
+    if (param) out.push(T(param.value, { l: n(r.lam ?? NaN) }));
     const g = tuneGains(r),
       ks: string[] = [`K<sub>P</sub> = <b>${n(r.Kp)}</b>`],
       ts: string[] = [];

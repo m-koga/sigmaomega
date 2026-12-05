@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.134.0',
+    d: '2026-12-05',
+    en: [
+      'Auto-tuning (tuning rules) has the SIMC rule of Skogestad (2003): a PI controller from the first-order lag + dead time model of the step response, K_P = 1/(R(τc + L)), T_I = min(T, 4(τc + L)), with the closed-loop time constant τc set by hand or τc = L. It also applies to a plant with an integrator.',
+    ],
+    ja: [
+      '自動調整（チューニング則）に Skogestad（2003）の SIMC 法を加えた。ステップ応答から求めた 1次遅れ＋むだ時間モデルから PI 制御器を K_P = 1/(R(τc + L))、T_I = min(T, 4(τc + L)) で求める。閉ループの時定数 τc は手で決めるか、空欄なら τc = L。積分要素のある制御対象にも使える。',
+    ],
+  },
+  {
     v: '1.133.1',
     d: '2026-12-05',
     en: [

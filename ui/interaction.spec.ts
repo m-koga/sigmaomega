@@ -229,7 +229,9 @@ test('scenarios: copied as text and as a link (which opens the scenario), and de
   await expect(page.locator('[data-sc-del]')).toHaveCount(0);
 });
 
-test('analysis inputs: specification check boxes, tuning type and λ, sweep parameter', async ({ page }) => {
+test('analysis inputs: specification check boxes, tuning type and λ (τc of SIMC), sweep parameter', async ({
+  page,
+}) => {
   await openCard(page, 'spec');
   await page.check('#spec-zeta-on');
   expect(await page.evaluate(() => S.spec.zeta.on)).toBe(true);
@@ -240,6 +242,15 @@ test('analysis inputs: specification check boxes, tuning type and λ, sweep para
   await page.press('#tuneLam', 'Enter');
   expect(await page.evaluate(() => [S.tune.type, S.tune.lam])).toEqual(['PI', 0.7]);
   await expect(page.locator('#tuneOut')).toContainText('0.7');
+  await expect(page.locator('#tuneLamL')).toHaveText('IMC フィルタの時定数 λ'); // the page starts in Japanese
+  // SIMC: the same input is its closed-loop time constant τc; a rule without a parameter hides it
+  await page.selectOption('#tuneMethod', 'simc');
+  await expect(page.locator('#tuneLamL')).toHaveText('閉ループの時定数 τc');
+  await expect(page.locator('#tuneOut')).toContainText('τc = 0.7');
+  await page.selectOption('#tuneType', 'PID');
+  await expect(page.locator('#tuneOut .err')).toBeVisible();
+  await page.selectOption('#tuneMethod', 'zn-step');
+  await expect(page.locator('#tuneLam')).toBeHidden();
   await openCard(page, 'sweep');
   await page.check('#sw-on');
   await page.selectOption('#sw-p', 'Ki');

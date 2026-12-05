@@ -33,7 +33,7 @@ interface UltimateModel {
   sgn: number;
 }
 type PlantModel = StepModel | UltimateModel;
-/** Gains of the standard form (Kp, Ti, Td) and the IMC filter time constant λ */
+/** Gains of the standard form (Kp, Ti, Td) and the tuning parameter of the rule (λ of IMC, τc of SIMC) */
 interface TuneGains {
   Kp: number;
   Ti?: number;
@@ -55,6 +55,9 @@ interface RuleBase {
   needT?: boolean;
   /** the rule needs an apparent dead time L > 0 (its gain is infinite without one) */
   needDead?: boolean;
+  /** the rule has a tuning parameter (the closed-loop time constant: λ of IMC, τc of SIMC; S.tune.lam, null when
+   *  automatic): the name of its input and the line that shows its value {l} (English; translated) */
+  param?: { label: string; value: string };
 }
 /** A rule from the reaction-curve model (StepModel) or from the ultimate gain and period (UltimateModel):
     gains of the standard form for the controller type (positive DC gain; the sign is applied by tuneRule),
@@ -119,6 +122,7 @@ export const TUNE_RULES: Record<string, TuneRuleDef> = {
     label: 'IMC (first-order lag + dead time model)',
     model: 'step',
     needT: true,
+    param: { label: 'IMC filter time constant λ', value: 'λ = {l} (automatic value when blank)' },
     gains: (m, type, lam) => {
       if (type === 'P') return { err: 'noP' };
       const K = m.K ?? 0, // K and T are defined: the rule needs T (checked by tuneRule)
@@ -131,6 +135,22 @@ export const TUNE_RULES: Record<string, TuneRuleDef> = {
             : { Kp: (2 * T + L) / (K * (2 * l + L)), Ti: T + L / 2, Td: (T * L) / (2 * T + L) };
       r.lam = l;
       return r;
+    },
+  },
+  // Skogestad, J. Process Control 13 (2003) 291–309: for k e^{−θs}/(τ1 s + 1), Kc = τ1/(k(τc + θ)),
+  // τI = min(τ1, 4(τc + θ)), τc = θ by default. k/τ1 is the slope R of the model (also with an integrator, τ1 = ∞).
+  // Its PID needs a second-order model (τD = τ2), which the reaction curve does not give.
+  simc: {
+    label: 'SIMC (Skogestad)',
+    model: 'step',
+    param: { label: 'Closed-loop time constant τc', value: 'τc = {l} (τc = L when blank)' },
+    gains: (m, type, lam) => {
+      if (type !== 'PI') return { err: 'simcPI' };
+      const tc = lam !== null && lam > 0 ? lam : m.L,
+        s = tc + m.L;
+      // without dead time τc = L = 0 gives an infinite gain: τc is then set by hand
+      if (s < 1e-3 * m.tau) return { err: 'simcDead' };
+      return { Kp: 1 / (m.R * s), Ti: m.T === null ? 4 * s : Math.min(m.T, 4 * s), lam: tc };
     },
   },
 };
@@ -152,6 +172,14 @@ export function tuneErr(code: string): string {
       );
     case 'noCross':
       return T('Not applicable: the phase of P(jω) does not reach −180°, so the ultimate gain is infinite.');
+    case 'simcDead':
+      return T(
+        'Not applicable: the apparent dead time L is almost zero, so τc = L gives an infinite gain. Set the closed-loop time constant τc.',
+      );
+    case 'simcPI':
+      return T(
+        'SIMC with a first-order lag + dead time model gives PI controllers (its PID needs a second-order model). Select PI.',
+      );
     default:
       return T('IMC tuning gives PI or PID controllers. Select PI or PID.');
   }

@@ -94,7 +94,11 @@ test('tuning rules: every rule gives gains for a first-order lag + dead time pla
     for (const type of b.TUNE_TYPES) {
       const r = b.tuneRule(k, type);
       if (r.err !== undefined) {
-        assert.equal(`${k} ${type} ${r.err}`, `imc P noP`, 'only IMC refuses a P controller');
+        // IMC gives PI and PID, SIMC (first-order model) only PI
+        assert.ok(
+          ['imc P noP', 'simc P simcPI', 'simc PID simcPI'].includes(`${k} ${type} ${r.err}`),
+          `${k} ${type} ${r.err}`,
+        );
         continue;
       }
       assert.ok(r.Kp > 0 && Number.isFinite(r.Kp), `${k} ${type}: Kp`);
