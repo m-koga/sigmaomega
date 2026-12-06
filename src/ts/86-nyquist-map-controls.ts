@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Nyquist plot: following the Nyquist contour (the slider and the play button of the tab "Contour mapping") ================= */
+/* ================= Nyquist plot: its options, and following the Nyquist contour (the tab "Contour mapping") ================= */
 import { T } from './02-i18n.ts';
 import { results } from './11-state.ts';
 import { $ } from './40-dom.ts';
@@ -51,3 +51,10 @@ $('nyqMapPlay').onclick = togglePlay;
     .querySelector('.ptabs')
     ?.addEventListener(ev, () => showNyqMap()),
 );
+// The options of the plot (the circle of M_s, the crossings counted) redraw it
+$('nyqMs').onchange = () => {
+  if (shownPanels.has('nyq') && results().fr) drawNyq(results());
+};
+$('nyqCount').onchange = () => {
+  if (shownPanels.has('nyq') && results().fr) drawNyq(results());
+};

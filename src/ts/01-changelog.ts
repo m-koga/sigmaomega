@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.9',
+    d: '2026-12-06',
+    en: [
+      'Development: the interaction of each plot is in its own file. 75-zoom.ts keeps only what every plot shares (zoom and pan with the wheel, a drag, a double-click and the buttons under each plot; 4 imports instead of 18); the pole-zero map (zoom, tooltip, a click on the root locus, dragging the poles and zeros of the plant, its options) moves to 94-pole-zero-controls.ts, the Bode plot (curve buttons, frequency range) to 95-bode-controls.ts, the time response (its options, the system of the block diagram panel) to 96-time-controls.ts and the options of the Nyquist plot to 86-nyquist-map-controls.ts. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：各図の操作をその図のファイルに置いた。75-zoom.ts には全図に共通の部分（ホイール・ドラッグ・ダブルクリック・図の下のボタンによる拡大縮小と移動。import は 18 から 4 に）だけを残し、極・零点配置（拡大縮小・ツールチップ・根軌跡のクリック・制御対象の極・零点のドラッグ・表示項目）は 94-pole-zero-controls.ts、ボード線図（線のボタン・周波数範囲）は 95-bode-controls.ts、時間応答（表示項目・ブロック線図の区画の系）は 96-time-controls.ts、ナイキスト線図の表示項目は 86-nyquist-map-controls.ts に移した。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.8',
     d: '2026-12-05',
     en: [

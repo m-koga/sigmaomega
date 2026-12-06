@@ -404,19 +404,22 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `15-frequency` to `39-min-phase` | Computing (no access to the page): frequency response, simulation, the loop and root locus, Routh–Hurwitz test, Bode asymptotes, Nyquist criterion (and the sampled contour), root-locus rules, steady-state error, analyses of the current loop, the plant from its poles and zeros, the second-order approximation, the modes of the response, the problems of the self-check exercises (and the second-order step response) and the steps of their solutions, the design tasks and their reference designs, the steady state of a sine input, the relations of the frequency and transient responses of the standard second-order loop, the simulation of the feedforward and cascade structures, the parameter root locus, the minimum-phase system with the same gain (`39-min-phase`), auto-tuning rules, compensator design, estimation exercises, design specifications, parameter sweep |
 | `40-dom`, `41-view`, `42-layout`, `43-changelog-dialog`, `44-locus-param` | Page basics: elements, files, messages and translation of the page; the colours, the panels of the plot area, the zoomed views of the plots and their options (`viewOn`); the layout (the arrangements of the panels, the shown plots, the areas under the plots, and its defaults `defaultLayout()`); the change log in its dialog; the parameter of the root locus on the pole-zero map |
 | `45-plot` to `67-locus-rules-draw` | Showing: the plots (one file each) and the pole-zero map, the block diagram, the contents of the panels and formulas, `update()` and `redraw()` (they emit the hooks `computed`, `sweepComputed` and `redraw` and draw the shown panels through `drawPanel`; the files that draw a panel or a tab register themselves, and `62-update` names none of them); small SVG block diagrams (`66-block-svg`); the construction rules of the root locus drawn on the pole-zero map (`67-locus-rules-draw`, through the hooks `pzUnder` and `pzOver` that `50-pole-zero-map` emits) |
-| `70-controls` to `74-settings-panel`, `75-zoom`, `76-export` | Settings panel and its events (controller input, estimation exercise, design controls); interaction with the plots (zoom, pole-zero map, plot options); export |
+| `70-controls` to `74-settings-panel`, `75-zoom`, `76-export` | Settings panel and its events (controller input, estimation exercise, design controls); zoom and pan of every plot (`75-zoom`); export |
 | `77-rows`, `78-tiles`, `79-layout` | Arrangement in rows, free arrangement in columns, layout of the page |
 | `80-scenarios`, `81-scenario-card` | Scenarios: what is saved and how it is applied; their card (save and load) |
 | `82-menubar` | Menu bar and the shared drop-down `dropdown()` |
 | `83-diagram-zoom` | Zoom, pan and PNG of the block diagram |
 | `84-help` | User manual (its dialog; the text of each language is in `src/help/<lang>.html` and the screenshots in `src/help-img/`) |
 | `85-language` | Switching the language |
-| `86-nyquist-map-controls` | Following the Nyquist contour: the slider and the play button |
+| `86-nyquist-map-controls` | Nyquist plot: its options, and following the Nyquist contour (the slider and the play button) |
 | `87-quiz-plots`, `92-quiz-card` | Self-check exercises: the plots of the exercise; the card (the task, the inputs, checking, the steps and the answer) |
 | `88-design-task-card` | Design tasks card |
 | `89-sine-input` | Tab "Sine input" under the Bode plot |
 | `90-freq-time-tab` | Tab "Frequency and time response" under the Bode plot |
 | `93-gain-phase-tab` | Tab "Gain and phase" under the Bode plot |
+| `94-pole-zero-controls` | Pole-zero map: zoom and pan, tooltip, a click on the root locus, dragging the plant's poles and zeros, its options |
+| `95-bode-controls` | Bode plot: its curve buttons (redraw, description) and the frequency range set by hand |
+| `96-time-controls` | Time response: its options, and the system chosen in the block diagram panel |
 | `91-structures-card` | Feedforward and cascade control card |
 | `99-init` | Start-up |
 

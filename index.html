@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.8">
+<meta name="version" content="1.135.9">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3342,6 +3342,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.135.9',
+    d: '2026-12-06',
+    en: [
+      'Development: the interaction of each plot is in its own file. 75-zoom.ts keeps only what every plot shares (zoom and pan with the wheel, a drag, a double-click and the buttons under each plot; 4 imports instead of 18); the pole-zero map (zoom, tooltip, a click on the root locus, dragging the poles and zeros of the plant, its options) moves to 94-pole-zero-controls.ts, the Bode plot (curve buttons, frequency range) to 95-bode-controls.ts, the time response (its options, the system of the block diagram panel) to 96-time-controls.ts and the options of the Nyquist plot to 86-nyquist-map-controls.ts. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：各図の操作をその図のファイルに置いた。75-zoom.ts には全図に共通の部分（ホイール・ドラッグ・ダブルクリック・図の下のボタンによる拡大縮小と移動。import は 18 から 4 に）だけを残し、極・零点配置（拡大縮小・ツールチップ・根軌跡のクリック・制御対象の極・零点のドラッグ・表示項目）は 94-pole-zero-controls.ts、ボード線図（線のボタン・周波数範囲）は 95-bode-controls.ts、時間応答（表示項目・ブロック線図の区画の系）は 96-time-controls.ts、ナイキスト線図の表示項目は 86-nyquist-map-controls.ts に移した。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
   {
     v: '1.135.8',
     d: '2026-12-05',
@@ -18448,22 +18458,8 @@ function buildStatic() {
 on('settingsReplaced', buildStatic);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Interaction with the plots: zoom and pan, the pole-zero map, Bode and Nyquist options ================= */
+/* ================= Zoom and pan of the plots: wheel, drag, double-click and the buttons under each plot ================= */
 // PLOT_VIEWS[id] = {x:[min,max], y:[min,max]} set by the user; absent = automatic range
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -18574,188 +18570,6 @@ document.querySelectorAll('.plot-tools').forEach(tb =>
     zoomPlot(cv, b.dataset.z === 'in' ? 1.4 : 1 / 1.4, t.m.l + t.pw / 2, t.m.t + t.ph / 2, { x: true, y: true });
   }),
 );
-// A pole or zero of the plant being dragged on the pole-zero map (its kind and where it is now), or null
-let plantDrag = null;
-// Pointer down on the map: start dragging the plant's pole or zero under it (true), or nothing (false)
-function plantDragStart(cv, e) {
-  const r = cv.getBoundingClientRect(),
-    hit = pzPlantAt(e.clientX - r.left, e.clientY - r.top);
-  if (!hit) return false;
-  pzCurrentView(results()); // the view stays as it is while the pole or zero is moved
-  plantDrag = { kind: hit.k === 'pp' ? 'p' : 'z', at: hit.z };
-  cv.style.cursor = 'grabbing';
-  return true;
-}
-// Pointer moved or released while dragging a pole or zero of the plant: move it, or end (true when dragging)
-function plantDragMove(cv, e, end) {
-  if (!plantDrag) return false;
-  if (end) {
-    plantDrag = null;
-    cv.style.cursor = '';
-    return true;
-  }
-  const r = cv.getBoundingClientRect();
-  plantDrag.at = movePlantPoint(plantDrag.kind, plantDrag.at, e.clientX - r.left, e.clientY - r.top);
-  return true;
-}
-// Interaction with the map: wheel to zoom, drag to pan, double-click or Fit to reset the view, tooltip on hover,
-// click on the root locus to apply its gain; buttons to zoom and save as PNG; check boxes of what is shown
-(() => {
-  const cv = $('cvPZ'),
-    tip = $('pzTip'),
-    hideTip = () => (tip.style.display = 'none'),
-    fit = () => {
-      resetPZView();
-      drawPZ(results());
-    };
-  let drag = null, // start of a drag (pointer and view centre)
-    moved = 0, // largest distance from the start [px]: below 4 px it is a click
-    hoverK = null; // gain of the root locus point under the pointer
-  cv.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      const r = cv.getBoundingClientRect();
-      pzZoomAt(results(), Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
-      hideTip();
-    },
-    { passive: false },
-  );
-  cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    cv.setPointerCapture(e.pointerId);
-    if (plantDragStart(cv, e)) return;
-    const v = pzCurrentView(results());
-    drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy };
-    moved = 0;
-    cv.classList.add('panning');
-    hideTip();
-  });
-  cv.addEventListener('pointermove', e => {
-    if (plantDragMove(cv, e, false)) return;
-    if (drag) {
-      moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
-      if (moved < 4) return;
-      const v = pzCurrentView(results());
-      v.cx = drag.cx - (e.clientX - drag.x) / v.k;
-      v.cy = drag.cy + (e.clientY - drag.y) / v.k;
-      drawPZ(results());
-      return;
-    }
-    const r = cv.getBoundingClientRect();
-    hoverK = pzHover(e.clientX - r.left, e.clientY - r.top);
-  });
-  const end = (e) => {
-    if (plantDragMove(cv, e, true)) return;
-    const click = drag && moved < 4;
-    drag = null;
-    cv.classList.remove('panning');
-    if (click && hoverK !== null && e.type === 'pointerup') {
-      const k = hoverK;
-      hoverK = null;
-      hideTip();
-      const lp = locusParam();
-      if (lp) applyParamValue(lp, k);
-      else applyLoopGain(k);
-    }
-  };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
-  cv.addEventListener('pointerleave', hideTip);
-  cv.addEventListener('dblclick', fit);
-  const zoomCentre = (f) =>
-    pzZoomAt(results(), f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
-  $('pzIn').onclick = () => zoomCentre(1.4);
-  $('pzOut').onclick = () => zoomCentre(1 / 1.4);
-  $('pzFit').onclick = fit;
-  $('pzPng').onclick = () => saveCanvasPNG(cv);
-  (['pzPlant', 'pzCtrl', 'pzCL', 'pzLocus', 'pzRules', 'pzGrid']).forEach(
-    id => ($(id).onchange = () => drawPZ(results())),
-  );
-  // another parameter of the root locus: the map and the text under it (its stable range)
-  $('pzParam').onchange = () => {
-    drawPZ(results());
-    const pz = results().pz;
-    if (pz) pzInfo(pz);
-  };
-})();
-// Move the plant's pole or zero at `at` to the point under (mx, my) on the pole-zero map: snapped to a step of a few
-// pixels and to the real axis (a real root stays on it). The plant becomes the new transfer function. Returns the
-// new place of the dragged root, and shows its value in the tooltip
-function movePlantPoint(kind, at, mx, my) {
-  const k = pzCurrentView(results()).k,
-    w = pzWorldAt(results(), mx, my),
-    to = snapPoint(at[1] === 0 ? [w[0], 0] : w, Math.pow(10, Math.ceil(Math.log10(3 / k))), 6 / k);
-  if (to[0] === at[0] && to[1] === at[1]) return at;
-  const m = movePlantRoot(kind, at, to);
-  if (!m) return at;
-  applyPlantTF(m.numStr, m.denStr);
-  pzHover(mx, my);
-  return to;
-}
-// Options of the Bode and Nyquist plots: redraw when a check box changes; the description line of the Bode
-// curve buttons shows the hovered or focused one, otherwise the curves that are shown
-(() => {
-  (['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeD', 'bodeR', 'bodeA', 'bodeAc']).forEach(
-    id =>
-      ($(id).onchange = () => {
-        if (shownPanels.has('bode') && results().fr) drawBode(results());
-      }),
-  );
-  document.querySelectorAll('#bodeOpts .ctg').forEach(l => {
-    l.dataset.desc = l.getAttribute('title') ?? '';
-    const show = () => {
-      $('bodeDesc').textContent = l.title;
-    };
-    const inp = must(l.querySelector('input'), 'check box of a Bode curve');
-    l.addEventListener('mouseenter', show);
-    inp.addEventListener('focus', show);
-    l.addEventListener('mouseleave', bodeDescDefault);
-    inp.addEventListener('blur', bodeDescDefault);
-    inp.addEventListener('change', bodeDescDefault);
-  });
-  // Frequency range of the Bode plot set by hand; the zoom of the Bode plots is reset to show it
-  const resetBodeViews = () =>
-    ['cvG', 'cvPh'].forEach(id => {
-      if (PLOT_VIEWS[id]) delete PLOT_VIEWS[id].x;
-    });
-  const commitWr = () => {
-    if (setBodeRange(parseFloat($('wrLo').value), parseFloat($('wrHi').value))) resetBodeViews();
-    update(); // also shows the range again when the input was not valid
-  };
-  (['wrLo', 'wrHi']).forEach(id => {
-    $(id).onchange = commitWr;
-    $(id).onkeydown = e => {
-      if (e.key === 'Enter') commitWr();
-    };
-  });
-  $('wrAuto').onclick = () => {
-    autoBodeRange();
-    resetBodeViews();
-    update();
-  };
-  (['timeSO2', 'timeModes']).forEach(
-    id =>
-      ($(id).onchange = () => {
-        if (shownPanels.has('time') && results().sim) drawTime(results());
-      }),
-  );
-  // the plant's response with the closed loop; the system chosen in the block diagram panel (the feedback system or
-  // the plant alone), drawn in the block diagram and simulated in the time response
-  (['timePlant', 'diagLoop', 'diagPlant']).forEach(
-    id =>
-      ($(id).onchange = () => {
-        if (shownPanels.has('time') && results().sim) drawTime(results());
-        syncBlockDiagram();
-      }),
-  );
-  $('nyqMs').onchange = () => {
-    if (shownPanels.has('nyq') && results().fr) drawNyq(results());
-  };
-  $('nyqCount').onchange = () => {
-    if (shownPanels.has('nyq') && results().fr) drawNyq(results());
-  };
-})();
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Export of results (CSV, PNG) ================= */
@@ -21537,7 +21351,7 @@ function setLang(l) {
 }
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Nyquist plot: following the Nyquist contour (the slider and the play button of the tab "Contour mapping") ================= */
+/* ================= Nyquist plot: its options, and following the Nyquist contour (the tab "Contour mapping") ================= */
 
 
 
@@ -21588,6 +21402,13 @@ $('nyqMapPlay').onclick = togglePlay;
     .querySelector('.ptabs')
     ?.addEventListener(ev, () => showNyqMap()),
 );
+// The options of the plot (the circle of M_s, the crossings counted) redraw it
+$('nyqMs').onchange = () => {
+  if (shownPanels.has('nyq') && results().fr) drawNyq(results());
+};
+$('nyqCount').onchange = () => {
+  if (shownPanels.has('nyq') && results().fr) drawNyq(results());
+};
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises card: the plots of the exercise (Bode, Nyquist, poles and zeros, step responses) ================= */
@@ -23226,6 +23047,216 @@ document.querySelectorAll('input[name=gpSys]').forEach(r =>
     gpSys = r.value;
     renderGainPhase(results());
   }),
+);
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Pole-zero map: zoom and pan, the tooltip, a click on the root locus, dragging the plant's poles and zeros ================= */
+
+
+
+
+
+
+
+
+
+
+
+// A pole or zero of the plant being dragged on the pole-zero map (its kind and where it is now), or null
+let plantDrag = null;
+// Pointer down on the map: start dragging the plant's pole or zero under it (true), or nothing (false)
+function plantDragStart(cv, e) {
+  const r = cv.getBoundingClientRect(),
+    hit = pzPlantAt(e.clientX - r.left, e.clientY - r.top);
+  if (!hit) return false;
+  pzCurrentView(results()); // the view stays as it is while the pole or zero is moved
+  plantDrag = { kind: hit.k === 'pp' ? 'p' : 'z', at: hit.z };
+  cv.style.cursor = 'grabbing';
+  return true;
+}
+// Pointer moved or released while dragging a pole or zero of the plant: move it, or end (true when dragging)
+function plantDragMove(cv, e, end) {
+  if (!plantDrag) return false;
+  if (end) {
+    plantDrag = null;
+    cv.style.cursor = '';
+    return true;
+  }
+  const r = cv.getBoundingClientRect();
+  plantDrag.at = movePlantPoint(plantDrag.kind, plantDrag.at, e.clientX - r.left, e.clientY - r.top);
+  return true;
+}
+// Interaction with the map: wheel to zoom, drag to pan, double-click or Fit to reset the view, tooltip on hover,
+// click on the root locus to apply its gain; buttons to zoom and save as PNG; check boxes of what is shown
+(() => {
+  const cv = $('cvPZ'),
+    tip = $('pzTip'),
+    hideTip = () => (tip.style.display = 'none'),
+    fit = () => {
+      resetPZView();
+      drawPZ(results());
+    };
+  let drag = null, // start of a drag (pointer and view centre)
+    moved = 0, // largest distance from the start [px]: below 4 px it is a click
+    hoverK = null; // gain of the root locus point under the pointer
+  cv.addEventListener(
+    'wheel',
+    e => {
+      e.preventDefault();
+      const r = cv.getBoundingClientRect();
+      pzZoomAt(results(), Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      hideTip();
+    },
+    { passive: false },
+  );
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    cv.setPointerCapture(e.pointerId);
+    if (plantDragStart(cv, e)) return;
+    const v = pzCurrentView(results());
+    drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy };
+    moved = 0;
+    cv.classList.add('panning');
+    hideTip();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (plantDragMove(cv, e, false)) return;
+    if (drag) {
+      moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+      if (moved < 4) return;
+      const v = pzCurrentView(results());
+      v.cx = drag.cx - (e.clientX - drag.x) / v.k;
+      v.cy = drag.cy + (e.clientY - drag.y) / v.k;
+      drawPZ(results());
+      return;
+    }
+    const r = cv.getBoundingClientRect();
+    hoverK = pzHover(e.clientX - r.left, e.clientY - r.top);
+  });
+  const end = (e) => {
+    if (plantDragMove(cv, e, true)) return;
+    const click = drag && moved < 4;
+    drag = null;
+    cv.classList.remove('panning');
+    if (click && hoverK !== null && e.type === 'pointerup') {
+      const k = hoverK;
+      hoverK = null;
+      hideTip();
+      const lp = locusParam();
+      if (lp) applyParamValue(lp, k);
+      else applyLoopGain(k);
+    }
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', hideTip);
+  cv.addEventListener('dblclick', fit);
+  const zoomCentre = (f) =>
+    pzZoomAt(results(), f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
+  $('pzIn').onclick = () => zoomCentre(1.4);
+  $('pzOut').onclick = () => zoomCentre(1 / 1.4);
+  $('pzFit').onclick = fit;
+  $('pzPng').onclick = () => saveCanvasPNG(cv);
+  (['pzPlant', 'pzCtrl', 'pzCL', 'pzLocus', 'pzRules', 'pzGrid']).forEach(
+    id => ($(id).onchange = () => drawPZ(results())),
+  );
+  // another parameter of the root locus: the map and the text under it (its stable range)
+  $('pzParam').onchange = () => {
+    drawPZ(results());
+    const pz = results().pz;
+    if (pz) pzInfo(pz);
+  };
+})();
+// Move the plant's pole or zero at `at` to the point under (mx, my) on the pole-zero map: snapped to a step of a few
+// pixels and to the real axis (a real root stays on it). The plant becomes the new transfer function. Returns the
+// new place of the dragged root, and shows its value in the tooltip
+function movePlantPoint(kind, at, mx, my) {
+  const k = pzCurrentView(results()).k,
+    w = pzWorldAt(results(), mx, my),
+    to = snapPoint(at[1] === 0 ? [w[0], 0] : w, Math.pow(10, Math.ceil(Math.log10(3 / k))), 6 / k);
+  if (to[0] === at[0] && to[1] === at[1]) return at;
+  const m = movePlantRoot(kind, at, to);
+  if (!m) return at;
+  applyPlantTF(m.numStr, m.denStr);
+  pzHover(mx, my);
+  return to;
+}
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Bode plot: its curve buttons (redraw, the description of the hovered one) and the frequency range set by hand ================= */
+
+
+
+
+
+
+
+
+// The curve buttons redraw the plot; the description line of the buttons shows the hovered or focused one, otherwise
+// the curves that are shown
+(() => {
+  (['bodeL', 'bodeP', 'bodeC', 'bodeS', 'bodeT', 'bodeD', 'bodeR', 'bodeA', 'bodeAc']).forEach(
+    id =>
+      ($(id).onchange = () => {
+        if (shownPanels.has('bode') && results().fr) drawBode(results());
+      }),
+  );
+  document.querySelectorAll('#bodeOpts .ctg').forEach(l => {
+    l.dataset.desc = l.getAttribute('title') ?? '';
+    const show = () => {
+      $('bodeDesc').textContent = l.title;
+    };
+    const inp = must(l.querySelector('input'), 'check box of a Bode curve');
+    l.addEventListener('mouseenter', show);
+    inp.addEventListener('focus', show);
+    l.addEventListener('mouseleave', bodeDescDefault);
+    inp.addEventListener('blur', bodeDescDefault);
+    inp.addEventListener('change', bodeDescDefault);
+  });
+  // Frequency range of the Bode plot set by hand; the zoom of the Bode plots is reset to show it
+  const resetBodeViews = () =>
+    ['cvG', 'cvPh'].forEach(id => {
+      if (PLOT_VIEWS[id]) delete PLOT_VIEWS[id].x;
+    });
+  const commitWr = () => {
+    if (setBodeRange(parseFloat($('wrLo').value), parseFloat($('wrHi').value))) resetBodeViews();
+    update(); // also shows the range again when the input was not valid
+  };
+  (['wrLo', 'wrHi']).forEach(id => {
+    $(id).onchange = commitWr;
+    $(id).onkeydown = e => {
+      if (e.key === 'Enter') commitWr();
+    };
+  });
+  $('wrAuto').onclick = () => {
+    autoBodeRange();
+    resetBodeViews();
+    update();
+  };
+})();
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Time response: its options (approximations, the plant's response) and the system chosen in the block diagram panel ================= */
+
+
+
+
+
+
+(['timeSO2', 'timeModes']).forEach(
+  id =>
+    ($(id).onchange = () => {
+      if (shownPanels.has('time') && results().sim) drawTime(results());
+    }),
+);
+// the plant's response with the closed loop; the system chosen in the block diagram panel (the feedback system or
+// the plant alone), drawn in the block diagram and simulated in the time response
+(['timePlant', 'diagLoop', 'diagPlant']).forEach(
+  id =>
+    ($(id).onchange = () => {
+      if (shownPanels.has('time') && results().sim) drawTime(results());
+      syncBlockDiagram();
+    }),
 );
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga

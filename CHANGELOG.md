@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.9 (2026-12-06)
+- Development: the interaction of each plot is in its own file. 75-zoom.ts keeps only what every plot shares (zoom and pan with the wheel, a drag, a double-click and the buttons under each plot; 4 imports instead of 18); the pole-zero map (zoom, tooltip, a click on the root locus, dragging the poles and zeros of the plant, its options) moves to 94-pole-zero-controls.ts, the Bode plot (curve buttons, frequency range) to 95-bode-controls.ts, the time response (its options, the system of the block diagram panel) to 96-time-controls.ts and the options of the Nyquist plot to 86-nyquist-map-controls.ts. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.8 (2026-12-05)
 - Development: the options of the plots are kept as state, not in the check boxes. The curves, marks and tables chosen with the check boxes of the panels, and whether the block diagram panel shows the plant alone, are kept in 41-view.ts (viewOn, setViewOn); a change of a check box sets its option first, and the check boxes show the options. The plots and panels (files 45–69) read the options with viewOn() instead of the check boxes (32 places), so that a plot depends only on the results, the settings and the options; tests/modules.test.ts checks this. A scenario saves and loads the options directly. What is shown and computed is unchanged (pixel comparison identical).
 
