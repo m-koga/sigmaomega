@@ -6,11 +6,28 @@ import { LANG, LANGUAGES, T } from './02-i18n.ts';
 // Element by id. Only ids of the page are accepted, and the element has its type (an <input> is an
 // HTMLInputElement, a <canvas> an HTMLCanvasElement, ...): see src/ts/element-ids.d.ts, generated from the HTML.
 export function $<K extends keyof ElementById>(id: K): ElementById[K] {
-  return document.getElementById(id) as ElementById[K];
+  return findId(id) as ElementById[K];
 }
 // Element by an id known only when the page runs (from a data attribute or an object key)
 export function byId<E extends HTMLElement = HTMLElement>(id: string): E {
-  return document.getElementById(id) as E;
+  return findId(id) as E;
+}
+// The documents of the separate windows that hold parts of the page (97-panel-windows.ts): ids are looked up there too
+const otherDocs = new Set<Document>();
+export function addDocument(d: Document) {
+  otherDocs.add(d);
+}
+export function removeDocument(d: Document) {
+  otherDocs.delete(d);
+}
+function findId(id: string): HTMLElement | null {
+  const e = document.getElementById(id);
+  if (e) return e;
+  for (const d of otherDocs) {
+    const o = d.getElementById(id);
+    if (o) return o;
+  }
+  return null;
 }
 // A value that is always there (an element of the page, a 2D context, ...): a missing one is a bug, reported clearly
 export function must<T>(x: T | null | undefined, what: string): T {

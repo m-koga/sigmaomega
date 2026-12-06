@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.138.0 (2026-12-06)
+- First step of separate windows: the button ⧉ in the title of the time response opens the panel in a new window of the browser, kept up to date with the settings of the page; ↩ or closing the window brings it back. A message says when the browser blocks the window.
+- Fix: a press on a button in the title of a panel (other than ⠿) no longer starts moving the panel.
+
 ## v1.137.0 (2026-12-06)
 - A panel can be placed under the settings panel, at its width: the button ⇤ in its title, or dragging ⠿ onto the settings panel; ⇥ returns it to the plot area. The plot area always keeps one panel; the placement is kept in the browser and in saved examples.
 

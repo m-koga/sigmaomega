@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.138.0',
+    d: '2026-12-06',
+    en: [
+      'First step of separate windows: the button ⧉ in the title of the time response opens the panel in a new window of the browser, kept up to date with the settings of the page; ↩ or closing the window brings it back. A message says when the browser blocks the window.',
+      'Fix: a press on a button in the title of a panel (other than ⠿) no longer starts moving the panel.',
+    ],
+    ja: [
+      '別のウィンドウの最初の段階：時間応答の題のボタン ⧉ で、その区画をブラウザの新しいウィンドウに表示する。ページの設定に従って更新され、↩ かウィンドウを閉じると戻る。ブラウザがウィンドウを開かないときはメッセージで知らせる。',
+      '修正：区画の題のボタン（⠿ 以外）を押したときに、区画の移動が始まらないようにした。',
+    ],
+  },
+  {
     v: '1.137.0',
     d: '2026-12-06',
     en: [

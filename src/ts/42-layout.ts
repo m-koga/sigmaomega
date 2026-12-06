@@ -128,9 +128,11 @@ export function setShownPanels(keys: Iterable<string>) {
   shownPanels = new Set([...keys].filter(k => (PANELS as readonly string[]).includes(k)));
   if (!shownPanels.size) shownPanels.add('time');
 }
-// The shown panels that are in the plot area (not under the settings panel)
+// Panels shown in separate windows (97-panel-windows.ts); not saved
+export const poppedPanels = new Set<string>();
+// The shown panels that are in the plot area (not under the settings panel, not in a separate window)
 export function mainShown(): Set<string> {
-  return new Set([...shownPanels].filter(k => !layout.side.includes(k)));
+  return new Set([...shownPanels].filter(k => !layout.side.includes(k) && !poppedPanels.has(k)));
 }
 // Replace the layout (from a scenario); applyLayout() shows it
 export function setLayout(l: Layout) {

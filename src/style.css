@@ -420,6 +420,10 @@ body.pdrag .side-panels{display:flex;min-height:40px}
 .h2row .pside:hover{color:var(--accent)}
 .h2row .pside:disabled{opacity:.35;cursor:default}
 .panels .pside-out,.side-panels .pside-in{display:none}
+/* a panel in a separate window (97-panel-windows.ts): only its ↩ button to bring it back */
+.pwin-in,.popped .pside,.popped .pclose,.popped .pmove{display:none}
+.popped .pwin-in{display:inline-block}
+body.popwin{margin:0;padding:12px;min-height:100vh;box-sizing:border-box}
 /* Bottom edge of a plot panel: changes the heights of its plots in the same ratio */
 .tabpanel{position:relative}
 /* Tabs of the time response area: response metrics or simulation time */

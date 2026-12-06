@@ -8,7 +8,7 @@
    The stored arrangement is read and checked in 41-view.ts (normRows); 79-layout.ts applies it. */
 import { $, byId, i18nTitle } from './40-dom.ts';
 import { MAX_COLS } from './41-view.ts';
-import { layout, mainShown, saveLayout } from './42-layout.ts';
+import { layout, mainShown, poppedPanels, saveLayout } from './42-layout.ts';
 import { redraw, scheduleRedraw } from './62-update.ts';
 
 // ---- Operations on the arrangement (no page access)
@@ -86,7 +86,7 @@ export function arrangeRows(host: HTMLElement) {
         prev = k;
       }
       el.style.flexGrow = String(r.w[j]);
-      row.append(el);
+      if (!poppedPanels.has(k)) row.append(el); // not from a separate window
     });
     host.append(row);
   });

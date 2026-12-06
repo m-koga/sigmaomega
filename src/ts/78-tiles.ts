@@ -15,6 +15,7 @@ import {
   isHidden,
   layout,
   mainShown,
+  poppedPanels,
   rowsFromPreset,
   saveLayout,
   shownPanels,
@@ -97,6 +98,10 @@ function roomForColumn() {
 function panelOf(k: string) {
   return byId(`panel-${k}`);
 }
+// Puts panel k into el, unless it is shown in a separate window
+function put(el: HTMLElement, k: string) {
+  if (!poppedPanels.has(k)) el.append(panelOf(k));
+}
 // Puts the panels into their columns (free), their rows (rows) or back into the grid of the preset layouts
 export function arrangePanels(mode: string) {
   const host = $('panels'),
@@ -106,7 +111,7 @@ export function arrangePanels(mode: string) {
   host.classList.toggle('rows', mode === 'rows');
   PANELS.forEach(k => {
     panelOf(k).style.flexGrow = ''; // the width in a row
-    host.append(panelOf(k));
+    put(host, k);
   });
   host.querySelectorAll('.pcol, .pcol-grip, .prow').forEach(e => e.remove());
   if (mode === 'rows') arrangeRows(host);
@@ -120,16 +125,16 @@ export function arrangePanels(mode: string) {
       col.className = 'pcol';
       col.dataset.col = String(i);
       col.style.flexGrow = String(c.w);
-      c.panels.forEach(k => col.append(panelOf(k)));
+      c.panels.forEach(k => put(col, k));
       host.append(col);
       prev = i;
     });
   }
   const side = $('sidePanels');
-  layout.side.forEach(k => side.append(panelOf(k)));
+  layout.side.forEach(k => put(side, k));
   side.classList.toggle(
     'on',
-    layout.side.some(k => shownPanels.has(k)),
+    layout.side.some(k => shownPanels.has(k) && !poppedPanels.has(k)),
   );
   if (focus && focus !== document.activeElement) (focus as HTMLElement).focus?.(); // moving a node loses the focus
 }
@@ -295,7 +300,14 @@ function dropSide(k: string, x: number, y: number): { index: number; line: [numb
 
 // Dragging a panel by its handle or title
 function startMove(e: PointerEvent, k: string) {
-  if (e.button !== 0 || narrow() || (e.target as HTMLElement).closest('[data-csv], .pclose')) return;
+  // not from a button of the title, nor in a separate window (its pointer events do not reach this window)
+  if (
+    e.button !== 0 ||
+    narrow() ||
+    poppedPanels.has(k) ||
+    (e.target as HTMLElement).closest('button:not(.pmove), [data-csv]')
+  )
+    return;
   const x0 = e.clientX,
     y0 = e.clientY,
     line = $('panelDrop'),
@@ -549,8 +561,10 @@ export function applyPanels() {
   // the last panel shown in the plot area cannot be hidden: its × is not available
   document.querySelectorAll<HTMLButtonElement>('.pclose').forEach(b => (b.disabled = !canLeaveMain(b.dataset.close!)));
   PANELS.forEach(k => {
-    const b = panelOf(k).querySelector<HTMLButtonElement>('.pside-in'); // made in 79-layout.ts
-    if (b) b.disabled = !canLeaveMain(k);
+    // made in 79-layout.ts and 97-panel-windows.ts
+    panelOf(k)
+      .querySelectorAll<HTMLButtonElement>('.pside-in, .pwin-out')
+      .forEach(b => (b.disabled = !canLeaveMain(k)));
   });
   const mode = layout.pcols || '2',
     shown = mainShown();
