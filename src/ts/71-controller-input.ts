@@ -8,7 +8,7 @@ import { paramDef } from './10-parameters.ts';
 import { MODE_NAMES } from './11-kinds.ts';
 import { S } from './13-state.ts';
 import { ctrlTFText, setCtrlTF } from './14-settings-changes.ts';
-import { $, errMessage, fmtVal } from './40-dom.ts';
+import { $, debounced, errMessage, fmtVal } from './40-dom.ts';
 import { settingsChanged } from './62-update.ts';
 import { rootsInfo, subsec } from './70-controls.ts';
 /* ---- Controller transfer function input ---- */
@@ -45,22 +45,14 @@ export function buildCtrlCustom() {
     ${subsec('c-info', 'Properties (poles, zeros, DC gain)', '<div class="poles" id="ccPoles"></div>')}
     ${subsec('c-fmt', 'Syntax', `<div class="hint">${T(CTRL_FMT)}</div>`)}
   </div>`;
-  let tmr: Timer | undefined;
+  // typing applies the transfer function after a pause; Enter or leaving the box at once
+  const apply = debounced(applyCtrl, 450);
   (['ccNum', 'ccDen'] as const).forEach(id => {
-    $(id).addEventListener('input', () => {
-      clearTimeout(tmr);
-      tmr = setTimeout(applyCtrl, 450);
-    });
+    $(id).addEventListener('input', () => apply());
     $(id).addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        clearTimeout(tmr);
-        applyCtrl();
-      }
+      if (e.key === 'Enter') apply.now();
     });
-    $(id).addEventListener('change', () => {
-      clearTimeout(tmr);
-      applyCtrl();
-    });
+    $(id).addEventListener('change', () => apply.now());
   });
   document.querySelectorAll<HTMLElement>('[data-cex]').forEach(
     b =>

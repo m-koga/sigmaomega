@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.13',
+    d: '2026-12-06',
+    en: [
+      'Development: the patterns repeated in many files are shared parts of 40-dom.ts. debounced(fn, ms) replaces the pairs of clearTimeout and setTimeout of 11 places (the formulas, the panels of text, the transfer functions being typed, the window being resized, the messages); panZoom(element, handlers) holds the zoom with the wheel, the pan with a drag and the reset with a double click that every plot, the block diagram and the pole-zero map had written for themselves; pointerAt(element, event) gives the pointer on an element; tableHTML(class, head, rows) writes the frame of 13 tables. tests/modules.test.ts checks that the timers and the listeners of the wheel and the double click are not written again elsewhere. What is shown and computed is unchanged (pixel comparison identical, and the HTML of the tables compared).',
+    ],
+    ja: [
+      '開発：多くのファイルで繰り返していた書き方を 40-dom.ts の共通の部品にした。debounced(fn, ms) は 11 か所の clearTimeout と setTimeout の組（式、文字のパネル、入力中の伝達関数、ウィンドウの大きさの変更、メッセージ）の代わり。panZoom(要素, 処理) は、すべての図・ブロック線図・極・零点配置がそれぞれ書いていたホイールでの拡大・ドラッグでの移動・ダブルクリックでの初期化をまとめる。pointerAt(要素, イベント) は要素の上のポインターの位置、tableHTML(クラス, 見出し, 行) は 13 の表の枠を書く。タイマーとホイール・ダブルクリックの処理をほかで書き直さないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致、表の HTML も比べて一致）。',
+    ],
+  },
+  {
     v: '1.135.12',
     d: '2026-12-06',
     en: [

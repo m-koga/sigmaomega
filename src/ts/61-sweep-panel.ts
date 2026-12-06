@@ -10,7 +10,7 @@ import { S } from './13-state.ts';
 import type { Results } from './13-state.ts';
 import { specIcon } from './27-specs.ts';
 import { SWEEP_COLORS, plainLabel, sweepParams } from './28-sweep.ts';
-import { $ } from './40-dom.ts';
+import { $, tableHTML } from './40-dom.ts';
 let sweepKeys = ''; // parameters and language of the sweep inputs last built (rebuilt when they change)
 // The sweep inputs are rebuilt at the next update (after the settings were replaced)
 function resetSweepUI() {
@@ -55,7 +55,12 @@ function renderSweepTable(res: Readonly<Results>) {
       <td>${r.stable ? '<span class="sp ok">✓</span>' : '<span class="sp ng">✗</span>'}</td><td>${all}</td></tr>`;
     })
     .join('');
-  box.innerHTML = `<table class="sw-tab"><thead><tr><th>${paramSym(p)}</th><th>${T('Overshoot [%]')}</th><th>${T('Settling [s]')}</th><th>PM [°]</th><th>GM [dB]</th><th>${T('Stable')}</th><th>${T('Specs')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  box.innerHTML = tableHTML(
+    'sw-tab',
+    [paramSym(p), T('Overshoot [%]'), T('Settling [s]'), 'PM [°]', 'GM [dB]', T('Stable'), T('Specs')],
+    rows,
+    { thead: true },
+  );
 }
 
 // the inputs of the sweep before it is computed (its parameter may change), its table after

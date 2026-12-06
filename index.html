@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.12">
+<meta name="version" content="1.135.13">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3342,6 +3342,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.135.13',
+    d: '2026-12-06',
+    en: [
+      'Development: the patterns repeated in many files are shared parts of 40-dom.ts. debounced(fn, ms) replaces the pairs of clearTimeout and setTimeout of 11 places (the formulas, the panels of text, the transfer functions being typed, the window being resized, the messages); panZoom(element, handlers) holds the zoom with the wheel, the pan with a drag and the reset with a double click that every plot, the block diagram and the pole-zero map had written for themselves; pointerAt(element, event) gives the pointer on an element; tableHTML(class, head, rows) writes the frame of 13 tables. tests/modules.test.ts checks that the timers and the listeners of the wheel and the double click are not written again elsewhere. What is shown and computed is unchanged (pixel comparison identical, and the HTML of the tables compared).',
+    ],
+    ja: [
+      '開発：多くのファイルで繰り返していた書き方を 40-dom.ts の共通の部品にした。debounced(fn, ms) は 11 か所の clearTimeout と setTimeout の組（式、文字のパネル、入力中の伝達関数、ウィンドウの大きさの変更、メッセージ）の代わり。panZoom(要素, 処理) は、すべての図・ブロック線図・極・零点配置がそれぞれ書いていたホイールでの拡大・ドラッグでの移動・ダブルクリックでの初期化をまとめる。pointerAt(要素, イベント) は要素の上のポインターの位置、tableHTML(クラス, 見出し, 行) は 13 の表の枠を書く。タイマーとホイール・ダブルクリックの処理をほかで書き直さないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致、表の HTML も比べて一致）。',
+    ],
+  },
   {
     v: '1.135.12',
     d: '2026-12-06',
@@ -12431,14 +12441,92 @@ function dragger(
     handle.addEventListener('pointercancel', up);
   });
 }
-let toastTimer;
+/* ---- Shared parts of the page: a delayed call, the pointer on an element, the frame of a table, zoom and pan ---- */
+/** A function that calls fn ms after its last call, with the arguments of that call (calls in between are dropped);
+ *  .now() calls fn at once and drops a pending call */
+function debounced(fn, ms) {
+  let t;
+  const d = (...a) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...a), ms);
+  };
+  d.now = (...a) => {
+    clearTimeout(t);
+    fn(...a);
+  };
+  return d;
+}
+/** The pointer of a mouse or pointer event in the coordinates of an element [px from its top left corner] */
+function pointerAt(el, e) {
+  const r = el.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+}
+/** A table of class cls (and its wrapper div pzwrap-tbl when wrap) with the header cells head and the rows given as
+ *  HTML; thead: the header and the rows in <thead> and <tbody> */
+function tableHTML(cls, head, rows, o = {}) {
+  const hr = `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>`,
+    t = o.thead
+      ? `<table class="${cls}"><thead>${hr}</thead><tbody>${rows}</tbody></table>`
+      : `<table class="${cls}">${hr}${rows}</table>`;
+  return o.wrap ? `<div class="pzwrap-tbl">${t}</div>` : t;
+}
+/** How an element is zoomed and panned with the pointer (panZoom) */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/** Zoom with the wheel, pan with a drag of the main button (the pointer captured) and reset with a double click */
+function panZoom(el, h) {
+  el.addEventListener(
+    'wheel',
+    e => {
+      if (h.zoom(Math.exp(-e.deltaY * 0.0015), e) !== false) e.preventDefault();
+    },
+    { passive: false },
+  );
+  let drag = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const d = h.start(e);
+    if (d === null) return;
+    drag = { d };
+    el.setPointerCapture(e.pointerId);
+    if (h.panning?.(d) ?? true) el.classList.add('panning');
+  });
+  el.addEventListener('pointermove', e => {
+    if (drag) h.move(drag.d, e);
+    else h.hover?.(e);
+  });
+  const end = (e) => {
+    if (!drag) return;
+    const d = drag.d;
+    drag = null;
+    el.classList.remove('panning');
+    h.end?.(d, e);
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', e => h.reset(e));
+}
+const hideToast = debounced(() => $('toast').classList.remove('on'), 5000);
 function toast(msg, err) {
   const t = $('toast');
   t.textContent = msg;
   t.classList.toggle('err', !!err);
   t.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 5000);
+  hideToast();
 }
 // Inside the claude.ai artifact viewer, files are offered through the platform's downloads capability;
 // elsewhere (GitHub Pages, a local file) an ordinary download link is used
@@ -14940,6 +15028,14 @@ on('viewsReset', resetPZView);
 
 
 
+// The columns of the table of the closed-loop poles (in the language of the page)
+const poleHead = () => [
+  T('Closed-loop pole'),
+  T('Damping ratio ζ'),
+  T('Natural frequency ωn [rad/s]'),
+  T('Damped frequency ωd [rad/s]'),
+  T('Time constant 1/|Re| [s]'),
+];
 function pzInfo(pz) {
   const cl = pz.cl,
     tol = 1e-6;
@@ -14972,8 +15068,7 @@ function pzInfo(pz) {
       return `<tr class="${dom ? 'dom' : ''}"><td>${val}${dom ? (LANG === 'ja' ? '　' : '') + T(' (dominant)') : ''}</td><td>${zeta === null ? '—' : numStr(zeta)}</td><td>${numStr(wn)}</td><td>${y === 0 ? '—' : numStr(Math.abs(y))}</td><td>${tau}</td></tr>`;
     })
     .join('');
-  $('pzTable').innerHTML =
-    `<div class="pzwrap-tbl"><table class="pzt"><thead><tr><th>${T('Closed-loop pole')}</th><th>${T('Damping ratio ζ')}</th><th>${T('Natural frequency ωn [rad/s]')}</th><th>${T('Damped frequency ωd [rad/s]')}</th><th>${T('Time constant 1/|Re| [s]')}</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+  $('pzTable').innerHTML = tableHTML('pzt', poleHead(), tr, { wrap: true, thead: true });
   const ranges = stableKRanges();
   const fk = (k) => (k === 0 ? '0' : !isFinite(k) ? '∞' : numStr(k));
   const rs = ranges.length
@@ -15115,11 +15210,14 @@ function renderRules(r) {
     return;
   }
   box.innerHTML =
-    `<div class="pzwrap-tbl"><table class="pzt rules"><thead><tr><th>${T('Rule')}</th><th>${T('Value')}</th></tr></thead><tbody>` +
-    rulesRows(r)
-      .map(([a, b, c]) => `<tr><td>${a}<span class="how">${b}</span></td><td>${c}</td></tr>`)
-      .join('') +
-    `</tbody></table></div>${rulesNotes(r)}`;
+    tableHTML(
+      'pzt rules',
+      [T('Rule'), T('Value')],
+      rulesRows(r)
+        .map(([a, b, c]) => `<tr><td>${a}<span class="how">${b}</span></td><td>${c}</td></tr>`)
+        .join(''),
+      { wrap: true, thead: true },
+    ) + rulesNotes(r);
 }
 // With a parameter chosen for the root locus: its current value and the ranges of it (within its locus) for which the
 // closed loop is stable, after the gain ranges
@@ -15646,12 +15744,8 @@ function fitTex(panel) {
   if (f === TEX_FS_DEFAULT && !chosen) box.style.removeProperty('--texFs');
   else box.style.setProperty('--texFs', f + 'px');
 }
-let texTimer;
 // Formulas typeset again a moment after the last change
-function scheduleTeX() {
-  clearTimeout(texTimer);
-  texTimer = setTimeout(renderTeX, 250);
-}
+const scheduleTeX = debounced(renderTeX, 250);
 // The controller acts on the reference and the output differently: a second formula C_r(s)
 function twoDofShown() {
   return !CONTROLLERS[S.mode].texNum && (S.tdof || (S.dOnMeas && hasTerm(S, 'D')));
@@ -15743,11 +15837,7 @@ function loopNote() {
 // Each formula as display math (one block each)
 const displayTeX = (lines) => lines.map(l => '\\[' + l + '\\]').join('');
 // When numbers change, redraw only the formulas (replace after conversion to avoid flicker)
-let fmTimer;
-function scheduleFormulas() {
-  clearTimeout(fmTimer);
-  fmTimer = setTimeout(renderFormulas, 100);
-}
+const scheduleFormulas = debounced(renderFormulas, 100);
 function renderFormulas() {
   const jobs = [
     [$('tex-P'), [plantTeX()]],
@@ -15843,7 +15933,12 @@ function renderPoles(r) {
   const all = loopPoles(S, pz),
     chosen = POLE_TFS.filter(([k]) => viewOn(`poles${k}`));
   byId('polesBox').innerHTML = chosen.length
-    ? `<table class="pzt"><thead><tr><th>${T('Transfer function')}</th><th>${T('Poles')}</th><th>${T('Zeros')}</th></tr></thead><tbody>${chosen.map(([k, name]) => poleRows(name, all[k].poles, all[k].zeros)).join('')}</tbody></table>`
+    ? tableHTML(
+        'pzt',
+        [T('Transfer function'), T('Poles'), T('Zeros')],
+        chosen.map(([k, name]) => poleRows(name, all[k].poles, all[k].zeros)).join(''),
+        { thead: true },
+      )
     : '';
   const notes = [];
   if (!chosen.length) notes.push(T('Choose the transfer functions to show with the buttons above.'));
@@ -15931,11 +16026,7 @@ function kFracTeX(num, den) {
   return `\\dfrac{${polyTeX(a, 'k')}}{${polyTeX(b, 'k')}}`;
 }
 const pw = (m) => (m ? `s<sup>${m}</sup>` : 's<sup>0</sup>');
-let routhTimer;
-function scheduleRouth() {
-  clearTimeout(routhTimer);
-  routhTimer = setTimeout(renderRouth, 120);
-}
+const scheduleRouth = debounced(renderRouth, 120);
 // The panel: the characteristic equation, the Routh table at the current setting with its verdict, and the first
 // column with the gain factor k (C(s) → k C(s)) left as a letter, with the stable range of k
 function renderRouth() {
@@ -15999,7 +16090,7 @@ function renderRouth() {
     `<p>${T('With the controller multiplied by k (C(s) → kC(s); k = 1 is the current setting), the characteristic equation is')}</p>` +
     `\\[${charKTeX(D, N)}=0\\]` +
     `<p>${T('The first column of the Routh table, as a function of k ({list} with the Hurwitz determinants {d}):', { list: '\\(a_0, \\Delta_1, \\Delta_2/\\Delta_1, \\ldots, \\Delta_n/\\Delta_{n-1}\\)', d: '\\(\\Delta_i\\)' })}</p>` +
-    `<table class="pzt"><tr><th></th><th>${T('First column')}</th><th>${T('Positive for')}</th></tr>${krows}</table>` +
+    tableHTML('pzt', ['', T('First column'), T('Positive for')], krows) +
     `<p class="verdict">${T('Every entry positive (stable): {r}', { r: rangeText(kr, 'k') })}</p>` +
     (pOnly
       ? `<p>${T('With P control, K_P = k × {kp}: {r}', {
@@ -16078,7 +16169,19 @@ function renderBodeAsym() {
   box.innerHTML =
     `<p>${T('Low frequencies:')} ${low}</p>` +
     (a.breaks.length
-      ? `<div class="pzwrap-tbl"><table class="pzt rules asym"><thead><tr><th>${T('Break frequency [rad/s]')}</th><th>${T('Poles and zeros')}</th><th>${T('Change of slope')}</th><th>${T('Slope after')}</th><th>${T('True − asymptote')}</th><th>${T('Change of phase')}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      ? tableHTML(
+          'pzt rules asym',
+          [
+            T('Break frequency [rad/s]'),
+            T('Poles and zeros'),
+            T('Change of slope'),
+            T('Slope after'),
+            T('True − asymptote'),
+            T('Change of phase'),
+          ],
+          rows,
+          { wrap: true, thead: true },
+        )
       : `<p>${T('No break frequency: the asymptote is a single line.')}</p>`) +
     `<p class="note">${T('Gain: each pole changes the slope by −20 dB/dec and each zero by +20 dB/dec at its break frequency |s| (a complex pair by ±40 at ωn). At a real break the true gain differs by 3 dB; at a complex pair by −20 log10(2ζ) dB. Phase: a real pole changes it by −90° and a zero by +90° along a straight line from ω_b/10 to 10ω_b, a complex pair by ∓180° from ωn·10^(−ζ) to ωn·10^ζ (the opposite sign in the right half-plane). The dead time does not change the gain and adds its exact phase −ωL.')}</p>`;
 }
@@ -16113,18 +16216,22 @@ function renderNyqCrit() {
     `</tbody></table>`;
   const dirText = (d) => (d > 0 ? T('upward (clockwise)') : T('downward (counterclockwise)'));
   const cross = c.crossings.length
-    ? `<table class="pzt rules"><thead><tr><th>${T('Where')}</th><th>${T('Direction')}</th><th>${T('Count')}</th></tr></thead><tbody>` +
-      c.crossings
-        .map(
-          k =>
-            `<tr><td>${
-              k.arc === null
-                ? `Re L = ${numStr(k.x)}<span class="how">ω = ${numStr(k.w)}</span>`
-                : `${T('on the half circle around {p}', { p: k.arc === 0 ? 's = 0' : `s = j${numStr(k.arc)}` })}<span class="how">${T('|L| → ∞')}</span>`
-            }</td><td>${dirText(k.dir)}</td><td>${k.dir > 0 ? '+1' : '−1'}</td></tr>`,
-        )
-        .join('') +
-      `<tr><td><b>${T('Sum')}</b></td><td></td><td><b>${c.crossings.reduce((s, k) => s + k.dir, 0)}</b></td></tr></tbody></table>`
+    ? tableHTML(
+        'pzt rules',
+        [T('Where'), T('Direction'), T('Count')],
+        c.crossings
+          .map(
+            k =>
+              `<tr><td>${
+                k.arc === null
+                  ? `Re L = ${numStr(k.x)}<span class="how">ω = ${numStr(k.w)}</span>`
+                  : `${T('on the half circle around {p}', { p: k.arc === 0 ? 's = 0' : `s = j${numStr(k.arc)}` })}<span class="how">${T('|L| → ∞')}</span>`
+              }</td><td>${dirText(k.dir)}</td><td>${k.dir > 0 ? '+1' : '−1'}</td></tr>`,
+          )
+          .join('') +
+          `<tr><td><b>${T('Sum')}</b></td><td></td><td><b>${c.crossings.reduce((s, k) => s + k.dir, 0)}</b></td></tr>`,
+        { thead: true },
+      )
     : `<p>${T('L(jω) does not cross the real axis to the left of −1: N = 0.')}</p>`;
   const notes = [
     c.P > 0 && !c.through
@@ -16166,11 +16273,7 @@ const timesAmp = (v, a) => (a === 0 ? 0 : !isFinite(v) ? v * Math.sign(a) : v * 
 // The row of the reference table for each kind of reference (the trapezoid ends at a constant like a step)
 const SSE_ROW = { step: 0, trap: 0, ramp: 1, parab: 2 };
 const REF_SYM = ['r<sub>0</sub>', 'v', 'a'];
-let sseTimer;
-function scheduleSSE(r) {
-  clearTimeout(sseTimer);
-  sseTimer = setTimeout(() => renderSSE(r), 120);
-}
+const scheduleSSE = debounced(renderSSE, 120);
 // The panel: the system type and the error constants of L(s), the steady-state errors to a step, ramp and parabola
 // of the reference and to a step disturbance (from the series of 1 − G_yr(s) and G_yd(s) at s = 0), beside the
 // error at the end of the simulation
@@ -16192,15 +16295,16 @@ function sseConstantsHTML(k) {
     ['Velocity error constant', 'K_v', '\\lim_{s\\to 0}sL(s)', k.Kv],
     ['Acceleration error constant', 'K_a', '\\lim_{s\\to 0}s^2L(s)', k.Ka],
   ];
-  const ctab =
-    `<table class="pzt"><tr><th></th><th>${T('Definition')}</th><th>${T('Value')}</th></tr>` +
+  const ctab = tableHTML(
+    'pzt',
+    ['', T('Definition'), T('Value')],
     consts
       .map(
         ([name, sym, def, v]) =>
           `<tr><th class="rn">${T(name)}</th><td>\\(${sym}=${def}\\)</td><td class="fc">${infStr(v)}</td></tr>`,
       )
-      .join('') +
-    '</table>';
+      .join(''),
+  );
   return `<p>${near}</p>${approx}${ctab}`;
 }
 // The table of the errors to a step, ramp and parabola of the reference: from 1 − G_yr(s) (and from the constants,
@@ -16227,9 +16331,9 @@ function sseReferenceTable(
     ['ramp', 'r(t)=v\\,t', 'e_{ss}=\\dfrac{v}{K_v}'],
     ['parab', 'r(t)=\\tfrac{a}{2}t^2', 'e_{ss}=\\dfrac{a}{K_a}'],
   ];
-  const html =
-    `<table class="pzt"><tr><th>${T('Reference')}</th><th>${T('Unit input')}</th>` +
-    `<th>${T('Current setting')}</th><th>${T('Simulation')}</th></tr>` +
+  const html = tableHTML(
+    'pzt',
+    [T('Reference'), T('Unit input'), T('Current setting'), T('Simulation')],
     refs
       .map(([key, r, f], i) => {
         const on = i === cur;
@@ -16239,8 +16343,8 @@ function sseReferenceTable(
           `<td>${on && e ? infStr(timesAmp(eRef(i), S.R)) + `<br><small>${REF_SYM[i]} = ${numStr(S.R)}</small>` : ''}</td><td>${on ? simAt() : ''}</td></tr>`
         );
       })
-      .join('') +
-    '</table>';
+      .join(''),
+  );
   return { html, differ };
 }
 // The table of the error to a step disturbance at the plant input: per unit, for the current d, and its change
@@ -16253,9 +16357,10 @@ function sseDisturbanceTable(e, sim) {
       n = sim.T.length - 1;
     dSim = `${numStr(sim.R[n] - sim.Y[n] - (sim.R[w.last] - sim.Y[w.last]))}<br><small>t = ${numStr(sim.T[n])} s</small>`;
   }
-  return (
-    `<table class="pzt"><tr><th>${T('Unit input')}</th><th>${T('Current setting')}</th><th>${T('Simulation')}</th></tr>` +
-    `<tr><td class="fc">${e ? infStr(e.dist) : '—'}</td><td>${e && dOn ? `${infStr(e.dist * S.d)}<br><small>d = ${numStr(S.d)}</small>` : T('(no disturbance)')}</td><td>${dOn ? dSim : ''}</td></tr></table>`
+  return tableHTML(
+    'pzt',
+    [T('Unit input'), T('Current setting'), T('Simulation')],
+    `<tr><td class="fc">${e ? infStr(e.dist) : '—'}</td><td>${e && dOn ? `${infStr(e.dist * S.d)}<br><small>d = ${numStr(S.d)}</small>` : T('(no disturbance)')}</td><td>${dOn ? dSim : ''}</td></tr>`,
   );
 }
 // The notes under the tables: what differs from the textbook formulas and from the simulation
@@ -16733,7 +16838,12 @@ function renderSweepTable(res) {
       <td>${r.stable ? '<span class="sp ok">✓</span>' : '<span class="sp ng">✗</span>'}</td><td>${all}</td></tr>`;
     })
     .join('');
-  box.innerHTML = `<table class="sw-tab"><thead><tr><th>${paramSym(p)}</th><th>${T('Overshoot [%]')}</th><th>${T('Settling [s]')}</th><th>PM [°]</th><th>GM [dB]</th><th>${T('Stable')}</th><th>${T('Specs')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  box.innerHTML = tableHTML(
+    'sw-tab',
+    [paramSym(p), T('Overshoot [%]'), T('Settling [s]'), 'PM [°]', 'GM [dB]', T('Stable'), T('Specs')],
+    rows,
+    { thead: true },
+  );
 }
 
 // the inputs of the sweep before it is computed (its parameter may change), its table after
@@ -16756,11 +16866,8 @@ on('settingsReplaced', resetSweepUI);
 
 
 
-let rt;
-window.addEventListener('resize', () => {
-  clearTimeout(rt);
-  rt = setTimeout(redraw, 80);
-});
+
+window.addEventListener('resize', debounced(redraw, 80));
 let rafId = 0;
 function scheduleRedraw() {
   if (!rafId)
@@ -16817,12 +16924,7 @@ function redraw() {
 
 
 
-let so2Timer;
-on('computed', scheduleSO2);
-function scheduleSO2(r) {
-  clearTimeout(so2Timer);
-  so2Timer = setTimeout(() => renderSO2(r), 120);
-}
+on('computed', debounced(renderSO2, 120));
 const so2C = (z) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(Math.abs(z[1]))}j`);
 const so2Val = (v, u) => (v === null ? '—' : numStr(v) + u);
 // The dominant poles with ζ, ωn (or τ), and the conditions of the approximation
@@ -16878,12 +16980,13 @@ function so2Table(a, sim) {
       ' s',
     ],
   ];
-  return (
-    `<div class="pzwrap-tbl"><table class="pzt so2"><thead><tr><th>${T('Metric')}</th><th>${T('Formula')}</th><th>${T('Approximation')}</th><th>${T('Simulation')}</th></tr></thead><tbody>` +
+  return tableHTML(
+    'pzt so2',
+    [T('Metric'), T('Formula'), T('Approximation'), T('Simulation')],
     rows
       .map(([n, fm, v, s, u]) => `<tr><td>${n}</td><td>${fm}</td><td>${so2Val(v, u)}</td><td>${so2Val(s, u)}</td></tr>`)
-      .join('') +
-    '</tbody></table></div>'
+      .join(''),
+    { wrap: true, thead: true },
   );
 }
 /** The tab "Second-order approximation" under the time response */
@@ -16916,12 +17019,7 @@ function renderSO2(r) {
 
 
 
-let modesTimer;
-on('computed', scheduleModes);
-function scheduleModes(res) {
-  clearTimeout(modesTimer);
-  modesTimer = setTimeout(() => renderModes(res), 120);
-}
+on('computed', debounced(renderModes, 120));
 const modeC = (z) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(z[1])}j`);
 // t^k as TeX (with the factorial already in the coefficient)
 const tPow = (k) => (k === 0 ? '' : k === 1 ? 't' : `t^{${k}}`);
@@ -16993,7 +17091,10 @@ function renderModes(res) {
   box.innerHTML =
     `<p>${T('Partial fractions of Y(s) = Gyr(s) R(s): each pole of Y(s) gives a term of y(t){t}.', { t })}</p>` +
     `<div class="modes-sum">\\[y(t)=${sumTeX(parts)}\\]</div>` +
-    `<div class="pzwrap-tbl"><table class="pzt modes"><thead><tr><th>${T('Pole')}</th><th>${T('Term in y(t)')}</th><th>${T('Time constant 1/|Re|')}</th><th>${T('Kind')}</th></tr></thead><tbody>${modeRows(r)}</tbody></table></div>` +
+    tableHTML('pzt modes', [T('Pole'), T('Term in y(t)'), T('Time constant 1/|Re|'), T('Kind')], modeRows(r), {
+      wrap: true,
+      thead: true,
+    }) +
     `<p class="note">${[
       d === null
         ? T('The disturbance, the noise and the saturation are not part of these terms.')
@@ -17654,22 +17755,14 @@ function buildPlant() {
   $('plant-params').innerHTML = html;
   bindSliders(Object.fromEntries(keys.map(k => [k, paramDef(k)])));
   if (S.plant === 'custom') {
-    let tmr;
+    // typing applies the transfer function after a pause; Enter or leaving the box at once
+    const apply = debounced(applyCustom, 450);
     (['cNum', 'cDen']).forEach(id => {
-      $(id).addEventListener('input', () => {
-        clearTimeout(tmr);
-        tmr = setTimeout(applyCustom, 450);
-      });
+      $(id).addEventListener('input', () => apply());
       $(id).addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          clearTimeout(tmr);
-          applyCustom();
-        }
+        if (e.key === 'Enter') apply.now();
       });
-      $(id).addEventListener('change', () => {
-        clearTimeout(tmr);
-        applyCustom();
-      });
+      $(id).addEventListener('change', () => apply.now());
     });
     document.querySelectorAll('[data-ex]').forEach(
       b =>
@@ -17808,22 +17901,14 @@ function buildCtrlCustom() {
     ${subsec('c-info', 'Properties (poles, zeros, DC gain)', '<div class="poles" id="ccPoles"></div>')}
     ${subsec('c-fmt', 'Syntax', `<div class="hint">${T(CTRL_FMT)}</div>`)}
   </div>`;
-  let tmr;
+  // typing applies the transfer function after a pause; Enter or leaving the box at once
+  const apply = debounced(applyCtrl, 450);
   (['ccNum', 'ccDen']).forEach(id => {
-    $(id).addEventListener('input', () => {
-      clearTimeout(tmr);
-      tmr = setTimeout(applyCtrl, 450);
-    });
+    $(id).addEventListener('input', () => apply());
     $(id).addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        clearTimeout(tmr);
-        applyCtrl();
-      }
+      if (e.key === 'Enter') apply.now();
     });
-    $(id).addEventListener('change', () => {
-      clearTimeout(tmr);
-      applyCtrl();
-    });
+    $(id).addEventListener('change', () => apply.now());
   });
   document.querySelectorAll('[data-cex]').forEach(
     b =>
@@ -18572,46 +18657,27 @@ function zoomPlot(cv, f, mx, my, ax) {
 }
 PLOT_IDS.forEach(id => {
   const cv = byId(id);
-  cv.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      const r = cv.getBoundingClientRect();
+  panZoom(cv, {
+    // Shift: only the horizontal axis, Alt: only the vertical one (both for a plot that keeps its aspect)
+    zoom: (f, e) => {
       const both = KEEP_ASPECT[id] || (!e.shiftKey && !e.altKey);
-      zoomPlot(cv, Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top, {
-        x: both || e.shiftKey,
-        y: both || e.altKey,
-      });
+      zoomPlot(cv, f, ...pointerAt(cv, e), { x: both || e.shiftKey, y: both || e.altKey });
     },
-    { passive: false },
-  );
-  let drag = null;
-  cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !cv._tf) return;
-    cv.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, t: { ...cv._tf } };
-    cv.classList.add('panning');
-  });
-  cv.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const t = drag.t;
-    const a = toU(t.xmin, t.lx),
-      b = toU(t.xmax, t.lx),
-      du = (-(e.clientX - drag.x) / t.pw) * (b - a);
-    const dy = ((e.clientY - drag.y) / t.ph) * (t.ymax - t.ymin);
-    setPlotView(id, 'x', [fromU(a + du, t.lx), fromU(b + du, t.lx)]);
-    setPlotView(id, 'y', [t.ymin + dy, t.ymax + dy]);
-    scheduleRedraw();
-  });
-  const end = () => {
-    drag = null;
-    cv.classList.remove('panning');
-  };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
-  cv.addEventListener('dblclick', () => {
-    resetPlotView(id);
-    scheduleRedraw();
+    start: e => (cv._tf ? { x: e.clientX, y: e.clientY, t: { ...cv._tf } } : null),
+    move: (drag, e) => {
+      const t = drag.t;
+      const a = toU(t.xmin, t.lx),
+        b = toU(t.xmax, t.lx),
+        du = (-(e.clientX - drag.x) / t.pw) * (b - a);
+      const dy = ((e.clientY - drag.y) / t.ph) * (t.ymax - t.ymin);
+      setPlotView(id, 'x', [fromU(a + du, t.lx), fromU(b + du, t.lx)]);
+      setPlotView(id, 'y', [t.ymin + dy, t.ymax + dy]);
+      scheduleRedraw();
+    },
+    reset: () => {
+      resetPlotView(id);
+      scheduleRedraw();
+    },
   });
 });
 document.querySelectorAll('.plot-tools').forEach(tb =>
@@ -20431,15 +20497,12 @@ function scSaveAll(a) {
 
 
 
-let scMsgTimer;
+const clearScMsg = debounced(() => ($('sc-msg').textContent = ''), 6000);
 function scMsg(text, err) {
   const m = $('sc-msg');
   m.textContent = text;
   m.classList.toggle('err', !!err);
-  clearTimeout(scMsgTimer);
-  scMsgTimer = setTimeout(() => {
-    m.textContent = '';
-  }, 6000);
+  clearScMsg();
 }
 const esc = (s) =>
   String(s).replace(
@@ -21061,42 +21124,36 @@ const frac = (e) => {
   const r = qs('svg', box).getBoundingClientRect();
   return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
 };
-box.addEventListener(
-  'wheel',
-  e => {
-    if (!svgOf()) return;
-    e.preventDefault();
-    zoomDiagram(Math.exp(-e.deltaY * 0.0015), ...frac(e));
+// The wheel zooms at the pointer; a drag on the drawing pans it while zoomed (a drag on the scroll bar of the area is
+// left to the area); a double click on the drawing shows it whole (by the position: after a drag the events of the
+// pointer go to the area, which captured it)
+let panned = false; // the last press moved the drawing (then it opens no card)
+panZoom(box, {
+  zoom: (f, e) => {
+    if (!svgOf()) return false;
+    zoomDiagram(f, ...frac(e));
   },
-  { passive: false },
-);
-// A drag on the drawing pans it while zoomed (a drag on the scroll bar of the area is left to the area)
-let drag = null,
-  panned = false; // the last press moved the drawing (then it opens no card)
-box.addEventListener('pointerdown', e => {
-  panned = false;
-  if (e.button !== 0 || !diagView.v || !(e.target).closest('svg')) return;
-  drag = { x: e.clientX, y: e.clientY, cx: diagView.v.cx, cy: diagView.v.cy, id: e.pointerId };
-  box.setPointerCapture(e.pointerId);
-  box.classList.add('panning');
+  start: e => {
+    panned = false;
+    if (!diagView.v || !(e.target).closest('svg')) return null;
+    return { x: e.clientX, y: e.clientY, cx: diagView.v.cx, cy: diagView.v.cy };
+  },
+  move: (drag, e) => {
+    const svg = svgOf();
+    if (!diagView.v || !svg) return;
+    const r = svg.getBoundingClientRect(),
+      [w, h] = fullSize(svg),
+      k = diagView.v.k;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) panned = true;
+    diagView.v.cx = drag.cx - ((e.clientX - drag.x) / r.width) * (w / k);
+    diagView.v.cy = drag.cy - ((e.clientY - drag.y) / r.height) * (h / k);
+    applyDiagView();
+  },
+  reset: e => {
+    const [px, py] = frac(e);
+    if (px >= 0 && px <= 1 && py >= 0 && py <= 1) resetDiagView();
+  },
 });
-box.addEventListener('pointermove', e => {
-  const svg = svgOf();
-  if (!drag || !diagView.v || !svg) return;
-  const r = svg.getBoundingClientRect(),
-    [w, h] = fullSize(svg),
-    k = diagView.v.k;
-  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) panned = true;
-  diagView.v.cx = drag.cx - ((e.clientX - drag.x) / r.width) * (w / k);
-  diagView.v.cy = drag.cy - ((e.clientY - drag.y) / r.height) * (h / k);
-  applyDiagView();
-});
-const endDrag = () => {
-  drag = null;
-  box.classList.remove('panning');
-};
-box.addEventListener('pointerup', endDrag);
-box.addEventListener('pointercancel', endDrag);
 // A block of the diagram (P(s), C(s), C_r(s), the saturation) or a signal (r, d, n) opens its card of the settings
 // panel, with a click (not at the end of a drag: the click then goes to the area, which captured the pointer) or
 // with Enter or Space
@@ -21111,11 +21168,6 @@ box.addEventListener('keydown', e => {
     e.preventDefault();
     openSideCard(l.dataset.card ?? '');
   }
-});
-// (by the position: after a drag the events of the pointer go to the area, which captured it)
-box.addEventListener('dblclick', e => {
-  const [px, py] = frac(e);
-  if (px >= 0 && px <= 1 && py >= 0 && py <= 1) resetDiagView();
 });
 // a new drawing shows the whole diagram
 window.diagViewReset = resetDiagView;
@@ -22270,10 +22322,13 @@ function renderFreqTime(r) {
   );
   $('ftTable').innerHTML =
     (rows.length
-      ? `<table class="ft-table"><thead><tr><th></th><th>${T('Second-order loop')}</th><th>${T('Simulation')}</th></tr></thead><tbody>` +
-        `<tr><td>${T('Phase margin PM')}</td><td colspan="2">${cell(fr.pm, 1, '°')} · ωgc = ${cell(fr.wgc, 3, ' rad/s')} · ωBW = ${cell(fr.wbw, 3, ' rad/s')}</td></tr>` +
-        rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') +
-        '</tbody></table>'
+      ? tableHTML(
+          'ft-table',
+          ['', T('Second-order loop'), T('Simulation')],
+          `<tr><td>${T('Phase margin PM')}</td><td colspan="2">${cell(fr.pm, 1, '°')} · ωgc = ${cell(fr.wgc, 3, ' rad/s')} · ωBW = ${cell(fr.wbw, 3, ' rad/s')}</td></tr>` +
+            rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(''),
+          { thead: true },
+        )
       : '') + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
 onPanel('bode', renderFreqTime, 'after');
@@ -22492,9 +22547,12 @@ function ffTable(kind, a, b, name) {
   }
   rows.push(['IAE ∫|r − y| dt', pair(a.iae, b.iae, 4)]);
   return (
-    `<table class="ft-table"><thead><tr><th></th><th>${T('Feedback alone')}</th><th>${name}</th></tr></thead><tbody>` +
-    rows.map(([l, v]) => `<tr><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('') +
-    '</tbody></table>' +
+    tableHTML(
+      'ft-table',
+      ['', T('Feedback alone'), name],
+      rows.map(([l, v]) => `<tr><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join(''),
+      { thead: true },
+    ) +
     (kind !== 'ref' && S.ffc.td >= S.Tsim
       ? `<p class="note">${T('The disturbance time is after the simulation time.')}</p>`
       : '')
@@ -23101,8 +23159,7 @@ document.querySelectorAll('input[name=gpSys]').forEach(r =>
 let plantDrag = null;
 // Pointer down on the map: start dragging the plant's pole or zero under it (true), or nothing (false)
 function plantDragStart(cv, e) {
-  const r = cv.getBoundingClientRect(),
-    hit = pzPlantAt(e.clientX - r.left, e.clientY - r.top);
+  const hit = pzPlantAt(...pointerAt(cv, e));
   if (!hit) return false;
   pzCurrentView(results()); // the view stays as it is while the pole or zero is moved
   plantDrag = { kind: hit.k === 'pp' ? 'p' : 'z', at: hit.z };
@@ -23117,8 +23174,7 @@ function plantDragMove(cv, e, end) {
     cv.style.cursor = '';
     return true;
   }
-  const r = cv.getBoundingClientRect();
-  plantDrag.at = movePlantPoint(plantDrag.kind, plantDrag.at, e.clientX - r.left, e.clientY - r.top);
+  plantDrag.at = movePlantPoint(plantDrag.kind, plantDrag.at, ...pointerAt(cv, e));
   return true;
 }
 // Interaction with the map: wheel to zoom, drag to pan, double-click or Fit to reset the view, tooltip on hover,
@@ -23131,61 +23187,54 @@ function plantDragMove(cv, e, end) {
       resetPZView();
       drawPZ(results());
     };
-  let drag = null, // start of a drag (pointer and view centre)
-    moved = 0, // largest distance from the start [px]: below 4 px it is a click
-    hoverK = null; // gain of the root locus point under the pointer
-  cv.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      const r = cv.getBoundingClientRect();
-      pzZoomAt(results(), Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  let hoverK = null; // gain of the root locus point under the pointer
+  // a drag moves a pole or zero of the plant (plant), or pans the view from the start (the pointer and the view
+  // centre; moved: the largest distance from the start [px], below 4 px it is a click)
+  panZoom(cv, {
+    zoom: (f, e) => {
+      pzZoomAt(results(), f, ...pointerAt(cv, e));
       hideTip();
     },
-    { passive: false },
-  );
-  cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    cv.setPointerCapture(e.pointerId);
-    if (plantDragStart(cv, e)) return;
-    const v = pzCurrentView(results());
-    drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy };
-    moved = 0;
-    cv.classList.add('panning');
-    hideTip();
-  });
-  cv.addEventListener('pointermove', e => {
-    if (plantDragMove(cv, e, false)) return;
-    if (drag) {
-      moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
-      if (moved < 4) return;
+    start: e => {
+      if (plantDragStart(cv, e)) return { plant: true };
       const v = pzCurrentView(results());
-      v.cx = drag.cx - (e.clientX - drag.x) / v.k;
-      v.cy = drag.cy + (e.clientY - drag.y) / v.k;
-      drawPZ(results());
-      return;
-    }
-    const r = cv.getBoundingClientRect();
-    hoverK = pzHover(e.clientX - r.left, e.clientY - r.top);
-  });
-  const end = (e) => {
-    if (plantDragMove(cv, e, true)) return;
-    const click = drag && moved < 4;
-    drag = null;
-    cv.classList.remove('panning');
-    if (click && hoverK !== null && e.type === 'pointerup') {
-      const k = hoverK;
-      hoverK = null;
       hideTip();
-      const lp = locusParam();
-      if (lp) applyParamValue(lp, k);
-      else applyLoopGain(k);
-    }
-  };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
+      return { plant: false, x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy, moved: 0 };
+    },
+    panning: d => !d.plant,
+    move: (d, e) => {
+      if (d.plant) {
+        plantDragMove(cv, e, false);
+        return;
+      }
+      d.moved = Math.max(d.moved, Math.hypot(e.clientX - d.x, e.clientY - d.y));
+      if (d.moved < 4) return;
+      const v = pzCurrentView(results());
+      v.cx = d.cx - (e.clientX - d.x) / v.k;
+      v.cy = d.cy + (e.clientY - d.y) / v.k;
+      drawPZ(results());
+    },
+    // a click on the root locus applies its gain (or the value of the parameter of the locus)
+    end: (d, e) => {
+      if (d.plant) {
+        plantDragMove(cv, e, true);
+        return;
+      }
+      if (d.moved < 4 && hoverK !== null && e.type === 'pointerup') {
+        const k = hoverK;
+        hoverK = null;
+        hideTip();
+        const lp = locusParam();
+        if (lp) applyParamValue(lp, k);
+        else applyLoopGain(k);
+      }
+    },
+    hover: e => {
+      hoverK = pzHover(...pointerAt(cv, e));
+    },
+    reset: fit,
+  });
   cv.addEventListener('pointerleave', hideTip);
-  cv.addEventListener('dblclick', fit);
   const zoomCentre = (f) =>
     pzZoomAt(results(), f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
   $('pzIn').onclick = () => zoomCentre(1.4);

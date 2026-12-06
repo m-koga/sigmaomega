@@ -9,14 +9,9 @@ import type { Results } from './13-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
 import type { Mode, ModeResult } from './31-modes.ts';
-import { byId } from './40-dom.ts';
+import { byId, debounced, tableHTML } from './40-dom.ts';
 
-let modesTimer: Timer | undefined;
-on('computed', scheduleModes);
-function scheduleModes(res: Readonly<Results>) {
-  clearTimeout(modesTimer);
-  modesTimer = setTimeout(() => renderModes(res), 120);
-}
+on('computed', debounced(renderModes, 120));
 const modeC = (z: Complex) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(z[1])}j`);
 // t^k as TeX (with the factorial already in the coefficient)
 const tPow = (k: number) => (k === 0 ? '' : k === 1 ? 't' : `t^{${k}}`);
@@ -88,7 +83,10 @@ function renderModes(res: Readonly<Results>) {
   box.innerHTML =
     `<p>${T('Partial fractions of Y(s) = Gyr(s) R(s): each pole of Y(s) gives a term of y(t){t}.', { t })}</p>` +
     `<div class="modes-sum">\\[y(t)=${sumTeX(parts)}\\]</div>` +
-    `<div class="pzwrap-tbl"><table class="pzt modes"><thead><tr><th>${T('Pole')}</th><th>${T('Term in y(t)')}</th><th>${T('Time constant 1/|Re|')}</th><th>${T('Kind')}</th></tr></thead><tbody>${modeRows(r)}</tbody></table></div>` +
+    tableHTML('pzt modes', [T('Pole'), T('Term in y(t)'), T('Time constant 1/|Re|'), T('Kind')], modeRows(r), {
+      wrap: true,
+      thead: true,
+    }) +
     `<p class="note">${[
       d === null
         ? T('The disturbance, the noise and the saturation are not part of these terms.')

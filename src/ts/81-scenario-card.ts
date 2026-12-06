@@ -3,7 +3,7 @@
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
 import { T } from './02-i18n.ts';
 import { defaults } from './13-state.ts';
-import { $, copyText, saveFile } from './40-dom.ts';
+import { $, copyText, debounced, saveFile } from './40-dom.ts';
 import { settingsChanged } from './62-update.ts';
 import {
   SC_EXAMPLES,
@@ -18,15 +18,12 @@ import {
   scenarioText,
   showTask,
 } from './80-scenarios.ts';
-let scMsgTimer: Timer | undefined;
+const clearScMsg = debounced(() => ($('sc-msg').textContent = ''), 6000);
 function scMsg(text: string, err?: boolean) {
   const m = $('sc-msg');
   m.textContent = text;
   m.classList.toggle('err', !!err);
-  clearTimeout(scMsgTimer);
-  scMsgTimer = setTimeout(() => {
-    m.textContent = '';
-  }, 6000);
+  clearScMsg();
 }
 export const esc = (s: unknown) =>
   String(s).replace(

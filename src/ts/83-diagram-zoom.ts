@@ -6,7 +6,7 @@
    double-click shows the whole diagram. The zoom changes only the part of the drawing that is shown (the viewBox of
    its SVG); the size of the area stays (its bottom edge changes that). A new drawing (other parts
    of the loop, another language) shows the whole diagram again. PNG saves what is shown, on a white background. */
-import { $, i18nText, i18nTitle, qs, savePNG } from './40-dom.ts';
+import { $, i18nText, i18nTitle, panZoom, qs, savePNG } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { ZOOM_BUTTONS } from './75-zoom.ts';
 import { openSideCard } from './79-layout.ts';
@@ -122,42 +122,36 @@ const frac = (e: MouseEvent): [number, number] => {
   const r = qs<SVGSVGElement>('svg', box).getBoundingClientRect();
   return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
 };
-box.addEventListener(
-  'wheel',
-  e => {
-    if (!svgOf()) return;
-    e.preventDefault();
-    zoomDiagram(Math.exp(-e.deltaY * 0.0015), ...frac(e));
+// The wheel zooms at the pointer; a drag on the drawing pans it while zoomed (a drag on the scroll bar of the area is
+// left to the area); a double click on the drawing shows it whole (by the position: after a drag the events of the
+// pointer go to the area, which captured it)
+let panned = false; // the last press moved the drawing (then it opens no card)
+panZoom<{ x: number; y: number; cx: number; cy: number }>(box, {
+  zoom: (f, e) => {
+    if (!svgOf()) return false;
+    zoomDiagram(f, ...frac(e));
   },
-  { passive: false },
-);
-// A drag on the drawing pans it while zoomed (a drag on the scroll bar of the area is left to the area)
-let drag: { x: number; y: number; cx: number; cy: number; id: number } | null = null,
-  panned = false; // the last press moved the drawing (then it opens no card)
-box.addEventListener('pointerdown', e => {
-  panned = false;
-  if (e.button !== 0 || !diagView.v || !(e.target as Element).closest('svg')) return;
-  drag = { x: e.clientX, y: e.clientY, cx: diagView.v.cx, cy: diagView.v.cy, id: e.pointerId };
-  box.setPointerCapture(e.pointerId);
-  box.classList.add('panning');
+  start: e => {
+    panned = false;
+    if (!diagView.v || !(e.target as Element).closest('svg')) return null;
+    return { x: e.clientX, y: e.clientY, cx: diagView.v.cx, cy: diagView.v.cy };
+  },
+  move: (drag, e) => {
+    const svg = svgOf();
+    if (!diagView.v || !svg) return;
+    const r = svg.getBoundingClientRect(),
+      [w, h] = fullSize(svg),
+      k = diagView.v.k;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) panned = true;
+    diagView.v.cx = drag.cx - ((e.clientX - drag.x) / r.width) * (w / k);
+    diagView.v.cy = drag.cy - ((e.clientY - drag.y) / r.height) * (h / k);
+    applyDiagView();
+  },
+  reset: e => {
+    const [px, py] = frac(e);
+    if (px >= 0 && px <= 1 && py >= 0 && py <= 1) resetDiagView();
+  },
 });
-box.addEventListener('pointermove', e => {
-  const svg = svgOf();
-  if (!drag || !diagView.v || !svg) return;
-  const r = svg.getBoundingClientRect(),
-    [w, h] = fullSize(svg),
-    k = diagView.v.k;
-  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) panned = true;
-  diagView.v.cx = drag.cx - ((e.clientX - drag.x) / r.width) * (w / k);
-  diagView.v.cy = drag.cy - ((e.clientY - drag.y) / r.height) * (h / k);
-  applyDiagView();
-});
-const endDrag = () => {
-  drag = null;
-  box.classList.remove('panning');
-};
-box.addEventListener('pointerup', endDrag);
-box.addEventListener('pointercancel', endDrag);
 // A block of the diagram (P(s), C(s), C_r(s), the saturation) or a signal (r, d, n) opens its card of the settings
 // panel, with a click (not at the end of a drag: the click then goes to the area, which captured the pointer) or
 // with Enter or Space
@@ -172,11 +166,6 @@ box.addEventListener('keydown', e => {
     e.preventDefault();
     openSideCard(l.dataset.card ?? '');
   }
-});
-// (by the position: after a drag the events of the pointer go to the area, which captured it)
-box.addEventListener('dblclick', e => {
-  const [px, py] = frac(e);
-  if (px >= 0 && px <= 1 && py >= 0 && py <= 1) resetDiagView();
 });
 // a new drawing shows the whole diagram
 window.diagViewReset = resetDiagView;

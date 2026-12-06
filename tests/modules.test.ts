@@ -258,6 +258,22 @@ test('no other file imports a variable that can be assigned again, but the langu
   assert.deepEqual(bad, []);
 });
 
+/* The shared parts of the page are in 40-dom.ts: a delayed call (debounced) instead of a pair of clearTimeout and
+   setTimeout, zoom and pan with the pointer (panZoom) instead of their own listeners of the wheel and the double click,
+   the pointer on an element (pointerAt) and the frame of a table (tableHTML). */
+test('the delayed calls and the zoom and pan with the pointer use the shared parts of 40-dom.ts', () => {
+  const bad = files
+    .filter(f => f !== '40-dom.ts')
+    .flatMap(f =>
+      code(source(f))
+        .split('\n')
+        .flatMap((l, i) =>
+          /\bclearTimeout\(|addEventListener\(\s*'(wheel|dblclick)'/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [],
+        ),
+    );
+  assert.deepEqual(bad, []);
+});
+
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */
 test('every export is used outside its file', () => {

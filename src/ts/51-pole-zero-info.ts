@@ -10,8 +10,16 @@ import { locus, rules, stableKRanges } from './23-loop-analysis.ts';
 import { poleRegion, specKRanges } from './27-specs.ts';
 import { plainLabel } from './28-sweep.ts';
 import { currentParamLocus, currentParamRanges } from './38-param-locus.ts';
-import { $, byId } from './40-dom.ts';
+import { $, byId, tableHTML } from './40-dom.ts';
 import { locusParam } from './44-locus-param.ts';
+// The columns of the table of the closed-loop poles (in the language of the page)
+const poleHead = () => [
+  T('Closed-loop pole'),
+  T('Damping ratio ζ'),
+  T('Natural frequency ωn [rad/s]'),
+  T('Damped frequency ωd [rad/s]'),
+  T('Time constant 1/|Re| [s]'),
+];
 export function pzInfo(pz: PZResult) {
   const cl = pz.cl,
     tol = 1e-6;
@@ -44,8 +52,7 @@ export function pzInfo(pz: PZResult) {
       return `<tr class="${dom ? 'dom' : ''}"><td>${val}${dom ? (LANG === 'ja' ? '　' : '') + T(' (dominant)') : ''}</td><td>${zeta === null ? '—' : numStr(zeta)}</td><td>${numStr(wn)}</td><td>${y === 0 ? '—' : numStr(Math.abs(y))}</td><td>${tau}</td></tr>`;
     })
     .join('');
-  $('pzTable').innerHTML =
-    `<div class="pzwrap-tbl"><table class="pzt"><thead><tr><th>${T('Closed-loop pole')}</th><th>${T('Damping ratio ζ')}</th><th>${T('Natural frequency ωn [rad/s]')}</th><th>${T('Damped frequency ωd [rad/s]')}</th><th>${T('Time constant 1/|Re| [s]')}</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+  $('pzTable').innerHTML = tableHTML('pzt', poleHead(), tr, { wrap: true, thead: true });
   const ranges = stableKRanges();
   const fk = (k: number) => (k === 0 ? '0' : !isFinite(k) ? '∞' : numStr(k));
   const rs = ranges.length
@@ -187,11 +194,14 @@ function renderRules(r: LocusRules | null) {
     return;
   }
   box.innerHTML =
-    `<div class="pzwrap-tbl"><table class="pzt rules"><thead><tr><th>${T('Rule')}</th><th>${T('Value')}</th></tr></thead><tbody>` +
-    rulesRows(r)
-      .map(([a, b, c]) => `<tr><td>${a}<span class="how">${b}</span></td><td>${c}</td></tr>`)
-      .join('') +
-    `</tbody></table></div>${rulesNotes(r)}`;
+    tableHTML(
+      'pzt rules',
+      [T('Rule'), T('Value')],
+      rulesRows(r)
+        .map(([a, b, c]) => `<tr><td>${a}<span class="how">${b}</span></td><td>${c}</td></tr>`)
+        .join(''),
+      { wrap: true, thead: true },
+    ) + rulesNotes(r);
 }
 // With a parameter chosen for the root locus: its current value and the ranges of it (within its locus) for which the
 // closed loop is stable, after the gain ranges

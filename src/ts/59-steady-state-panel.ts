@@ -10,7 +10,7 @@ import type { Results } from './13-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { errorConstants, steadyErrors } from './22-steady-state-error.ts';
 import type { ErrorConstants } from './22-steady-state-error.ts';
-import { byId } from './40-dom.ts';
+import { byId, debounced, tableHTML } from './40-dom.ts';
 /* ---- System type and steady-state error ---- */
 // A value that may be infinite; a product with an amplitude (∞ × 0 = 0: no input, no error)
 const infStr = (v: number) => (v === Infinity ? '∞' : v === -Infinity ? '−∞' : numStr(Math.abs(v) < 1e-12 ? 0 : v));
@@ -18,11 +18,7 @@ const timesAmp = (v: number, a: number) => (a === 0 ? 0 : !isFinite(v) ? v * Mat
 // The row of the reference table for each kind of reference (the trapezoid ends at a constant like a step)
 const SSE_ROW: Record<string, number> = { step: 0, trap: 0, ramp: 1, parab: 2 };
 const REF_SYM = ['r<sub>0</sub>', 'v', 'a'];
-let sseTimer: Timer | undefined;
-function scheduleSSE(r: Readonly<Results>) {
-  clearTimeout(sseTimer);
-  sseTimer = setTimeout(() => renderSSE(r), 120);
-}
+const scheduleSSE = debounced(renderSSE, 120);
 // The panel: the system type and the error constants of L(s), the steady-state errors to a step, ramp and parabola
 // of the reference and to a step disturbance (from the series of 1 − G_yr(s) and G_yd(s) at s = 0), beside the
 // error at the end of the simulation
@@ -44,15 +40,16 @@ function sseConstantsHTML(k: ErrorConstants): string {
     ['Velocity error constant', 'K_v', '\\lim_{s\\to 0}sL(s)', k.Kv],
     ['Acceleration error constant', 'K_a', '\\lim_{s\\to 0}s^2L(s)', k.Ka],
   ];
-  const ctab =
-    `<table class="pzt"><tr><th></th><th>${T('Definition')}</th><th>${T('Value')}</th></tr>` +
+  const ctab = tableHTML(
+    'pzt',
+    ['', T('Definition'), T('Value')],
     consts
       .map(
         ([name, sym, def, v]) =>
           `<tr><th class="rn">${T(name)}</th><td>\\(${sym}=${def}\\)</td><td class="fc">${infStr(v)}</td></tr>`,
       )
-      .join('') +
-    '</table>';
+      .join(''),
+  );
   return `<p>${near}</p>${approx}${ctab}`;
 }
 // The table of the errors to a step, ramp and parabola of the reference: from 1 − G_yr(s) (and from the constants,
@@ -79,9 +76,9 @@ function sseReferenceTable(
     ['ramp', 'r(t)=v\\,t', 'e_{ss}=\\dfrac{v}{K_v}'],
     ['parab', 'r(t)=\\tfrac{a}{2}t^2', 'e_{ss}=\\dfrac{a}{K_a}'],
   ];
-  const html =
-    `<table class="pzt"><tr><th>${T('Reference')}</th><th>${T('Unit input')}</th>` +
-    `<th>${T('Current setting')}</th><th>${T('Simulation')}</th></tr>` +
+  const html = tableHTML(
+    'pzt',
+    [T('Reference'), T('Unit input'), T('Current setting'), T('Simulation')],
     refs
       .map(([key, r, f], i) => {
         const on = i === cur;
@@ -91,8 +88,8 @@ function sseReferenceTable(
           `<td>${on && e ? infStr(timesAmp(eRef(i), S.R)) + `<br><small>${REF_SYM[i]} = ${numStr(S.R)}</small>` : ''}</td><td>${on ? simAt() : ''}</td></tr>`
         );
       })
-      .join('') +
-    '</table>';
+      .join(''),
+  );
   return { html, differ };
 }
 // The table of the error to a step disturbance at the plant input: per unit, for the current d, and its change
@@ -105,9 +102,10 @@ function sseDisturbanceTable(e: SteadyErrors, sim: SimResult | null): string {
       n = sim.T.length - 1;
     dSim = `${numStr(sim.R[n] - sim.Y[n] - (sim.R[w.last] - sim.Y[w.last]))}<br><small>t = ${numStr(sim.T[n])} s</small>`;
   }
-  return (
-    `<table class="pzt"><tr><th>${T('Unit input')}</th><th>${T('Current setting')}</th><th>${T('Simulation')}</th></tr>` +
-    `<tr><td class="fc">${e ? infStr(e.dist) : '—'}</td><td>${e && dOn ? `${infStr(e.dist * S.d)}<br><small>d = ${numStr(S.d)}</small>` : T('(no disturbance)')}</td><td>${dOn ? dSim : ''}</td></tr></table>`
+  return tableHTML(
+    'pzt',
+    [T('Unit input'), T('Current setting'), T('Simulation')],
+    `<tr><td class="fc">${e ? infStr(e.dist) : '—'}</td><td>${e && dOn ? `${infStr(e.dist * S.d)}<br><small>d = ${numStr(S.d)}</small>` : T('(no disturbance)')}</td><td>${dOn ? dSim : ''}</td></tr>`,
   );
 }
 // The notes under the tables: what differs from the textbook formulas and from the simulation

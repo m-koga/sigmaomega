@@ -9,16 +9,13 @@ import { simulate } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';
 import { resetLoopCache } from './23-loop-analysis.ts';
 import { fitSweepParam, sweepRuns } from './28-sweep.ts';
+import { debounced } from './40-dom.ts';
 import { PANELS } from './41-view.ts';
 import { shownPanels } from './42-layout.ts';
 import { syncControls } from './54-settings-sync.ts';
 import { renderTeX, scheduleFormulas } from './55-formulas.ts';
 
-let rt: Timer | undefined;
-window.addEventListener('resize', () => {
-  clearTimeout(rt);
-  rt = setTimeout(redraw, 80);
-});
+window.addEventListener('resize', debounced(redraw, 80));
 let rafId = 0;
 export function scheduleRedraw() {
   if (!rafId)

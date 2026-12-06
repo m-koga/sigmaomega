@@ -9,7 +9,7 @@ import { PARAMS, REFP, entriesOf, hardRange, paramDef } from './10-parameters.ts
 import { CONTROLLERS, EXAMPLES, PLANTS, REF_TYPES } from './11-kinds.ts';
 import { S } from './13-state.ts';
 import { setParam, setPlantTF, setReferenceType } from './14-settings-changes.ts';
-import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
+import { $, debounced, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './42-layout.ts';
 import { scheduleTeX } from './55-formulas.ts';
 import { settingsChanged, update } from './62-update.ts';
@@ -167,22 +167,14 @@ export function buildPlant() {
   $('plant-params').innerHTML = html;
   bindSliders(Object.fromEntries(keys.map(k => [k, paramDef(k)])));
   if (S.plant === 'custom') {
-    let tmr: Timer | undefined;
+    // typing applies the transfer function after a pause; Enter or leaving the box at once
+    const apply = debounced(applyCustom, 450);
     (['cNum', 'cDen'] as const).forEach(id => {
-      $(id).addEventListener('input', () => {
-        clearTimeout(tmr);
-        tmr = setTimeout(applyCustom, 450);
-      });
+      $(id).addEventListener('input', () => apply());
       $(id).addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          clearTimeout(tmr);
-          applyCustom();
-        }
+        if (e.key === 'Enter') apply.now();
       });
-      $(id).addEventListener('change', () => {
-        clearTimeout(tmr);
-        applyCustom();
-      });
+      $(id).addEventListener('change', () => apply.now());
     });
     document.querySelectorAll<HTMLElement>('[data-ex]').forEach(
       b =>

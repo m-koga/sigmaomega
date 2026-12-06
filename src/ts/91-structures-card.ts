@@ -9,7 +9,7 @@ import { S, refValue } from './13-state.ts';
 import { stepMetrics } from './16-simulation.ts';
 import { ffGainAuto, setStructKind, setStructValue, simulateStructure, structDistMetrics } from './37-structures.ts';
 import type { StructKind, StructResponse } from './37-structures.ts';
-import { $ } from './40-dom.ts';
+import { $, tableHTML } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { layout } from './42-layout.ts';
 import { fmtNum, plot } from './45-plot.ts';
@@ -209,9 +209,12 @@ function ffTable(kind: StructKind, a: StructResponse, b: StructResponse, name: s
   }
   rows.push(['IAE ∫|r − y| dt', pair(a.iae, b.iae, 4)]);
   return (
-    `<table class="ft-table"><thead><tr><th></th><th>${T('Feedback alone')}</th><th>${name}</th></tr></thead><tbody>` +
-    rows.map(([l, v]) => `<tr><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('') +
-    '</tbody></table>' +
+    tableHTML(
+      'ft-table',
+      ['', T('Feedback alone'), name],
+      rows.map(([l, v]) => `<tr><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join(''),
+      { thead: true },
+    ) +
     (kind !== 'ref' && S.ffc.td >= S.Tsim
       ? `<p class="note">${T('The disturbance time is after the simulation time.')}</p>`
       : '')

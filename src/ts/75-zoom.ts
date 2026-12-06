@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Zoom and pan of the plots: wheel, drag, double-click and the buttons under each plot ================= */
 // PLOT_VIEWS[id] = {x:[min,max], y:[min,max]} set by the user; absent = automatic range
-import { byId, i18nText, i18nTitle } from './40-dom.ts';
+import { byId, i18nText, i18nTitle, panZoom, pointerAt } from './40-dom.ts';
 import { KEEP_ASPECT, PLOT_IDS, fromU, resetPlotView, setPlotView, toU } from './41-view.ts';
 import { saveCanvasPNG } from './45-plot.ts';
 import { scheduleRedraw } from './62-update.ts';
@@ -51,46 +51,27 @@ function zoomPlot(cv: HTMLCanvasElement, f: number, mx: number, my: number, ax: 
 }
 PLOT_IDS.forEach(id => {
   const cv = byId<HTMLCanvasElement>(id);
-  cv.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      const r = cv.getBoundingClientRect();
+  panZoom<{ x: number; y: number; t: PlotTransform }>(cv, {
+    // Shift: only the horizontal axis, Alt: only the vertical one (both for a plot that keeps its aspect)
+    zoom: (f, e) => {
       const both = KEEP_ASPECT[id] || (!e.shiftKey && !e.altKey);
-      zoomPlot(cv, Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top, {
-        x: both || e.shiftKey,
-        y: both || e.altKey,
-      });
+      zoomPlot(cv, f, ...pointerAt(cv, e), { x: both || e.shiftKey, y: both || e.altKey });
     },
-    { passive: false },
-  );
-  let drag: { x: number; y: number; t: PlotTransform } | null = null;
-  cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !cv._tf) return;
-    cv.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, t: { ...cv._tf } };
-    cv.classList.add('panning');
-  });
-  cv.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const t = drag.t;
-    const a = toU(t.xmin, t.lx),
-      b = toU(t.xmax, t.lx),
-      du = (-(e.clientX - drag.x) / t.pw) * (b - a);
-    const dy = ((e.clientY - drag.y) / t.ph) * (t.ymax - t.ymin);
-    setPlotView(id, 'x', [fromU(a + du, t.lx), fromU(b + du, t.lx)]);
-    setPlotView(id, 'y', [t.ymin + dy, t.ymax + dy]);
-    scheduleRedraw();
-  });
-  const end = () => {
-    drag = null;
-    cv.classList.remove('panning');
-  };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
-  cv.addEventListener('dblclick', () => {
-    resetPlotView(id);
-    scheduleRedraw();
+    start: e => (cv._tf ? { x: e.clientX, y: e.clientY, t: { ...cv._tf } } : null),
+    move: (drag, e) => {
+      const t = drag.t;
+      const a = toU(t.xmin, t.lx),
+        b = toU(t.xmax, t.lx),
+        du = (-(e.clientX - drag.x) / t.pw) * (b - a);
+      const dy = ((e.clientY - drag.y) / t.ph) * (t.ymax - t.ymin);
+      setPlotView(id, 'x', [fromU(a + du, t.lx), fromU(b + du, t.lx)]);
+      setPlotView(id, 'y', [t.ymin + dy, t.ymax + dy]);
+      scheduleRedraw();
+    },
+    reset: () => {
+      resetPlotView(id);
+      scheduleRedraw();
+    },
   });
 });
 document.querySelectorAll<HTMLElement>('.plot-tools').forEach(tb =>

@@ -7,7 +7,7 @@ import { numStr } from './03-math.ts';
 import { S, results } from './13-state.ts';
 import type { Results } from './13-state.ts';
 import { finalValueMetrics, freqTimePrediction, osOfZeta, pmOfZeta } from './36-freq-time.ts';
-import { $ } from './40-dom.ts';
+import { $, tableHTML } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { layout, shownPanels } from './42-layout.ts';
 import { fmtNum, plot } from './45-plot.ts';
@@ -76,10 +76,13 @@ function renderFreqTime(r: Readonly<Results>) {
   );
   $('ftTable').innerHTML =
     (rows.length
-      ? `<table class="ft-table"><thead><tr><th></th><th>${T('Second-order loop')}</th><th>${T('Simulation')}</th></tr></thead><tbody>` +
-        `<tr><td>${T('Phase margin PM')}</td><td colspan="2">${cell(fr.pm, 1, '°')} · ωgc = ${cell(fr.wgc, 3, ' rad/s')} · ωBW = ${cell(fr.wbw, 3, ' rad/s')}</td></tr>` +
-        rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') +
-        '</tbody></table>'
+      ? tableHTML(
+          'ft-table',
+          ['', T('Second-order loop'), T('Simulation')],
+          `<tr><td>${T('Phase margin PM')}</td><td colspan="2">${cell(fr.pm, 1, '°')} · ωgc = ${cell(fr.wgc, 3, ' rad/s')} · ωBW = ${cell(fr.wbw, 3, ' rad/s')}</td></tr>` +
+            rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(''),
+          { thead: true },
+        )
       : '') + notes.map(n => `<p class="note">${n}</p>`).join('');
 }
 onPanel('bode', renderFreqTime, 'after');

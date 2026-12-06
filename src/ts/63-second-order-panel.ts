@@ -8,14 +8,9 @@ import { S } from './13-state.ts';
 import type { Results } from './13-state.ts';
 import { dominantApprox, simulatedShape, stepFinal } from './30-second-order.ts';
 import type { DominantApprox, StepShape } from './30-second-order.ts';
-import { byId } from './40-dom.ts';
+import { byId, debounced, tableHTML } from './40-dom.ts';
 
-let so2Timer: Timer | undefined;
-on('computed', scheduleSO2);
-function scheduleSO2(r: Readonly<Results>) {
-  clearTimeout(so2Timer);
-  so2Timer = setTimeout(() => renderSO2(r), 120);
-}
+on('computed', debounced(renderSO2, 120));
 const so2C = (z: Complex) => (z[1] === 0 ? numStr(z[0]) : `${numStr(z[0])} ± ${numStr(Math.abs(z[1]))}j`);
 const so2Val = (v: number | null, u: string) => (v === null ? '—' : numStr(v) + u);
 // The dominant poles with ζ, ωn (or τ), and the conditions of the approximation
@@ -71,12 +66,13 @@ function so2Table(a: DominantApprox, sim: StepShape | null): string {
       ' s',
     ],
   ];
-  return (
-    `<div class="pzwrap-tbl"><table class="pzt so2"><thead><tr><th>${T('Metric')}</th><th>${T('Formula')}</th><th>${T('Approximation')}</th><th>${T('Simulation')}</th></tr></thead><tbody>` +
+  return tableHTML(
+    'pzt so2',
+    [T('Metric'), T('Formula'), T('Approximation'), T('Simulation')],
     rows
       .map(([n, fm, v, s, u]) => `<tr><td>${n}</td><td>${fm}</td><td>${so2Val(v, u)}</td><td>${so2Val(s, u)}</td></tr>`)
-      .join('') +
-    '</tbody></table></div>'
+      .join(''),
+    { wrap: true, thead: true },
   );
 }
 /** The tab "Second-order approximation" under the time response */

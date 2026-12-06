@@ -3,7 +3,7 @@
 /* ================= Pole-zero map: zoom and pan, the tooltip, a click on the root locus, dragging the plant's poles and zeros ================= */
 import { results } from './13-state.ts';
 import { movePlantRoot, snapPoint } from './29-plant-roots.ts';
-import { $ } from './40-dom.ts';
+import { $, panZoom, pointerAt } from './40-dom.ts';
 import { locusParam } from './44-locus-param.ts';
 import { saveCanvasPNG } from './45-plot.ts';
 import { PZM, drawPZ, pzCurrentView, resetPZView } from './50-pole-zero-map.ts';
@@ -16,8 +16,7 @@ import { applyLoopGain, applyParamValue } from './73-design-controls.ts';
 let plantDrag: { kind: 'p' | 'z'; at: Complex } | null = null;
 // Pointer down on the map: start dragging the plant's pole or zero under it (true), or nothing (false)
 function plantDragStart(cv: HTMLCanvasElement, e: PointerEvent): boolean {
-  const r = cv.getBoundingClientRect(),
-    hit = pzPlantAt(e.clientX - r.left, e.clientY - r.top);
+  const hit = pzPlantAt(...pointerAt(cv, e));
   if (!hit) return false;
   pzCurrentView(results()); // the view stays as it is while the pole or zero is moved
   plantDrag = { kind: hit.k === 'pp' ? 'p' : 'z', at: hit.z };
@@ -32,8 +31,7 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
     cv.style.cursor = '';
     return true;
   }
-  const r = cv.getBoundingClientRect();
-  plantDrag.at = movePlantPoint(plantDrag.kind, plantDrag.at, e.clientX - r.left, e.clientY - r.top);
+  plantDrag.at = movePlantPoint(plantDrag.kind, plantDrag.at, ...pointerAt(cv, e));
   return true;
 }
 // Interaction with the map: wheel to zoom, drag to pan, double-click or Fit to reset the view, tooltip on hover,
@@ -46,61 +44,54 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
       resetPZView();
       drawPZ(results());
     };
-  let drag: { x: number; y: number; cx: number; cy: number } | null = null, // start of a drag (pointer and view centre)
-    moved = 0, // largest distance from the start [px]: below 4 px it is a click
-    hoverK: number | null = null; // gain of the root locus point under the pointer
-  cv.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      const r = cv.getBoundingClientRect();
-      pzZoomAt(results(), Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  let hoverK: number | null = null; // gain of the root locus point under the pointer
+  // a drag moves a pole or zero of the plant (plant), or pans the view from the start (the pointer and the view
+  // centre; moved: the largest distance from the start [px], below 4 px it is a click)
+  panZoom<{ plant: true } | { plant: false; x: number; y: number; cx: number; cy: number; moved: number }>(cv, {
+    zoom: (f, e) => {
+      pzZoomAt(results(), f, ...pointerAt(cv, e));
       hideTip();
     },
-    { passive: false },
-  );
-  cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    cv.setPointerCapture(e.pointerId);
-    if (plantDragStart(cv, e)) return;
-    const v = pzCurrentView(results());
-    drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy };
-    moved = 0;
-    cv.classList.add('panning');
-    hideTip();
-  });
-  cv.addEventListener('pointermove', e => {
-    if (plantDragMove(cv, e, false)) return;
-    if (drag) {
-      moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
-      if (moved < 4) return;
+    start: e => {
+      if (plantDragStart(cv, e)) return { plant: true };
       const v = pzCurrentView(results());
-      v.cx = drag.cx - (e.clientX - drag.x) / v.k;
-      v.cy = drag.cy + (e.clientY - drag.y) / v.k;
-      drawPZ(results());
-      return;
-    }
-    const r = cv.getBoundingClientRect();
-    hoverK = pzHover(e.clientX - r.left, e.clientY - r.top);
-  });
-  const end = (e: PointerEvent) => {
-    if (plantDragMove(cv, e, true)) return;
-    const click = drag && moved < 4;
-    drag = null;
-    cv.classList.remove('panning');
-    if (click && hoverK !== null && e.type === 'pointerup') {
-      const k = hoverK;
-      hoverK = null;
       hideTip();
-      const lp = locusParam();
-      if (lp) applyParamValue(lp, k);
-      else applyLoopGain(k);
-    }
-  };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
+      return { plant: false, x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy, moved: 0 };
+    },
+    panning: d => !d.plant,
+    move: (d, e) => {
+      if (d.plant) {
+        plantDragMove(cv, e, false);
+        return;
+      }
+      d.moved = Math.max(d.moved, Math.hypot(e.clientX - d.x, e.clientY - d.y));
+      if (d.moved < 4) return;
+      const v = pzCurrentView(results());
+      v.cx = d.cx - (e.clientX - d.x) / v.k;
+      v.cy = d.cy + (e.clientY - d.y) / v.k;
+      drawPZ(results());
+    },
+    // a click on the root locus applies its gain (or the value of the parameter of the locus)
+    end: (d, e) => {
+      if (d.plant) {
+        plantDragMove(cv, e, true);
+        return;
+      }
+      if (d.moved < 4 && hoverK !== null && e.type === 'pointerup') {
+        const k = hoverK;
+        hoverK = null;
+        hideTip();
+        const lp = locusParam();
+        if (lp) applyParamValue(lp, k);
+        else applyLoopGain(k);
+      }
+    },
+    hover: e => {
+      hoverK = pzHover(...pointerAt(cv, e));
+    },
+    reset: fit,
+  });
   cv.addEventListener('pointerleave', hideTip);
-  cv.addEventListener('dblclick', fit);
   const zoomCentre = (f: number) =>
     pzZoomAt(results(), f, cv.clientWidth / 2 + (PZM.l - PZM.r) / 2, cv.clientHeight / 2 + (PZM.t - PZM.b) / 2);
   $('pzIn').onclick = () => zoomCentre(1.4);

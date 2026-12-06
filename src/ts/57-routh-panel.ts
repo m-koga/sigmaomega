@@ -7,7 +7,7 @@ import { cT, lastOf, nT, numStr, pMul, polyTeX } from './03-math.ts';
 import { S } from './13-state.ts';
 import { charPolyK, hurwitzK, positiveKRanges, routhArray } from './18-routh.ts';
 import { stableKRanges } from './23-loop-analysis.ts';
-import { byId } from './40-dom.ts';
+import { byId, debounced, tableHTML } from './40-dom.ts';
 /* ---- Routh–Hurwitz stability test ---- */
 // Ranges of a positive variable as text: "0 < k < 8", "k > 0.5", "none"
 function rangeText(rs: [number, number][], v: string): string {
@@ -63,11 +63,7 @@ function kFracTeX(num: Poly, den: Poly): string {
   return `\\dfrac{${polyTeX(a, 'k')}}{${polyTeX(b, 'k')}}`;
 }
 const pw = (m: number) => (m ? `s<sup>${m}</sup>` : 's<sup>0</sup>');
-let routhTimer: Timer | undefined;
-function scheduleRouth() {
-  clearTimeout(routhTimer);
-  routhTimer = setTimeout(renderRouth, 120);
-}
+const scheduleRouth = debounced(renderRouth, 120);
 // The panel: the characteristic equation, the Routh table at the current setting with its verdict, and the first
 // column with the gain factor k (C(s) → k C(s)) left as a letter, with the stable range of k
 export function renderRouth() {
@@ -131,7 +127,7 @@ export function renderRouth() {
     `<p>${T('With the controller multiplied by k (C(s) → kC(s); k = 1 is the current setting), the characteristic equation is')}</p>` +
     `\\[${charKTeX(D, N)}=0\\]` +
     `<p>${T('The first column of the Routh table, as a function of k ({list} with the Hurwitz determinants {d}):', { list: '\\(a_0, \\Delta_1, \\Delta_2/\\Delta_1, \\ldots, \\Delta_n/\\Delta_{n-1}\\)', d: '\\(\\Delta_i\\)' })}</p>` +
-    `<table class="pzt"><tr><th></th><th>${T('First column')}</th><th>${T('Positive for')}</th></tr>${krows}</table>` +
+    tableHTML('pzt', ['', T('First column'), T('Positive for')], krows) +
     `<p class="verdict">${T('Every entry positive (stable): {r}', { r: rangeText(kr, 'k') })}</p>` +
     (pOnly
       ? `<p>${T('With P control, K_P = k × {kp}: {r}', {

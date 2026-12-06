@@ -65,14 +65,92 @@ export function dragger(
     handle.addEventListener('pointercancel', up);
   });
 }
-let toastTimer: Timer | undefined;
+/* ---- Shared parts of the page: a delayed call, the pointer on an element, the frame of a table, zoom and pan ---- */
+/** A function that calls fn ms after its last call, with the arguments of that call (calls in between are dropped);
+ *  .now() calls fn at once and drops a pending call */
+export function debounced<A extends unknown[]>(fn: (...a: A) => void, ms: number) {
+  let t: Timer | undefined;
+  const d = (...a: A) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...a), ms);
+  };
+  d.now = (...a: A) => {
+    clearTimeout(t);
+    fn(...a);
+  };
+  return d;
+}
+/** The pointer of a mouse or pointer event in the coordinates of an element [px from its top left corner] */
+export function pointerAt(el: Element, e: MouseEvent): [number, number] {
+  const r = el.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+}
+/** A table of class cls (and its wrapper div pzwrap-tbl when wrap) with the header cells head and the rows given as
+ *  HTML; thead: the header and the rows in <thead> and <tbody> */
+export function tableHTML(cls: string, head: string[], rows: string, o: { wrap?: boolean; thead?: boolean } = {}) {
+  const hr = `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>`,
+    t = o.thead
+      ? `<table class="${cls}"><thead>${hr}</thead><tbody>${rows}</tbody></table>`
+      : `<table class="${cls}">${hr}${rows}</table>`;
+  return o.wrap ? `<div class="pzwrap-tbl">${t}</div>` : t;
+}
+/** How an element is zoomed and panned with the pointer (panZoom) */
+interface PanZoom<D> {
+  /** the wheel: zoom by the factor f at the pointer; false: not now (the page scrolls) */
+  zoom(f: number, e: WheelEvent): boolean | void;
+  /** a press of the main button: the start of a drag, or null for none */
+  start(e: PointerEvent): D | null;
+  /** the pointer moved during the drag */
+  move(d: D, e: PointerEvent): void;
+  /** the drag ended (the button released, or the pointer lost) */
+  end?(d: D, e: PointerEvent): void;
+  /** the pointer moved without a drag */
+  hover?(e: PointerEvent): void;
+  /** a double click: back to the whole view */
+  reset(e: MouseEvent): void;
+  /** whether a drag shows the panning cursor (class panning; default: every drag) */
+  panning?(d: D): boolean;
+}
+/** Zoom with the wheel, pan with a drag of the main button (the pointer captured) and reset with a double click */
+export function panZoom<D>(el: HTMLElement, h: PanZoom<D>) {
+  el.addEventListener(
+    'wheel',
+    e => {
+      if (h.zoom(Math.exp(-e.deltaY * 0.0015), e) !== false) e.preventDefault();
+    },
+    { passive: false },
+  );
+  let drag: { d: D } | null = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const d = h.start(e);
+    if (d === null) return;
+    drag = { d };
+    el.setPointerCapture(e.pointerId);
+    if (h.panning?.(d) ?? true) el.classList.add('panning');
+  });
+  el.addEventListener('pointermove', e => {
+    if (drag) h.move(drag.d, e);
+    else h.hover?.(e);
+  });
+  const end = (e: PointerEvent) => {
+    if (!drag) return;
+    const d = drag.d;
+    drag = null;
+    el.classList.remove('panning');
+    h.end?.(d, e);
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('dblclick', e => h.reset(e));
+}
+const hideToast = debounced(() => $('toast').classList.remove('on'), 5000);
 export function toast(msg: string, err?: boolean) {
   const t = $('toast');
   t.textContent = msg;
   t.classList.toggle('err', !!err);
   t.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 5000);
+  hideToast();
 }
 // Inside the claude.ai artifact viewer, files are offered through the platform's downloads capability;
 // elsewhere (GitHub Pages, a local file) an ordinary download link is used

@@ -7,7 +7,7 @@ import { numStr } from './03-math.ts';
 import { evalLoopTF, loopTFs } from './17-loop.ts';
 import { bodeAsymptote } from './19-bode-asymptote.ts';
 import { nyqCount } from './23-loop-analysis.ts';
-import { byId } from './40-dom.ts';
+import { byId, tableHTML } from './40-dom.ts';
 /* ---- Break frequencies of the Bode gain asymptotes ---- */
 // The tab "Break frequencies" under the Bode plot: the low-frequency line K/ω^q, and for each break frequency the
 // poles and zeros there, the change of slope, the slope after it, and the true gain minus the asymptote there
@@ -58,7 +58,19 @@ function renderBodeAsym() {
   box.innerHTML =
     `<p>${T('Low frequencies:')} ${low}</p>` +
     (a.breaks.length
-      ? `<div class="pzwrap-tbl"><table class="pzt rules asym"><thead><tr><th>${T('Break frequency [rad/s]')}</th><th>${T('Poles and zeros')}</th><th>${T('Change of slope')}</th><th>${T('Slope after')}</th><th>${T('True − asymptote')}</th><th>${T('Change of phase')}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      ? tableHTML(
+          'pzt rules asym',
+          [
+            T('Break frequency [rad/s]'),
+            T('Poles and zeros'),
+            T('Change of slope'),
+            T('Slope after'),
+            T('True − asymptote'),
+            T('Change of phase'),
+          ],
+          rows,
+          { wrap: true, thead: true },
+        )
       : `<p>${T('No break frequency: the asymptote is a single line.')}</p>`) +
     `<p class="note">${T('Gain: each pole changes the slope by −20 dB/dec and each zero by +20 dB/dec at its break frequency |s| (a complex pair by ±40 at ωn). At a real break the true gain differs by 3 dB; at a complex pair by −20 log10(2ζ) dB. Phase: a real pole changes it by −90° and a zero by +90° along a straight line from ω_b/10 to 10ω_b, a complex pair by ∓180° from ωn·10^(−ζ) to ωn·10^ζ (the opposite sign in the right half-plane). The dead time does not change the gain and adds its exact phase −ωL.')}</p>`;
 }
@@ -93,18 +105,22 @@ function renderNyqCrit() {
     `</tbody></table>`;
   const dirText = (d: number) => (d > 0 ? T('upward (clockwise)') : T('downward (counterclockwise)'));
   const cross = c.crossings.length
-    ? `<table class="pzt rules"><thead><tr><th>${T('Where')}</th><th>${T('Direction')}</th><th>${T('Count')}</th></tr></thead><tbody>` +
-      c.crossings
-        .map(
-          k =>
-            `<tr><td>${
-              k.arc === null
-                ? `Re L = ${numStr(k.x)}<span class="how">ω = ${numStr(k.w)}</span>`
-                : `${T('on the half circle around {p}', { p: k.arc === 0 ? 's = 0' : `s = j${numStr(k.arc)}` })}<span class="how">${T('|L| → ∞')}</span>`
-            }</td><td>${dirText(k.dir)}</td><td>${k.dir > 0 ? '+1' : '−1'}</td></tr>`,
-        )
-        .join('') +
-      `<tr><td><b>${T('Sum')}</b></td><td></td><td><b>${c.crossings.reduce((s, k) => s + k.dir, 0)}</b></td></tr></tbody></table>`
+    ? tableHTML(
+        'pzt rules',
+        [T('Where'), T('Direction'), T('Count')],
+        c.crossings
+          .map(
+            k =>
+              `<tr><td>${
+                k.arc === null
+                  ? `Re L = ${numStr(k.x)}<span class="how">ω = ${numStr(k.w)}</span>`
+                  : `${T('on the half circle around {p}', { p: k.arc === 0 ? 's = 0' : `s = j${numStr(k.arc)}` })}<span class="how">${T('|L| → ∞')}</span>`
+              }</td><td>${dirText(k.dir)}</td><td>${k.dir > 0 ? '+1' : '−1'}</td></tr>`,
+          )
+          .join('') +
+          `<tr><td><b>${T('Sum')}</b></td><td></td><td><b>${c.crossings.reduce((s, k) => s + k.dir, 0)}</b></td></tr>`,
+        { thead: true },
+      )
     : `<p>${T('L(jω) does not cross the real axis to the left of −1: N = 0.')}</p>`;
   const notes = [
     c.P > 0 && !c.through

@@ -8,7 +8,7 @@ import { S } from './13-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { loopTFs, reduceLoopTF } from './17-loop.ts';
 import type { LoopTF, LoopTFKey } from './17-loop.ts';
-import { $, byId } from './40-dom.ts';
+import { $, byId, debounced } from './40-dom.ts';
 import { viewOn } from './41-view.ts';
 import { layout } from './42-layout.ts';
 /* ---- Formulas of P(s) and C(s) with the numbers substituted ----
@@ -69,12 +69,8 @@ export function fitTex(panel?: FormulaPanel) {
   if (f === TEX_FS_DEFAULT && !chosen) box.style.removeProperty('--texFs');
   else box.style.setProperty('--texFs', f + 'px');
 }
-let texTimer: Timer | undefined;
 // Formulas typeset again a moment after the last change
-export function scheduleTeX() {
-  clearTimeout(texTimer);
-  texTimer = setTimeout(renderTeX, 250);
-}
+export const scheduleTeX = debounced(renderTeX, 250);
 // The controller acts on the reference and the output differently: a second formula C_r(s)
 export function twoDofShown(): boolean {
   return !CONTROLLERS[S.mode].texNum && (S.tdof || (S.dOnMeas && hasTerm(S, 'D')));
@@ -166,11 +162,7 @@ export function loopNote() {
 // Each formula as display math (one block each)
 const displayTeX = (lines: string[]) => lines.map(l => '\\[' + l + '\\]').join('');
 // When numbers change, redraw only the formulas (replace after conversion to avoid flicker)
-let fmTimer: Timer | undefined;
-export function scheduleFormulas() {
-  clearTimeout(fmTimer);
-  fmTimer = setTimeout(renderFormulas, 100);
-}
+export const scheduleFormulas = debounced(renderFormulas, 100);
 export function renderFormulas() {
   const jobs: [HTMLElement, string[]][] = [
     [$('tex-P'), [plantTeX()]],

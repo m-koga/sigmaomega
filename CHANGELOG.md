@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.13 (2026-12-06)
+- Development: the patterns repeated in many files are shared parts of 40-dom.ts. debounced(fn, ms) replaces the pairs of clearTimeout and setTimeout of 11 places (the formulas, the panels of text, the transfer functions being typed, the window being resized, the messages); panZoom(element, handlers) holds the zoom with the wheel, the pan with a drag and the reset with a double click that every plot, the block diagram and the pole-zero map had written for themselves; pointerAt(element, event) gives the pointer on an element; tableHTML(class, head, rows) writes the frame of 13 tables. tests/modules.test.ts checks that the timers and the listeners of the wheel and the double click are not written again elsewhere. What is shown and computed is unchanged (pixel comparison identical, and the HTML of the tables compared).
+
 ## v1.135.12 (2026-12-06)
 - Development: 10-definitions.ts (531 lines, 32 exports) is split by topic into 10-parameters.ts (the numeric parameters of the plant, the controller, the reference, the inputs, the disturbance, the 2-DOF form and the saturation), 11-kinds.ts (the kinds of controller, reference and plant, and the design specifications) and 12-cards.ts (the plots and the cards of the settings panel); to make room in the layer of the model, 11-state.ts becomes 13-state.ts and 12-settings-changes.ts becomes 14-settings-changes.ts. The other files keep their numbers. What is shown and computed is unchanged (pixel comparison identical).
 

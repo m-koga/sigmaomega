@@ -8,7 +8,7 @@ import { S } from './13-state.ts';
 import type { Results } from './13-state.ts';
 import { loopPoles } from './17-loop.ts';
 import type { PoleKey } from './17-loop.ts';
-import { byId } from './40-dom.ts';
+import { byId, tableHTML } from './40-dom.ts';
 import { viewOn } from './41-view.ts';
 // Order of the transfer functions and their names in the table
 export const POLE_TFS: [PoleKey, string][] = [
@@ -52,7 +52,12 @@ export function renderPoles(r: Readonly<Results>) {
   const all = loopPoles(S, pz),
     chosen = POLE_TFS.filter(([k]) => viewOn(`poles${k}`));
   byId('polesBox').innerHTML = chosen.length
-    ? `<table class="pzt"><thead><tr><th>${T('Transfer function')}</th><th>${T('Poles')}</th><th>${T('Zeros')}</th></tr></thead><tbody>${chosen.map(([k, name]) => poleRows(name, all[k].poles, all[k].zeros)).join('')}</tbody></table>`
+    ? tableHTML(
+        'pzt',
+        [T('Transfer function'), T('Poles'), T('Zeros')],
+        chosen.map(([k, name]) => poleRows(name, all[k].poles, all[k].zeros)).join(''),
+        { thead: true },
+      )
     : '';
   const notes: string[] = [];
   if (!chosen.length) notes.push(T('Choose the transfer functions to show with the buttons above.'));
