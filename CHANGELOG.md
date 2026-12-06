@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.0 (2026-12-06)
+- The user manual can be opened in a separate window too (⧉ in its title).
+- After a reload, View settings › Reopen the separate windows opens the windows that were open when the page was left, at their places; when the browser opens only one window per click, a bar opens the others one by one.
+
 ## v1.139.2 (2026-12-06)
 - Fix: in a narrow panel, the icons ⇤ ⧉ × of the title stay together on one line.
 

@@ -6,7 +6,8 @@
    the page (src/help/<lang>.html, not through the dictionary), with its screenshots in that language
    (src/help-img/<name>.<lang>.webp). It is drawn in the language of the page each time it is opened. */
 import { LANG, T } from './02-i18n.ts';
-import { $ } from './40-dom.ts';
+import { $, byId } from './40-dom.ts';
+import { separateWindows } from './42-layout.ts';
 
 /* The manual in each language: its chapters in order, each [id, title, HTML]. The text is in src/help/<lang>.html
    (one <section id="…" title="…"> per chapter), which the build puts here like the dictionary (scripts/build.ts);
@@ -19,7 +20,7 @@ export const HELP: HelpText = /*@@HELP@@*/{};
 export const helpChapters = (lang: string = LANG): [string, string, string][] => HELP[lang] ?? HELP.en;
 
 // The manual in the language of the page
-function renderHelp() {
+export function renderHelp() {
   const ch = helpChapters();
   $('helpToc').innerHTML = ch
     .map(([id, title], i) => `<button type="button" class="hp-link" data-sec="${id}">${i + 1}. ${title}</button>`)
@@ -78,10 +79,14 @@ function numberHelp(): Record<string, string> {
   const btn = $('helpBtn'),
     back = $('helpBack');
   const close = () => {
+    const w = separateWindows.get('help');
+    if (w) return w.close(); // the manual in a separate window (97-panel-windows.ts): its window closes
     back.classList.remove('open');
     btn.focus();
   };
   btn.onclick = () => {
+    const w = separateWindows.get('help');
+    if (w && !w.closed) return w.focus();
     renderHelp();
     back.classList.add('open');
     $('helpBody').scrollTop = 0;
@@ -98,7 +103,7 @@ function numberHelp(): Record<string, string> {
   $('helpToc').addEventListener('click', e => {
     const b = (e.target as Element).closest<HTMLElement>('.hp-link');
     if (!b) return;
-    const sec = document.getElementById(`help-${b.dataset.sec}`);
+    const sec = byId(`help-${b.dataset.sec}`); // (also in a separate window)
     // (the text is positioned, so the offset of a section is counted from the top of the text)
     if (sec) $('helpBody').scrollTop = sec.offsetTop;
   });
@@ -107,7 +112,7 @@ function numberHelp(): Record<string, string> {
     const a = (e.target as Element).closest<HTMLElement>('a.hp-ref');
     if (!a) return;
     e.preventDefault();
-    const el = document.getElementById(`help-fig-${a.dataset.ref}`);
+    const el = byId(`help-fig-${a.dataset.ref}`);
     if (!el) return;
     const body = $('helpBody'),
       y = el.getBoundingClientRect().top - body.getBoundingClientRect().top;

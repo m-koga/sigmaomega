@@ -131,6 +131,14 @@ interface RowTiles {
 }
 
 /** Layout of the page (saved in the browser and optionally in scenarios) */
+/** A separate window: what it holds and where it was */
+interface WinPlace {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 interface Layout {
   sideW: number | null;
   /** heights of plots and areas, by element id */
@@ -162,6 +170,9 @@ interface Layout {
   itabs: Record<string, string>;
   /** areas under a plot shown as their tab bar only (minimized) */
   imin: Record<string, boolean>;
+  /** the parts shown in separate windows when the page was left (id `panel-<k>`, `card-<k>` or `help`), with the
+      place and size of each window on the screen, to open them again (View settings) */
+  wins: WinPlace[];
   /** panels placed under the settings panel, in their order (the others are in the plot area) */
   side: string[];
   mtab: 'plot' | 'set';

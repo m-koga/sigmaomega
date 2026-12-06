@@ -222,6 +222,7 @@ export function scLayout(src: any): Layout {
   L.itabs = infoTabs(src.itabs, src.ttab);
   L.imin = infoMins(src.imin);
   L.side = sideKeys(src.side);
+  L.wins = layout.wins; // the windows of this browser, not of the example
   return L;
 }
 export function applyScenarioLayout(d: Scenario) {

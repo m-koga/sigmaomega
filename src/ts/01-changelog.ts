@@ -17,6 +17,18 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.0',
+    d: '2026-12-06',
+    en: [
+      'The user manual can be opened in a separate window too (⧉ in its title).',
+      'After a reload, View settings › Reopen the separate windows opens the windows that were open when the page was left, at their places; when the browser opens only one window per click, a bar opens the others one by one.',
+    ],
+    ja: [
+      '利用者マニュアルも別のウィンドウに表示できるようにした（題の ⧉）。',
+      '再読み込みのあと、表示の設定 › 別のウィンドウを開き直す で、ページを離れたときに開いていたウィンドウを元の位置に開き直せるようにした。ブラウザが 1 回のクリックで 1 つしか開かないときは、残りをバーから 1 つずつ開く。',
+    ],
+  },
+  {
     v: '1.139.2',
     d: '2026-12-06',
     en: ['Fix: in a narrow panel, the icons ⇤ ⧉ × of the title stay together on one line.'],

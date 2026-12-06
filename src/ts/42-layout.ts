@@ -226,6 +226,7 @@ export function defaultLayout(): Layout {
     mview: 'cards',
     itabs: {},
     imin: {},
+    wins: [],
     side: [],
     mtab: 'plot',
   };
@@ -245,6 +246,16 @@ export function infoTabs(src: unknown, ttab?: unknown): Record<string, string> {
 // Panels under the settings panel: known panels, each once
 export function sideKeys(src: unknown): string[] {
   return Array.isArray(src) ? PANELS.filter(k => src.includes(k)).sort((a, b) => src.indexOf(a) - src.indexOf(b)) : [];
+}
+// Separate windows to open again: entries with an id and finite numbers, each id once
+function winPlaces(src: unknown): WinPlace[] {
+  if (!Array.isArray(src)) return [];
+  const ok = (e: Partial<WinPlace>) =>
+    typeof e?.id === 'string' && [e.x, e.y, e.w, e.h].every(v => typeof v === 'number' && Number.isFinite(v));
+  return (src as Partial<WinPlace>[])
+    .filter(ok)
+    .filter((e, i, a) => a.findIndex(o => o.id === e.id) === i)
+    .map(e => ({ id: e.id!, x: e.x!, y: e.y!, w: e.w!, h: e.h! }));
 }
 // Minimized areas: the known areas set to true
 export function infoMins(src: unknown): Record<string, boolean> {
@@ -281,6 +292,7 @@ try {
       mview: s.mview === 'table' ? 'table' : 'cards',
       itabs: infoTabs(s.itabs, s.ttab),
       imin: infoMins(s.imin),
+      wins: winPlaces(s.wins),
       side: sideKeys(s.side),
       mtab: s.mtab === 'set' ? 'set' : 'plot',
     };

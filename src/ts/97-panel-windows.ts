@@ -1,32 +1,48 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Panels and settings cards in separate windows ================= */
-// A panel or a card of the settings panel is moved into a new window of the browser (same page, same state: it keeps
-// being updated); closing the window, or its ↩ button, brings it back to its place. A card leaves a note in the
-// settings panel, shown when the card is chosen there.
+/* ================= Panels, settings cards and the user manual in separate windows ================= */
+// A panel, a card of the settings panel or the user manual is moved into a new window of the browser (same page, same
+// state: it keeps being updated); closing the window, or its ↩ button, brings it back to its place. A card leaves a
+// note in the settings panel, shown when the card is chosen there. The windows open when the page is left are kept
+// with their places (layout.wins), and View settings › Reopen the separate windows opens them again.
 import { T } from './02-i18n.ts';
-import { emit } from './05-hooks.ts';
-import { addDocument, byId, debounced, i18nText, i18nTitle, must, qs, removeDocument, toast } from './40-dom.ts';
+import { emit, on } from './05-hooks.ts';
+import { $, addDocument, byId, debounced, i18nText, i18nTitle, must, qs, removeDocument, toast } from './40-dom.ts';
 import { PANELS } from './41-view.ts';
-import { layout, poppedCards, poppedPanels, separateWindows } from './42-layout.ts';
+import { layout, poppedCards, poppedPanels, saveLayout, separateWindows } from './42-layout.ts';
 import { redraw } from './62-update.ts';
 import { drawExercise } from './72-exercise.ts';
 import { applyPanels, canLeaveMain } from './78-tiles.ts';
 import { setSideCard, sideCards } from './79-layout.ts';
+import { addViewAction } from './82-menubar.ts';
+import { renderHelp } from './84-help.ts';
 
-/** What a window holds: a panel or a card of the settings panel */
+/** What a window holds: a panel, a card of the settings panel, or the user manual */
 interface Part {
-  kind: 'panel' | 'card';
+  kind: 'panel' | 'card' | 'help';
   key: string;
 }
-const partId = (p: Part) => `${p.kind}-${p.key}`;
+const partId = (p: Part) => (p.kind === 'help' ? 'help' : `${p.kind}-${p.key}`);
 const cardEl = (k: string) =>
   must(
     sideCards.find(c => c.dataset.card === k),
     `card ${k}`,
   );
-const partEl = (p: Part) => (p.kind === 'panel' ? byId(`panel-${p.key}`) : cardEl(p.key));
-const popped = (p: Part) => (p.kind === 'panel' ? poppedPanels : poppedCards);
+// the box of the manual (moved out of its dialog into the window)
+const helpBox = qs('.hp-box', $('helpBack'));
+const partEl = (p: Part) => (p.kind === 'panel' ? byId(`panel-${p.key}`) : p.kind === 'card' ? cardEl(p.key) : helpBox);
+const helpPopped = new Set<string>();
+const popped = (p: Part) => (p.kind === 'panel' ? poppedPanels : p.kind === 'card' ? poppedCards : helpPopped);
+// The part a saved id names (null for one this page no longer has)
+function partOf(id: string): Part | null {
+  if (id === 'help') return { kind: 'help', key: 'help' };
+  const at = id.indexOf('-'),
+    kind = id.slice(0, at),
+    key = id.slice(at + 1);
+  if (kind === 'panel' && (PANELS as readonly string[]).includes(key)) return { kind, key };
+  if (kind === 'card' && sideCards.some(c => c.dataset.card === key)) return { kind, key };
+  return null;
+}
 
 // Draws what part p shows again (its window resized, or back in the page)
 function drawPart(p: Part) {
@@ -36,14 +52,25 @@ function drawPart(p: Part) {
     else emit('cardShown', p.key);
   }
 }
-// A new window with the styles of the page, the size of el; null when the browser does not open it
-function newWindow(el: HTMLElement): Window | null {
+// ---- The places of the windows (layout.wins): kept while a window is open and when the page is left
+let leaving = false;
+function remember(p: Part, w: Window) {
+  const e: WinPlace = { id: partId(p), x: w.screenX, y: w.screenY, w: w.innerWidth, h: w.innerHeight };
+  layout.wins = [...layout.wins.filter(o => o.id !== e.id), e];
+  saveLayout();
+}
+function forget(p: Part) {
+  layout.wins = layout.wins.filter(o => o.id !== partId(p));
+  saveLayout();
+}
+// A new window with the styles of the page, the size of el (or the saved place); null when the browser does not
+// open it
+function newWindow(el: HTMLElement, place?: WinPlace): Window | null {
   const r = el.getBoundingClientRect(),
-    w = window.open(
-      '',
-      '_blank', // a new window each time (a named one may still be closing)
-      `popup,width=${Math.round(Math.max(r.width, 360) + 24)},height=${Math.round(Math.max(r.height, 200) + 24)}`,
-    );
+    where = place
+      ? `left=${place.x},top=${place.y},width=${place.w},height=${place.h}`
+      : `width=${Math.round(Math.max(r.width, 360) + 24)},height=${Math.round(Math.max(r.height, 200) + 24)}`,
+    w = window.open('', '_blank', `popup,${where}`); // a new window each time (a named one may still be closing)
   if (!w) return null;
   const d = w.document;
   d.title = `${qs('h2', el).textContent?.trim() ?? ''} — SigmaOmega`;
@@ -52,33 +79,50 @@ function newWindow(el: HTMLElement): Window | null {
   d.body.className = `${document.body.className} popwin`;
   return w;
 }
-// Opens part p in a new window, or brings its window to the front
-function openPart(p: Part) {
+// Opens part p in a new window (at the saved place), or brings its window to the front; false when the browser did
+// not open it
+function openPart(p: Part, place?: WinPlace): boolean {
   const open = separateWindows.get(partId(p));
-  if (open && !open.closed) return open.focus();
-  if (p.kind === 'panel' && !canLeaveMain(p.key)) return;
+  if (open && !open.closed) {
+    open.focus();
+    return true;
+  }
+  if (p.kind === 'panel' && !canLeaveMain(p.key)) return true;
+  if (p.kind === 'help' && !$('helpToc').children.length) renderHelp();
   const el = partEl(p),
-    w = newWindow(el);
-  if (!w) return toast(T('The browser did not open a new window (pop-up windows are blocked here).'), true);
+    w = newWindow(el, place);
+  if (!w) return false;
   separateWindows.set(partId(p), w);
   popped(p).add(p.key);
   addDocument(w.document);
   if (p.kind === 'card') el.before(cardNote(p.key));
+  if (p.kind === 'help') $('helpBack').classList.remove('open');
   el.classList.add('popped');
   el.classList.remove('tab-hidden');
   w.document.body.append(el);
-  const resize = debounced(() => drawPart(p), 100);
+  const resize = debounced(() => {
+    drawPart(p);
+    remember(p, w);
+  }, 100);
   w.addEventListener('resize', () => resize());
   w.addEventListener('pagehide', () => returnPart(p));
   if (p.kind === 'panel') applyPanels();
-  else setSideCard(layout.scard);
+  if (p.kind === 'card') setSideCard(layout.scard);
+  remember(p, w);
   requestAnimationFrame(() => drawPart(p));
+  return true;
 }
-// Brings part p back from its window to its place in the page, and closes the window
+// Opens part p from its button: a message when the browser blocks the window
+function openFromButton(p: Part) {
+  if (!openPart(p)) toast(T('The browser did not open a new window (pop-up windows are blocked here).'), true);
+}
+// Brings part p back from its window to its place in the page, and closes the window (kept to reopen when the page
+// itself is being left)
 function returnPart(p: Part) {
   const w = separateWindows.get(partId(p));
   if (!w) return;
   separateWindows.delete(partId(p));
+  if (!leaving) forget(p);
   const el = partEl(p);
   popped(p).delete(p.key);
   removeDocument(w.document);
@@ -87,10 +131,10 @@ function returnPart(p: Part) {
   if (p.kind === 'panel') {
     byId('panels').append(el);
     applyPanels();
-  } else {
+  } else if (p.kind === 'card') {
     qs(`.side > .pop-ph[data-card="${p.key}"]`).replaceWith(el);
     setSideCard(layout.scard);
-  }
+  } else $('helpBack').append(el);
   if (!w.closed) w.close();
   requestAnimationFrame(() => drawPart(p));
 }
@@ -125,7 +169,7 @@ function cardNote(k: string): HTMLElement {
 function winButtons(p: Part): HTMLButtonElement[] {
   return (
     [
-      ['pwin-out', '⧉', 'Open in a separate window', () => openPart(p)],
+      ['pwin-out', '⧉', 'Open in a separate window', () => openFromButton(p)],
       ['pwin-in', '↩', 'Return to the page', () => returnPart(p)],
     ] as const
   ).map(([cls, sign, tip, act]) => {
@@ -162,5 +206,55 @@ PANELS.forEach(k => {
   group.append(...parts.filter(c => !isIcon(c)), icons);
   row.append(group);
 });
-// The windows close with the page
-window.addEventListener('pagehide', () => separateWindows.forEach(w => w.close()));
+// The manual: ⧉ in its title, before ×
+qs('.cl-head', helpBox).insertBefore(winButtons({ kind: 'help', key: 'help' })[0], $('helpClose'));
+// the language changed: the manual in a window is drawn in it
+on('settingsReplaced', () => {
+  if (helpPopped.size) renderHelp();
+});
+
+// ---- Opening the windows again after the page was left: View settings › Reopen the separate windows opens every
+// window it can (a browser may open only one window per click); the others are offered one by one in a bar
+const pending = () => layout.wins.filter(e => !separateWindows.has(e.id) && partOf(e.id));
+function reopenAll() {
+  for (const e of pending()) if (!openPart(partOf(e.id)!, e)) break;
+  showReopenBar();
+}
+function showReopenBar() {
+  const left = pending();
+  let bar = document.getElementById('reopenBar');
+  if (!left.length) return bar?.remove();
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'reopenBar';
+    bar.className = 'reopen-bar';
+    bar.setAttribute('role', 'status');
+    document.body.append(bar);
+  }
+  const msg = document.createElement('span'),
+    next = document.createElement('button'),
+    x = document.createElement('button');
+  msg.textContent = T('{n} separate windows to open again', { n: left.length });
+  next.type = x.type = 'button';
+  next.textContent = T('Open the next one');
+  next.onclick = () => {
+    if (!openPart(partOf(left[0].id)!, left[0]))
+      toast(T('The browser did not open a new window (pop-up windows are blocked here).'), true);
+    showReopenBar();
+  };
+  x.textContent = '×';
+  x.className = 'reopen-x';
+  x.setAttribute('aria-label', T('Close'));
+  x.onclick = () => bar?.remove();
+  bar.replaceChildren(msg, next, x);
+}
+addViewAction('Reopen the separate windows', reopenAll, () => pending().length > 0);
+// The windows close with the page, their places kept to open them again
+window.addEventListener('pagehide', () => {
+  leaving = true;
+  separateWindows.forEach((w, id) => {
+    const p = partOf(id);
+    if (p && !w.closed) remember(p, w);
+  });
+  separateWindows.forEach(w => w.close());
+});

@@ -231,15 +231,43 @@ const VIEW_SELECTS: [sel: string, heading: string][] = [
   ['pcols', 'Plot arrangement'],
   ['mview', 'Metrics display'],
 ];
+// The items of the menu, and the actions added under them by later files (addViewAction): each enabled when its test
+// passes as the menu opens
+const viewItems: HTMLButtonElement[] = [],
+  viewActions: [HTMLButtonElement, () => boolean][] = [];
+const viewChosen = (b: HTMLElement) => !!b.dataset.sel && byId<HTMLSelectElement>(b.dataset.sel).value === b.dataset.v;
+const setViewOpen = dropdown($('viewMenu'), $('viewBtn'), () => viewItems.filter(b => !b.disabled), {
+  onOpen: () => {
+    check(
+      viewItems.filter(b => b.dataset.sel),
+      viewChosen,
+    );
+    viewActions.forEach(([b, on]) => (b.disabled = !on()));
+  },
+  focus: () => viewItems.find(viewChosen),
+});
+/** Adds an action (label through the dictionary) at the end of View settings, under a line */
+export function addViewAction(label: string, act: () => void, enabled: () => boolean) {
+  const list = $('viewList');
+  if (!viewActions.length) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'vb-opt vb-act';
+  b.setAttribute('role', 'menuitem');
+  i18nText(b, label);
+  b.onclick = () => {
+    setViewOpen(false);
+    act();
+  };
+  viewItems.push(b);
+  viewActions.push([b, enabled]);
+  list.append(b);
+}
 function viewMenu() {
   const btn = $('viewBtn'),
     list = $('viewList'),
-    items: HTMLButtonElement[] = [];
-  const chosen = (b: HTMLElement) => byId<HTMLSelectElement>(b.dataset.sel ?? '').value === b.dataset.v;
-  const setOpen = dropdown($('viewMenu'), btn, () => items, {
-    onOpen: () => check(items, chosen),
-    focus: () => items.find(chosen),
-  });
+    items = viewItems,
+    setOpen = setViewOpen;
   VIEW_SELECTS.forEach(([id, heading], i) => {
     if (i) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
     const head = document.createElement('div');
