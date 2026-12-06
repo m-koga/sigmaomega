@@ -5,7 +5,7 @@ import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { refKind, stepLike } from './10-definitions.ts';
-import { S, ghosts, refValue } from './11-state.ts';
+import { S, heldResponses, refValue } from './11-state.ts';
 import type { Results } from './11-state.ts';
 import { distMetrics, twoDof } from './15-frequency.ts';
 import { impulseMetrics, metricWindow, simulatePlant, sineMetrics, stepMetrics } from './16-simulation.ts';
@@ -80,7 +80,7 @@ export function drawTime(r: Readonly<Results>) {
   const approx = [...so2Series(sim, r.pz), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
-      ...ghosts.map((gh, i) => ({
+      ...heldResponses().map((gh, i) => ({
         x: gh.T,
         y: gh.Y,
         color: GHOST_COLORS[i],
@@ -218,7 +218,7 @@ function outputRange(
   const r = { lo: 0, hi: 0 };
   stretch(r, sim.R, () => true);
   const ys = [
-    ...ghosts.map(g => g.Y),
+    ...heldResponses().map(g => g.Y),
     ...(runs || []).filter(w => !w.sim.diverged).map(w => w.sim.Y),
     ...plantAlone().map(s => s.y), // a diverging plant leaves the plot (only values near r count)
     sim.Y,

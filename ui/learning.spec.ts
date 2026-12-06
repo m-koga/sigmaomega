@@ -17,7 +17,7 @@ test('dragging a pole of the plant on the pole-zero map moves it: the plant beco
   await page.locator('#cvPZ').scrollIntoViewIfNeeded();
   const q = await page.evaluate(() => {
     drawPZ(results()); // the points as drawn now, in the panel's present size
-    const p = pzPts.find(q => q.p.k === 'pp')!;
+    const p = pzPoints().find(q => q.p.k === 'pp')!;
     return { x: p.px, y: p.py, k: pzCurrentView(results()).k };
   });
   const b = await boxOf(page, '#cvPZ');
@@ -97,7 +97,7 @@ test('following the Nyquist contour: the slider moves the point, play goes round
   await page.click('#itab-nyqmap');
   await page.locator('#nyqMapPos').fill('500');
   await expect(page.locator('#nyqMapRead')).toContainText('L(s) =');
-  expect(await page.evaluate(() => nyqMapAt)).not.toBeNull();
+  expect(await page.evaluate(() => nyqMapPoint())).not.toBeNull();
   await page.locator('#nyqMapPos').fill('1000');
   await expect(page.locator('#nyqMapRead')).toContainText('N = 2, P = 0, Z = N + P = 2');
   await page.click('#nyqMapPlay'); // from the start again
@@ -106,7 +106,7 @@ test('following the Nyquist contour: the slider moves the point, play goes round
   await expect(page.locator('#nyqMapPlay')).toHaveText(await page.evaluate(() => T('▶ Play')));
   // another tab: no mark on the plot
   await page.click('#itab-nyqcrit');
-  expect(await page.evaluate(() => nyqMapAt)).toBeNull();
+  expect(await page.evaluate(() => nyqMapPoint())).toBeNull();
 });
 
 test('physical models: the model with its equations above its parameters, which set the transfer function', async ({

@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.11',
+    d: '2026-12-06',
+    en: [
+      'Development: the variables that can be assigned again are read by other files through accessors of their own file: the held responses (heldResponses, holdResponse, clearHeld), the view and the points of the pole-zero map as last drawn (pzShownView, pzPoints, pzLocusPoints, pzLegend), the point followed on the Nyquist contour (nyqMapPoint) and the results of the tuning rule and compensator cards (tuneShown, compShown). tests/modules.test.ts checks that no other file imports such a variable, except the language, the shown panels and the layout, which have setters. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：代入し直せる変数を、ほかのファイルは持ち主のファイルの関数を通して読むようにした。保持した応答（heldResponses、holdResponse、clearHeld）、最後に描いた極・零点配置の表示範囲と点（pzShownView、pzPoints、pzLocusPoints、pzLegend）、ナイキスト経路でたどっている点（nyqMapPoint）、調整則と補償器のカードの結果（tuneShown、compShown）。設定用の関数を持つ言語・表示する図・レイアウトを除き、このような変数をほかのファイルが import しないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.10',
     d: '2026-12-06',
     en: [

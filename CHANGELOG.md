@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.11 (2026-12-06)
+- Development: the variables that can be assigned again are read by other files through accessors of their own file: the held responses (heldResponses, holdResponse, clearHeld), the view and the points of the pole-zero map as last drawn (pzShownView, pzPoints, pzLocusPoints, pzLegend), the point followed on the Nyquist contour (nyqMapPoint) and the results of the tuning rule and compensator cards (tuneShown, compShown). tests/modules.test.ts checks that no other file imports such a variable, except the language, the shown panels and the layout, which have setters. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.10 (2026-12-06)
 - Development: one call after a change of the settings. settingsChanged(parts) (62-update.ts) builds again the parts of the settings panel named (the plant card, the controller entered as a transfer function, the reference card, the fixed parts, or everything), writes the formulas again when the plant, the controller or the formulas changed, and computes and draws; the files that build the parts listen to the hook settingsChanged. The 15 places that called the builders, the formulas and update() in their own combinations now call it, so a part can no longer be forgotten; tests/modules.test.ts checks that the builders are not called from elsewhere. What is shown and computed is unchanged (pixel comparison identical).
 

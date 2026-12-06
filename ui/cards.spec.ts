@@ -35,7 +35,11 @@ test('lead and lag compensator design: the steps, the result and Apply', async (
   await expect(page.locator('#compOut li')).toHaveCount(7);
   await page.click('#compApply');
   expect(
-    await page.evaluate(() => [S.mode, S.T2 === lastComp!.T2 || Math.abs(S.T2 - lastComp!.T2!) < 1e-3, S.beta > 1]),
+    await page.evaluate(() => [
+      S.mode,
+      S.T2 === compShown()!.T2 || Math.abs(S.T2 - compShown()!.T2!) < 1e-3,
+      S.beta > 1,
+    ]),
   ).toEqual(['leadlag', true, true]);
   // emptied: automatic again
   await page.fill('#compWc', '');

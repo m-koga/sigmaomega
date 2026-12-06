@@ -113,7 +113,16 @@ test('a parameter sweep is drawn in the Bode, Nyquist and pole-zero plots', asyn
   const n = await page.evaluate(() => results().sweep!.length);
   expect(n).toBeGreaterThan(1);
   // every sweep value has its closed-loop poles in the map and an entry in its legend
-  expect(await page.evaluate(() => new Set(pzPts.filter(q => q.p.k === 'sw').map(q => q.p.i)).size)).toBe(n);
+  expect(
+    await page.evaluate(
+      () =>
+        new Set(
+          pzPoints()
+            .filter(q => q.p.k === 'sw')
+            .map(q => q.p.i),
+        ).size,
+    ),
+  ).toBe(n);
   // and a curve in the Bode and Nyquist plots (drawn below the nominal one)
   expect(await page.evaluate(() => sweepSeries(results().sweep, r => ({ x: r.fr.W, y: r.fr.mag })).length)).toBe(n);
 });
@@ -143,10 +152,10 @@ test('pole-zero map options: plant zeros, controller poles and zeros, the ζ–�
   await showTab(page, 'pz');
   await page.check('#pzCtrl');
   await page.check('#pzGrid');
-  const kinds = await page.evaluate(() => [...new Set(pzPts.map(q => q.p.k))].sort());
+  const kinds = await page.evaluate(() => [...new Set(pzPoints().map(q => q.p.k))].sort());
   expect(kinds).toEqual(expect.arrayContaining(['pp', 'pz', 'cp', 'cz']));
   await page.uncheck('#pzPlant');
-  expect(await page.evaluate(() => pzPts.some(q => q.p.k === 'pp'))).toBe(false);
+  expect(await page.evaluate(() => pzPoints().some(q => q.p.k === 'pp'))).toBe(false);
   await showTab(page, 'nyq');
   await page.uncheck('#nyqMs');
   const dl = page.waitForEvent('download');
@@ -162,8 +171,8 @@ test('clicking the root locus scales a controller given as a transfer function',
   await enter(page, '#ccDen', 's');
   await showTab(page, 'pz');
   const q = await page.evaluate(() => {
-    const far = (q: { px: number; py: number }) => pzPts.every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
-    const c = pzLocusPts.filter(q => q.k > 2 && q.k < 20 && far(q));
+    const far = (q: { px: number; py: number }) => pzPoints().every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
+    const c = pzLocusPoints().filter(q => q.k > 2 && q.k < 20 && far(q));
     return c.length ? { x: c[0].px, y: c[0].py, k: c[0].k } : null;
   });
   if (!q) throw new Error('no point of the root locus to click');
@@ -183,7 +192,7 @@ test('hovering a pole shows its tooltip even without the root locus (regression 
   await showTab(page, 'pz');
   await page.uncheck('#pzLocus'); // no locus near the point: the tooltip must come from the pole itself
   const q = await page.evaluate(() => {
-    const p = pzPts.find(q => q.p.k === 'pp')!;
+    const p = pzPoints().find(q => q.p.k === 'pp')!;
     return { x: p.px, y: p.py, label: pzLabel(p.p) };
   });
   const b = await boxOf(page, '#cvPZ');

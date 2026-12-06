@@ -62,34 +62,34 @@ test('pole-zero map: tooltip on a pole, zoom and pan, and clicking the root locu
   await togglePanel(page, 'time');
   // tooltip of a closed-loop pole
   const p = await page.evaluate(() => {
-    const q = pzPts.find(q => q.p.k === 'cl')!;
+    const q = pzPoints().find(q => q.p.k === 'cl')!;
     return { x: q.px, y: q.py };
   });
   const pp = await at(page, '#cvPZ', p.x, p.y);
   await page.mouse.move(pp.x, pp.y);
   await expect(page.locator('#pzTip')).toBeVisible();
   // buttons, wheel, drag and double-click
-  await page.evaluate(() => ((pzView = null), drawPZ(results()))); // start from the automatic view
+  await page.evaluate(() => (resetPZView(), drawPZ(results()))); // start from the automatic view
   await page.click('#pzIn');
-  const k1 = await page.evaluate(() => pzView!.k);
+  const k1 = await page.evaluate(() => pzShownView()!.k);
   await page.click('#pzOut');
   await page.click('#pzOut');
-  expect(await page.evaluate(() => pzView!.k)).toBeLessThan(k1);
+  expect(await page.evaluate(() => pzShownView()!.k)).toBeLessThan(k1);
   const c = await at(page, '#cvPZ', 200, 150);
   await page.mouse.move(c.x, c.y);
   await page.mouse.wheel(0, -300);
-  expect(await page.evaluate(() => pzView!.k)).toBeGreaterThan(k1 / 1.4 / 1.4);
-  const cx = await page.evaluate(() => pzView!.cx);
+  expect(await page.evaluate(() => pzShownView()!.k)).toBeGreaterThan(k1 / 1.4 / 1.4);
+  const cx = await page.evaluate(() => pzShownView()!.cx);
   await page.mouse.down();
   await page.mouse.move(c.x + 80, c.y, { steps: 5 });
   await page.mouse.up();
-  expect(await page.evaluate(() => pzView!.cx)).toBeLessThan(cx);
+  expect(await page.evaluate(() => pzShownView()!.cx)).toBeLessThan(cx);
   await page.dblclick('#cvPZ');
   await page.click('#pzFit');
   // click on the root locus at a point with k well away from 1 (and away from the poles and zeros)
   const q = await page.evaluate(() => {
-    const far = (q: { px: number; py: number }) => pzPts.every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
-    const c = pzLocusPts.filter(q => q.k > 2 && q.k < 20 && far(q));
+    const far = (q: { px: number; py: number }) => pzPoints().every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
+    const c = pzLocusPoints().filter(q => q.k > 2 && q.k < 20 && far(q));
     return c.length ? { x: c[0].px, y: c[0].py, k: c[0].k } : null;
   });
   if (!q) throw new Error('no point of the root locus to click');
@@ -114,11 +114,11 @@ test('parameter root locus: the locus over K_I, its stable range, a value picked
   await page.selectOption('#pzParam', 'Ki');
   // the stable range of K_I: up to 14/9 (Routh)
   await expect(page.locator('#pzRange')).toContainText('1.556');
-  await page.evaluate(() => ((pzView = null), drawPZ(results())));
+  await page.evaluate(() => (resetPZView(), drawPZ(results())));
   // a point of the locus with K_I between 0.1 and 1, away from the poles and zeros
   const q = await page.evaluate(() => {
-    const far = (q: { px: number; py: number }) => pzPts.every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
-    const c = pzLocusPts.filter(q => q.k > 0.1 && q.k < 1 && Math.abs(q.k - 0.5) > 0.1 && far(q));
+    const far = (q: { px: number; py: number }) => pzPoints().every(r => Math.hypot(r.px - q.px, r.py - q.py) > 14);
+    const c = pzLocusPoints().filter(q => q.k > 0.1 && q.k < 1 && Math.abs(q.k - 0.5) > 0.1 && far(q));
     return c.length ? { x: c[0].px, y: c[0].py, k: c[0].k } : null;
   });
   if (!q) throw new Error('no point of the parameter root locus to click');
@@ -177,10 +177,10 @@ test('held responses are drawn for comparison and can be cleared', async ({ page
   await page.press('#v-Kp', 'Enter');
   await openCard(page, 'compare');
   await page.click('#hold');
-  expect(await page.evaluate(() => ghosts.length)).toBe(2);
+  expect(await page.evaluate(() => heldResponses().length)).toBe(2);
   await expect(page.locator('#ghostInfo')).toContainText('2');
   await page.click('#clearHold');
-  expect(await page.evaluate(() => ghosts.length)).toBe(0);
+  expect(await page.evaluate(() => heldResponses().length)).toBe(0);
 });
 
 test('the panel border, the formula size and the simulation time can be changed', async ({ page }) => {

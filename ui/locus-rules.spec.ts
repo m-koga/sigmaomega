@@ -21,7 +21,7 @@ test('root locus rules: drawn on the map when chosen, listed in their tab, follo
   await expect(box).toContainText('s = ±j1.732 (k = 8)');
   await expect(box).toContainText('-1 (×3): -60°, 60°, 180°');
   // the option adds the rules to the legend of the map
-  const legend = () => page.evaluate(() => pzLegendKeys);
+  const legend = () => page.evaluate(() => pzLegend());
   expect(await legend()).not.toContain('as');
   await page.click('#pinfo [data-itab=pzopts]');
   await page.check('#pzRules');

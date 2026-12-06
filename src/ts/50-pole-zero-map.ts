@@ -16,10 +16,18 @@ import { locusParam, shownLocus, syncLocusParams } from './44-locus-param.ts';
 import { niceTicks, strokeLine } from './45-plot.ts';
 
 // View of the map and the points drawn on it (for the tooltip and clicks)
-export let pzView: PZView | null = null,
+let pzView: PZView | null = null,
   pzPts: { px: number; py: number; p: PZPoint }[] = [],
   pzLocusPts: { px: number; py: number; k: number; z: Complex }[] = [],
   pzLegendKeys: string[] = []; // the kinds of items in the legend as last drawn
+/** The view set by the user or drawn last (none: automatic, before the first drawing) */
+export const pzShownView = (): PZView | null => pzView;
+/** The poles and zeros as last drawn, with their places on the canvas [px] */
+export const pzPoints = (): readonly { px: number; py: number; p: PZPoint }[] => pzPts;
+/** The points of the root locus as last drawn, with their places [px] and gains */
+export const pzLocusPoints = (): readonly { px: number; py: number; k: number; z: Complex }[] => pzLocusPts;
+/** The kinds of items in the legend as last drawn */
+export const pzLegend = (): readonly string[] => pzLegendKeys;
 const LOCUS_COLOR = COLORS.locus;
 // Points used for the automatic view: visible poles/zeros, plus the main part of the root locus
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible

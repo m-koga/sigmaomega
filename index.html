@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.10">
+<meta name="version" content="1.135.11">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3342,6 +3342,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.135.11',
+    d: '2026-12-06',
+    en: [
+      'Development: the variables that can be assigned again are read by other files through accessors of their own file: the held responses (heldResponses, holdResponse, clearHeld), the view and the points of the pole-zero map as last drawn (pzShownView, pzPoints, pzLocusPoints, pzLegend), the point followed on the Nyquist contour (nyqMapPoint) and the results of the tuning rule and compensator cards (tuneShown, compShown). tests/modules.test.ts checks that no other file imports such a variable, except the language, the shown panels and the layout, which have setters. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：代入し直せる変数を、ほかのファイルは持ち主のファイルの関数を通して読むようにした。保持した応答（heldResponses、holdResponse、clearHeld）、最後に描いた極・零点配置の表示範囲と点（pzShownView、pzPoints、pzLocusPoints、pzLegend）、ナイキスト経路でたどっている点（nyqMapPoint）、調整則と補償器のカードの結果（tuneShown、compShown）。設定用の関数を持つ言語・表示する図・レイアウトを除き、このような変数をほかのファイルが import しないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
   {
     v: '1.135.10',
     d: '2026-12-06',
@@ -6907,7 +6917,19 @@ function defaults() {
 /** Whether the measurement noise is added: turned on, with a standard deviation above 0 */
 const noiseOn = (st = S) => st.nOn && st.noise > 0;
 defaults();
+// The responses held with "Hold" (gray lines in the time response), at most 4: the oldest is dropped
 let ghosts = [];
+/** The held responses */
+const heldResponses = () => ghosts;
+/** Hold a response (the oldest is dropped when 4 are held) */
+function holdResponse(g) {
+  if (ghosts.length >= 4) ghosts.shift();
+  ghosts.push(g);
+}
+/** Forget the held responses */
+function clearHeld() {
+  ghosts = [];
+}
 /** The results of the last update() (62-update.ts): the simulation, the frequency response (and that over the
  *  range of the Bode plot), the poles and zeros, and the runs of the parameter sweep; none before the first */
 
@@ -13519,7 +13541,7 @@ function drawTime(r) {
   const approx = [...so2Series(sim, r.pz), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
-      ...ghosts.map((gh, i) => ({
+      ...heldResponses().map((gh, i) => ({
         x: gh.T,
         y: gh.Y,
         color: GHOST_COLORS[i],
@@ -13657,7 +13679,7 @@ function outputRange(
   const r = { lo: 0, hi: 0 };
   stretch(r, sim.R, () => true);
   const ys = [
-    ...ghosts.map(g => g.Y),
+    ...heldResponses().map(g => g.Y),
     ...(runs || []).filter(w => !w.sim.diverged).map(w => w.sim.Y),
     ...plantAlone().map(s => s.y), // a diverging plant leaves the plot (only values near r count)
     sim.Y,
@@ -14188,6 +14210,7 @@ function drawNyq(r) {
 }
 /** The point of the Nyquist contour whose image is marked on the plot (an index of its samples), or null */
 let nyqMapAt = null;
+const nyqMapPoint = () => nyqMapAt;
 function setNyqMapAt(i) {
   nyqMapAt = i;
 }
@@ -14399,6 +14422,14 @@ let pzView = null,
   pzPts = [],
   pzLocusPts = [],
   pzLegendKeys = []; // the kinds of items in the legend as last drawn
+/** The view set by the user or drawn last (none: automatic, before the first drawing) */
+const pzShownView = () => pzView;
+/** The poles and zeros as last drawn, with their places on the canvas [px] */
+const pzPoints = () => pzPts;
+/** The points of the root locus as last drawn, with their places [px] and gains */
+const pzLocusPoints = () => pzLocusPts;
+/** The kinds of items in the legend as last drawn */
+const pzLegend = () => pzLegendKeys;
 const LOCUS_COLOR = COLORS.locus;
 // Points used for the automatic view: visible poles/zeros, plus the main part of the root locus
 // (0.01 ≤ k ≤ 100, within 3 times the extent of the poles and zeros) so that the imaginary-axis crossing is visible
@@ -15162,8 +15193,8 @@ function pzHover(mx, my) {
     }
     return best;
   };
-  const p = nearest(pzPts, 10),
-    l = p ? null : nearest(pzLocusPts, 7);
+  const p = nearest(pzPoints(), 10),
+    l = p ? null : nearest(pzLocusPoints(), 7);
   $('cvPZ').style.cursor = p && isPlantPoint(p.p) ? 'grab' : l ? 'pointer' : '';
   if (p) showPZTip(pzLabel(p.p) + (isPlantPoint(p.p) ? '  ' + T('(drag to move it)') : ''), p.px, p.py);
   else if (l) {
@@ -15187,7 +15218,7 @@ const isPlantPoint = (p) => p.k === 'pp' || p.k === 'pz';
 function pzPlantAt(mx, my) {
   let best = null,
     bd = 10;
-  for (const q of pzPts) {
+  for (const q of pzPoints()) {
     const d = Math.hypot(q.px - mx, q.py - my);
     if (isPlantPoint(q.p) && d < bd) [bd, best] = [d, q.p];
   }
@@ -16327,6 +16358,8 @@ function specRows() {
 }
 /* ---- Tuning rule: the model and the gains shown in its card ---- */
 let lastTune = null;
+/** The result of the tuning rule shown in its card (none when the card is hidden or the rule cannot be used) */
+const tuneShown = () => lastTune;
 function tuneVisible() {
   const c = document.querySelector('.side > .card[data-card="tune"]');
   return !!c && layout.scard === 'tune'; // the card shown in the settings panel
@@ -16404,6 +16437,8 @@ function renderTune() {
 }
 /* ---- Lead and lag compensator design: the steps and the result ---- */
 let lastComp = null;
+/** The compensator designed in its card (none when the card is hidden or the design failed) */
+const compShown = () => lastComp;
 function compVisible() {
   return layout.scard === 'comp'; // the card shown in the settings panel
 }
@@ -17021,7 +17056,7 @@ function drawSPlane() {
   g.stroke();
   drawContour(g, path, X, Y, R, k);
   drawSPoints(g, path, X, Y);
-  const i = nyqMapAt;
+  const i = nyqMapPoint();
   if (i !== null && path.pts.length) {
     const [px, py] = contourPx(path.pts[Math.min(i, path.pts.length - 1)], X, Y, R);
     g.fillStyle = COLORS.approx;
@@ -17127,19 +17162,20 @@ function contourPx(
 /** The values of the point followed: where it is on the contour, s and L(s), and the turns of the arrow so far */
 function renderNyqMapRead() {
   const box = byId('nyqMapRead'),
-    path = nyqPath();
-  if (!path || nyqMapAt === null) {
+    path = nyqPath(),
+    at = nyqMapPoint();
+  if (!path || at === null) {
     box.textContent = path ? '' : T('No loop: the controller gain is zero.');
     return;
   }
-  const p = path.pts[Math.min(nyqMapAt, path.pts.length - 1)],
+  const p = path.pts[Math.min(at, path.pts.length - 1)],
     c = (z) => `${numStr(z[0])} ${z[1] < 0 ? '−' : '+'} ${numStr(Math.abs(z[1]))}j`,
     where = p.big
       ? T('On the half circle at infinity')
       : p.arc !== null
         ? T('On the small half circle around the pole s = {w}j', { w: numStr(p.arc) })
         : T('On the imaginary axis: s = {w}j', { w: numStr(p.s[1]) }),
-    last = nyqMapAt >= path.pts.length - 1,
+    last = at >= path.pts.length - 1,
     N = Math.round(p.turns) + 0;
   box.innerHTML =
     `${where}<br>L(s) = ${c(p.l)}<br>` +
@@ -18202,7 +18238,7 @@ function buildTune() {
   $('tuneApply').onclick = applyTune;
 }
 function applyTune() {
-  const r = lastTune;
+  const r = tuneShown();
   if (!r || r.err !== undefined) return;
   const g = tuneGains(r),
     type = S.tune.type;
@@ -18295,7 +18331,7 @@ function buildComp() {
 }
 // Sets the designed compensator as the controller
 function applyComp() {
-  const d = lastComp;
+  const d = compShown();
   if (!d || d.err !== undefined) return;
   const m = S.comp.method;
   if (!isCompMethod(m)) return;
@@ -18387,19 +18423,19 @@ $('mode').onchange = () => {
 $('hold').onclick = () => {
   const sim = results().sim;
   if (!sim) return;
-  if (ghosts.length >= 4) ghosts.shift();
-  ghosts.push({ T: sim.T.slice(), Y: sim.Y.slice() });
+  holdResponse({ T: sim.T.slice(), Y: sim.Y.slice() });
   ghostText();
   update();
 };
 $('clearHold').onclick = () => {
-  ghosts.length = 0;
+  clearHeld();
   ghostText();
   update();
 };
 function ghostText() {
-  $('ghostInfo').textContent = ghosts.length
-    ? T('Holding {n} (gray lines)', { n: ghosts.length })
+  const n = heldResponses().length;
+  $('ghostInfo').textContent = n
+    ? T('Holding {n} (gray lines)', { n })
     : T('Held responses are overlaid as gray lines (up to 4).');
 }
 on('settingsReplaced', () => {
@@ -20248,7 +20284,7 @@ function applyScenario(data, opts = {}) {
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them
   emit('settingsLoaded', S);
-  ghosts.length = 0;
+  clearHeld();
   PLOT_VIEWS_RESET();
   emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
   if (opts.layout && data.layout) applyScenarioLayout(data);

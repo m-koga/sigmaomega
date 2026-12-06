@@ -55,7 +55,19 @@ export function defaults() {
 /** Whether the measurement noise is added: turned on, with a standard deviation above 0 */
 export const noiseOn = (st: State = S) => st.nOn && st.noise > 0;
 defaults();
-export let ghosts: Ghost[] = [];
+// The responses held with "Hold" (gray lines in the time response), at most 4: the oldest is dropped
+let ghosts: Ghost[] = [];
+/** The held responses */
+export const heldResponses = (): readonly Ghost[] => ghosts;
+/** Hold a response (the oldest is dropped when 4 are held) */
+export function holdResponse(g: Ghost) {
+  if (ghosts.length >= 4) ghosts.shift();
+  ghosts.push(g);
+}
+/** Forget the held responses */
+export function clearHeld() {
+  ghosts = [];
+}
 /** The results of the last update() (62-update.ts): the simulation, the frequency response (and that over the
  *  range of the Bode plot), the poles and zeros, and the runs of the parameter sweep; none before the first */
 export interface Results {

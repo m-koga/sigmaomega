@@ -7,7 +7,7 @@ import { numStr } from './03-math.ts';
 import { nyqPath } from './23-loop-analysis.ts';
 import { $, byId, ctx2d } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
-import { nyqMapAt, setNyqMapAt } from './48-nyquist-plot.ts';
+import { nyqMapPoint, setNyqMapAt } from './48-nyquist-plot.ts';
 
 /** The tab "Contour mapping" is the one shown under the Nyquist plot */
 export const nyqMapShown = () => !byId('nyqMapWrap').closest('.tsec')?.classList.contains('off');
@@ -62,7 +62,7 @@ function drawSPlane() {
   g.stroke();
   drawContour(g, path, X, Y, R, k);
   drawSPoints(g, path, X, Y);
-  const i = nyqMapAt;
+  const i = nyqMapPoint();
   if (i !== null && path.pts.length) {
     const [px, py] = contourPx(path.pts[Math.min(i, path.pts.length - 1)], X, Y, R);
     g.fillStyle = COLORS.approx;
@@ -168,19 +168,20 @@ function contourPx(
 /** The values of the point followed: where it is on the contour, s and L(s), and the turns of the arrow so far */
 function renderNyqMapRead() {
   const box = byId('nyqMapRead'),
-    path = nyqPath();
-  if (!path || nyqMapAt === null) {
+    path = nyqPath(),
+    at = nyqMapPoint();
+  if (!path || at === null) {
     box.textContent = path ? '' : T('No loop: the controller gain is zero.');
     return;
   }
-  const p = path.pts[Math.min(nyqMapAt, path.pts.length - 1)],
+  const p = path.pts[Math.min(at, path.pts.length - 1)],
     c = (z: Complex) => `${numStr(z[0])} ${z[1] < 0 ? '−' : '+'} ${numStr(Math.abs(z[1]))}j`,
     where = p.big
       ? T('On the half circle at infinity')
       : p.arc !== null
         ? T('On the small half circle around the pole s = {w}j', { w: numStr(p.arc) })
         : T('On the imaginary axis: s = {w}j', { w: numStr(p.s[1]) }),
-    last = nyqMapAt >= path.pts.length - 1,
+    last = at >= path.pts.length - 1,
     N = Math.round(p.turns) + 0;
   box.innerHTML =
     `${where}<br>L(s) = ${c(p.l)}<br>` +

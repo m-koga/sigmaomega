@@ -69,7 +69,8 @@ export function drawNyq(r: Readonly<Results>) {
   if (nyqMapAt !== null) drawNyqMapMarker(cv, nyqMapAt);
 }
 /** The point of the Nyquist contour whose image is marked on the plot (an index of its samples), or null */
-export let nyqMapAt: number | null = null;
+let nyqMapAt: number | null = null;
+export const nyqMapPoint = () => nyqMapAt;
 export function setNyqMapAt(i: number | null) {
   nyqMapAt = i;
 }

@@ -5,7 +5,7 @@ import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { CONTROLLERS, PLANTS, SPEC_KEYS, paramDef } from './10-definitions.ts';
-import { S, ghosts, results } from './11-state.ts';
+import { S, clearHeld, heldResponses, holdResponse, results } from './11-state.ts';
 import {
   scaleLoopGain,
   selectController,
@@ -23,7 +23,7 @@ import { COMP_METHODS, isCompMethod, setCompCrossover, setCompMethod, setCompVal
 import type { CompDesign, CompMethod } from './25-compensator.ts';
 import { setSweepOn, setSweepParam, setSweepText, sweepDefaultValues } from './28-sweep.ts';
 import { $, byId, fmtVal } from './40-dom.ts';
-import { lastComp, lastTune, renderComp, renderSpecs, renderTune, specRows } from './60-design-cards.ts';
+import { compShown, renderComp, renderSpecs, renderTune, specRows, tuneShown } from './60-design-cards.ts';
 import { redraw, settingsChanged, update } from './62-update.ts';
 import { buildCtrlCustom, showCtrlParam } from './71-controller-input.ts';
 function buildSpecs() {
@@ -89,7 +89,7 @@ export function buildTune() {
   $('tuneApply').onclick = applyTune;
 }
 function applyTune() {
-  const r = lastTune;
+  const r = tuneShown();
   if (!r || r.err !== undefined) return;
   const g = tuneGains(r),
     type = S.tune.type;
@@ -182,7 +182,7 @@ export function buildComp() {
 }
 // Sets the designed compensator as the controller
 function applyComp() {
-  const d = lastComp;
+  const d = compShown();
   if (!d || d.err !== undefined) return;
   const m = S.comp.method;
   if (!isCompMethod(m)) return;
@@ -274,19 +274,19 @@ $('mode').onchange = () => {
 $('hold').onclick = () => {
   const sim = results().sim;
   if (!sim) return;
-  if (ghosts.length >= 4) ghosts.shift();
-  ghosts.push({ T: sim.T.slice(), Y: sim.Y.slice() });
+  holdResponse({ T: sim.T.slice(), Y: sim.Y.slice() });
   ghostText();
   update();
 };
 $('clearHold').onclick = () => {
-  ghosts.length = 0;
+  clearHeld();
   ghostText();
   update();
 };
 function ghostText() {
-  $('ghostInfo').textContent = ghosts.length
-    ? T('Holding {n} (gray lines)', { n: ghosts.length })
+  const n = heldResponses().length;
+  $('ghostInfo').textContent = n
+    ? T('Holding {n} (gray lines)', { n })
     : T('Held responses are overlaid as gray lines (up to 4).');
 }
 on('settingsReplaced', () => {

@@ -4,7 +4,7 @@
 import { emit } from './05-hooks.ts';
 import { APP_VERSION } from './01-changelog.ts';
 import { CARD_GROUP, hardRange, sideCardOf } from './10-definitions.ts';
-import { S, defaults, ghosts } from './11-state.ts';
+import { S, clearHeld, defaults } from './11-state.ts';
 import { checkSettings, setSwitch } from './12-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
@@ -160,7 +160,7 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them
   emit('settingsLoaded', S);
-  ghosts.length = 0;
+  clearHeld();
   PLOT_VIEWS_RESET();
   emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
   if (opts.layout && data.layout) applyScenarioLayout(data);

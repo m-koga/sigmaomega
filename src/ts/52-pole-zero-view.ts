@@ -7,7 +7,7 @@ import type { Results } from './11-state.ts';
 import { plainLabel } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import { locusParam } from './44-locus-param.ts';
-import { PZM, drawPZ, fmtC, pzCurrentView, pzLabel, pzLocusPts, pzPts } from './50-pole-zero-map.ts';
+import { PZM, drawPZ, fmtC, pzCurrentView, pzLabel, pzLocusPoints, pzPoints } from './50-pole-zero-map.ts';
 
 // Zoom the map of the results r by the factor f, keeping the point under (mx, my) [px on the canvas] in place
 export function pzZoomAt(r: Readonly<Results>, f: number, mx: number, my: number) {
@@ -36,7 +36,7 @@ function showPZTip(text: string, px: number, py: number) {
 // root locus within 7 px. Returns the gain factor k (or the value of the parameter of the locus) of that locus point
 // (applied on a click), or null.
 export function pzHover(mx: number, my: number): number | null {
-  const nearest = <P extends { px: number; py: number }>(pts: P[], within: number): P | null => {
+  const nearest = <P extends { px: number; py: number }>(pts: readonly P[], within: number): P | null => {
     let best: P | null = null,
       bd = within;
     for (const q of pts) {
@@ -48,8 +48,8 @@ export function pzHover(mx: number, my: number): number | null {
     }
     return best;
   };
-  const p = nearest(pzPts, 10),
-    l = p ? null : nearest(pzLocusPts, 7);
+  const p = nearest(pzPoints(), 10),
+    l = p ? null : nearest(pzLocusPoints(), 7);
   $('cvPZ').style.cursor = p && isPlantPoint(p.p) ? 'grab' : l ? 'pointer' : '';
   if (p) showPZTip(pzLabel(p.p) + (isPlantPoint(p.p) ? '  ' + T('(drag to move it)') : ''), p.px, p.py);
   else if (l) {
@@ -73,7 +73,7 @@ const isPlantPoint = (p: PZPoint) => p.k === 'pp' || p.k === 'pz';
 export function pzPlantAt(mx: number, my: number): PZPoint | null {
   let best: PZPoint | null = null,
     bd = 10;
-  for (const q of pzPts) {
+  for (const q of pzPoints()) {
     const d = Math.hypot(q.px - mx, q.py - my);
     if (isPlantPoint(q.p) && d < bd) [bd, best] = [d, q.p];
   }

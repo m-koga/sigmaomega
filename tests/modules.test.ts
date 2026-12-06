@@ -239,6 +239,25 @@ test('the parts of the settings panel and the formulas are built again through s
   assert.deepEqual(bad, []);
 });
 
+/* A variable that can be assigned again is read by other files only through the functions of its own file (an
+   accessor such as heldResponses(), pzPoints() or tuneShown()); the exceptions are read almost everywhere and set
+   only by their setters: the language LANG (setLang), the shown panels (setShownPanels) and the layout (setLayout). */
+test('no other file imports a variable that can be assigned again, but the language, the shown panels and the layout', () => {
+  const lets = new Map<string, string>();
+  for (const f of files) for (const m of source(f).matchAll(/^export let (\w+)/gm)) lets.set(m[1], f);
+  const allowed = new Set(['LANG', 'shownPanels', 'layout']);
+  const bad = files.flatMap(f =>
+    [...source(f).matchAll(/^import \{([^}]*)\} from '\.\/([\w.-]+)';/gm)].flatMap(m =>
+      m[1]
+        .split(',')
+        .map(x => x.trim())
+        .filter(n => lets.get(n) === m[2] && !allowed.has(n))
+        .map(n => `${f}: ${n} (${m[2]})`),
+    ),
+  );
+  assert.deepEqual(bad, []);
+});
+
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */
 test('every export is used outside its file', () => {

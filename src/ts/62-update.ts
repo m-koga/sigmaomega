@@ -14,7 +14,7 @@ import { shownPanels } from './42-layout.ts';
 import { syncControls } from './54-settings-sync.ts';
 import { renderTeX, scheduleFormulas } from './55-formulas.ts';
 
-export let rt: Timer | undefined;
+let rt: Timer | undefined;
 window.addEventListener('resize', () => {
   clearTimeout(rt);
   rt = setTimeout(redraw, 80);
