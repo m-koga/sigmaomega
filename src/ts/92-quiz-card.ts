@@ -22,12 +22,8 @@ import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { quizSteps } from './33-quiz-steps.ts';
 import { $, byId } from './40-dom.ts';
 import { setViewOn } from './41-view.ts';
-import { renderTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
+import { settingsChanged } from './62-update.ts';
 import { blockQuizSVG } from './66-block-svg.ts';
-import { buildPlant, buildRef } from './70-controls.ts';
-import { buildStatic } from './74-settings-panel.ts';
-import { buildCtrlCustom } from './71-controller-input.ts';
 import { drawQuiz } from './87-quiz-plots.ts';
 import { sineOnPlant } from './89-sine-input.ts';
 
@@ -389,19 +385,12 @@ function useQuizPlant() {
   if (q.phys) {
     setPlant(q.phys.model, q.phys.params);
     setController('P', { Kp: 1 });
-    buildPlant();
-    $('mode').value = 'P';
-    renderTeX();
-    update();
+    settingsChanged({ plant: true });
     return;
   }
   setPlantTF(q.num, q.den, 0);
   setController('P', { Kp: q.k0 ?? 1 }); // the K of the Routh table or of the point on the root locus
-  buildPlant();
-  buildCtrlCustom();
-  $('mode').value = 'P';
-  renderTeX();
-  update();
+  settingsChanged({ plant: true, controller: true });
   // the sine of the exercise: the reference A sin ωt into the plant alone, as the exercise asks
   if (q.sine) sineOnPlant(q.sine.w, q.sine.A);
   if (q.pf) stepOnPlant(q.pf[0]);
@@ -412,9 +401,7 @@ function stepOnPlant(a: number) {
   setViewOn('diagPlant', true);
   stepReference();
   setSimTime([2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50);
-  buildRef();
-  buildStatic();
-  update();
+  settingsChanged({ ref: true, statics: true });
 }
 // The gain and phase under the mouse on the Bode plot of the margins
 function readQuiz(cv: HTMLCanvasElement, e: MouseEvent) {

@@ -438,6 +438,7 @@ interface AppApi {
   setSwitch: typeof import('../src/ts/12-settings-changes.ts').setSwitch;
   setTune: typeof import('../src/ts/12-settings-changes.ts').setTune;
   setViewOn: typeof import('../src/ts/41-view.ts').setViewOn;
+  settingsChanged: typeof import('../src/ts/62-update.ts').settingsChanged;
   showCtrlParam: typeof import('../src/ts/71-controller-input.ts').showCtrlParam;
   showPlotsOnPhone: typeof import('../src/ts/79-layout.ts').showPlotsOnPhone;
   showSettings: typeof import('../src/ts/79-layout.ts').showSettings;
@@ -972,6 +973,7 @@ declare var setSweepText: AppApi['setSweepText'];
 declare var setSwitch: AppApi['setSwitch'];
 declare var setTune: AppApi['setTune'];
 declare var setViewOn: AppApi['setViewOn'];
+declare var settingsChanged: AppApi['settingsChanged'];
 declare var showCtrlParam: AppApi['showCtrlParam'];
 declare var showPlotsOnPhone: AppApi['showPlotsOnPhone'];
 declare var showSettings: AppApi['showSettings'];

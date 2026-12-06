@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.10',
+    d: '2026-12-06',
+    en: [
+      'Development: one call after a change of the settings. settingsChanged(parts) (62-update.ts) builds again the parts of the settings panel named (the plant card, the controller entered as a transfer function, the reference card, the fixed parts, or everything), writes the formulas again when the plant, the controller or the formulas changed, and computes and draws; the files that build the parts listen to the hook settingsChanged. The 15 places that called the builders, the formulas and update() in their own combinations now call it, so a part can no longer be forgotten; tests/modules.test.ts checks that the builders are not called from elsewhere. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：設定を変えた後の処理を 1 回の呼び出しにまとめた。settingsChanged(parts)（62-update.ts）は、名前を渡した設定パネルの部分（制御対象のカード、伝達関数で入力した制御器、目標値のカード、固定部分、またはすべて）を作り直し、制御対象・制御器・式が変わったときは式を書き直してから、計算して描く。部分を作るファイルはフック settingsChanged で作り直す。作り直しの関数・式・update() をそれぞれの組み合わせで呼んでいた 15 か所がこれを呼ぶので、作り直し忘れが起きない。作り直しの関数をほかから呼ばないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.9',
     d: '2026-12-06',
     en: [

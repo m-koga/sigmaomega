@@ -11,8 +11,7 @@ import { $ } from './40-dom.ts';
 import { PLOT_VIEWS, setViewOn, storedPanels, VIEW_KEYS, viewOptions, withoutTex } from './41-view.ts';
 import { defaultLayout, infoTabs, layout, normRows, normTiles, saveLayout, setLayout } from './42-layout.ts';
 import { bodeDescDefault } from './47-bode-plot.ts';
-import { renderTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
+import { settingsChanged } from './62-update.ts';
 import { applyLayout } from './79-layout.ts';
 
 const SC_KEY = 'ctrlsim-scenarios-v1';
@@ -166,8 +165,7 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
   if (opts.layout && data.layout) applyScenarioLayout(data);
   showTask(data.name, data.note);
-  renderTeX();
-  update();
+  settingsChanged({ formulas: true });
 }
 // Layout stored in a scenario: only known keys with valid values are taken
 export function scLayout(src: any): Layout {

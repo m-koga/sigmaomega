@@ -18,9 +18,7 @@ import { $ } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
 import { layout } from './42-layout.ts';
 import { plot } from './45-plot.ts';
-import { renderTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
-import { buildPlant } from './70-controls.ts';
+import { settingsChanged } from './62-update.ts';
 /* ---- Estimation exercise ---- */
 // The estimates last checked (drawn over the true response) and whether the answer is shown
 let exEst: [number, number, number] | null = null,
@@ -224,9 +222,7 @@ function showExerciseAnswer() {
 function useExercisePlant() {
   const [a, b, c] = exTrue();
   exText().use(a, b, c);
-  buildPlant();
-  renderTeX();
-  update();
+  settingsChanged({ plant: true });
 }
 // The values under the mouse on the plot of the exercise
 function readExercise(cv: HTMLCanvasElement, e: MouseEvent) {

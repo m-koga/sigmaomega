@@ -23,10 +23,8 @@ import { COMP_METHODS, isCompMethod, setCompCrossover, setCompMethod, setCompVal
 import type { CompDesign, CompMethod } from './25-compensator.ts';
 import { setSweepOn, setSweepParam, setSweepText, sweepDefaultValues } from './28-sweep.ts';
 import { $, byId, fmtVal } from './40-dom.ts';
-import { renderTeX } from './55-formulas.ts';
 import { lastComp, lastTune, renderComp, renderSpecs, renderTune, specRows } from './60-design-cards.ts';
-import { redraw, update } from './62-update.ts';
-import { buildPlant } from './70-controls.ts';
+import { redraw, settingsChanged, update } from './62-update.ts';
 import { buildCtrlCustom, showCtrlParam } from './71-controller-input.ts';
 function buildSpecs() {
   specRows();
@@ -102,9 +100,7 @@ function applyTune() {
     ...(type === 'PID' && { Kd: p4(g.Kd) }),
   });
   (['Kp', 'Ki', 'Kd'] as NumKey[]).forEach(showCtrlParam);
-  buildCtrlCustom();
-  renderTeX();
-  update();
+  settingsChanged({ controller: true });
 }
 // The card of the lead and lag compensator design: kind, target phase margin, gain Kc and allowance θ
 export function buildComp() {
@@ -195,9 +191,7 @@ function applyComp() {
   for (const p of COMP_METHODS[m].params) params[p] = +(d[p as keyof CompDesign] as number).toPrecision(4);
   setController(COMP_METHODS[m].ctrl, params);
   (['Kc', 'T1', 'alpha', 'T2', 'beta'] as NumKey[]).forEach(showCtrlParam);
-  buildCtrlCustom();
-  renderTeX();
-  update();
+  settingsChanged({ controller: true });
 }
 function applySweepValue(v: number) {
   const p = S.sweep.p,
@@ -209,8 +203,7 @@ function applySweepValue(v: number) {
     el.value = String(v);
     nm.value = fmtVal(p, v, d);
   }
-  if (PLANTS[S.plant].p.includes(p)) renderTeX();
-  update();
+  settingsChanged({ formulas: PLANTS[S.plant].p.includes(p) });
 }
 export function buildSweep() {
   // a row of the table applies its value
@@ -265,15 +258,11 @@ export function applyParamValue(p: NumKey, v: number) {
 }
 $('plant').onchange = () => {
   selectPlant($('plant').value);
-  buildPlant();
-  renderTeX();
-  update();
+  settingsChanged({ plant: true });
 };
 $('mode').onchange = () => {
   selectController($('mode').value).forEach(showCtrlParam);
-  buildCtrlCustom();
-  renderTeX();
-  update();
+  settingsChanged({ controller: true });
 };
 (['dOnMeas', 'dOn', 'nOn', 'sat', 'aw', 'tdof'] as const).forEach(
   id =>

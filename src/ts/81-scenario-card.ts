@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
-import { emit } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { defaults } from './11-state.ts';
 import { $, copyText, saveFile } from './40-dom.ts';
-import { renderTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
+import { settingsChanged } from './62-update.ts';
 import {
   SC_EXAMPLES,
   SC_MAX,
@@ -259,7 +257,5 @@ export function loadScenarioFromURL() {
 $('reset').onclick = () => {
   showTask('', '');
   defaults();
-  emit('settingsReplaced');
-  renderTeX();
-  update();
+  settingsChanged({ all: true });
 };

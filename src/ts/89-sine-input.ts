@@ -13,9 +13,7 @@ import { $ } from './40-dom.ts';
 import { setViewOn, viewOn } from './41-view.ts';
 import { fmtNum, metricsHTML } from './45-plot.ts';
 import { sineNow } from './46-time-plot.ts';
-import { redraw, update } from './62-update.ts';
-import { buildRef } from './70-controls.ts';
-import { buildStatic } from './74-settings-panel.ts';
+import { redraw, settingsChanged } from './62-update.ts';
 import { setInfoTab } from './79-layout.ts';
 
 // a gain as a ratio with its decibels
@@ -116,9 +114,7 @@ function useSine() {
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
   sineReference(Tp, Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need)));
   setViewOn(plant ? 'bodeP' : 'bodeR', true); // the curve that the points lie on
-  buildRef();
-  buildStatic();
-  update();
+  settingsChanged({ ref: true, statics: true });
 }
 /** The sine A sin ωt of an exercise as the reference, driving the plant alone (whose G(jω) the exercise asks for),
  *  with the tab "Sine input" of the Bode plot shown: the simulated amplitude and phase can be compared with the answers */

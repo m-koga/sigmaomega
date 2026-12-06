@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design tasks card: the task, setting it up, grading the student's controller, an example design ================= */
-import { emit, on } from './05-hooks.ts';
+import { on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
@@ -23,9 +23,7 @@ import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } fro
 import type { DesignKind, DesignTask } from './34-design-task.ts';
 import { $ } from './40-dom.ts';
 import { layout } from './42-layout.ts';
-import { renderTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
-import { buildStatic } from './74-settings-panel.ts';
+import { settingsChanged } from './62-update.ts';
 
 // the task the card shows (kind:number) and the language of its texts
 let dtOn = '',
@@ -117,10 +115,7 @@ function setUpTask() {
   setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });
   // the simulation time and the specifications, then the disturbance, the saturation and the 2-DOF weights of the task
   taskSettings(t.Tsim, taskSpecs(t), t.setup ?? {});
-  emit('settingsReplaced');
-  $('mode').value = S.mode;
-  renderTeX();
-  update();
+  settingsChanged({ all: true });
   $('dtOut').innerHTML = T('The task is set up: tune the controller, then press "Grade".');
 }
 // "Grade": the plant and the reference of the task, a stable closed loop, then each specification of the task
@@ -186,10 +181,7 @@ function exampleTask() {
     setParam('cw', t.ref.cw ?? 1);
   }
   if (t.ref.aw !== undefined) setSwitch('aw', t.ref.aw);
-  buildStatic();
-  $('mode').value = S.mode;
-  renderTeX();
-  update();
+  settingsChanged({ statics: true, formulas: true });
   if (t.ref.mode === 'lead') {
     $('dtOut').innerHTML = T('An example that meets the task (lead compensator): Kc = {kc}, T1 = {t1}, α = {a}.', {
       kc: numStr(t.ref.Kc ?? 0),

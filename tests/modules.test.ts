@@ -214,6 +214,31 @@ test('the plots read their options with viewOn(), not from the check boxes', () 
   assert.deepEqual(bad, []);
 });
 
+/* After a change of the settings, a file calls settingsChanged (62-update.ts) with the parts to build again, and does
+   not call the builders of the settings panel and the formulas itself: they are called by their own files (from the
+   hooks settingsChanged and settingsReplaced), by settingsChanged, and at the start and on a change of the language. */
+test('the parts of the settings panel and the formulas are built again through settingsChanged', () => {
+  const builders = /\b(buildPlant|buildRef|buildStatic|buildCtrlCustom|renderTeX)\(\)/,
+    allowed = new Set([
+      '55-formulas.ts',
+      '62-update.ts',
+      '70-controls.ts',
+      '71-controller-input.ts',
+      '73-design-controls.ts',
+      '74-settings-panel.ts',
+      '85-language.ts',
+      '99-init.ts',
+    ]);
+  const bad = files
+    .filter(f => !allowed.has(f))
+    .flatMap(f =>
+      code(source(f))
+        .split('\n')
+        .flatMap((l, i) => (builders.test(l) && !/function /.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
+    );
+  assert.deepEqual(bad, []);
+});
+
 /* A file exports only what is used outside it: by another file, a test, a browser test or a script. The rest of the
    file is its own, and can be changed without looking elsewhere. */
 test('every export is used outside its file', () => {

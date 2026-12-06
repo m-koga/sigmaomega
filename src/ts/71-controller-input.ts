@@ -8,8 +8,7 @@ import { MODE_NAMES, paramDef } from './10-definitions.ts';
 import { S } from './11-state.ts';
 import { ctrlTFText, setCtrlTF } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal } from './40-dom.ts';
-import { renderTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
+import { settingsChanged } from './62-update.ts';
 import { rootsInfo, subsec } from './70-controls.ts';
 /* ---- Controller transfer function input ---- */
 export const CTRL_EXAMPLES: { label: string; n: string; d: string }[] = [
@@ -101,8 +100,7 @@ function applyCtrl() {
     $('ccNum').classList.remove('bad');
     $('ccDen').classList.remove('bad');
     showCtrlRoots();
-    renderTeX();
-    update();
+    settingsChanged({ formulas: true });
   } catch (e) {
     $('ccErr').textContent = (which === 'ccNum' ? T('Numerator: ') : T('Denominator: ')) + errMessage(e);
     $('ccNum').classList.toggle('bad', which === 'ccNum');
@@ -119,3 +117,4 @@ export function showCtrlParam(k: NumKey) {
   nm.value = fmtVal(k, S[k], paramDef(k));
 }
 on('settingsReplaced', buildCtrlCustom);
+on('settingsChanged', p => p.controller && buildCtrlCustom());

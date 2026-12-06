@@ -69,3 +69,4 @@ export function buildStatic() {
   };
 }
 on('settingsReplaced', buildStatic);
+on('settingsChanged', p => p.statics && buildStatic());

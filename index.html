@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.9">
+<meta name="version" content="1.135.10">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3343,6 +3343,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.10',
+    d: '2026-12-06',
+    en: [
+      'Development: one call after a change of the settings. settingsChanged(parts) (62-update.ts) builds again the parts of the settings panel named (the plant card, the controller entered as a transfer function, the reference card, the fixed parts, or everything), writes the formulas again when the plant, the controller or the formulas changed, and computes and draws; the files that build the parts listen to the hook settingsChanged. The 15 places that called the builders, the formulas and update() in their own combinations now call it, so a part can no longer be forgotten; tests/modules.test.ts checks that the builders are not called from elsewhere. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：設定を変えた後の処理を 1 回の呼び出しにまとめた。settingsChanged(parts)（62-update.ts）は、名前を渡した設定パネルの部分（制御対象のカード、伝達関数で入力した制御器、目標値のカード、固定部分、またはすべて）を作り直し、制御対象・制御器・式が変わったときは式を書き直してから、計算して描く。部分を作るファイルはフック settingsChanged で作り直す。作り直しの関数・式・update() をそれぞれの組み合わせで呼んでいた 15 か所がこれを呼ぶので、作り直し忘れが起きない。作り直しの関数をほかから呼ばないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.9',
     d: '2026-12-06',
     en: [
@@ -5652,7 +5662,21 @@ function parsePoly(input) {
 
 
 
+/** The parts of the settings panel built again after a change (settingsChanged): the plant card (and its
+ *  parameters), the transfer function entered for the controller, the reference card, the fixed parts of the panel
+ *  (buildStatic: the reference, the disturbance, the noise, the saturation, the 2-DOF weights), the formulas; all:
+ *  everything (settingsReplaced) */
+
+
+
+
+
+
+
+
 /** The hooks and the arguments of their handlers */
+
+
 
 
 
@@ -16684,6 +16708,7 @@ on('settingsReplaced', resetSweepUI);
 
 
 
+
 let rt;
 window.addEventListener('resize', () => {
   clearTimeout(rt);
@@ -16696,6 +16721,16 @@ function scheduleRedraw() {
       rafId = 0;
       redraw();
     });
+}
+/** After a change of the settings: the parts of the settings panel that show them are built again (the files that
+ *  build them listen to the hook settingsChanged; all: settingsReplaced), the formulas are written again when the
+ *  plant, the controller or the formulas changed, then everything is computed and drawn. The one call that a change
+ *  needs, so that no part is forgotten */
+function settingsChanged(parts = {}) {
+  if (parts.all) emit('settingsReplaced');
+  else emit('settingsChanged', parts);
+  if (parts.all || parts.plant || parts.controller || parts.formulas) renderTeX();
+  update();
 }
 // Compute everything for the current settings and draw it
 function update() {
@@ -17517,9 +17552,7 @@ function buildRef() {
   bindSliders(defs);
   $('refType').onchange = () => {
     setReferenceType($('refType').value);
-    buildRef();
-    renderTeX();
-    update();
+    settingsChanged({ ref: true, formulas: true });
   };
 }
 // Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS; the physical models (those with a model)
@@ -17638,8 +17671,7 @@ function applyCustom() {
     $('cNum').classList.remove('bad');
     $('cDen').classList.remove('bad');
     showRoots();
-    renderTeX();
-    update();
+    settingsChanged({ formulas: true });
   } catch (e) {
     $('cErr').textContent = (which === 'cNum' ? T('Numerator: ') : T('Denominator: ')) + errMessage(e);
     $('cNum').classList.toggle('bad', which === 'cNum');
@@ -17685,10 +17717,14 @@ function applyPlantTF(numStr, denStr) {
 }
 // the plant card from new settings (a scenario, a design task, the defaults)
 on('settingsReplaced', buildPlant);
+// the plant card and the reference card after a change of their settings
+on('settingsChanged', p => {
+  if (p.plant) buildPlant();
+  if (p.ref) buildRef();
+});
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Controller transfer function input ================= */
-
 
 
 
@@ -17788,8 +17824,7 @@ function applyCtrl() {
     $('ccNum').classList.remove('bad');
     $('ccDen').classList.remove('bad');
     showCtrlRoots();
-    renderTeX();
-    update();
+    settingsChanged({ formulas: true });
   } catch (e) {
     $('ccErr').textContent = (which === 'ccNum' ? T('Numerator: ') : T('Denominator: ')) + errMessage(e);
     $('ccNum').classList.toggle('bad', which === 'ccNum');
@@ -17806,11 +17841,10 @@ function showCtrlParam(k) {
   nm.value = fmtVal(k, S[k], paramDef(k));
 }
 on('settingsReplaced', buildCtrlCustom);
+on('settingsChanged', p => p.controller && buildCtrlCustom());
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Estimation exercise card ================= */
-
-
 
 
 
@@ -18032,9 +18066,7 @@ function showExerciseAnswer() {
 function useExercisePlant() {
   const [a, b, c] = exTrue();
   exText().use(a, b, c);
-  buildPlant();
-  renderTeX();
-  update();
+  settingsChanged({ plant: true });
 }
 // The values under the mouse on the plot of the exercise
 function readExercise(cv, e) {
@@ -18082,8 +18114,6 @@ function buildExercise() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
-
-
 
 
 
@@ -18183,9 +18213,7 @@ function applyTune() {
     ...(type === 'PID' && { Kd: p4(g.Kd) }),
   });
   (['Kp', 'Ki', 'Kd']).forEach(showCtrlParam);
-  buildCtrlCustom();
-  renderTeX();
-  update();
+  settingsChanged({ controller: true });
 }
 // The card of the lead and lag compensator design: kind, target phase margin, gain Kc and allowance θ
 function buildComp() {
@@ -18276,9 +18304,7 @@ function applyComp() {
   for (const p of COMP_METHODS[m].params) params[p] = +(d[p]).toPrecision(4);
   setController(COMP_METHODS[m].ctrl, params);
   (['Kc', 'T1', 'alpha', 'T2', 'beta']).forEach(showCtrlParam);
-  buildCtrlCustom();
-  renderTeX();
-  update();
+  settingsChanged({ controller: true });
 }
 function applySweepValue(v) {
   const p = S.sweep.p,
@@ -18290,8 +18316,7 @@ function applySweepValue(v) {
     el.value = String(v);
     nm.value = fmtVal(p, v, d);
   }
-  if (PLANTS[S.plant].p.includes(p)) renderTeX();
-  update();
+  settingsChanged({ formulas: PLANTS[S.plant].p.includes(p) });
 }
 function buildSweep() {
   // a row of the table applies its value
@@ -18346,15 +18371,11 @@ function applyParamValue(p, v) {
 }
 $('plant').onchange = () => {
   selectPlant($('plant').value);
-  buildPlant();
-  renderTeX();
-  update();
+  settingsChanged({ plant: true });
 };
 $('mode').onchange = () => {
   selectController($('mode').value).forEach(showCtrlParam);
-  buildCtrlCustom();
-  renderTeX();
-  update();
+  settingsChanged({ controller: true });
 };
 (['dOnMeas', 'dOn', 'nOn', 'sat', 'aw', 'tdof']).forEach(
   id =>
@@ -18456,6 +18477,7 @@ function buildStatic() {
   };
 }
 on('settingsReplaced', buildStatic);
+on('settingsChanged', p => p.statics && buildStatic());
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Zoom and pan of the plots: wheel, drag, double-click and the buttons under each plot ================= */
@@ -20080,7 +20102,6 @@ if (window.ResizeObserver) {
 
 
 
-
 const SC_KEY = 'ctrlsim-scenarios-v1';
 // the most scenarios kept in the browser
 const SC_MAX = 50;
@@ -20232,8 +20253,7 @@ function applyScenario(data, opts = {}) {
   emit('settingsReplaced'); // the inputs and cards rebuilt from the new settings
   if (opts.layout && data.layout) applyScenarioLayout(data);
   showTask(data.name, data.note);
-  renderTeX();
-  update();
+  settingsChanged({ formulas: true });
 }
 // Layout stored in a scenario: only known keys with valid values are taken
 function scLayout(src) {
@@ -20351,8 +20371,6 @@ function scSaveAll(a) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios card: the list, saving and loading, files and links ================= */
-
-
 
 
 
@@ -20609,9 +20627,7 @@ function loadScenarioFromURL() {
 $('reset').onclick = () => {
   showTask('', '');
   defaults();
-  emit('settingsReplaced');
-  renderTeX();
-  update();
+  settingsChanged({ all: true });
 };
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
@@ -21740,8 +21756,6 @@ function polyRootsReal(p) {
 
 
 
-
-
 // the task the card shows (kind:number) and the language of its texts
 let dtOn = '',
   dtLang = '';
@@ -21832,10 +21846,7 @@ function setUpTask() {
   setController(t.ref.mode, { Kp: 1, Ki: 0, Kd: 0, Kc: 1, T1: 1, alpha: 1 });
   // the simulation time and the specifications, then the disturbance, the saturation and the 2-DOF weights of the task
   taskSettings(t.Tsim, taskSpecs(t), t.setup ?? {});
-  emit('settingsReplaced');
-  $('mode').value = S.mode;
-  renderTeX();
-  update();
+  settingsChanged({ all: true });
   $('dtOut').innerHTML = T('The task is set up: tune the controller, then press "Grade".');
 }
 // "Grade": the plant and the reference of the task, a stable closed loop, then each specification of the task
@@ -21901,10 +21912,7 @@ function exampleTask() {
     setParam('cw', t.ref.cw ?? 1);
   }
   if (t.ref.aw !== undefined) setSwitch('aw', t.ref.aw);
-  buildStatic();
-  $('mode').value = S.mode;
-  renderTeX();
-  update();
+  settingsChanged({ statics: true, formulas: true });
   if (t.ref.mode === 'lead') {
     $('dtOut').innerHTML = T('An example that meets the task (lead compensator): Kc = {kc}, T1 = {t1}, α = {a}.', {
       kc: numStr(t.ref.Kc ?? 0),
@@ -21959,8 +21967,6 @@ on('cardShown', card => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Sine input tab under the Bode plot: the steady-state sine of the output against P(jω) or Gyr(jω) ================= */
-
-
 
 
 
@@ -22074,9 +22080,7 @@ function useSine() {
     nice = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(Math.max(need, 1e-6))));
   sineReference(Tp, Math.min(cap, Math.max(S.Tsim, nice.find(x => x >= need) ?? need)));
   setViewOn(plant ? 'bodeP' : 'bodeR', true); // the curve that the points lie on
-  buildRef();
-  buildStatic();
-  update();
+  settingsChanged({ ref: true, statics: true });
 }
 /** The sine A sin ωt of an exercise as the reference, driving the plant alone (whose G(jω) the exercise asks for),
  *  with the tab "Sine input" of the Bode plot shown: the simulated amplitude and phase can be compared with the answers */
@@ -22494,10 +22498,6 @@ on('computed', () => {
 
 
 
-
-
-
-
 // whether the answer is shown (the plant can then be used), and the exercise the card shows (kind:number)
 let qzShown = false,
   qzStepN = 0, // the number of solution steps shown
@@ -22856,19 +22856,12 @@ function useQuizPlant() {
   if (q.phys) {
     setPlant(q.phys.model, q.phys.params);
     setController('P', { Kp: 1 });
-    buildPlant();
-    $('mode').value = 'P';
-    renderTeX();
-    update();
+    settingsChanged({ plant: true });
     return;
   }
   setPlantTF(q.num, q.den, 0);
   setController('P', { Kp: q.k0 ?? 1 }); // the K of the Routh table or of the point on the root locus
-  buildPlant();
-  buildCtrlCustom();
-  $('mode').value = 'P';
-  renderTeX();
-  update();
+  settingsChanged({ plant: true, controller: true });
   // the sine of the exercise: the reference A sin ωt into the plant alone, as the exercise asks
   if (q.sine) sineOnPlant(q.sine.w, q.sine.A);
   if (q.pf) stepOnPlant(q.pf[0]);
@@ -22879,9 +22872,7 @@ function stepOnPlant(a) {
   setViewOn('diagPlant', true);
   stepReference();
   setSimTime([2, 5, 10, 20, 50].find(x => x >= 6 / a) ?? 50);
-  buildRef();
-  buildStatic();
-  update();
+  settingsChanged({ ref: true, statics: true });
 }
 // The gain and phase under the mouse on the Bode plot of the margins
 function readQuiz(cv, e) {

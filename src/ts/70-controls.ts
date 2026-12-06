@@ -20,8 +20,8 @@ import { S } from './11-state.ts';
 import { setParam, setPlantTF, setReferenceType } from './12-settings-changes.ts';
 import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './42-layout.ts';
-import { renderTeX, scheduleTeX } from './55-formulas.ts';
-import { update } from './62-update.ts';
+import { scheduleTeX } from './55-formulas.ts';
+import { settingsChanged, update } from './62-update.ts';
 
 export function slider(key: NumKey, def: ParamDef): string {
   return `<div class="row" id="row-${key}"><div class="top"><label for="in-${key}">${T(def.label)}</label><input type="number" class="num" id="v-${key}" step="any" value="${fmtVal(key, S[key], def)}" title="${T('Type a value and press Enter (values outside the slider range are allowed)')}"></div>
@@ -113,9 +113,7 @@ export function buildRef() {
   bindSliders(defs);
   $('refType').onchange = () => {
     setReferenceType($('refType').value);
-    buildRef();
-    renderTeX();
-    update();
+    settingsChanged({ ref: true, formulas: true });
   };
 }
 // Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS; the physical models (those with a model)
@@ -234,8 +232,7 @@ function applyCustom() {
     $('cNum').classList.remove('bad');
     $('cDen').classList.remove('bad');
     showRoots();
-    renderTeX();
-    update();
+    settingsChanged({ formulas: true });
   } catch (e) {
     $('cErr').textContent = (which === 'cNum' ? T('Numerator: ') : T('Denominator: ')) + errMessage(e);
     $('cNum').classList.toggle('bad', which === 'cNum');
@@ -281,3 +278,8 @@ export function applyPlantTF(numStr: string, denStr: string) {
 }
 // the plant card from new settings (a scenario, a design task, the defaults)
 on('settingsReplaced', buildPlant);
+// the plant card and the reference card after a change of their settings
+on('settingsChanged', p => {
+  if (p.plant) buildPlant();
+  if (p.ref) buildRef();
+});

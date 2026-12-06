@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Updating and redrawing ================= */
 import { drawPanel, emit } from './05-hooks.ts';
+import type { SettingsParts } from './05-hooks.ts';
 import { results, setResults } from './11-state.ts';
 import { bodeResp, fitBodeRange, freqResp } from './15-frequency.ts';
 import { simulate } from './16-simulation.ts';
@@ -11,7 +12,7 @@ import { fitSweepParam, sweepRuns } from './28-sweep.ts';
 import { PANELS } from './41-view.ts';
 import { shownPanels } from './42-layout.ts';
 import { syncControls } from './54-settings-sync.ts';
-import { scheduleFormulas } from './55-formulas.ts';
+import { renderTeX, scheduleFormulas } from './55-formulas.ts';
 
 export let rt: Timer | undefined;
 window.addEventListener('resize', () => {
@@ -25,6 +26,16 @@ export function scheduleRedraw() {
       rafId = 0;
       redraw();
     });
+}
+/** After a change of the settings: the parts of the settings panel that show them are built again (the files that
+ *  build them listen to the hook settingsChanged; all: settingsReplaced), the formulas are written again when the
+ *  plant, the controller or the formulas changed, then everything is computed and drawn. The one call that a change
+ *  needs, so that no part is forgotten */
+export function settingsChanged(parts: SettingsParts = {}) {
+  if (parts.all) emit('settingsReplaced');
+  else emit('settingsChanged', parts);
+  if (parts.all || parts.plant || parts.controller || parts.formulas) renderTeX();
+  update();
 }
 // Compute everything for the current settings and draw it
 export function update() {
