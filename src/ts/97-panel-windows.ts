@@ -147,16 +147,19 @@ sideCards.forEach(card => {
   card.prepend(box);
 });
 // The buttons of each panel's title as one group (made last, when all are there): beside the title when they fit,
-// else together on the next line at the right
+// else on the next line at the right; the icons ⇤ ⧉ × stay together at its end
 PANELS.forEach(k => {
   const row = qs('.h2row', byId(`panel-${k}`)),
-    group = document.createElement('div');
-  group.className = 'ptools';
-  group.append(
-    ...[...row.querySelectorAll<HTMLElement>(':scope > *')].filter(
+    group = document.createElement('div'),
+    icons = document.createElement('div'),
+    parts = [...row.querySelectorAll<HTMLElement>(':scope > *')].filter(
       c => c.tagName !== 'H2' && !c.classList.contains('pmove'),
     ),
-  );
+    isIcon = (c: HTMLElement) => c.classList.contains('pside') || c.classList.contains('pclose');
+  group.className = 'ptools';
+  icons.className = 'picons';
+  icons.append(...parts.filter(isIcon));
+  group.append(...parts.filter(c => !isIcon(c)), icons);
   row.append(group);
 });
 // The windows close with the page

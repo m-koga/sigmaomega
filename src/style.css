@@ -412,6 +412,7 @@ canvas{width:100%;display:block}
 .tabpanel .h2row{justify-content:flex-end;flex-wrap:wrap;row-gap:4px}
 .tabpanel .h2row h2{flex:1 1 auto;cursor:grab}
 .ptools{display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto;max-width:100%}
+.picons{display:flex;align-items:center;gap:2px;flex:none}
 .tabpanel.dragging{opacity:.45}
 /* panels placed under the settings panel (layout.side), at its width */
 .side-panels{position:relative;display:none;flex-direction:column;gap:12px;margin-top:12px}

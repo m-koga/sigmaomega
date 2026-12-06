@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.139.2 (2026-12-06)
+- Fix: in a narrow panel, the icons ⇤ ⧉ × of the title stay together on one line.
+
 ## v1.139.1 (2026-12-06)
 - Fix: in a narrow panel the title keeps its width; the buttons of the title (save, ⇤, ⧉, ×) go together to the next line, on the right, instead of squeezing the title onto several lines.
 

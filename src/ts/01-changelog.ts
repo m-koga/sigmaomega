@@ -17,6 +17,12 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.139.2',
+    d: '2026-12-06',
+    en: ['Fix: in a narrow panel, the icons ⇤ ⧉ × of the title stay together on one line.'],
+    ja: ['修正：幅の狭い区画で、題のアイコン ⇤ ⧉ × が 1 行にまとまるようにした。'],
+  },
+  {
     v: '1.139.1',
     d: '2026-12-06',
     en: [
