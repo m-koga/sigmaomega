@@ -8,7 +8,7 @@
    The stored arrangement is read and checked in 41-view.ts (normRows); 79-layout.ts applies it. */
 import { $, byId, i18nTitle } from './40-dom.ts';
 import { MAX_COLS } from './41-view.ts';
-import { layout, saveLayout, shownPanels } from './42-layout.ts';
+import { layout, mainShown, saveLayout } from './42-layout.ts';
 import { redraw, scheduleRedraw } from './62-update.ts';
 
 // ---- Operations on the arrangement (no page access)
@@ -72,15 +72,16 @@ const MIN_ROW_PANEL_W = 200; // narrowest panel in a row when the boundary is dr
 export function arrangeRows(host: HTMLElement) {
   const t = layout.rows;
   if (!t) return;
+  const shown = mainShown();
   t.rows.forEach((r, i) => {
-    if (!r.panels.some(k => shownPanels.has(k))) return; // only hidden panels: the row is not shown
+    if (!r.panels.some(k => shown.has(k))) return; // only hidden panels: the row is not shown
     const row = document.createElement('div');
     row.className = 'prow';
     row.dataset.row = String(i);
     let prev = '';
     r.panels.forEach((k, j) => {
       const el = byId(`panel-${k}`);
-      if (shownPanels.has(k)) {
+      if (shown.has(k)) {
         if (prev) row.append(makeRowGrip(i, prev, k));
         prev = k;
       }

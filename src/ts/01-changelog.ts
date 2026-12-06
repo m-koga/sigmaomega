@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.137.0',
+    d: '2026-12-06',
+    en: [
+      'A panel can be placed under the settings panel, at its width: the button ⇤ in its title, or dragging ⠿ onto the settings panel; ⇥ returns it to the plot area. The plot area always keeps one panel; the placement is kept in the browser and in saved examples.',
+    ],
+    ja: [
+      '区画を設定パネルの下に、設定パネルの幅で置けるようにした。区画の題の ⇤ か、⠿ で設定パネルへドラッグする。⇥ で図の区画に戻る。図の区画には常に 1 つ残す。置き場所はブラウザと保存した例題に記憶する。',
+    ],
+  },
+  {
     v: '1.136.0',
     d: '2026-12-06',
     en: [

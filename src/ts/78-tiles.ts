@@ -14,6 +14,7 @@ import {
   MIN_COL_W,
   isHidden,
   layout,
+  mainShown,
   rowsFromPreset,
   saveLayout,
   shownPanels,
@@ -111,8 +112,9 @@ export function arrangePanels(mode: string) {
   if (mode === 'rows') arrangeRows(host);
   if (free && layout.tiles) {
     let prev = -1;
+    const shown = mainShown();
     layout.tiles.cols.forEach((c, i) => {
-      if (!c.panels.some(k => shownPanels.has(k))) return; // only hidden panels: the column is not shown
+      if (!c.panels.some(k => shown.has(k))) return; // only hidden panels: the column is not shown
       if (prev >= 0) host.append(makeGrip(prev, i));
       const col = document.createElement('div');
       col.className = 'pcol';
@@ -123,25 +125,32 @@ export function arrangePanels(mode: string) {
       prev = i;
     });
   }
+  const side = $('sidePanels');
+  layout.side.forEach(k => side.append(panelOf(k)));
+  side.classList.toggle(
+    'on',
+    layout.side.some(k => shownPanels.has(k)),
+  );
   if (focus && focus !== document.activeElement) (focus as HTMLElement).focus?.(); // moving a node loses the focus
 }
 // Switches to the free layout, starting from what the preset layout shows (the arrangement in rows is kept as it is)
 function ensureFree() {
   if (layout.pcols === 'rows') {
     if (!layout.rows) {
-      layout.rows = rowsFromPreset('2', [...shownPanels]);
+      layout.rows = rowsFromPreset('2', [...mainShown()]);
       applyPanels();
     }
     return;
   }
   if (layout.pcols === 'free' && layout.tiles) return;
-  layout.tiles = tilesFromPreset(layout.pcols || '2', [...shownPanels]);
+  layout.tiles = tilesFromPreset(layout.pcols || '2', [...mainShown()]);
   layout.pcols = 'free';
   applyPanels();
 }
 function moveTo(k: string, to: TileDrop) {
   if (!layout.tiles) return;
-  layout.tiles = moveTile(layout.tiles, k, to, shownPanels);
+  layout.side = layout.side.filter(o => o !== k); // a panel from under the settings panel
+  layout.tiles = moveTile(layout.tiles, k, to, mainShown());
   saveLayout();
   applyPanels();
   requestAnimationFrame(redraw);
@@ -241,18 +250,67 @@ function dropAt(k: string, x: number, y: number): { to: TileDrop; line: [number,
   return { to: { col: full, index }, line: [r.left - hr.left, ly - hr.top, r.width, 3] };
 }
 
+// ---- Panels under the settings panel (layout.side), at its width; the plot area keeps at least one panel
+
+// Whether panel k may leave the plot area (moved under the settings panel or hidden)
+export function canLeaveMain(k: string) {
+  return layout.side.includes(k) || mainShown().size > 1;
+}
+/** Puts panel k under the settings panel before the index-th one shown there (at the end without index), or back
+    into the plot area (index null) */
+export function moveSide(k: string, index?: number | null) {
+  const s = layout.side.filter(o => o !== k);
+  if (index !== null) {
+    if (!canLeaveMain(k)) return;
+    const shown = s.filter(o => shownPanels.has(o));
+    s.splice(index === undefined || index >= shown.length ? s.length : s.indexOf(shown[index]), 0, k);
+  }
+  layout.side = s;
+  saveLayout();
+  applyPanels();
+  requestAnimationFrame(redraw);
+}
+// Where under the settings panel a panel dragged to (x, y) would go, and the line that shows it (relative to the
+// list of panels there); null outside the settings panel or when it is folded
+function dropSide(k: string, x: number, y: number): { index: number; line: [number, number, number, number] } | null {
+  const host = $('sidePanels'),
+    r = qs('.side').getBoundingClientRect();
+  if (layout.sideCollapsed || x < r.left || x > r.right || !canLeaveMain(k)) return null;
+  const hr = host.getBoundingClientRect(),
+    cards = [...host.querySelectorAll<HTMLElement>(':scope > .tabpanel')].filter(
+      c => c.style.display !== 'none' && c.id !== `panel-${k}`,
+    ),
+    index = cards.filter(c => {
+      const cr = c.getBoundingClientRect();
+      return cr.top + cr.height / 2 < y;
+    }).length,
+    ly =
+      index < cards.length
+        ? cards[index].getBoundingClientRect().top - 7
+        : cards.length
+          ? cards[cards.length - 1].getBoundingClientRect().bottom + 4
+          : hr.top;
+  return { index, line: [0, ly - hr.top, hr.width, 3] };
+}
+
 // Dragging a panel by its handle or title
 function startMove(e: PointerEvent, k: string) {
   if (e.button !== 0 || narrow() || (e.target as HTMLElement).closest('[data-csv], .pclose')) return;
   const x0 = e.clientX,
     y0 = e.clientY,
-    line = $('panelDrop');
+    line = $('panelDrop'),
+    sideLine = $('sideDrop');
   const rows = () => layout.pcols === 'rows';
   let on = false,
+    side: ReturnType<typeof dropSide> = null,
     drop: ReturnType<typeof dropAt> | ReturnType<typeof dropAtRows> = null;
+  const place = (el: HTMLElement, d: { line: number[] } | null) => {
+    el.style.display = d ? 'block' : 'none';
+    if (d) [el.style.left, el.style.top, el.style.width, el.style.height] = d.line.map(v => `${v}px`);
+  };
   const show = (d: typeof drop) => {
-    line.style.display = d ? 'block' : 'none';
-    if (d) [line.style.left, line.style.top, line.style.width, line.style.height] = d.line.map(v => `${v}px`);
+    place(line, d);
+    place(sideLine, side);
   };
   const move = (ev: PointerEvent) => {
     if (!on) {
@@ -262,7 +320,8 @@ function startMove(e: PointerEvent, k: string) {
       panelOf(k).classList.add('dragging');
       document.body.classList.add('pdrag');
     }
-    drop = rows() ? dropAtRows(k, ev.clientX, ev.clientY) : dropAt(k, ev.clientX, ev.clientY);
+    side = dropSide(k, ev.clientX, ev.clientY);
+    drop = side ? null : rows() ? dropAtRows(k, ev.clientX, ev.clientY) : dropAt(k, ev.clientX, ev.clientY);
     show(drop);
   };
   const stop = (apply: boolean) => {
@@ -272,8 +331,11 @@ function startMove(e: PointerEvent, k: string) {
     window.removeEventListener('keydown', esc, true);
     panelOf(k).classList.remove('dragging');
     document.body.classList.remove('pdrag');
+    const s = side;
+    side = null;
     show(null);
-    if (on && apply && drop) {
+    if (on && apply && s) moveSide(k, s.index);
+    else if (on && apply && drop) {
       if ('row' in drop.to || 'newRow' in drop.to) moveRowTo(k, drop.to);
       else moveTo(k, drop.to);
     }
@@ -314,10 +376,10 @@ PANELS.forEach(k => {
     e.preventDefault();
     ensureFree();
     if (layout.pcols === 'rows') {
-      const to = layout.rows && stepRowTile(layout.rows, k, dir, shownPanels);
+      const to = layout.rows && stepRowTile(layout.rows, k, dir, mainShown());
       if (to) moveRowTo(k, to);
     } else {
-      const to = layout.tiles && stepTile(layout.tiles, k, dir, shownPanels);
+      const to = layout.tiles && stepTile(layout.tiles, k, dir, mainShown());
       if (to && !('newCol' in to && !roomForColumn())) moveTo(k, to);
     }
     h.focus();
@@ -468,7 +530,8 @@ PANELS.forEach(k => {
 // Moves panel k in the arrangement in rows and shows the result
 function moveRowTo(k: string, to: RowDrop) {
   if (!layout.rows) return;
-  layout.rows = moveRowTile(layout.rows, k, to, shownPanels);
+  layout.side = layout.side.filter(o => o !== k);
+  layout.rows = moveRowTile(layout.rows, k, to, mainShown());
   saveLayout();
   applyPanels();
   requestAnimationFrame(redraw);
@@ -482,13 +545,19 @@ export function applyPanels() {
     t.classList.toggle('on', on);
     t.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  // the last panel shown cannot be hidden: its × is not available
-  document.querySelectorAll<HTMLButtonElement>('.pclose').forEach(b => (b.disabled = shownPanels.size === 1));
-  const mode = layout.pcols || '2';
-  if (mode === 'free' && !layout.tiles) layout.tiles = tilesFromPreset('2', [...shownPanels]);
-  if (mode === 'rows' && !layout.rows) layout.rows = rowsFromPreset('2', [...shownPanels]);
-  if (layout.rows) layout.rows = splitFullRows(layout.rows, shownPanels);
+  if (!mainShown().size) layout.side = []; // the plot area always shows a panel
+  // the last panel shown in the plot area cannot be hidden: its × is not available
+  document.querySelectorAll<HTMLButtonElement>('.pclose').forEach(b => (b.disabled = !canLeaveMain(b.dataset.close!)));
+  PANELS.forEach(k => {
+    const b = panelOf(k).querySelector<HTMLButtonElement>('.pside-in'); // made in 79-layout.ts
+    if (b) b.disabled = !canLeaveMain(k);
+  });
+  const mode = layout.pcols || '2',
+    shown = mainShown();
+  if (mode === 'free' && !layout.tiles) layout.tiles = tilesFromPreset('2', [...shown]);
+  if (mode === 'rows' && !layout.rows) layout.rows = rowsFromPreset('2', [...shown]);
+  if (layout.rows) layout.rows = splitFullRows(layout.rows, shown);
   $('pcols').value = mode;
-  $('panels').style.setProperty('--pcols', String(presetCols(mode, shownPanels)));
+  $('panels').style.setProperty('--pcols', String(presetCols(mode, shown)));
   arrangePanels(mode);
 }

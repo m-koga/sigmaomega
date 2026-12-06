@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.137.0 (2026-12-06)
+- A panel can be placed under the settings panel, at its width: the button ⇤ in its title, or dragging ⠿ onto the settings panel; ⇥ returns it to the plot area. The plot area always keeps one panel; the placement is kept in the browser and in saved examples.
+
 ## v1.136.0 (2026-12-06)
 - The areas under the plots (metrics and details with tabs) have a button ▴ at the right of their tabs that minimizes the area to its tabs; ▾ or a tab shows it again. The choice is kept in the browser and in saved examples.
 

@@ -128,6 +128,10 @@ export function setShownPanels(keys: Iterable<string>) {
   shownPanels = new Set([...keys].filter(k => (PANELS as readonly string[]).includes(k)));
   if (!shownPanels.size) shownPanels.add('time');
 }
+// The shown panels that are in the plot area (not under the settings panel)
+export function mainShown(): Set<string> {
+  return new Set([...shownPanels].filter(k => !layout.side.includes(k)));
+}
 // Replace the layout (from a scenario); applyLayout() shows it
 export function setLayout(l: Layout) {
   layout = l;
@@ -213,6 +217,7 @@ export function defaultLayout(): Layout {
     mview: 'cards',
     itabs: {},
     imin: {},
+    side: [],
     mtab: 'plot',
   };
 }
@@ -227,6 +232,10 @@ export function infoTabs(src: unknown, ttab?: unknown): Record<string, string> {
     if (typeof v === 'string' && d.tabs.some(([k]) => k === v)) r[a] = v;
   });
   return r;
+}
+// Panels under the settings panel: known panels, each once
+export function sideKeys(src: unknown): string[] {
+  return Array.isArray(src) ? PANELS.filter(k => src.includes(k)).sort((a, b) => src.indexOf(a) - src.indexOf(b)) : [];
 }
 // Minimized areas: the known areas set to true
 export function infoMins(src: unknown): Record<string, boolean> {
@@ -263,6 +272,7 @@ try {
       mview: s.mview === 'table' ? 'table' : 'cards',
       itabs: infoTabs(s.itabs, s.ttab),
       imin: infoMins(s.imin),
+      side: sideKeys(s.side),
       mtab: s.mtab === 'set' ? 'set' : 'plot',
     };
 } catch (e) {}

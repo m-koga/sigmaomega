@@ -24,7 +24,7 @@ import { fitTex } from './55-formulas.ts';
 import { renderComp, renderTune } from './60-design-cards.ts';
 import { redraw, scheduleRedraw } from './62-update.ts';
 import { drawExercise } from './72-exercise.ts';
-import { applyPanels } from './78-tiles.ts';
+import { applyPanels, canLeaveMain, moveSide } from './78-tiles.ts';
 
 /* ===== Resizing display areas (drag) ===== */
 
@@ -375,13 +375,34 @@ PANELS.forEach(k => {
   b.dataset.close = k;
   b.textContent = '×';
   i18nTitle(b, $('panelList').querySelector(`.tab[data-tab="${k}"]`) ? TXT_PCLOSE : TXT_PCLOSE_ANA);
-  b.disabled = shownPanels.size === 1;
+  b.disabled = !canLeaveMain(k);
   b.onclick = () => {
-    if (!shownPanels.has(k) || shownPanels.size === 1) return;
+    if (!shownPanels.has(k) || !canLeaveMain(k)) return;
     shownPanels.delete(k);
     panelsChanged();
   };
   qs('.h2row', $(`panel-${k}`)).append(b);
+});
+// The buttons that put a panel under the settings panel (⇤, shown in the plot area) and back (⇥, shown there)
+PANELS.forEach(k => {
+  const close = qs(`.pclose[data-close="${k}"]`, $(`panel-${k}`));
+  (
+    [
+      ['pside-in', '\u21E4', 'Place under the settings panel', undefined],
+      ['pside-out', '\u21E5', 'Return to the plot area', null],
+    ] as const
+  ).forEach(([cls, sign, tip, index]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pside ${cls}`;
+    b.textContent = sign;
+    i18nTitle(b, tip);
+    b.onclick = () => {
+      if (layout.sideCollapsed) setSideCollapsed(false);
+      moveSide(k, index);
+    };
+    close.before(b);
+  });
 });
 // "All" shows the plots of its list ("Plots to show"), not the panels shown from "Analysis & design"
 $('panelsAll').onclick = () => {

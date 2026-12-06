@@ -248,8 +248,10 @@ interface ElementById {
   "sc-text": HTMLTextAreaElement;
   "sc-useLayout": HTMLInputElement;
   "sc-withLayout": HTMLInputElement;
+  "sideDrop": HTMLDivElement;
   "sideHide": HTMLButtonElement;
   "sideOpen": HTMLButtonElement;
+  "sidePanels": HTMLDivElement;
   "sideWide": HTMLButtonElement;
   "sineDown": HTMLButtonElement;
   "sineHi": HTMLSpanElement;

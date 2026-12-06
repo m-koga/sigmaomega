@@ -162,6 +162,8 @@ interface Layout {
   itabs: Record<string, string>;
   /** areas under a plot shown as their tab bar only (minimized) */
   imin: Record<string, boolean>;
+  /** panels placed under the settings panel, in their order (the others are in the plot area) */
+  side: string[];
   mtab: 'plot' | 'set';
 }
 

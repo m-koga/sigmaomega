@@ -313,6 +313,7 @@ Common operations:
 
 - Borders and bottom handles work by dragging, with the arrow keys, and by double-click (reset). Esc cancels a drag.
 - A hidden panel keeps its place in the layout and returns there when shown again.
+- In every arrangement, a panel can be placed under the settings panel, at its width, with the button ⇤ in its title or by dragging ⠿ onto the settings panel; ⇥ (or dragging it back) returns it to its place in the plot area. The plot area always keeps one panel. The panels there are hidden while the settings panel is folded, and are kept with the layout (`side`).
 - In the free arrangement, the area's bottom edge resizes all plots by the same factor, stopping when the first plot reaches its limit.
 
 ### 7.1 Transfer functions panel
