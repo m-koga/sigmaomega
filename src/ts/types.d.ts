@@ -34,7 +34,7 @@ interface SpecItem {
   on: boolean;
   v: number;
 }
-/** Definition of a design specification (SPECS in 11-kinds.ts) */
+/** Definition of a design specification (SPECS in 110-kinds.ts) */
 interface SpecDef {
   /** text before the limit, in English (translated through the dictionary) */
   label: string;
@@ -51,9 +51,9 @@ interface SpecDef {
 /** The design specifications (the keys of SPECS), and whether they are drawn on the plots */
 type Specs = Record<SpecKey, SpecItem> & { show: boolean };
 
-/** The numeric parameters with sliders: one for each entry of the parameter tables (ALL_PARAMS of 10-parameters.ts,
- *  with the physical models of 09-physical-models.ts), so that a parameter is added in its table only */
-type ParamValues = Record<keyof typeof import('./10-parameters.ts').ALL_PARAMS, number>;
+/** The numeric parameters with sliders: one for each entry of the parameter tables (ALL_PARAMS of 100-parameters.ts,
+ *  with the physical models of 090-physical-models.ts), so that a parameter is added in its table only */
+type ParamValues = Record<keyof typeof import('./100-parameters.ts').ALL_PARAMS, number>;
 /** State of the simulator (the settings panel); saved in scenarios: the parameters, and the other settings */
 interface State extends ParamValues {
   // 2-DOF weights
@@ -90,7 +90,7 @@ interface State extends ParamValues {
   tune: { method: string; type: string; lam: number | null };
   /** lead/lag compensator design: kind, target phase margin [deg], gain Kc, allowance θ [deg] */
   comp: { method: string; pm: number; kc: number; theta: number; wc: number | null; zeta: number; wn: number };
-  /** feedforward and cascade control (37-structures.ts): the structure, K_ff (null: 1/P(0)), K_d and T_m of the
+  /** feedforward and cascade control (370-structures.ts): the structure, K_ff (null: 1/P(0)), K_d and T_m of the
    *  disturbance feedforward, the actuator K1/(T1 s + 1) and the inner PI K_c, T_i of the cascade, and the step
    *  disturbance d from t_d of the card */
   ffc: {
@@ -108,9 +108,9 @@ interface State extends ParamValues {
   /** estimation exercise: its number, and the response read (the step response or the Bode plot) */
   ex: { n: number; kind: 'step' | 'bode' };
   /** the self-check exercise: its kind and number */
-  quiz: { n: number; kind: import('./32-quiz.ts').QuizKind };
+  quiz: { n: number; kind: import('./320-quiz.ts').QuizKind };
   /** design task: its number and kind (specifications of the step response, stability margins, or a compensator) */
-  task: { n: number; kind: import('./34-design-task.ts').DesignKind };
+  task: { n: number; kind: import('./340-design-task.ts').DesignKind };
   sweep: { on: boolean; p: NumKey; vals: number[] };
   /** frequency range of the Bode plot set by hand [rad/s]; sig: what the automatic range depended on then */
   wr: { on: boolean; lo: number; hi: number; sig: string };
@@ -154,7 +154,7 @@ interface Layout {
   hidden: Record<string, boolean>;
   subs: Record<string, boolean>;
   panels: string[] | null;
-  /** version of the panel list (PANELS_V in 41-view.ts) */
+  /** version of the panel list (PANELS_V in 410-view.ts) */
   pv: number;
   /** '1', '2', 'row' or 'free' (tiles) */
   pcols: string | null;
@@ -189,7 +189,7 @@ declare var MathJax: any;
 /** claude.ai artifact viewer API (only inside the viewer) */
 declare var claude: { use(name: string): Promise<any> } | undefined;
 // Functions the script puts on window: renderTeX is called by MathJax when it has loaded (src/index.html);
-// diagViewReset shows the whole block diagram after a new drawing (83-diagram-zoom.ts)
+// diagViewReset shows the whole block diagram after a new drawing (830-diagram-zoom.ts)
 interface Window {
   renderTeX?: () => void;
   diagViewReset?: () => void;
@@ -255,16 +255,16 @@ interface DiscreteSS extends StateSpace {
 type NumKey = { [K in keyof State]-?: State[K] extends number ? K : never }[keyof State];
 
 // Results of the main computations (inferred from the functions that make them)
-type SimResult = ReturnType<typeof import('./16-simulation.ts').simulate>;
-type FreqResult = ReturnType<typeof import('./15-frequency.ts').freqResp>;
-type BodeSeries = ReturnType<typeof import('./15-frequency.ts').bodeSeries>;
-type StepMetrics = ReturnType<typeof import('./16-simulation.ts').stepMetrics>;
+type SimResult = ReturnType<typeof import('./160-simulation.ts').simulate>;
+type FreqResult = ReturnType<typeof import('./150-frequency.ts').freqResp>;
+type BodeSeries = ReturnType<typeof import('./150-frequency.ts').bodeSeries>;
+type StepMetrics = ReturnType<typeof import('./160-simulation.ts').stepMetrics>;
 
 /** Handle of setTimeout */
 type Timer = ReturnType<typeof setTimeout>;
 
-type PZResult = ReturnType<typeof import('./17-loop.ts').computePZ>;
-type SpecKey = keyof typeof import('./11-kinds.ts').SPECS;
+type PZResult = ReturnType<typeof import('./170-loop.ts').computePZ>;
+type SpecKey = keyof typeof import('./110-kinds.ts').SPECS;
 /** Result of one specification: checked or not, whether it applies, measured value, met or not */
 interface SpecResult {
   key: SpecKey;
@@ -349,7 +349,7 @@ interface PlotOptions {
   /** marks: × (default) or a small circle */
   points?: PlotPoint[];
 }
-/** A panel of the plot area (PANEL_DEFS in 41-view.ts) */
+/** A panel of the plot area (PANEL_DEFS in 410-view.ts) */
 interface PanelDef {
   /** its item in the menu, in English */
   label: string;
@@ -367,7 +367,7 @@ interface PlotPoint {
 }
 /** Label and value of a metric */
 type Metric = [string, string];
-/** A kind of plant (11-kinds.ts: PLANTS) */
+/** A kind of plant (110-kinds.ts: PLANTS) */
 interface PlantType {
   /** name in the menu (English; translated) */
   name: string;

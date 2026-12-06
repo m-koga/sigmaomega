@@ -98,7 +98,7 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 .cl-v{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--accent);font-size:13px}
 .cl-d{font-size:12px;color:var(--muted);margin-left:8px}
 .cl-item ul{margin:5px 0 0;padding-left:18px;font-size:13px;line-height:1.65}
-/* User manual (84-help.ts): the list of sections beside the text (above it on narrow screens) */
+/* User manual (840-help.ts): the list of sections beside the text (above it on narrow screens) */
 .hp-box{max-width:980px;height:85vh}
 .hp-main{flex:1;min-height:0;display:flex}
 .hp-toc{flex:none;width:220px;overflow-y:auto;padding:10px 8px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
@@ -205,7 +205,7 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 .st-left{display:flex;align-items:center;gap:6px}
 .side-tools .tool.side-hide{font-size:14px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
 .side-tools .tool.side-hide:hover{color:var(--accent);border-color:var(--accent)}
-/* widen the settings panel, or back to its default width (79-layout.ts) */
+/* widen the settings panel, or back to its default width (790-layout.ts) */
 .side-tools .tool.side-wide{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
 .side-tools .tool.side-wide:hover,.side-tools .tool.side-wide[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .side-open{display:none}
@@ -416,7 +416,7 @@ canvas{width:100%;display:block}
 /* the user manual in a separate window fills it; its ⧉ beside × */
 .cl-head .pwin-out{margin-left:auto;margin-right:6px}
 .popwin > .hp-box{max-width:none;max-height:none;height:calc(100vh - 24px);box-shadow:none;border:1px solid var(--line)}
-/* the bar that offers the separate windows still to open again (97-panel-windows.ts) */
+/* the bar that offers the separate windows still to open again (970-panel-windows.ts) */
 .reopen-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#1b1d22;color:#fff;padding:8px 10px 8px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px}
 .reopen-bar button{font:inherit;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
 .reopen-bar .reopen-x{border:none;font-size:16px;padding:0 4px}
@@ -430,7 +430,7 @@ body.pdrag .side-panels{display:flex;min-height:40px}
 .h2row .pside:hover,.cl-head .pside:hover{color:var(--accent)}
 .h2row .pside:disabled,.cl-head .pside:disabled{opacity:.35;cursor:default}
 .panels .pside-out,.side-panels .pside-in{display:none}
-/* a panel in a separate window (97-panel-windows.ts): only its ↩ button to bring it back */
+/* a panel in a separate window (970-panel-windows.ts): only its ↩ button to bring it back */
 .pwin-in,.popped .pside,.popped .pclose,.popped .pmove{display:none}
 .popped .pwin-in{display:inline-block}
 body.popwin{margin:0;padding:12px;min-height:100vh;box-sizing:border-box}
@@ -494,7 +494,7 @@ body.pdrag,body.pdrag *{cursor:grabbing !important;user-select:none}
    makes it larger */
 @container (min-width:860px){#diagBox:not(.sized) > svg{width:calc(63% * var(--dgw,1))}}
 .dg-left{position:relative}
-/* Zoom buttons of the block diagram, like those of the plots (83-diagram-zoom.ts) */
+/* Zoom buttons of the block diagram, like those of the plots (830-diagram-zoom.ts) */
 .dg-tools{top:4px;left:4px;z-index:2}
 .dg-left:hover > .dg-tools{opacity:1}
 #diagBox.zoomed svg{cursor:grab}
@@ -568,7 +568,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .routh-box table.pzt th.rn mjx-container{display:inline-block;margin:3px 0 !important}
 .routh-box table.pzt tr.cur td,.routh-box table.pzt tr.cur th{background:rgba(25,118,210,.08)}
 .routh-box mjx-container[display='true']{text-align:left !important;margin:4px 0 !important}
-/* figures of the physical models in the plant card (09-physical-models.ts): u in the colour of u(t), y in that of y(t) */
+/* figures of the physical models in the plant card (090-physical-models.ts): u in the colour of u(t), y in that of y(t) */
 .plant-fig{margin:6px 0 10px}
 .plant-svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;color:var(--ink,#1b1d22)}
 .plant-svg .pf-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
@@ -593,14 +593,14 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .qz-steps:empty { display: none; }
 .qz-steps li { margin: 4px 0; }
 .qz-steps .qz-tex { overflow-x: auto; font-size: 12px; }
-/* the tab "Sine input" under the Bode plot (89-sine-input.ts) */
+/* the tab "Sine input" under the Bode plot (890-sine-input.ts) */
 .sine-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;margin:2px 0 6px}
 .sine-row input[type=number]{width:90px;appearance:textfield;-moz-appearance:textfield}
 .sine-row input[type=number]::-webkit-inner-spin-button,.sine-row input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .sine-row .sine-step{font-size:15px;line-height:1;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);padding:0}
 .sine-row input[type=range]{flex:1;min-width:160px}
 .sine-row .sine-lim{color:var(--muted);font-size:11px}
-/* the tab "Frequency and time response" under the Bode plot (90-freq-time-tab.ts) */
+/* the tab "Frequency and time response" under the Bode plot (900-freq-time-tab.ts) */
 .cv-ft{width:100%;height:220px;display:block}
 .cv-gp-mag{width:100%;height:140px;display:block}
 .gp-info{font-size:12px}
@@ -609,6 +609,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .ft-table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}
 .ft-table th,.ft-table td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right}
 .ft-table th:first-child,.ft-table td:first-child{text-align:left}
-/* the block diagram of the feedforward and cascade card (91-structures-card.ts) */
+/* the block diagram of the feedforward and cascade card (910-structures-card.ts) */
 .ff-diag{color:var(--ink);margin:4px 0 8px}
 .ff-diag svg{display:block;max-width:560px}

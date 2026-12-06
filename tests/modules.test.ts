@@ -3,7 +3,7 @@
 // The modules of src/ts are in layers, and the number of a file says its layer (LAYERS): a file imports only from
 // files with a lower number, so that there are no cycles and a file can be read (and changed) knowing only the
 // files below it. The basics, the model and the computing (math, definitions, state, responses, analyses, tuning,
-// specifications, sweep) do not touch the page; the layers from 40 show it. Each file holds one topic, said in its
+// specifications, sweep) do not touch the page; the layers from 400 show it. Each file holds one topic, said in its
 // title, and is not too long; and no function is too long.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,24 +14,25 @@ import * as prettier from 'prettier';
 const DIR = path.join(import.meta.dirname, '..', 'src', 'ts');
 const files = fs
   .readdirSync(DIR)
-  .filter(f => /^\d\d-[\w-]+\.ts$/.test(f))
+  .filter(f => /^\d{3}-[\w-]+\.ts$/.test(f))
   .sort();
-const num = (f: string) => Number(f.slice(0, 2));
-/* The layers, from the bottom: the numbers of their files (with room for new files), and whether they may use the
-   page. A new file gets a free number in its layer, next to the files it belongs with. */
+const num = (f: string) => Number(f.slice(0, 3));
+/* The layers, from the bottom: the numbers of their files (three digits; the files were numbered in tens, so that
+   there is room for new files between any two), and whether they may use the page. A new file gets a free number in
+   its layer, between the files it belongs with (as 785 between 780 and 790), and the other numbers do not change. */
 const LAYERS = [
-  { name: 'basics', first: 1, last: 9, page: false }, // change log, translation, math, parser
-  { name: 'model', first: 10, last: 14, page: false }, // definitions, settings
-  { name: 'computing', first: 15, last: 39, page: false }, // responses, analyses of the loop, tuning, specs, sweep
-  { name: 'page basics', first: 40, last: 44, page: true }, // elements, files, messages; view state
-  { name: 'showing', first: 45, last: 69, page: true }, // plots, panels, formulas, update() and redraw()
-  { name: 'controls', first: 70, last: 98, page: true }, // settings panel, interaction, layout, scenarios, help
-  { name: 'start-up', first: 99, last: 99, page: true },
+  { name: 'basics', first: 10, last: 99, page: false }, // change log, translation, math, parser
+  { name: 'model', first: 100, last: 149, page: false }, // definitions, settings
+  { name: 'computing', first: 150, last: 399, page: false }, // responses, analyses of the loop, tuning, specs, sweep
+  { name: 'page basics', first: 400, last: 449, page: true }, // elements, files, messages; view state
+  { name: 'showing', first: 450, last: 699, page: true }, // plots, panels, formulas, update() and redraw()
+  { name: 'controls', first: 700, last: 989, page: true }, // settings panel, interaction, layout, scenarios, help
+  { name: 'start-up', first: 990, last: 999, page: true },
 ];
 const layerOf = (f: string) => LAYERS.find(l => num(f) >= l.first && num(f) <= l.last);
 // The longest a file may be (lines): a longer one holds more than one topic and is split. The change log is data.
 const MAX_FILE_LINES = 600;
-const DATA_FILES = ['01-changelog.ts'];
+const DATA_FILES = ['010-changelog.ts'];
 const source = (f: string) => fs.readFileSync(path.join(DIR, f), 'utf8');
 // The code without comments and string contents (enough to look for names)
 const code = (s: string) =>
@@ -51,7 +52,7 @@ test('every file is in a layer', () => {
     [],
   );
   assert.ok(
-    files.some(f => num(f) === 99),
+    files.some(f => num(f) >= 990),
     'the start-up file',
   );
 });
@@ -81,7 +82,7 @@ test('a file imports only from files with a lower number (no cycles)', () => {
   assert.deepEqual(bad, [], 'imports from a higher-numbered file:\n' + bad.join('\n'));
 });
 
-test('the basics, the model and the computing (files 01-39) do not touch the page', () => {
+test('the basics, the model and the computing (files 010–390) do not touch the page', () => {
   const bad: string[] = [];
   for (const f of files.filter(f => !layerOf(f)?.page)) {
     const c = code(source(f));
@@ -138,16 +139,16 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
 /* Settings that go together are changed together, by the file that owns them; the other files call its functions.
    The kind of plant and its dead times, the text, coefficients and unstable flag of an entered transfer function, and
    the kind of controller with the last one used other than an entered transfer function: the changes of the settings
-   (14-settings-changes.ts). The parameter sweep (on, its parameter and values): 28-sweep.ts. The range of the Bode
-   plot set by hand: 15-frequency.ts. Every setting starts in defaults() (13-state.ts). */
+   (140-settings-changes.ts). The parameter sweep (on, its parameter and values): 280-sweep.ts. The range of the Bode
+   plot set by hand: 150-frequency.ts. Every setting starts in defaults() (130-state.ts). */
 const OWNED_SETTINGS = [
   {
     fields:
       'plant|L_custom|cNum|cDen|cNumStr|cDenStr|cUnstable|mode|lastPid|ccNum|ccDen|ccNumStr|ccDenStr|ccUnstable|ccTouched',
-    owner: '14-settings-changes.ts',
+    owner: '140-settings-changes.ts',
   },
-  { fields: 'sweep(?:\\.\\w+)?', owner: '28-sweep.ts' },
-  { fields: 'wr(?:\\.\\w+)?', owner: '15-frequency.ts' },
+  { fields: 'sweep(?:\\.\\w+)?', owner: '280-sweep.ts' },
+  { fields: 'wr(?:\\.\\w+)?', owner: '150-frequency.ts' },
 ];
 for (const { fields, owner } of OWNED_SETTINGS)
   test(`settings assigned only by their owner: ${owner}`, () => {
@@ -156,7 +157,7 @@ for (const { fields, owner } of OWNED_SETTINGS)
       'g',
     );
     const bad = files
-      .filter(f => f !== owner && f !== '13-state.ts')
+      .filter(f => f !== owner && f !== '130-state.ts')
       .flatMap(f =>
         code(source(f))
           .split('\n')
@@ -165,8 +166,8 @@ for (const { fields, owner } of OWNED_SETTINGS)
     assert.deepEqual(bad, []);
   });
 
-/* The files of the page (40 and above) do not assign the settings S: they call the functions of the file that owns
-   them (14-settings-changes.ts and the computing files), so that every change of the settings is made below the page
+/* The files of the page (400 and above) do not assign the settings S: they call the functions of the file that owns
+   them (140-settings-changes.ts and the computing files), so that every change of the settings is made below the page
    and can be tested without it. */
 test('the files of the page do not assign the settings: they call the functions of their owners', () => {
   const re =
@@ -181,31 +182,31 @@ test('the files of the page do not assign the settings: they call the functions 
   assert.deepEqual(bad, []);
 });
 
-/* The results of update() (13-state.ts) are set only by update() (62-update.ts), which gives them to the panels it
-   draws: the files that show them (45-69) take them as arguments of their drawings (onPanel and the hooks 'computed'
-   and 'sweepComputed') and never read them themselves; only the controls (70 and above) read them, when the user acts
+/* The results of update() (130-state.ts) are set only by update() (620-update.ts), which gives them to the panels it
+   draws: the files that show them (450–690) take them as arguments of their drawings (onPanel and the hooks 'computed'
+   and 'sweepComputed') and never read them themselves; only the controls (700 and above) read them, when the user acts
    (zoom, tooltips, export). */
 test('the files that show the results take them as arguments; only update() sets them', () => {
   const imports = (f: string) =>
-    [...source(f).matchAll(/^import \{([^}]*)\} from '\.\/13-state\.ts';/gm)].flatMap(m =>
+    [...source(f).matchAll(/^import \{([^}]*)\} from '\.\/130-state\.ts';/gm)].flatMap(m =>
       m[1].split(',').map(x => x.trim()),
     );
   const bad = files.flatMap(f => {
     const names = imports(f),
       out: string[] = [];
-    if (names.includes('setResults') && f !== '62-update.ts') out.push(`${f}: setResults`);
-    if (names.includes('results') && num(f) >= 45 && num(f) <= 69 && f !== '62-update.ts') out.push(`${f}: results`);
+    if (names.includes('setResults') && f !== '620-update.ts') out.push(`${f}: setResults`);
+    if (names.includes('results') && num(f) >= 450 && num(f) <= 699 && f !== '620-update.ts') out.push(`${f}: results`);
     return out;
   });
   assert.deepEqual(bad, []);
 });
 
-/* The options of the plots (the curves and marks chosen with the check boxes of the panels) are kept in 41-view.ts:
-   the files that draw (45-69) read them with viewOn(), never from the check boxes, so that a plot depends on the
+/* The options of the plots (the curves and marks chosen with the check boxes of the panels) are kept in 410-view.ts:
+   the files that draw (450–690) read them with viewOn(), never from the check boxes, so that a plot depends on the
    results, the settings and the options, not on the page. */
 test('the plots read their options with viewOn(), not from the check boxes', () => {
   const bad = files
-    .filter(f => num(f) >= 45 && num(f) <= 69)
+    .filter(f => num(f) >= 450 && num(f) <= 699)
     .flatMap(f =>
       code(source(f))
         .split('\n')
@@ -214,20 +215,20 @@ test('the plots read their options with viewOn(), not from the check boxes', () 
   assert.deepEqual(bad, []);
 });
 
-/* After a change of the settings, a file calls settingsChanged (62-update.ts) with the parts to build again, and does
+/* After a change of the settings, a file calls settingsChanged (620-update.ts) with the parts to build again, and does
    not call the builders of the settings panel and the formulas itself: they are called by their own files (from the
    hooks settingsChanged and settingsReplaced), by settingsChanged, and at the start and on a change of the language. */
 test('the parts of the settings panel and the formulas are built again through settingsChanged', () => {
   const builders = /\b(buildPlant|buildRef|buildStatic|buildCtrlCustom|renderTeX)\(\)/,
     allowed = new Set([
-      '55-formulas.ts',
-      '62-update.ts',
-      '70-controls.ts',
-      '71-controller-input.ts',
-      '73-design-controls.ts',
-      '74-settings-panel.ts',
-      '85-language.ts',
-      '99-init.ts',
+      '550-formulas.ts',
+      '620-update.ts',
+      '700-controls.ts',
+      '710-controller-input.ts',
+      '730-design-controls.ts',
+      '740-settings-panel.ts',
+      '850-language.ts',
+      '990-init.ts',
     ]);
   const bad = files
     .filter(f => !allowed.has(f))
@@ -258,15 +259,15 @@ test('no other file imports a variable that can be assigned again, but the langu
   assert.deepEqual(bad, []);
 });
 
-/* The shared parts of the page are in 40-dom.ts: a delayed call (debounced) instead of a pair of clearTimeout and
+/* The shared parts of the page are in 400-dom.ts: a delayed call (debounced) instead of a pair of clearTimeout and
    setTimeout, zoom and pan with the pointer (panZoom) instead of their own listeners of the wheel and the double click,
    the pointer on an element (pointerAt) and the frame of a table (tableHTML). */
 // The code without comments, strings kept (to look for event names)
 const codeWithStrings = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
-test('the delayed calls and the zoom with the wheel use the shared parts of 40-dom.ts', () => {
+test('the delayed calls and the zoom with the wheel use the shared parts of 400-dom.ts', () => {
   // (a double-click on a handle resets its size: those listeners are the handles' own)
   const bad = files
-    .filter(f => f !== '40-dom.ts')
+    .filter(f => f !== '400-dom.ts')
     .flatMap(f =>
       codeWithStrings(source(f))
         .split('\n')
@@ -277,20 +278,20 @@ test('the delayed calls and the zoom with the wheel use the shared parts of 40-d
   assert.deepEqual(bad, []);
 });
 
-// The separate windows have one owner: 42-layout.ts keeps which parts are in them, only 97-panel-windows.ts records
+// The separate windows have one owner: 420-layout.ts keeps which parts are in them, only 970-panel-windows.ts records
 // it (setWindow); the others ask (inWindow, windowOf)
-test('only 97-panel-windows.ts records the separate windows', () => {
+test('only 970-panel-windows.ts records the separate windows', () => {
   const bad = files.filter(
-    f => !['42-layout.ts', '97-panel-windows.ts'].includes(f) && /\bsetWindow\b/.test(code(source(f))),
+    f => !['420-layout.ts', '970-panel-windows.ts'].includes(f) && /\bsetWindow\b/.test(code(source(f))),
   );
   assert.deepEqual(bad, []);
 });
 
 // Whether a card of the settings panel is shown (in the settings panel or in a separate window) is asked with
-// cardShown() of 42-layout.ts; only the settings panel itself (79-layout.ts) compares the card chosen there
+// cardShown() of 420-layout.ts; only the settings panel itself (790-layout.ts) compares the card chosen there
 test('whether a card is shown is asked with cardShown()', () => {
   const bad = files
-    .filter(f => !['42-layout.ts', '79-layout.ts'].includes(f))
+    .filter(f => !['420-layout.ts', '790-layout.ts'].includes(f))
     .flatMap(f =>
       codeWithStrings(source(f))
         .split('\n')

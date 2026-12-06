@@ -37,7 +37,7 @@ export interface ManualShot {
 export interface Mark {
   sel: string;
   at?: [number, number];
-  /** a point of a plot in the units of its axes (x, y), for a canvas drawn by plot() (45-plot.ts): an arrow to it */
+  /** a point of a plot in the units of its axes (x, y), for a canvas drawn by plot() (450-plot.ts): an arrow to it */
   data?: [number, number];
   side?: 'left' | 'right' | 'top' | 'bottom';
   len?: number;

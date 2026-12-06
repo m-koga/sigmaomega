@@ -4,7 +4,10 @@ English | [日本語](CHANGELOG.ja.md)
 
 Version numbers follow [Semantic Versioning](https://semver.org/) (the second number for new features, the third for fixes and wording).
 
-> This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
+> This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
+
+## v1.140.2 (2026-12-07)
+- Development: the files of src/ts renumbered with three digits in tens (01-changelog.ts → 010-changelog.ts, …, 99-init.ts → 990-init.ts), so that there is room for new files between any two; the layers are 010–099, 100–149, 150–399, 400–449, 450–699, 700–989 and 990–999.
 
 ## v1.140.1 (2026-12-06)
 - Development: the handles (plots, panels, formulas, the settings panel, the areas under the plots) moved from 78-tiles.ts and 79-layout.ts to 98-sizes.ts; the icon buttons of the titles made by one shared part (iconButton); the kinds of parts of the separate windows in one table (PART_KINDS); which parts are in separate windows kept by 42-layout.ts and recorded only by 97-panel-windows.ts; tests that keep these rules, and a test of the delayed calls and wheel listeners that did not look at event names.

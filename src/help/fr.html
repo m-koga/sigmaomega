@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 Masanobu Koga -->
-<!-- User manual in French: one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/84-help.ts shows it) -->
+<!-- User manual in French: one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/840-help.ts shows it) -->
 <section id="start" title="Premiers pas">
 <p><b>SigmaOmega</b> (simulateur de commande en boucle fermée) permet d’essayer l’analyse et la conception d’un système asservi dans le navigateur. Choisissez un procédé et un correcteur et changez leurs valeurs : la réponse temporelle, les diagrammes de Bode et de Nyquist et la carte des pôles et zéros sont redessinés aussitôt. Tout est calculé dans votre navigateur, et le simulateur n’envoie ni vos réglages ni les résultats nulle part (le chapitre 9 indique ce que la page charge depuis Internet).</p>
 <p>Le nom vient de la variable complexe <i>s</i> = σ + <i>j</i>ω de la transformée de Laplace : la partie réelle σ d’un pôle fixe la vitesse à laquelle la réponse s’amortit (ou diverge), et la réponse fréquentielle correspond à <i>s</i> sur l’axe imaginaire, <i>s</i> = <i>j</i>ω. Le simulateur montre ensemble tout le plan <i>s</i> et ces deux points de vue.</p>

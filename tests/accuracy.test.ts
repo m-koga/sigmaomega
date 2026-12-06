@@ -57,7 +57,7 @@ test('time response: within 0.3 % of the exact closed loop; metrics within 0.2 %
 });
 
 test('lightly damped loops: the time step shrinks with the damping, so they are as accurate as the others', () => {
-  // the substep is chosen from ζ (16-simulation.ts): y within 0.3 %, the overshoot within 0.35 point; the settling
+  // the substep is chosen from ζ (160-simulation.ts): y within 0.3 %, the overshoot within 0.35 point; the settling
   // time of a very lightly damped loop (ζ < 0.1) can still move by part of a period, as a peak is near the edge of the
   // ±2 % band and the envelope crosses it slowly
   for (const [name, zeta, set] of LIGHT_CASES) {

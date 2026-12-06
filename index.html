@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.140.1">
+<meta name="version" content="1.140.2">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -120,7 +120,7 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 .cl-v{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--accent);font-size:13px}
 .cl-d{font-size:12px;color:var(--muted);margin-left:8px}
 .cl-item ul{margin:5px 0 0;padding-left:18px;font-size:13px;line-height:1.65}
-/* User manual (84-help.ts): the list of sections beside the text (above it on narrow screens) */
+/* User manual (840-help.ts): the list of sections beside the text (above it on narrow screens) */
 .hp-box{max-width:980px;height:85vh}
 .hp-main{flex:1;min-height:0;display:flex}
 .hp-toc{flex:none;width:220px;overflow-y:auto;padding:10px 8px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
@@ -227,7 +227,7 @@ html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-
 .st-left{display:flex;align-items:center;gap:6px}
 .side-tools .tool.side-hide{font-size:14px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
 .side-tools .tool.side-hide:hover{color:var(--accent);border-color:var(--accent)}
-/* widen the settings panel, or back to its default width (79-layout.ts) */
+/* widen the settings panel, or back to its default width (790-layout.ts) */
 .side-tools .tool.side-wide{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
 .side-tools .tool.side-wide:hover,.side-tools .tool.side-wide[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .side-open{display:none}
@@ -438,7 +438,7 @@ canvas{width:100%;display:block}
 /* the user manual in a separate window fills it; its ⧉ beside × */
 .cl-head .pwin-out{margin-left:auto;margin-right:6px}
 .popwin > .hp-box{max-width:none;max-height:none;height:calc(100vh - 24px);box-shadow:none;border:1px solid var(--line)}
-/* the bar that offers the separate windows still to open again (97-panel-windows.ts) */
+/* the bar that offers the separate windows still to open again (970-panel-windows.ts) */
 .reopen-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#1b1d22;color:#fff;padding:8px 10px 8px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px}
 .reopen-bar button{font:inherit;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
 .reopen-bar .reopen-x{border:none;font-size:16px;padding:0 4px}
@@ -452,7 +452,7 @@ body.pdrag .side-panels{display:flex;min-height:40px}
 .h2row .pside:hover,.cl-head .pside:hover{color:var(--accent)}
 .h2row .pside:disabled,.cl-head .pside:disabled{opacity:.35;cursor:default}
 .panels .pside-out,.side-panels .pside-in{display:none}
-/* a panel in a separate window (97-panel-windows.ts): only its ↩ button to bring it back */
+/* a panel in a separate window (970-panel-windows.ts): only its ↩ button to bring it back */
 .pwin-in,.popped .pside,.popped .pclose,.popped .pmove{display:none}
 .popped .pwin-in{display:inline-block}
 body.popwin{margin:0;padding:12px;min-height:100vh;box-sizing:border-box}
@@ -516,7 +516,7 @@ body.pdrag,body.pdrag *{cursor:grabbing !important;user-select:none}
    makes it larger */
 @container (min-width:860px){#diagBox:not(.sized) > svg{width:calc(63% * var(--dgw,1))}}
 .dg-left{position:relative}
-/* Zoom buttons of the block diagram, like those of the plots (83-diagram-zoom.ts) */
+/* Zoom buttons of the block diagram, like those of the plots (830-diagram-zoom.ts) */
 .dg-tools{top:4px;left:4px;z-index:2}
 .dg-left:hover > .dg-tools{opacity:1}
 #diagBox.zoomed svg{cursor:grab}
@@ -590,7 +590,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .routh-box table.pzt th.rn mjx-container{display:inline-block;margin:3px 0 !important}
 .routh-box table.pzt tr.cur td,.routh-box table.pzt tr.cur th{background:rgba(25,118,210,.08)}
 .routh-box mjx-container[display='true']{text-align:left !important;margin:4px 0 !important}
-/* figures of the physical models in the plant card (09-physical-models.ts): u in the colour of u(t), y in that of y(t) */
+/* figures of the physical models in the plant card (090-physical-models.ts): u in the colour of u(t), y in that of y(t) */
 .plant-fig{margin:6px 0 10px}
 .plant-svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;color:var(--ink,#1b1d22)}
 .plant-svg .pf-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
@@ -615,14 +615,14 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .qz-steps:empty { display: none; }
 .qz-steps li { margin: 4px 0; }
 .qz-steps .qz-tex { overflow-x: auto; font-size: 12px; }
-/* the tab "Sine input" under the Bode plot (89-sine-input.ts) */
+/* the tab "Sine input" under the Bode plot (890-sine-input.ts) */
 .sine-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;margin:2px 0 6px}
 .sine-row input[type=number]{width:90px;appearance:textfield;-moz-appearance:textfield}
 .sine-row input[type=number]::-webkit-inner-spin-button,.sine-row input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .sine-row .sine-step{font-size:15px;line-height:1;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);padding:0}
 .sine-row input[type=range]{flex:1;min-width:160px}
 .sine-row .sine-lim{color:var(--muted);font-size:11px}
-/* the tab "Frequency and time response" under the Bode plot (90-freq-time-tab.ts) */
+/* the tab "Frequency and time response" under the Bode plot (900-freq-time-tab.ts) */
 .cv-ft{width:100%;height:220px;display:block}
 .cv-gp-mag{width:100%;height:140px;display:block}
 .gp-info{font-size:12px}
@@ -631,7 +631,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 .ft-table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}
 .ft-table th,.ft-table td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right}
 .ft-table th:first-child,.ft-table td:first-child{text-align:left}
-/* the block diagram of the feedforward and cascade card (91-structures-card.ts) */
+/* the block diagram of the feedforward and cascade card (910-structures-card.ts) */
 .ff-diag{color:var(--ink);margin:4px 0 8px}
 .ff-diag svg{display:block;max-width:560px}
 </style>
@@ -660,7 +660,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     <button class="vb-ddbtn" id="viewBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="viewList" title="Choose how the plots are arranged and how the metrics are shown" data-i18n-title><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>View settings</span><span class="mb-short" data-i18n>View</span><span class="vb-caret" aria-hidden="true">▾</span></button>
     <div class="vb-ddlist" id="viewList" role="menu"></div>
   </div>
-  <!-- the choices of "View settings" (82-menubar.ts): the arrangement of the plots and the display of the metrics -->
+  <!-- the choices of "View settings" (820-menubar.ts): the arrangement of the plots and the display of the metrics -->
   <select id="pcols" class="vb-model" hidden aria-hidden="true" tabindex="-1">
     <option value="1" data-i18n>1 column</option>
     <option value="2" selected data-i18n>2 columns</option>
@@ -754,7 +754,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div id="comp-card"></div>
     </div>
 
-    <!-- Feedforward and cascade control (91-structures-card.ts): the response with the structure beside feedback alone -->
+    <!-- Feedforward and cascade control (910-structures-card.ts): the response with the structure beside feedback alone -->
     <div class="card">
       <h2 data-i18n>Feedforward and cascade control</h2>
       <div class="tune-grid">
@@ -782,7 +782,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 
     <div class="card">
       <h2 id="exTitle"><span data-i18n>Estimation exercise</span><span class="card-sub" data-k="step" data-i18n>Step response</span><span class="card-sub" data-k="bode" data-i18n>Bode plot</span></h2>
-      <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <!-- the kind of exercise, chosen in the menu "Exercises" (820-menubar.ts) -->
       <select id="exKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="step" data-i18n>Step response</option><option value="bode" data-i18n>Bode plot</option></select>
       <div class="tune-grid">
         <label for="exN" data-i18n>Exercise number</label><input type="number" id="exN" step="1" min="1">
@@ -801,11 +801,11 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div class="poles" id="exOut"></div>
     </div>
 
-    <!-- Self-check exercises (92-quiz-card.ts, its plots 87-quiz-plots.ts): the kinds (the titles after the name of the card
-         and the options of #qzKind) are made from QUIZ_DEFS (32-quiz.ts) by 68-quiz-kinds-ui.ts -->
+    <!-- Self-check exercises (920-quiz-card.ts, its plots 870-quiz-plots.ts): the kinds (the titles after the name of the card
+         and the options of #qzKind) are made from QUIZ_DEFS (320-quiz.ts) by 680-quiz-kinds-ui.ts -->
     <div class="card">
       <h2 id="qzTitle"><span data-i18n>Self-check exercises</span></h2>
-      <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <!-- the kind of exercise, chosen in the menu "Exercises" (820-menubar.ts) -->
       <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"></select>
       <div class="tune-grid">
         <label for="qzN" data-i18n>Exercise number</label><input type="number" id="qzN" step="1" min="1">
@@ -822,10 +822,10 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div class="poles" id="qzOut"></div>
     </div>
 
-    <!-- Design tasks (88-design-task-card.ts): a plant and specifications; the student's controller graded -->
+    <!-- Design tasks (880-design-task-card.ts): a plant and specifications; the student's controller graded -->
     <div class="card">
       <h2 id="dtTitle"><span data-i18n>Design tasks</span><span class="card-sub" data-k="time" data-i18n>Specifications of the step response</span><span class="card-sub" data-k="margins" data-i18n>Stability margins and settling time</span><span class="card-sub" data-k="comp" data-i18n>Lead and lag compensator</span><span class="card-sub" data-k="dist" data-i18n>Disturbance rejection</span><span class="card-sub" data-k="unstable" data-i18n>Stabilizing an unstable plant</span><span class="card-sub" data-k="tdof" data-i18n>Two-degree-of-freedom control</span><span class="card-sub" data-k="sat" data-i18n>Saturation and anti-windup</span></h2>
-      <!-- the kind of task, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <!-- the kind of task, chosen in the menu "Exercises" (820-menubar.ts) -->
       <select id="dtKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="time" data-i18n>Specifications of the step response</option><option value="margins" data-i18n>Stability margins and settling time</option><option value="comp" data-i18n>Lead and lag compensator</option><option value="dist" data-i18n>Disturbance rejection</option><option value="unstable" data-i18n>Stabilizing an unstable plant</option><option value="tdof" data-i18n>Two-degree-of-freedom control</option><option value="sat" data-i18n>Saturation and anti-windup</option></select>
       <div class="tune-grid">
         <label for="dtN" data-i18n>Exercise number</label><input type="number" id="dtN" step="1" min="1">
@@ -1024,7 +1024,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div class="metrics" id="margins"></div>
       </div>
       <div class="tsec" data-sec="sinein">
-      <!-- a sine input to the plant alone against P(jω) (89-sine-input.ts) -->
+      <!-- a sine input to the plant alone against P(jω) (890-sine-input.ts) -->
       <div class="zoomable" id="sineWrap">
       <div class="sine-row"><label for="sineW" id="sineWLbl" data-i18n>Angular frequency ω [rad/s]</label><button class="tool sine-step" id="sineDown" title="Smaller ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>−</button><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="tool sine-step" id="sineUp" title="Larger ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>+</button><button class="chip" id="sineUse" data-i18n>Input a sine at this ω</button></div>
       <!-- ω on a logarithmic scale over the frequency range of the Bode plot -->
@@ -1033,14 +1033,14 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       </div>
       </div>
       <div class="tsec tall" data-sec="freqtime">
-      <!-- the relations of the frequency response and the transient response (90-freq-time-tab.ts) -->
+      <!-- the relations of the frequency response and the transient response (900-freq-time-tab.ts) -->
       <div class="zoomable" id="ftWrap">
       <canvas id="cvFT" class="cv-ft"></canvas>
       <div id="ftTable"></div>
       </div>
       </div>
       <div class="tsec tall" data-sec="gainphase">
-      <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (93-gain-phase-tab.ts) -->
+      <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (930-gain-phase-tab.ts) -->
       <div class="zoomable" id="gpWrap">
       <div class="sine-row"><span data-i18n>System</span><label><input type="radio" name="gpSys" value="P" checked> <span data-i18n>Plant P(s)</span></label><label><input type="radio" name="gpSys" value="L"> <span data-i18n>Open loop L(s)</span></label></div>
       <canvas id="cvGPm" class="cv-gp-mag"></canvas>
@@ -1112,7 +1112,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
         <label class="chk"><input type="checkbox" id="pzCtrl"><span data-i18n>Controller poles (×) and zeros (○)</span></label>
         <label class="chk"><input type="checkbox" id="pzCL" checked><span data-i18n>Closed-loop poles (●)</span></label>
         <label class="chk"><input type="checkbox" id="pzLocus" checked><span data-i18n>Root locus</span></label>
-        <!-- the parameter the root locus is drawn over (44-locus-param.ts) -->
+        <!-- the parameter the root locus is drawn over (440-locus-param.ts) -->
         <label class="pz-param"><span data-i18n>Parameter</span><select id="pzParam"><option value="k" data-i18n>Loop gain k</option></select></label>
         <label class="chk"><input type="checkbox" id="pzRules"><span data-i18n>Construction rules of the root locus (asymptotes, breakaway points, imaginary-axis crossings, departure and arrival angles)</span></label>
         <label class="chk"><input type="checkbox" id="pzGrid"><span data-i18n>ζ and ωn grid</span></label>
@@ -3379,6 +3379,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.2',
+    d: '2026-12-07',
+    en: [
+      'Development: the files of src/ts renumbered with three digits in tens (01-changelog.ts → 010-changelog.ts, …, 99-init.ts → 990-init.ts), so that there is room for new files between any two; the layers are 010–099, 100–149, 150–399, 400–449, 450–699, 700–989 and 990–999.',
+    ],
+    ja: [
+      '開発：src/ts のファイルの番号を 3 桁の 10 刻みに振り直した（01-changelog.ts → 010-changelog.ts、…、99-init.ts → 990-init.ts）。どの 2 つのファイルの間にも新しいファイルを置ける。層は 010–099、100–149、150–399、400–449、450–699、700–989、990–999。',
+    ],
+  },
+  {
     v: '1.140.1',
     d: '2026-12-06',
     en: [
@@ -5476,7 +5486,7 @@ function detectLang() {
   return 'en';
 }
 let LANG = 'en';
-// Change the display language (the page is updated by setLang in 85-language.ts)
+// Change the display language (the page is updated by setLang in 850-language.ts)
 function setLangCode(l) {
   LANG = l;
 }
@@ -5959,7 +5969,7 @@ function polyText(p) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Parts of the small SVG drawings: the drawing itself, arrowheads and branch points ================= */
-// (the block diagrams of the cards in 66-block-svg.ts, the figures of the physical models in 08-physical-figures.ts)
+// (the block diagrams of the cards in 660-block-svg.ts, the figures of the physical models in 080-physical-figures.ts)
 
 /** A drawing of w × h user units (it scales with its box); attrs: its other attributes (class, width, aria-label) */
 const svgDoc = (w, h, attrs, body) =>
@@ -6170,8 +6180,8 @@ const nmpFigure = pfSvg(
 
 
 
-const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 10-parameters.ts)
-/** The parameters of the physical models, added to PARAMS (10-parameters.ts): the values give time scales of
+const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 100-parameters.ts)
+/** The parameters of the physical models, added to PARAMS (100-parameters.ts): the values give time scales of
  *  seconds, like the other plants */
 const PHYSICAL_PARAMS = {
   mass: { label: 'Mass \\(m\\) [kg]', min: 0.1, max: 10, step: 0.1, val: 1, hard: [1e-6, PHYS_BIG], sym: 'm' },
@@ -6346,7 +6356,7 @@ const motorTF = (p) => [
   [p.motK],
   pMul([p.motJ, p.motB], [p.motL, p.motR]).map((v, i) => (i === 2 ? v + p.motK * p.motK : v)),
 ];
-/** The physical models, added to PLANTS (11-kinds.ts) before "Enter transfer function": the transfer function
+/** The physical models, added to PLANTS (110-kinds.ts) before "Enter transfer function": the transfer function
  *  follows from the equations of the model */
 const PHYSICAL_PLANTS = {
   msd: {
@@ -6827,7 +6837,7 @@ const REF_TYPES = {
     R: 'area \\(A\\)',
     p: ['rT0'],
     tex: 'r(t)=A\\,\\delta(t-t_0)',
-    // the impulse itself is applied by the simulation (16-simulation.ts): r is 0 as a signal
+    // the impulse itself is applied by the simulation (160-simulation.ts): r is 0 as a signal
     value: () => 0,
     transform: st => [[st.R], [1]],
     metrics: 'impulse',
@@ -6853,8 +6863,8 @@ const stepLike = (st) => refKind(st).metrics === 'step';
 
 /* ---- Design specifications ----
    In the order of the card "Design specifications". To add one, add an entry here and its measurement to
-   SPEC_MEASURES (27-specs.ts); the row of the card, the default, the check, the sweep table and the saved scenarios
-   follow. Its label needs translations in src/i18n.json; a line on a plot is drawn in 46-time-plot.ts (specMarks).
+   SPEC_MEASURES (270-specs.ts); the row of the card, the default, the check, the sweep table and the saved scenarios
+   follow. Its label needs translations in src/i18n.json; a line on a plot is drawn in 460-time-plot.ts (specMarks).
      label: text before the limit; unit: unit of the limit and of the measured value; low: smallest limit that can
      be typed; bound: 'max' when the measured value must be ≤ the limit, 'min' when ≥; on, v: default */
 const SPECS = {
@@ -6978,7 +6988,7 @@ const PLOTS = {
 
 /* ---- Cards of the settings panel ----
    Chosen one at a time from four drop-down lists (System setup, Analysis & design, Exercises, File); only the chosen
-   card is shown. The cards of the exercises are listed by their kinds (82-menubar.ts). The keys follow the order of the cards in src/index.html. */
+   card is shown. The cards of the exercises are listed by their kinds (820-menubar.ts). The keys follow the order of the cards in src/index.html. */
 const CARD_KEYS = [
   'plant',
   'ctrl',
@@ -7016,7 +7026,7 @@ const CARD_GROUP = {
   scen: 'file',
   compare: 'file',
 };
-// the lists whose items are the cards themselves (Exercises lists the kinds of its cards: 82-menubar.ts)
+// the lists whose items are the cards themselves (Exercises lists the kinds of its cards: 820-menubar.ts)
 const CARD_GROUPS = ['sys', 'ana', 'file'];
 // Cards renamed since: the reference, disturbance and noise card (input) was split into three in 1.131.0
 const CARD_RENAMED = { input: 'ref' };
@@ -7086,7 +7096,7 @@ function holdResponse(g) {
 function clearHeld() {
   ghosts = [];
 }
-/** The results of the last update() (62-update.ts): the simulation, the frequency response (and that over the
+/** The results of the last update() (620-update.ts): the simulation, the frequency response (and that over the
  *  range of the Bode plot), the poles and zeros, and the runs of the parameter sweep; none before the first */
 
 
@@ -7097,7 +7107,7 @@ function clearHeld() {
 
 const RESULTS = { sim: null, fr: null, frB: null, pz: null, sweep: null };
 /** The results, set only by update() with setResults. update() and redraw() give them to the panels they draw
- *  (onPanel and the hooks 'computed' and 'sweepComputed', 05-hooks.ts); the controls read them here when the user
+ *  (onPanel and the hooks 'computed' and 'sweepComputed', 050-hooks.ts); the controls read them here when the user
  *  acts (zoom, tooltips, export) */
 const results = () => RESULTS;
 function setResults(r) {
@@ -9813,7 +9823,7 @@ function designLocusLead({ st, cs, out, verify }) {
   return out;
 }
 /* The kinds of compensator design, in the order of their menu. To add one: an entry here (its design function, and
-   the controller it sets: a kind of CONTROLLERS with its parameters), and its steps in COMP_STEPS (60-design-cards.ts).
+   the controller it sets: a kind of CONTROLLERS with its parameters), and its steps in COMP_STEPS (600-design-cards.ts).
      label: its item in the menu (English); design: the classical steps; ctrl: the controller it sets; params: the
      parameters of the controller taken from the result (and Kc, from the result when it gives one); ask: the settings
      of the card it uses; locus: designed on the root locus (not from the phase margin of Kc P) */
@@ -11117,9 +11127,9 @@ const sineAnswers = (q) => {
 
 
 /* ---- The kinds of self-check exercise ----
-   To add a kind, add an entry here and to its topic in EXER_TOPICS (82-menubar.ts); the menu "Exercises", the title of the card, the type QuizKind and the saved
-   scenarios follow. The compiler then asks for its texts (QZ_TEXT, 92-quiz-card.ts), its steps (STEPS,
-   33-quiz-steps.ts) and its plots (QUIZ_PLOTS, 87-quiz-plots.ts, null for none); the tests ask for the
+   To add a kind, add an entry here and to its topic in EXER_TOPICS (820-menubar.ts); the menu "Exercises", the title of the card, the type QuizKind and the saved
+   scenarios follow. The compiler then asks for its texts (QZ_TEXT, 920-quiz-card.ts), its steps (STEPS,
+   330-quiz-steps.ts) and its plots (QUIZ_PLOTS, 870-quiz-plots.ts, null for none); the tests ask for the
    translations of its texts and run every kind. */
 // Gain on the root locus: K/(s(s + a)(s + b)) or K/(s(s + a)(s + b)(s + c)) and a damping ratio ζ; k0: the K there
 function rlgainLoop(r) {
@@ -11704,7 +11714,7 @@ function taskPlant(r) {
   };
 }
 // A compensator task: K/(s(Ts + 1)) or K/(s(T1 s + 1)(T2 s + 1)); the gain Kc = Kv/K for the velocity error, and the
-// phase margin that Kc P lacks added by a lead (the reference design, 25-compensator.ts)
+// phase margin that Kc P lacks added by a lead (the reference design, 250-compensator.ts)
 function compTask(r, st) {
   const K = [1, 2, 5][Math.floor(3 * r())],
     T1 = [0.1, 0.2, 0.5, 1][Math.floor(4 * r())],
@@ -12526,7 +12536,7 @@ function $(id) {
 function byId(id) {
   return findId(id);
 }
-// The documents of the separate windows that hold parts of the page (97-panel-windows.ts): ids are looked up there too
+// The documents of the separate windows that hold parts of the page (970-panel-windows.ts): ids are looked up there too
 const otherDocs = new Set();
 function addDocument(d) {
   otherDocs.add(d);
@@ -12868,8 +12878,8 @@ const COLORS = {
 /* ---- Panels of the plot area ----
    In their order. To add a panel: an entry here; its <div class="card tabpanel" id="panel-KEY"> with a
    <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what is drawn in it registered by
-   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (12-cards.ts) and its CSV in CSV_EXPORTS
-   (76-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
+   the file that draws it (onPanel or on('computed'), 050-hooks.ts); and, for a plot, its canvases in PLOTS (120-cards.ts) and its CSV in CSV_EXPORTS
+   (760-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
      label: the item in the menu (English, translated through the dictionary); menu: 'plots' ("Plots to show")
      or 'ana' ("Analysis & design"); text: a panel without a plot (when hidden panels are gathered in rows, the
      plots come first, so that they come back side by side) */
@@ -12923,7 +12933,7 @@ function presetCols(mode, shown) {
   const n = [...shown].filter(k => k !== 'diag' && (PANELS).includes(k)).length;
   return Math.max(1, mode === '1' ? 1 : mode === 'row' ? n : Math.min(2, n));
 }
-const MAX_COLS = 4; // columns of the free layout (78-tiles.ts)
+const MAX_COLS = 4; // columns of the free layout (780-tiles.ts)
 /** Zoomed view of a plot (axis ranges set by the user; a missing axis is automatic) */
 
 
@@ -13155,7 +13165,7 @@ function setShownPanels(keys) {
   if (!shownPanels.size) shownPanels.add('time');
 }
 // The parts of the page shown in separate windows, by id (`panel-<k>`, `card-<k>`, `help`): set only by
-// 97-panel-windows.ts (setWindow), read by the others with windowOf / inWindow; not saved
+// 970-panel-windows.ts (setWindow), read by the others with windowOf / inWindow; not saved
 const windows = new Map();
 /** The separate window that shows part id (undefined when it is in the page) */
 const windowOf = (id) => windows.get(id);
@@ -13185,7 +13195,7 @@ function setLayout(l) {
    (defined before the layout is read: infoTabs checks the stored tabs against it) */
 /** A tab of an area under a plot: its key (data-sec of its section in index.html), its name (English; translated),
  *  and the element its handle scales with CSS zoom (none: the metrics, the stability margins and the simulation
- *  time, scaled by their own setting in secScale, 79-layout.ts) */
+ *  time, scaled by their own setting in secScale, 790-layout.ts) */
 
 /* ---- The areas under the plots and their tabs ----
    To add a tab, add it here and its section <div class="tsec" data-sec="key"> to the area in index.html (class
@@ -13236,7 +13246,7 @@ const INFO_AREAS = {
   },
 };
 // The layout of a first visit: the one place that lists every item of the layout with its default (used at start,
-// by resetLayout and for scenarios without a layout, 80-scenarios.ts). A new item is added here, to the Layout type
+// by resetLayout and for scenarios without a layout, 800-scenarios.ts). A new item is added here, to the Layout type
 // and, if it is stored, to the reading below and to scLayout
 function defaultLayout() {
   return {
@@ -14887,7 +14897,7 @@ function drawPZ(r) {
   if (viewOn('pzLocus')) drawRootLocus(f);
   // the construction rules are those of the locus over the loop gain
   const rl = viewOn('pzRules') && !locusParam() ? rules() : null;
-  if (rl) emit('pzUnder', f, rl); // the construction rules (67-locus-rules-draw.ts)
+  if (rl) emit('pzUnder', f, rl); // the construction rules (670-locus-rules-draw.ts)
   const pts = pzVisible(pz);
   drawPZPoints(f, pts);
   g.restore();
@@ -15231,7 +15241,7 @@ function pzCurrentView(r) {
   return pzView;
 }
 
-// the pole-zero map panel (the text under it follows, 51-pole-zero-info.ts)
+// the pole-zero map panel (the text under it follows, 510-pole-zero-info.ts)
 onPanel('pz', r => r.pz && drawPZ(r));
 on('viewsReset', resetPZView);
 // SPDX-License-Identifier: Apache-2.0
@@ -15598,7 +15608,7 @@ function diagramParts(st = S) {
 function diagramPen() {
   const L = [], // lines
     X = [], // text
-    K = [], // blocks that open their card of the settings panel (83-diagram-zoom.ts handles the click)
+    K = [], // blocks that open their card of the settings panel (830-diagram-zoom.ts handles the click)
     dp = (part) => (part ? ` data-part="${part}"` : '');
   return {
     line: (x1, y1, x2, y2, arrow = true, part = '') =>
@@ -17124,7 +17134,7 @@ function update() {
   scheduleFormulas();
 }
 // Draw the panels that are shown from the last results (also when only the view changes: zoom, size, panels): each
-// panel as its files registered it (onPanel, 05-hooks.ts); a panel of text is rendered by update() instead
+// panel as its files registered it (onPanel, 050-hooks.ts); a panel of text is rendered by update() instead
 function redraw() {
   emit('redraw');
   const r = results();
@@ -17551,7 +17561,7 @@ const sumFb = (x, y) => svgSum(x, y, qt(x - 10, y - 8, '+') + qt(x + 8, y + 20, 
 const sumPP = (x, y) => svgSum(x, y, qt(x - 10, y - 8, '+') + qt(x + 10, y - 12, '+'));
 // a block label with a subscript: G₁
 const sub = (n) => `${n[0]}<tspan font-size="13" dy="4">${n.slice(1)}</tspan>`;
-/** The block diagrams of the reduction exercise (BLOCK_TEMPLATES in 32-quiz.ts, in the same order) */
+/** The block diagrams of the reduction exercise (BLOCK_TEMPLATES in 320-quiz.ts, in the same order) */
 const BLOCK_SVG = [
   // G1 G2 in series inside a loop with H1
   [
@@ -17790,7 +17800,7 @@ on('pzOver', drawRuleAngles);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the kinds in the card (its title and its hidden menu), made from QUIZ_DEFS ================= */
-// (before the menu bar, 82-menubar.ts, which lists the options of #qzKind under "Exercises")
+// (before the menu bar, 820-menubar.ts, which lists the options of #qzKind under "Exercises")
 
 
 
@@ -19216,7 +19226,7 @@ document
    so one row can hold the block diagram alone, the next two plots and the next three. The ⠿ handle (or the title)
    of a panel moves it: within a row, into another row or into a new row. The boundary between two panels of a row
    changes their widths. On a narrow screen the panels are shown one below the other.
-   The stored arrangement is read and checked in 41-view.ts (normRows); 79-layout.ts applies it. */
+   The stored arrangement is read and checked in 410-view.ts (normRows); 790-layout.ts applies it. */
 
 
 
@@ -19279,7 +19289,7 @@ function stepRowTile(
 
 const MIN_ROW_PANEL_W = 200; // narrowest panel in a row when the boundary is dragged [px]
 
-// Puts the panels into their rows (called by arrangePanels in 78-tiles.ts)
+// Puts the panels into their rows (called by arrangePanels in 780-tiles.ts)
 function arrangeRows(host) {
   const t = layout.rows;
   if (!t) return;
@@ -19413,7 +19423,7 @@ function dropAtRows(
    title) of a panel moves it: within a column, to another column or into a new column (up to MAX_COLS). The
    boundary between two columns changes their widths; the plots keep their own height handles. On a narrow
    screen the columns are shown one below the other.
-   The stored arrangement is read and checked in 41-view.ts (normTiles); 79-layout.ts applies it. */
+   The stored arrangement is read and checked in 410-view.ts (normTiles); 790-layout.ts applies it. */
 
 
 
@@ -19819,7 +19829,7 @@ function applyPanels() {
   // the last panel shown in the plot area cannot be hidden: its × is not available
   qsAll('.pclose').forEach(b => (b.disabled = !canLeaveMain(b.dataset.close)));
   PANELS.forEach(k => {
-    // made in 79-layout.ts and 97-panel-windows.ts
+    // made in 790-layout.ts and 970-panel-windows.ts
     panelOf(k)
       .querySelectorAll('.pside-in, .pwin-out')
       .forEach(b => (b.disabled = !canLeaveMain(k)));
@@ -20246,7 +20256,7 @@ $('panelsAll').onclick = () => {
   panelsChanged();
   showPlotsOnPhone();
 };
-// (the drop-down lists of the menu bar: 82-menubar.ts)
+// (the drop-down lists of the menu bar: 820-menubar.ts)
 $('pcols').onchange = () => {
   const prev = layout.pcols || '2';
   layout.pcols = $('pcols').value;
@@ -20847,7 +20857,7 @@ $('reset').onclick = () => {
    - Exercises: the kinds of the three exercise cards, grouped by topic in the order of learning (EXER_TOPICS); choosing
      one sets the kind (the hidden selects #exKind, #qzKind and #dtKind) and shows its card
    - Plots to show: several panels at a time; the list stays open while they are chosen (its items, the .tab buttons,
-     are handled with the panels in 79-layout.ts)
+     are handled with the panels in 790-layout.ts)
    - View settings: under the headings Plot arrangement and Metrics display, one choice each, kept in the hidden
      selects #pcols and #mview
    Every list opens and closes the same way (dropdown below); the buttons only name their lists, the chosen items are
@@ -21524,7 +21534,7 @@ function numberHelp() {
     back = $('helpBack');
   const close = () => {
     const w = windowOf('help');
-    if (w) return w.close(); // the manual in a separate window (97-panel-windows.ts): its window closes
+    if (w) return w.close(); // the manual in a separate window (970-panel-windows.ts): its window closes
     back.classList.remove('open');
     btn.focus();
   };

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Changes of the settings (14-settings-changes.ts): the kind of plant and its dead time, and an entered transfer
+// Changes of the settings (140-settings-changes.ts): the kind of plant and its dead time, and an entered transfer
 // function (its text, coefficients and unstable flag), and the kind of controller with the last one used other than
 // an entered transfer function (lastPid), are always set together
 import test from 'node:test';

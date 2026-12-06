@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Controller transfer function input ================= */
+import { on } from './050-hooks.ts';
+import { CTRL_FMT, T } from './020-i18n.ts';
+import { parsePoly } from './040-parser.ts';
+import { paramDef } from './100-parameters.ts';
+import { MODE_NAMES } from './110-kinds.ts';
+import { S } from './130-state.ts';
+import { ctrlTFText, setCtrlTF } from './140-settings-changes.ts';
+import { $, debounced, errMessage, fmtVal, qsAll } from './400-dom.ts';
+import { settingsChanged } from './620-update.ts';
+import { rootsInfo, subsec } from './700-controls.ts';
+/* ---- Controller transfer function input ---- */
+export const CTRL_EXAMPLES: { label: string; n: string; d: string }[] = [
+  { label: 'PI', n: '2s + 1', d: 's' },
+  { label: 'Lead', n: '2(s+1)', d: '0.1s + 1' },
+  { label: 'Lag', n: '3(10s+1)', d: '100s + 1' },
+  { label: 'Practical PID', n: '0.2s^2 + 2s + 1', d: 's(0.05s+1)' },
+];
+// "Convert from ... settings": the transfer function of the controller mode typed into the inputs and applied
+function loadFromPID(mode: string) {
+  [$('ccNum').value, $('ccDen').value] = ctrlTFText(mode || S.lastPid || 'PID');
+  applyCtrl();
+}
+export function buildCtrlCustom() {
+  const box = $('ctrl-custom');
+  if (S.mode !== 'custom') {
+    box.innerHTML = '';
+    return;
+  }
+  const q = (s: string) => s.replace(/"/g, '&quot;');
+  box.innerHTML = `<div class="tfin">
+    <label class="lbl" for="ccNum">${T('Numerator polynomial \\(N_c(s)\\)')}</label>
+    <input type="text" id="ccNum" spellcheck="false" autocomplete="off" value="${q(S.ccNumStr)}">
+    <label class="lbl" for="ccDen">${T('Denominator polynomial \\(D_c(s)\\)')}</label>
+    <input type="text" id="ccDen" spellcheck="false" autocomplete="off" value="${q(S.ccDenStr)}">
+    <div class="err" id="ccErr"></div>
+    ${subsec(
+      'c-ex',
+      'Examples',
+      `<div class="ex">${CTRL_EXAMPLES.map((e, i) => `<button class="chip" data-cex="${i}">${T(e.label)}</button>`).join('')}
+      <button class="chip" id="ccFromPID">${T('Convert from {m} settings', { m: T(MODE_NAMES[S.lastPid || 'PID']) })}</button></div>`,
+    )}
+    ${subsec('c-info', 'Properties (poles, zeros, DC gain)', '<div class="poles" id="ccPoles"></div>')}
+    ${subsec('c-fmt', 'Syntax', `<div class="hint">${T(CTRL_FMT)}</div>`)}
+  </div>`;
+  // typing applies the transfer function after a pause; Enter or leaving the box at once
+  const apply = debounced(applyCtrl, 450);
+  (['ccNum', 'ccDen'] as const).forEach(id => {
+    $(id).addEventListener('input', () => apply());
+    $(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') apply.now();
+    });
+    $(id).addEventListener('change', () => apply.now());
+  });
+  qsAll('[data-cex]').forEach(
+    b =>
+      (b.onclick = () => {
+        const ex = CTRL_EXAMPLES[Number(b.dataset.cex)];
+        $('ccNum').value = ex.n;
+        $('ccDen').value = ex.d;
+        applyCtrl();
+      }),
+  );
+  $('ccFromPID').onclick = () => loadFromPID(S.lastPid ?? 'PID');
+  showCtrlRoots();
+}
+function showCtrlRoots() {
+  $('ccPoles').innerHTML = rootsInfo(S.ccNum, S.ccDen, 'Controller').html;
+}
+function applyCtrl() {
+  const ns = $('ccNum').value,
+    ds = $('ccDen').value;
+  let which = 'ccNum';
+  try {
+    const num = parsePoly(ns);
+    which = 'ccDen';
+    const den = parsePoly(ds);
+    if (den.length === 1 && den[0] === 0) throw new Error(T('The denominator is 0'));
+    if (den.length - 1 > 10) throw new Error(T('The denominator degree must be 10 or less'));
+    which = 'ccNum';
+    if (num.length === 1 && num[0] === 0) throw new Error(T('The numerator is 0'));
+    if (num.length > den.length)
+      throw new Error(
+        T(
+          'The numerator degree ({n}) must not exceed the denominator degree ({d}). Add a filter to derivative terms (e.g. 0.2s/(0.05s+1))',
+          { n: num.length - 1, d: den.length - 1 },
+        ),
+      );
+    setCtrlTF(ns, ds);
+    $('ccErr').textContent = '';
+    $('ccNum').classList.remove('bad');
+    $('ccDen').classList.remove('bad');
+    showCtrlRoots();
+    settingsChanged({ formulas: true });
+  } catch (e) {
+    $('ccErr').textContent = (which === 'ccNum' ? T('Numerator: ') : T('Denominator: ')) + errMessage(e);
+    $('ccNum').classList.toggle('bad', which === 'ccNum');
+    $('ccDen').classList.toggle('bad', which === 'ccDen');
+  }
+}
+
+// Shows the value of controller parameter k in its slider and number box (after it was set by the program)
+export function showCtrlParam(k: NumKey) {
+  const el = document.getElementById(`in-${k}`) as HTMLInputElement | null,
+    nm = document.getElementById(`v-${k}`) as HTMLInputElement | null;
+  if (!el || !nm) return; // its row is built with the controller inputs
+  el.value = String(S[k]);
+  nm.value = fmtVal(k, S[k], paramDef(k));
+}
+on('settingsReplaced', buildCtrlCustom);
+on('settingsChanged', p => p.controller && buildCtrlCustom());

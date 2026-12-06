@@ -40,7 +40,7 @@ function unused(d: Dict): string[] {
     ...readdirSync(join(ROOT, 'src', 'ts')).map(f => join(ROOT, 'src', 'ts', f)),
     join(ROOT, 'src', 'index.html'),
     ...readdirSync(join(ROOT, 'tests')).map(f => join(ROOT, 'tests', f)),
-  ].filter(f => /\.(ts|html)$/.test(f) && !f.endsWith('01-changelog.ts'));
+  ].filter(f => /\.(ts|html)$/.test(f) && !f.endsWith('010-changelog.ts'));
   const text = files.map(f => readFileSync(f, 'utf8')).join('\n'),
     plain = text.replace(/\\\\/g, '\\').replace(/\\'/g, "'");
   return Object.keys(d).filter(k => !text.includes(k) && !plain.includes(k));

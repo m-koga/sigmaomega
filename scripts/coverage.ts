@@ -43,7 +43,7 @@ if (!unitOnly) {
 }
 
 // ---- the page script and the place of each source file in it
-const { js } = buildScript(); // the unit tests run the same script without 99-init.ts (same offsets)
+const { js } = buildScript(); // the unit tests run the same script without 990-init.ts (same offsets)
 /** A source file in the page script: [start, end) offsets and the ranges of the data inserted at placeholders */
 interface Part {
   f: string;

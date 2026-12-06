@@ -47,7 +47,7 @@ window.MathJax = {
     <button class="vb-ddbtn" id="viewBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="viewList" title="Choose how the plots are arranged and how the metrics are shown" data-i18n-title><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>View settings</span><span class="mb-short" data-i18n>View</span><span class="vb-caret" aria-hidden="true">▾</span></button>
     <div class="vb-ddlist" id="viewList" role="menu"></div>
   </div>
-  <!-- the choices of "View settings" (82-menubar.ts): the arrangement of the plots and the display of the metrics -->
+  <!-- the choices of "View settings" (820-menubar.ts): the arrangement of the plots and the display of the metrics -->
   <select id="pcols" class="vb-model" hidden aria-hidden="true" tabindex="-1">
     <option value="1" data-i18n>1 column</option>
     <option value="2" selected data-i18n>2 columns</option>
@@ -141,7 +141,7 @@ window.MathJax = {
       <div id="comp-card"></div>
     </div>
 
-    <!-- Feedforward and cascade control (91-structures-card.ts): the response with the structure beside feedback alone -->
+    <!-- Feedforward and cascade control (910-structures-card.ts): the response with the structure beside feedback alone -->
     <div class="card">
       <h2 data-i18n>Feedforward and cascade control</h2>
       <div class="tune-grid">
@@ -169,7 +169,7 @@ window.MathJax = {
 
     <div class="card">
       <h2 id="exTitle"><span data-i18n>Estimation exercise</span><span class="card-sub" data-k="step" data-i18n>Step response</span><span class="card-sub" data-k="bode" data-i18n>Bode plot</span></h2>
-      <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <!-- the kind of exercise, chosen in the menu "Exercises" (820-menubar.ts) -->
       <select id="exKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="step" data-i18n>Step response</option><option value="bode" data-i18n>Bode plot</option></select>
       <div class="tune-grid">
         <label for="exN" data-i18n>Exercise number</label><input type="number" id="exN" step="1" min="1">
@@ -188,11 +188,11 @@ window.MathJax = {
       <div class="poles" id="exOut"></div>
     </div>
 
-    <!-- Self-check exercises (92-quiz-card.ts, its plots 87-quiz-plots.ts): the kinds (the titles after the name of the card
-         and the options of #qzKind) are made from QUIZ_DEFS (32-quiz.ts) by 68-quiz-kinds-ui.ts -->
+    <!-- Self-check exercises (920-quiz-card.ts, its plots 870-quiz-plots.ts): the kinds (the titles after the name of the card
+         and the options of #qzKind) are made from QUIZ_DEFS (320-quiz.ts) by 680-quiz-kinds-ui.ts -->
     <div class="card">
       <h2 id="qzTitle"><span data-i18n>Self-check exercises</span></h2>
-      <!-- the kind of exercise, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <!-- the kind of exercise, chosen in the menu "Exercises" (820-menubar.ts) -->
       <select id="qzKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"></select>
       <div class="tune-grid">
         <label for="qzN" data-i18n>Exercise number</label><input type="number" id="qzN" step="1" min="1">
@@ -209,10 +209,10 @@ window.MathJax = {
       <div class="poles" id="qzOut"></div>
     </div>
 
-    <!-- Design tasks (88-design-task-card.ts): a plant and specifications; the student's controller graded -->
+    <!-- Design tasks (880-design-task-card.ts): a plant and specifications; the student's controller graded -->
     <div class="card">
       <h2 id="dtTitle"><span data-i18n>Design tasks</span><span class="card-sub" data-k="time" data-i18n>Specifications of the step response</span><span class="card-sub" data-k="margins" data-i18n>Stability margins and settling time</span><span class="card-sub" data-k="comp" data-i18n>Lead and lag compensator</span><span class="card-sub" data-k="dist" data-i18n>Disturbance rejection</span><span class="card-sub" data-k="unstable" data-i18n>Stabilizing an unstable plant</span><span class="card-sub" data-k="tdof" data-i18n>Two-degree-of-freedom control</span><span class="card-sub" data-k="sat" data-i18n>Saturation and anti-windup</span></h2>
-      <!-- the kind of task, chosen in the menu "Exercises" (82-menubar.ts) -->
+      <!-- the kind of task, chosen in the menu "Exercises" (820-menubar.ts) -->
       <select id="dtKind" class="vb-model" hidden aria-hidden="true" tabindex="-1"><option value="time" data-i18n>Specifications of the step response</option><option value="margins" data-i18n>Stability margins and settling time</option><option value="comp" data-i18n>Lead and lag compensator</option><option value="dist" data-i18n>Disturbance rejection</option><option value="unstable" data-i18n>Stabilizing an unstable plant</option><option value="tdof" data-i18n>Two-degree-of-freedom control</option><option value="sat" data-i18n>Saturation and anti-windup</option></select>
       <div class="tune-grid">
         <label for="dtN" data-i18n>Exercise number</label><input type="number" id="dtN" step="1" min="1">
@@ -411,7 +411,7 @@ window.MathJax = {
       <div class="metrics" id="margins"></div>
       </div>
       <div class="tsec" data-sec="sinein">
-      <!-- a sine input to the plant alone against P(jω) (89-sine-input.ts) -->
+      <!-- a sine input to the plant alone against P(jω) (890-sine-input.ts) -->
       <div class="zoomable" id="sineWrap">
       <div class="sine-row"><label for="sineW" id="sineWLbl" data-i18n>Angular frequency ω [rad/s]</label><button class="tool sine-step" id="sineDown" title="Smaller ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>−</button><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="tool sine-step" id="sineUp" title="Larger ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>+</button><button class="chip" id="sineUse" data-i18n>Input a sine at this ω</button></div>
       <!-- ω on a logarithmic scale over the frequency range of the Bode plot -->
@@ -420,14 +420,14 @@ window.MathJax = {
       </div>
       </div>
       <div class="tsec tall" data-sec="freqtime">
-      <!-- the relations of the frequency response and the transient response (90-freq-time-tab.ts) -->
+      <!-- the relations of the frequency response and the transient response (900-freq-time-tab.ts) -->
       <div class="zoomable" id="ftWrap">
       <canvas id="cvFT" class="cv-ft"></canvas>
       <div id="ftTable"></div>
       </div>
       </div>
       <div class="tsec tall" data-sec="gainphase">
-      <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (93-gain-phase-tab.ts) -->
+      <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (930-gain-phase-tab.ts) -->
       <div class="zoomable" id="gpWrap">
       <div class="sine-row"><span data-i18n>System</span><label><input type="radio" name="gpSys" value="P" checked> <span data-i18n>Plant P(s)</span></label><label><input type="radio" name="gpSys" value="L"> <span data-i18n>Open loop L(s)</span></label></div>
       <canvas id="cvGPm" class="cv-gp-mag"></canvas>
@@ -499,7 +499,7 @@ window.MathJax = {
         <label class="chk"><input type="checkbox" id="pzCtrl"><span data-i18n>Controller poles (×) and zeros (○)</span></label>
         <label class="chk"><input type="checkbox" id="pzCL" checked><span data-i18n>Closed-loop poles (●)</span></label>
         <label class="chk"><input type="checkbox" id="pzLocus" checked><span data-i18n>Root locus</span></label>
-        <!-- the parameter the root locus is drawn over (44-locus-param.ts) -->
+        <!-- the parameter the root locus is drawn over (440-locus-param.ts) -->
         <label class="pz-param"><span data-i18n>Parameter</span><select id="pzParam"><option value="k" data-i18n>Loop gain k</option></select></label>
         <label class="chk"><input type="checkbox" id="pzRules"><span data-i18n>Construction rules of the root locus (asymptotes, breakaway points, imaginary-axis crossings, departure and arrival angles)</span></label>
         <label class="chk"><input type="checkbox" id="pzGrid"><span data-i18n>ζ and ωn grid</span></label>

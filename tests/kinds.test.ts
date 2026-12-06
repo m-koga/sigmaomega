@@ -268,7 +268,7 @@ test('parameters: every one of the tables is a number of the settings, starting 
 
 test('areas under the plots: every tab has its section in the page, and its handle scales an element that exists', () => {
   const { html } = load();
-  // scaled by their own setting (secScale in 79-layout.ts) instead of CSS zoom
+  // scaled by their own setting (secScale in 790-layout.ts) instead of CSS zoom
   const own = ['metrics', 'margins', 'tsim'];
   for (const [area, d] of Object.entries(a.INFO_AREAS))
     for (const [k, , zoom] of d.tabs) {

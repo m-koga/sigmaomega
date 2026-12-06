@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Hooks (src/ts/05-hooks.ts): handlers run in their order with their arguments; every plot is drawn by a file that
+// Hooks (src/ts/050-hooks.ts): handlers run in their order with their arguments; every plot is drawn by a file that
 // registered it; the settings a file owns are checked by it when a scenario is loaded
 import test from 'node:test';
 import assert from 'node:assert/strict';

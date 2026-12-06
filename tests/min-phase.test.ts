@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Gain and phase (src/ts/39-min-phase.ts): the minimum-phase system with the same gain, the lag of right half-plane
+// Gain and phase (src/ts/390-min-phase.ts): the minimum-phase system with the same gain, the lag of right half-plane
 // zeros and poles, dead time and a negative gain, and Bode's approximation of the phase from the slope of the gain
 import test from 'node:test';
 import assert from 'node:assert/strict';

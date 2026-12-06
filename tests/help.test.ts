@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// The user manual (src/help/<lang>.html, shown by src/ts/84-help.ts): every language of the page has it; its figures
+// The user manual (src/help/<lang>.html, shown by src/ts/840-help.ts): every language of the page has it; its figures
 // and tables have ids and captions, and the text refers to each of them; every language has the same chapters,
 // figures, tables, references and markup of names (<b>, <i>, <code>, <kbd>) as the English text, in the same places
 import test from 'node:test';

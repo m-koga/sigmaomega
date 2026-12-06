@@ -5,10 +5,10 @@
 //   src/style.css      style sheet
 //   src/i18n.json      translation dictionary (keys are the English strings)
 //   src/changelog-old.json  the versions of the change log before 1.100.0 (put at /*@@CHANGELOG_OLD@@*/[] of
-//                      01-changelog.ts)
+//                      010-changelog.ts)
 //   src/ts/*.ts        script in TypeScript, one ES module per topic; joined in file-name order into one classic script
-//                      (02-i18n.ts holds the placeholder /*@@I18N@@*/{} for the dictionary;
-//                       99-init.ts builds the page and is left out when the unit tests load the script)
+//                      (020-i18n.ts holds the placeholder /*@@I18N@@*/{} for the dictionary;
+//                       990-init.ts builds the page and is left out when the unit tests load the script)
 // The types are removed with Node's built-in type stripping, which replaces them with spaces, and the module
 // syntax (import lines, the export keyword) is blanked the same way: every character of the script keeps its line
 // and column, so error messages and coverage point at src/ts. The imports matter to the type checker only; in the
@@ -28,12 +28,12 @@ import path from 'node:path';
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
-const INIT_FILE = '99-init.ts';
+const INIT_FILE = '990-init.ts';
 const I18N_MARK = '/*@@I18N@@*/{}';
-// the place of the old versions of the change log (src/changelog-old.json) in 01-changelog.ts
+// the place of the old versions of the change log (src/changelog-old.json) in 010-changelog.ts
 const CHANGELOG_OLD_MARK = /\/\*@@CHANGELOG_OLD@@\*\/ ?\[\]/;
 // The user manual, one file per language (src/help/<lang>.html: one <section id="…" title="…"> per chapter), put
-// into the script at this placeholder of src/ts/84-help.ts as {lang: [[id, title, HTML], …]}, one chapter per line
+// into the script at this placeholder of src/ts/840-help.ts as {lang: [[id, title, HTML], …]}, one chapter per line
 const HELP_MARK = '/*@@HELP@@*/{}';
 const HELP_DIR = path.join(SRC, 'help');
 // Screenshots of the user manual (scripts/help-shots.ts), put into the page at the placeholder <!--@@HELPIMG@@-->
@@ -269,7 +269,7 @@ export function copyright(js: string) {
   if (!author) throw new Error('package.json has no author');
   const lic = LICENSES[license ?? ''];
   if (!lic) throw new Error(`package.json: unknown license ${license}`);
-  // the dates of the entries: d: '…' in 01-changelog.ts, "d": "…" in the old change log
+  // the dates of the entries: d: '…' in 010-changelog.ts, "d": "…" in the old change log
   const years = [...js.matchAll(/\bd"?: *['"](\d{4})-\d\d-\d\d['"]/g)].map(m => Number(m[1]));
   if (!years.length) throw new Error('no dates found in CHANGELOG');
   const [y0, y1] = [Math.min(...years), Math.max(...years)];

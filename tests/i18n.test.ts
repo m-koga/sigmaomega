@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { DICT, LANG_ORDER, formatDict, readDict } from '../scripts/i18n.ts';
 
 const { api, html } = load();
-// the translated languages: every language of the page but English (src/ts/02-i18n.ts, LANGUAGES)
+// the translated languages: every language of the page but English (src/ts/020-i18n.ts, LANGUAGES)
 const LANGS = Object.keys(api.LANGUAGES).filter(l => l !== 'en') as (
   'ja' | 'zh' | 'ko' | 'th' | 'fr' | 'de' | 'es' | 'pt' | 'ru'
 )[];

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Generate the English (CHANGELOG.md) and Japanese (CHANGELOG.ja.md) change logs
-// from the CHANGELOG array in src/ts/01-changelog.ts (with the old versions of src/changelog-old.json), read from the built index.html (en: English, ja: Japanese),
+// from the CHANGELOG array in src/ts/010-changelog.ts (with the old versions of src/changelog-old.json), read from the built index.html (en: English, ja: Japanese),
 // and the citation file CITATION.cff (its version and date are those of the newest entry).
 //   Usage: npm run docs
 //          node scripts/gen-docs.ts --notes [X.Y.Z]   (release notes of a version, default the newest, to stdout;
@@ -22,7 +22,7 @@ function render(changelog: { v: string; d: string; en: string[]; ja: string[] }[
         '',
         '版番号は[セマンティック バージョニング](https://semver.org/lang/ja/)に従います（機能追加：2 番目、修正・文言：3 番目の数字を上げる）。',
         '',
-        '> このファイルは `npm run docs` で `src/ts/01-changelog.ts` の更新履歴から生成されます。直接編集しないでください。',
+        '> このファイルは `npm run docs` で `src/ts/010-changelog.ts` の更新履歴から生成されます。直接編集しないでください。',
         '',
       ]
     : [
@@ -32,7 +32,7 @@ function render(changelog: { v: string; d: string; en: string[]; ja: string[] }[
         '',
         'Version numbers follow [Semantic Versioning](https://semver.org/) (the second number for new features, the third for fixes and wording).',
         '',
-        '> This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.',
+        '> This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.',
         '',
       ];
   const body = [];
