@@ -10,7 +10,7 @@ import { checkSettings, setSwitch } from './14-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import { PLOT_VIEWS, setViewOn, storedPanels, VIEW_KEYS, viewOptions, withoutTex } from './41-view.ts';
-import { defaultLayout, infoTabs, layout, normRows, normTiles, saveLayout, setLayout } from './42-layout.ts';
+import { defaultLayout, infoMins, infoTabs, layout, normRows, normTiles, saveLayout, setLayout } from './42-layout.ts';
 import { bodeDescDefault } from './47-bode-plot.ts';
 import { settingsChanged } from './62-update.ts';
 import { applyLayout } from './79-layout.ts';
@@ -210,6 +210,7 @@ export function scLayout(src: any): Layout {
   L.sideCollapsed = src.sideCollapsed === true;
   if (src.mview === 'table') L.mview = 'table';
   L.itabs = infoTabs(src.itabs, src.ttab);
+  L.imin = infoMins(src.imin);
   return L;
 }
 export function applyScenarioLayout(d: Scenario) {

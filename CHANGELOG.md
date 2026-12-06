@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.136.0 (2026-12-06)
+- The areas under the plots (metrics and details with tabs) have a button ▴ at the right of their tabs that minimizes the area to its tabs; ▾ or a tab shows it again. The choice is kept in the browser and in saved examples.
+
 ## v1.135.14 (2026-12-06)
 - Documentation: the user manual cites the sources of the tuning rules (Ziegler–Nichols, CHR, IMC, SIMC) in the text and adds three references (Padé approximation, Nichols chart, 2-DOF PID); README has a References section with the main sources.
 

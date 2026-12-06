@@ -140,7 +140,7 @@ Every change of a setting recomputes all shown plots and metrics. In every plot 
 
 ### 4.2 Metrics display
 
-Metrics are shown in the area under each plot, as cards or as a table, chosen under "Metrics display" in the "View settings" menu. The area has tabs (for the time response: response metrics, second-order approximation, modes, simulation time and display), a handle to resize it, and can be hidden. When the response diverges, no metrics are shown and the divergence is reported.
+Metrics are shown in the area under each plot, as cards or as a table, chosen under "Metrics display" in the "View settings" menu. The area has tabs (for the time response: response metrics, second-order approximation, modes, simulation time and display), a handle to resize it, and can be hidden; the button ▴ at the right of its tabs minimizes it to the tabs (▾ or a tab restores it; kept with the layout). When the response diverges, no metrics are shown and the divergence is reported.
 
 ### 4.3 Comparison
 

@@ -122,7 +122,10 @@ export function applyLayout() {
   setSideCollapsed(!!layout.sideCollapsed);
   setMobileView(layout.mtab || 'plot');
   $('mview').value = layout.mview || 'cards';
-  Object.keys(INFO_AREAS).forEach(a => setInfoTab(a, layout.itabs[a]));
+  Object.keys(INFO_AREAS).forEach(a => {
+    setInfoTab(a, layout.itabs[a]);
+    setInfoMin(a, !!layout.imin[a]);
+  });
   setShownPanels(layout.panels || DEFAULT_PANELS);
   applyPanels();
   document.querySelectorAll<HTMLElement>('.sub').forEach(s => {
@@ -247,6 +250,40 @@ export function setInfoTab(a: string, key: string | undefined) {
   });
   area.querySelectorAll<HTMLElement>('.tsec').forEach(sec => sec.classList.toggle('off', sec.dataset.sec !== k));
 }
+// Minimizes area a to its tab bar (its sections and its handle are hidden), or shows it again
+function setInfoMin(a: string, on: boolean) {
+  if (on) layout.imin[a] = true;
+  else delete layout.imin[a];
+  const area = byId(a);
+  area.classList.toggle('min', on);
+  area.querySelectorAll<HTMLElement>('.imin').forEach(b => b.setAttribute('aria-expanded', on ? 'false' : 'true'));
+}
+// The buttons beside the tab bar of area a: minimize (shown while the sections are) and restore (while minimized)
+function addMinButtons(a: string, area: HTMLElement, bar: HTMLElement) {
+  const head = document.createElement('div');
+  head.className = 'ihead';
+  bar.before(head);
+  head.append(bar);
+  (
+    [
+      ['imin-off', '\u25B4', 'Minimize this area', true],
+      ['imin-on', '\u25BE', 'Restore this area', false],
+    ] as const
+  ).forEach(([cls, sign, tip, on]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `imin ${cls}`;
+    b.textContent = sign;
+    b.setAttribute('aria-controls', (qs('.tsecs', area).id ||= `isecs-${a}`));
+    i18nTitle(b, tip);
+    b.addEventListener('click', () => {
+      setInfoMin(a, on);
+      saveLayout();
+      requestAnimationFrame(redraw);
+    });
+    head.append(b);
+  });
+}
 // Tab bars from INFO_AREAS (arrow keys, Home and End move between the tabs)
 Object.entries(INFO_AREAS).forEach(([a, d]) => {
   const area = byId(a),
@@ -266,9 +303,11 @@ Object.entries(INFO_AREAS).forEach(([a, d]) => {
       bar.append(b);
       return b;
     });
+  addMinButtons(a, area, bar);
   tabs.forEach((b, i) => {
     b.addEventListener('click', () => {
       setInfoTab(a, b.dataset.itab);
+      setInfoMin(a, false); // a tab shows its section
       saveLayout();
     });
     b.addEventListener('keydown', e => {
@@ -497,6 +536,7 @@ Object.entries(INFO_AREAS).forEach(([a, d]) =>
     g.addEventListener('dblclick', () => {
       d.tabs.forEach(([k]) => secScale(k).set(null));
       setHidden(a, false);
+      setInfoMin(a, false);
       saveLayout();
       applyLayout();
     });

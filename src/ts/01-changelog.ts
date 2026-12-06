@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.136.0',
+    d: '2026-12-06',
+    en: [
+      'The areas under the plots (metrics and details with tabs) have a button ▴ at the right of their tabs that minimizes the area to its tabs; ▾ or a tab shows it again. The choice is kept in the browser and in saved examples.',
+    ],
+    ja: [
+      '図の下の区画（タブ付きの指標・詳細）に、タブの右のボタン ▴ を追加。区画をタブだけに最小化し、▾ かタブを押すと元に戻る。ブラウザと保存した例題に記憶する。',
+    ],
+  },
+  {
     v: '1.135.14',
     d: '2026-12-06',
     en: [

@@ -234,6 +234,7 @@ interface AppApi {
   i18nTitle: typeof import('../src/ts/40-dom.ts').i18nTitle;
   importScenarioFile: typeof import('../src/ts/81-scenario-card.ts').importScenarioFile;
   impulseMetrics: typeof import('../src/ts/16-simulation.ts').impulseMetrics;
+  infoMins: typeof import('../src/ts/42-layout.ts').infoMins;
   infoTabs: typeof import('../src/ts/42-layout.ts').infoTabs;
   isCompMethod: typeof import('../src/ts/25-compensator.ts').isCompMethod;
   isHidden: typeof import('../src/ts/42-layout.ts').isHidden;
@@ -774,6 +775,7 @@ declare var i18nText: AppApi['i18nText'];
 declare var i18nTitle: AppApi['i18nTitle'];
 declare var importScenarioFile: AppApi['importScenarioFile'];
 declare var impulseMetrics: AppApi['impulseMetrics'];
+declare var infoMins: AppApi['infoMins'];
 declare var infoTabs: AppApi['infoTabs'];
 declare var isCompMethod: AppApi['isCompMethod'];
 declare var isHidden: AppApi['isHidden'];

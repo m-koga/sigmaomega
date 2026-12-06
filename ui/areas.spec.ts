@@ -126,3 +126,33 @@ test('every area under a plot has its tabs; each tab shows its section, remember
   await page.selectOption('#langSel', 'ja');
   await expect(page.locator('#pinfo [data-itab=pztable]')).toHaveText('極の一覧');
 });
+
+test('an area under a plot can be minimized to its tab bar and restored, remembered after a reload', async ({
+  page,
+}) => {
+  await showAllPanels(page);
+  for (const a of ['tinfo', 'binfo', 'ninfo', 'pinfo']) {
+    const h = (await boxOf(page, `#${a}`)).height;
+    await expect(page.locator(`#${a} .imin-on`)).toBeHidden();
+    await page.click(`#${a} .imin-off`);
+    await expect(page.locator(`#${a} .tsecs`)).toBeHidden();
+    await expect(page.locator(`.hgrip[data-scale="${a}"]`)).toBeHidden();
+    await expect(page.locator(`#${a} .ptab`).first()).toBeVisible();
+    expect((await boxOf(page, `#${a}`)).height).toBeLessThan(h);
+    await expect(page.locator(`#${a} .imin-on`)).toHaveAttribute('aria-expanded', 'false');
+  }
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#tex-C svg'));
+  expect(await page.evaluate(() => layout.imin)).toEqual({ tinfo: true, binfo: true, ninfo: true, pinfo: true });
+  await expect(page.locator('#binfo .tsecs')).toBeHidden();
+  // the restore button shows the sections again; choosing a tab does too
+  await page.click('#tinfo .imin-on');
+  await expect(page.locator('#metrics')).toBeVisible();
+  await expect(page.locator('.hgrip[data-scale="tinfo"]')).toBeVisible();
+  await page.click('#binfo [data-itab=margins]');
+  await expect(page.locator('#binfo .tsec[data-sec=margins]')).toBeVisible();
+  expect(await page.evaluate(() => layout.imin)).toEqual({ ninfo: true, pinfo: true });
+  // the buttons have translated tooltips
+  await page.selectOption('#langSel', 'ja');
+  await expect(page.locator('#ninfo .imin-on')).toHaveAttribute('title', 'この区画を元に戻す');
+});

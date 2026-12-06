@@ -83,7 +83,7 @@ export const SHOTS_SCREEN: ManualShot[] = [
       { sel: '#cvY', at: [0.3, 0.33], side: 'right', len: 60 },
       { sel: '#cvY', at: [0.62, 0.09], side: 'bottom', len: 50 },
       { sel: '#cvU', at: [0.09, 0.2], side: 'right', len: 60 },
-      { sel: '#tinfo .ptabs', side: 'right', len: 20 },
+      { sel: '#tinfo .ihead', side: 'right', len: 20 },
       { sel: '#metrics', at: [0.85, 0.25], side: 'bottom', len: 20 },
     ],
   },

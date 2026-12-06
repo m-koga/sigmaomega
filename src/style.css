@@ -421,6 +421,13 @@ canvas{width:100%;display:block}
 /* both sections in the same place: the area keeps the height of the taller one, so switching does not move
    what is below */
 .tsecs{display:grid}
+/* the tab bar of an area under a plot with its minimize and restore buttons; a minimized area shows the bar only */
+.ihead{display:flex;align-items:center;gap:6px;margin:0 0 8px;width:max-content;max-width:100%}
+.ihead .ptabs{margin:0;min-width:0}
+.imin{flex:none;font-size:12px;line-height:1;padding:3px 7px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted);cursor:pointer}
+.imin:hover{color:var(--accent);border-color:var(--accent)}
+.tinfo .imin-on,.tinfo.min .imin-off,.tinfo.min .tsecs,.tinfo.min + .hgrip{display:none}
+.tinfo.min .imin-on{display:inline-block}
 .tsec{grid-area:1 / 1;min-width:0}
 .tsec.off{visibility:hidden}
 /* the long table of the root locus rules does not make the area taller while another tab is shown */

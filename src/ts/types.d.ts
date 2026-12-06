@@ -160,6 +160,8 @@ interface Layout {
   mview: 'cards' | 'table';
   /** selected tab of each area under a plot (INFO_AREAS): area -> section */
   itabs: Record<string, string>;
+  /** areas under a plot shown as their tab bar only (minimized) */
+  imin: Record<string, boolean>;
   mtab: 'plot' | 'set';
 }
 

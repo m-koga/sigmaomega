@@ -212,6 +212,7 @@ export function defaultLayout(): Layout {
     sideCollapsed: false,
     mview: 'cards',
     itabs: {},
+    imin: {},
     mtab: 'plot',
   };
 }
@@ -226,6 +227,15 @@ export function infoTabs(src: unknown, ttab?: unknown): Record<string, string> {
     if (typeof v === 'string' && d.tabs.some(([k]) => k === v)) r[a] = v;
   });
   return r;
+}
+// Minimized areas: the known areas set to true
+export function infoMins(src: unknown): Record<string, boolean> {
+  const o = src && typeof src === 'object' ? (src as Record<string, unknown>) : {};
+  return Object.fromEntries(
+    Object.keys(INFO_AREAS)
+      .filter(a => o[a] === true)
+      .map(a => [a, true]),
+  );
 }
 try {
   const s = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
@@ -252,6 +262,7 @@ try {
       sideCollapsed: !!s.sideCollapsed,
       mview: s.mview === 'table' ? 'table' : 'cards',
       itabs: infoTabs(s.itabs, s.ttab),
+      imin: infoMins(s.imin),
       mtab: s.mtab === 'set' ? 'set' : 'plot',
     };
 } catch (e) {}

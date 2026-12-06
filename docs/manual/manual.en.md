@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.135.14** (2026-12-06)
+**Version 1.136.0** (2026-12-06)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -469,6 +469,7 @@ Choose the arrangement in **View settings › Plot arrangement** (Table 6.1).
 **Table 6.1** The choices of the plot arrangement
 
 - Drag the bottom edge of a panel or the border between columns to resize; double-click returns to the original size and <span class="kbd">Esc</span> while dragging cancels. The handles also work with the arrow keys.
+- The button **▴** at the right of the tabs under a plot minimizes that area to its tabs; **▾** or a tab shows it again (kept in the browser).
 - The areas under the plots (metrics, display items, notes) switch with tabs; their handles scale or hide them.
 - The layout is remembered by the browser. **File › Compare & reset › Reset the layout** returns to the first one.
 

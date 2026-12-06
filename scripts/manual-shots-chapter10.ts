@@ -274,7 +274,7 @@ export const SHOTS_CHAPTER10: ManualShot[] = [
       { sel: '#pzTools', side: 'left', len: 20 },
       { sel: '#panel-pz .h2row button.tool', side: 'bottom', len: 16 },
       { sel: '#panel-pz .pmove', side: 'bottom', len: 16 },
-      { sel: '#pinfo .ptabs', side: 'right', len: 16 },
+      { sel: '#pinfo .ihead', side: 'right', len: 16 },
       { sel: '#pzOpts', side: 'left', len: 10 },
     ],
   },
