@@ -131,6 +131,15 @@ The numerical accuracy (how it was evaluated against exact solutions and indepen
 
 The time efficiency (how long the page takes to open, to respond to a change, to follow a slider and to change the language, measured in Chrome at normal speed and with the processor slowed down 4 times, with the upper limits of the work done) is in [PERFORMANCE.md](PERFORMANCE.md) ([日本語](PERFORMANCE.ja.md)); the user manual summarizes it in its section "Time efficiency".
 
+### References
+
+The methods of the simulator follow the standard literature of classical control. The main sources are below; the full list (36 entries, with the tools compared in Appendix E) is [Appendix F of the user manual](docs/manual/manual.en.md#appendix-f-references) ([日本語](docs/manual/manual.ja.md#付録-f-参考文献)), where the manual also cites them in its text.
+
+- Textbooks: K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021; G. F. Franklin, J. D. Powell and A. Emami-Naeini, *Feedback Control of Dynamic Systems*, 8th ed., Pearson, 2019; K. Ogata, *Modern Control Engineering*, 5th ed., Prentice Hall, 2010; K. J. Åström and T. Hägglund, *Advanced PID Control*, ISA, 2006.
+- Stability and frequency response: H. Nyquist, "Regeneration theory," *Bell System Technical Journal*, vol. 11, no. 1, pp. 126–147, 1932 (Nyquist criterion); H. W. Bode, *Network Analysis and Feedback Amplifier Design*, Van Nostrand, 1945 (Bode plot); H. M. James, N. B. Nichols and R. S. Phillips (eds.), *Theory of Servomechanisms*, McGraw-Hill, 1947 (Nichols chart); W. R. Evans, "Graphical analysis of control systems," *Transactions of the AIEE*, vol. 67, pp. 547–551, 1948 (root locus); E. J. Routh, 1877, and A. Hurwitz, 1895 (stability criterion).
+- PID tuning: J. G. Ziegler and N. B. Nichols, 1942 (step response and ultimate sensitivity); K. L. Chien, J. A. Hrones and J. B. Reswick, 1952 (CHR); D. E. Rivera, M. Morari and S. Skogestad, 1986 (IMC); S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," *Journal of Process Control*, vol. 13, pp. 291–309, 2003 (SIMC); M. Araki and H. Taguchi, "Two-degree-of-freedom PID controllers," *International Journal of Control, Automation, and Systems*, vol. 1, no. 4, pp. 401–411, 2003 (2-DOF PID).
+- Computation: C. Moler and C. Van Loan, "Nineteen dubious ways to compute the exponential of a matrix, twenty-five years later," *SIAM Review*, vol. 45, no. 1, pp. 3–49, 2003; I. O. Kerner, 1966 (roots of polynomials); H. Padé, 1892 (Padé approximation of the dead time).
+
 ## Automated tests
 
 Requires Node.js 22.18 or later. Run `npm install` once (it installs TypeScript for the type check, and Playwright for the browser tests).

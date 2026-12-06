@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.135.13** (2026-12-06)
+**Version 1.135.14** (2026-12-06)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -267,7 +267,7 @@ Choose the controller in **System setup › Controller C(s)**. Table 4.2 gives t
 The PID-type controllers also offer:
 
 - **PI-D** (derivative on the measurement): the D term acts on *y* only, so a step of the reference does not kick the control input.
-- **2-DOF PID**: set-point weights *b* (proportional) and *c* (derivative), $u=K_P(br-y)+\dfrac{K_I}{s}(r-y)+\dfrac{K_D N s}{s+N}(cr-y)$. The block diagram changes to the form $u=C_r(s)r-C(s)y$. The weights change only the response to the reference, not the feedback (stability margins, disturbance response) (section 10.3) [5].
+- **2-DOF PID**: set-point weights *b* (proportional) and *c* (derivative), $u=K_P(br-y)+\dfrac{K_I}{s}(r-y)+\dfrac{K_D N s}{s+N}(cr-y)$. The block diagram changes to the form $u=C_r(s)r-C(s)y$. The weights change only the response to the reference, not the feedback (stability margins, disturbance response) (section 10.3) [5], [36].
 - **Anti-windup**: the integrator stops while the control input is saturated (conditional integration).
 
 ### 4.4 Reference, disturbance and noise
@@ -424,7 +424,7 @@ The frequency range is set automatically from the poles, zeros, dead time and si
 
 ### 5.9 Nichols chart
 
-The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where the closed-loop \|*T*(*j*ω)\| is constant (labelled in dB) and the critical point (−180°, 0 dB) (Figure 5.14). The largest M the curve touches is the resonant peak *M*<sub>t</sub>; the stability margins are read where the curve crosses −180° and 0 dB [2].
+The gain [dB] of *L*(*j*ω) against its phase [deg], over the M contours where the closed-loop \|*T*(*j*ω)\| is constant (labelled in dB) and the critical point (−180°, 0 dB) (Figure 5.14). The largest M the curve touches is the resonant peak *M*<sub>t</sub>; the stability margins are read where the curve crosses −180° and 0 dB [2], [35].
 
 ![The Nichols chart](img/nichols.en.webp)
 
@@ -488,7 +488,7 @@ In **Analysis & design › Design specifications**, choose the specifications to
 
 In **Analysis & design › Auto-tuning**, choose a rule and the controller type (P, PI, PID): the model found from the plant and the computed gains are shown. **Apply to the controller** puts them into the controller. When a rule cannot be used (an unstable plant, for instance), the reason is given [6]–[9].
 
-The step-response, CHR, IMC and SIMC rules use a first-order lag + dead time model $Ke^{-Ls}/(Ts+1)$ of the step response (*R* = *K*/*T* is the slope of the tangent); the ultimate-sensitivity rule uses the gain *K*<sub>u</sub> at which P control reaches the stability limit and the period *P*<sub>u</sub> of the oscillation. The PID gains are $K_I=K_P/T_i$ and $K_D=K_P T_d$ (Table 7.1).
+The step-response [6], CHR [7], IMC [8] and SIMC [9] rules use a first-order lag + dead time model $Ke^{-Ls}/(Ts+1)$ of the step response (*R* = *K*/*T* is the slope of the tangent); the ultimate-sensitivity rule [6] uses the gain *K*<sub>u</sub> at which P control reaches the stability limit and the period *P*<sub>u</sub> of the oscillation. The PID gains are $K_I=K_P/T_i$ and $K_D=K_P T_d$ (Table 7.1).
 
 | Rule | P: *K*<sub>P</sub> | PI: *K*<sub>P</sub>, *T*<sub>i</sub> | PID: *K*<sub>P</sub>, *T*<sub>i</sub>, *T*<sub>d</sub> |
 |---|---|---|---|
@@ -2149,7 +2149,7 @@ The results come from numerical computation and carry small errors. Compared wit
 - **Time response** (state space, discretized exactly with the matrix exponential [15]): about 0.3 % of the size of the response; overshoot within 0.1 percentage point, rise and settling times within 0.5 %. Lightly damped loops are computed with a time step smaller in proportion to ζ (of the dominant poles), so they get the same accuracy; but for ζ ≤ 0.35 a large overshoot may come out about 0.3 point too high, and the settling time of very lightly damped loops (ζ < 0.1) may be late by a fraction of a period.
 - **Bode and Nyquist plots**: computed directly from the transfer function (dead time exact). Phase margin within 0.02°, gain margin within 0.001 dB, Ms within a relative error of 10<sup>−6</sup>.
 - **Poles and zeros** (the Durand–Kerner method [16]): within 10<sup>−9</sup> when distinct. A pole of multiplicity *k* can only be found to a few times 10<sup>−16/*k*</sup> (2×10<sup>−5</sup> for a triple pole), a limit of the problem itself, not of the method.
-- **Dead time**: the time and frequency responses use the exact delay. Poles and the root locus use the third-order Padé approximation; for *L*/*T* ≤ 3 the main poles are within about 10<sup>−3</sup>.
+- **Dead time**: the time and frequency responses use the exact delay. Poles and the root locus use the third-order Padé approximation [34]; for *L*/*T* ≤ 3 the main poles are within about 10<sup>−3</sup>.
 - **Loop analyses**: the stable range of *k* (Routh–Hurwitz and root locus), steady-state errors, Nyquist encirclements, asymptotes and the construction rules of the root locus agree with exact values within 10<sup>−9</sup> (with a dead time the stable range of *k* uses the Padé approximation). The peaks of Mt and \|*G*<sub>yd</sub>\| are within 10<sup>−5</sup> and the bandwidth within 2×10<sup>−4</sup> (relative).
 
 Note: the response is recorded at 4000 points over the simulation time, so changes much faster than (simulation time)/4000 are missed; shorten the simulation time then. The plotted *u* is also taken at these points, so a very short peak (such as the derivative kick that fades in about 1/*N*) may look lower than it is.
@@ -2546,7 +2546,7 @@ Many other tools analyze and design feedback control systems. SigmaOmega is a si
 
 ## Appendix F. References
 
-The works referred to in the text, and books for further study; the text refers to them by [number]. The textbooks [1]–[4] cover classical control as a whole, and [5] PID control in depth. [21]–[33] are the products, papers and web pages of the tools compared in Appendix E.
+The works referred to in the text, and books for further study; the text refers to them by [number]. The textbooks [1]–[4] cover classical control as a whole, and [5] PID control in depth. [21]–[33] are the products, papers and web pages of the tools compared in Appendix E, and [34]–[36] the sources of the Padé approximation of the dead time, the Nichols chart and the 2-DOF PID controller.
 
 1. K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021.
 2. G. F. Franklin, J. D. Powell and A. Emami-Naeini, *Feedback Control of Dynamic Systems*, 8th ed., Pearson, 2019.
@@ -2581,3 +2581,6 @@ The works referred to in the text, and books for further study; the text refers 
 31. Wolfram Research, *Wolfram Demonstrations Project*, <https://demonstrations.wolfram.com> (accessed 2 December 2026).
 32. Calerga, *Sysquake*, <https://calerga.com> (accessed 2 December 2026).
 33. B. Messner, D. Tilbury and R. Hill, *Control Tutorials for MATLAB and Simulink*, <https://ctms.engin.umich.edu/CTMS/> (accessed 2 December 2026).
+34. H. Padé, "Sur la représentation approchée d'une fonction par des fractions rationnelles," *Annales scientifiques de l'École Normale Supérieure*, sér. 3, vol. 9, suppl., pp. 3–93, 1892.
+35. H. M. James, N. B. Nichols and R. S. Phillips (eds.), *Theory of Servomechanisms*, MIT Radiation Laboratory Series, vol. 25, McGraw-Hill, 1947.
+36. M. Araki and H. Taguchi, "Two-degree-of-freedom PID controllers," *International Journal of Control, Automation, and Systems*, vol. 1, no. 4, pp. 401–411, 2003.

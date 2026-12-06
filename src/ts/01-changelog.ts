@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.14',
+    d: '2026-12-06',
+    en: [
+      'Documentation: the user manual cites the sources of the tuning rules (Ziegler–Nichols, CHR, IMC, SIMC) in the text and adds three references (Padé approximation, Nichols chart, 2-DOF PID); README has a References section with the main sources.',
+    ],
+    ja: [
+      '文書：利用者マニュアルの本文で調整則（Ziegler–Nichols、CHR、IMC、SIMC）の出典を参照し、参考文献を 3 件（Padé 近似、ニコルス線図、2自由度 PID）追加。README に主な参考文献の節を追加。',
+    ],
+  },
+  {
     v: '1.135.13',
     d: '2026-12-06',
     en: [

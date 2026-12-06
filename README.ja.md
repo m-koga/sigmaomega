@@ -130,6 +130,15 @@ SigmaOmega は古典制御（1 入力 1 出力の連続時間の系）の学習�
 
 時間効率（ページを開く時間、変更への反応の時間、スライダーへの追従、言語の切り替えを、Chrome の通常の速さと処理速度 4 分の 1 で計測した結果と、計算量の上限）は [PERFORMANCE.ja.md](PERFORMANCE.ja.md)（[English](PERFORMANCE.md)）にまとめています。利用者マニュアルの章「時間効率」にその要約があります。
 
+### 参考文献
+
+シミュレーターの計算方法は古典制御の標準的な文献に従っています。主なものを下に挙げます。すべての文献（付録 E で比べたツールを含む 36 件）は [利用者マニュアルの付録 F](docs/manual/manual.ja.md#付録-f-参考文献)（[English](docs/manual/manual.en.md#appendix-f-references)）にあり、マニュアルの本文から参照しています。
+
+- 教科書：K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021；G. F. Franklin, J. D. Powell and A. Emami-Naeini, *Feedback Control of Dynamic Systems*, 8th ed., Pearson, 2019；K. Ogata, *Modern Control Engineering*, 5th ed., Prentice Hall, 2010；杉江俊治・藤田政之『フィードバック制御入門』コロナ社, 1999；K. J. Åström and T. Hägglund, *Advanced PID Control*, ISA, 2006.
+- 安定性と周波数応答：H. Nyquist, "Regeneration theory," *Bell System Technical Journal*, vol. 11, no. 1, pp. 126–147, 1932（ナイキストの安定判別）；H. W. Bode, *Network Analysis and Feedback Amplifier Design*, Van Nostrand, 1945（ボード線図）；H. M. James, N. B. Nichols and R. S. Phillips (eds.), *Theory of Servomechanisms*, McGraw-Hill, 1947（ニコルス線図）；W. R. Evans, "Graphical analysis of control systems," *Transactions of the AIEE*, vol. 67, pp. 547–551, 1948（根軌跡）；E. J. Routh, 1877、A. Hurwitz, 1895（安定判別法）.
+- PID の調整：J. G. Ziegler and N. B. Nichols, 1942（ステップ応答法・限界感度法）；K. L. Chien, J. A. Hrones and J. B. Reswick, 1952（CHR）；D. E. Rivera, M. Morari and S. Skogestad, 1986（IMC）；S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," *Journal of Process Control*, vol. 13, pp. 291–309, 2003（SIMC）；M. Araki and H. Taguchi, "Two-degree-of-freedom PID controllers," *International Journal of Control, Automation, and Systems*, vol. 1, no. 4, pp. 401–411, 2003（2自由度 PID）.
+- 計算：C. Moler and C. Van Loan, "Nineteen dubious ways to compute the exponential of a matrix, twenty-five years later," *SIAM Review*, vol. 45, no. 1, pp. 3–49, 2003；I. O. Kerner, 1966（多項式の根）；H. Padé, 1892（むだ時間の Padé 近似）.
+
 ## 自動テスト
 
 Node.js 22.18 以上が必要です。最初に一度 `npm install` を実行してください（型チェック用の TypeScript と、ブラウザのテスト用の Playwright がインストールされます）。

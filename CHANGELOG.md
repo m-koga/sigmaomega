@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.14 (2026-12-06)
+- Documentation: the user manual cites the sources of the tuning rules (Ziegler–Nichols, CHR, IMC, SIMC) in the text and adds three references (Padé approximation, Nichols chart, 2-DOF PID); README has a References section with the main sources.
+
 ## v1.135.13 (2026-12-06)
 - Development: the patterns repeated in many files are shared parts of 40-dom.ts. debounced(fn, ms) replaces the pairs of clearTimeout and setTimeout of 11 places (the formulas, the panels of text, the transfer functions being typed, the window being resized, the messages); panZoom(element, handlers) holds the zoom with the wheel, the pan with a drag and the reset with a double click that every plot, the block diagram and the pole-zero map had written for themselves; pointerAt(element, event) gives the pointer on an element; tableHTML(class, head, rows) writes the frame of 13 tables. tests/modules.test.ts checks that the timers and the listeners of the wheel and the double click are not written again elsewhere. What is shown and computed is unchanged (pixel comparison identical, and the HTML of the tables compared).
 
