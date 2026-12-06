@@ -422,7 +422,8 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `94-pole-zero-controls` | Pole-zero map: zoom and pan, tooltip, a click on the root locus, dragging the plant's poles and zeros, its options |
 | `95-bode-controls` | Bode plot: its curve buttons (redraw, description) and the frequency range set by hand |
 | `96-time-controls` | Time response: its options, and the system chosen in the block diagram panel |
-| `97-panel-windows` | Panels, settings cards and the user manual in separate windows of the browser; reopening them after a reload |
+| `97-panel-windows` | Panels, settings cards and the user manual in separate windows of the browser (the kinds of parts in one table); reopening them after a reload |
+| `98-sizes` | Sizes of the plots, panels and areas: the handles under the plots, the bottom edges of the panels and of the panels of formulas, the border of the settings panel, the handles of the areas under the plots |
 | `91-structures-card` | Feedforward and cascade control card |
 | `99-init` | Start-up |
 

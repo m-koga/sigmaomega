@@ -7,7 +7,7 @@
    (src/help-img/<name>.<lang>.webp). It is drawn in the language of the page each time it is opened. */
 import { LANG, T } from './02-i18n.ts';
 import { $, byId } from './40-dom.ts';
-import { separateWindows } from './42-layout.ts';
+import { windowOf } from './42-layout.ts';
 
 /* The manual in each language: its chapters in order, each [id, title, HTML]. The text is in src/help/<lang>.html
    (one <section id="…" title="…"> per chapter), which the build puts here like the dictionary (scripts/build.ts);
@@ -79,13 +79,13 @@ function numberHelp(): Record<string, string> {
   const btn = $('helpBtn'),
     back = $('helpBack');
   const close = () => {
-    const w = separateWindows.get('help');
+    const w = windowOf('help');
     if (w) return w.close(); // the manual in a separate window (97-panel-windows.ts): its window closes
     back.classList.remove('open');
     btn.focus();
   };
   btn.onclick = () => {
-    const w = separateWindows.get('help');
+    const w = windowOf('help');
     if (w && !w.closed) return w.focus();
     renderHelp();
     back.classList.add('open');

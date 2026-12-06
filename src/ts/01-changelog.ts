@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.1',
+    d: '2026-12-06',
+    en: [
+      'Development: the handles (plots, panels, formulas, the settings panel, the areas under the plots) moved from 78-tiles.ts and 79-layout.ts to 98-sizes.ts; the icon buttons of the titles made by one shared part (iconButton); the kinds of parts of the separate windows in one table (PART_KINDS); which parts are in separate windows kept by 42-layout.ts and recorded only by 97-panel-windows.ts; tests that keep these rules, and a test of the delayed calls and wheel listeners that did not look at event names.',
+    ],
+    ja: [
+      '開発：つまみ（図・区画・式・設定パネル・図の下の区画）を 78-tiles.ts と 79-layout.ts から 98-sizes.ts に移した。題のアイコンのボタンを共通の部品（iconButton）で作るようにした。別のウィンドウの部品の種類を 1 つの表（PART_KINDS）にした。どの部品が別のウィンドウにあるかは 42-layout.ts が持ち、記録するのは 97-panel-windows.ts だけにした。これらの決まりを守るテストを加え、イベント名を見ていなかった遅延呼び出しとホイールのテストを直した。',
+    ],
+  },
+  {
     v: '1.140.0',
     d: '2026-12-06',
     en: [

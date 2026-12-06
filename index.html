@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.140.0">
+<meta name="version" content="1.140.1">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3378,6 +3378,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.140.1',
+    d: '2026-12-06',
+    en: [
+      'Development: the handles (plots, panels, formulas, the settings panel, the areas under the plots) moved from 78-tiles.ts and 79-layout.ts to 98-sizes.ts; the icon buttons of the titles made by one shared part (iconButton); the kinds of parts of the separate windows in one table (PART_KINDS); which parts are in separate windows kept by 42-layout.ts and recorded only by 97-panel-windows.ts; tests that keep these rules, and a test of the delayed calls and wheel listeners that did not look at event names.',
+    ],
+    ja: [
+      '開発：つまみ（図・区画・式・設定パネル・図の下の区画）を 78-tiles.ts と 79-layout.ts から 98-sizes.ts に移した。題のアイコンのボタンを共通の部品（iconButton）で作るようにした。別のウィンドウの部品の種類を 1 つの表（PART_KINDS）にした。どの部品が別のウィンドウにあるかは 42-layout.ts が持ち、記録するのは 97-panel-windows.ts だけにした。これらの決まりを守るテストを加え、イベント名を見ていなかった遅延呼び出しとホイールのテストを直した。',
+    ],
+  },
   {
     v: '1.140.0',
     d: '2026-12-06',
@@ -12776,6 +12786,16 @@ function i18nTitle(el, key) {
   I18N_EL.push([el, 'title', key]);
   el.title = T(key);
 }
+/** A small button showing a sign (⇤, ⧉, ×, ▴, …) with a translated tooltip; classes cls, act on click */
+function iconButton(cls, sign, tip, act) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = cls;
+  b.textContent = sign;
+  i18nTitle(b, tip);
+  b.onclick = act;
+  return b;
+}
 // The same for the label of an option group made by the script
 function i18nLabel(el, key) {
   I18N_EL.push([el, 'label', key]);
@@ -13134,18 +13154,27 @@ function setShownPanels(keys) {
   shownPanels = new Set([...keys].filter(k => (PANELS).includes(k)));
   if (!shownPanels.size) shownPanels.add('time');
 }
-// Panels and cards of the settings panel shown in separate windows (97-panel-windows.ts), and the windows (keys
-// `panel-<k>`, `card-<k>`); not saved
-const poppedPanels = new Set();
-const poppedCards = new Set();
-const separateWindows = new Map();
+// The parts of the page shown in separate windows, by id (`panel-<k>`, `card-<k>`, `help`): set only by
+// 97-panel-windows.ts (setWindow), read by the others with windowOf / inWindow; not saved
+const windows = new Map();
+/** The separate window that shows part id (undefined when it is in the page) */
+const windowOf = (id) => windows.get(id);
+/** Whether part id is shown in a separate window */
+const inWindow = (id) => windows.has(id);
+/** The ids of the parts shown in separate windows, with their windows */
+const openWindows = () => [...windows];
+/** Records that part id is shown in window w (null: back in the page) */
+function setWindow(id, w) {
+  if (w) windows.set(id, w);
+  else windows.delete(id);
+}
 // Whether card k of the settings panel is shown (chosen in the settings panel, or in a separate window)
 function cardShown(k) {
-  return layout.scard === k || poppedCards.has(k);
+  return layout.scard === k || inWindow(`card-${k}`);
 }
 // The shown panels that are in the plot area (not under the settings panel, not in a separate window)
 function mainShown() {
-  return new Set([...shownPanels].filter(k => !layout.side.includes(k) && !poppedPanels.has(k)));
+  return new Set([...shownPanels].filter(k => !layout.side.includes(k) && !inWindow(`panel-${k}`)));
 }
 // Replace the layout (from a scenario); applyLayout() shows it
 function setLayout(l) {
@@ -19268,7 +19297,7 @@ function arrangeRows(host) {
         prev = k;
       }
       el.style.flexGrow = String(r.w[j]);
-      if (!poppedPanels.has(k)) row.append(el); // not from a separate window
+      if (!inWindow(`panel-${k}`)) row.append(el); // not from a separate window
     });
     host.append(row);
   });
@@ -19405,17 +19434,6 @@ function dropAtRows(
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 // ---- Operations on the arrangement (no page access)
 
 /** Where a panel is dropped: before the index-th shown panel of column col (index = number shown: at the end),
@@ -19477,7 +19495,7 @@ function panelOf(k) {
 }
 // Puts panel k into el, unless it is shown in a separate window
 function put(el, k) {
-  if (!poppedPanels.has(k)) el.append(panelOf(k));
+  if (!inWindow(`panel-${k}`)) el.append(panelOf(k));
 }
 // Puts the panels into their columns (free), their rows (rows) or back into the grid of the preset layouts
 function arrangePanels(mode) {
@@ -19511,7 +19529,7 @@ function arrangePanels(mode) {
   layout.side.forEach(k => put(side, k));
   side.classList.toggle(
     'on',
-    layout.side.some(k => shownPanels.has(k) && !poppedPanels.has(k)),
+    layout.side.some(k => shownPanels.has(k) && !inWindow(`panel-${k}`)),
   );
   if (focus && focus !== document.activeElement) (focus).focus?.(); // moving a node loses the focus
 }
@@ -19681,7 +19699,7 @@ function startMove(e, k) {
   if (
     e.button !== 0 ||
     narrow() ||
-    poppedPanels.has(k) ||
+    inWindow(`panel-${k}`) ||
     (e.target).closest('button:not(.pmove), [data-csv]')
   )
     return;
@@ -19775,147 +19793,10 @@ PANELS.forEach(k => {
   });
 });
 
-// ---- Height of a panel: its bottom edge scales all its shown plots by the same ratio
-
-/** A plot of a panel with the heights its own handle allows */
-
-
-
-
-
-// The plots of panel k that are shown (a plot hidden with its own handle is left as it is)
-function panelPlots(k) {
-  return [...panelOf(k).querySelectorAll('.hgrip[data-target]')]
-    .map(g => ({ id: g.dataset.target ?? '', min: Number(g.dataset.min), max: Number(g.dataset.max) }))
-    .filter(p => p.id && !isHidden(p.id));
-}
-// Ratio f that scales heights h0 so that their sum changes by dh, limited so that every plot stays within its
-// range (all plots keep the same ratio: the first one to reach its limit stops the others)
-function scaleRatio(h0, plots, dh) {
-  const sum = h0.reduce((a, b) => a + b, 0);
-  if (!(sum > 0)) return 1;
-  const lo = Math.max(...plots.map((p, i) => p.min / h0[i])),
-    hi = Math.min(...plots.map((p, i) => p.max / h0[i]));
-  return Math.max(lo, Math.min(hi, (sum + dh) / sum));
-}
-function setPlotHeights(plots, h0, f) {
-  plots.forEach((p, i) => {
-    let v = Math.round(h0[i] * f);
-    if (p.id === 'diagBox') {
-      v = Math.max(p.min, Math.min(v, diagMaxH())); // the diagram follows the height until it fills the width
-      byId(p.id).classList.add('sized');
-    }
-    byId(p.id).style.height = v + 'px';
-    layout.h[p.id] = v;
-  });
-  scheduleRedraw();
-}
-// ...when the width of the formulas' boxes changes (the window, the columns, the panel shown again)
-if (typeof ResizeObserver !== 'undefined')
-  (Object.keys(FORMULA_PANELS)).forEach(panel => {
-    let lastW = -1;
-    const el = byId(FORMULA_PANELS[panel].boxes[0]);
-    new ResizeObserver(() => {
-      const w = el.clientWidth;
-      if (w === lastW) return; // a new size of the formulas changes only their height
-      lastW = w;
-      fitTex(panel);
-    }).observe(el);
-  });
 // The transfer functions of the loop chosen with the buttons of their panel
 LOOP_TFS.forEach(([k]) => (loopBox(k).onchange = renderFormulas));
 // The transfer functions whose poles are listed, chosen with the buttons of their panel
 POLE_TFS.forEach(([k]) => (polesBox(k).onchange = () => renderPoles(results())));
-// Bottom edge of a panel of formulas: the formulas are scaled to fit the height (their size, layout.texFs or
-// layout.loopFs)
-function tfGrip(g, panel) {
-  const d = FORMULA_PANELS[panel],
-    box = byId(d.wrap);
-  let f0 = 14,
-    h0 = 0,
-    wr = Infinity;
-  const measure = () => {
-    f0 = parseFloat(getComputedStyle(byId(d.boxes[0])).fontSize) || 14;
-    h0 = box.getBoundingClientRect().height;
-    wr = texWidthRatio(panel);
-  };
-  const setFs = (f) => {
-    layout[d.size] = f;
-    fitTex(panel);
-  };
-  dragger(
-    g,
-    'y',
-    () => {
-      measure();
-      return 0;
-    },
-    dh => setFs(texFsForHeight(f0, h0, dh, wr)),
-    () => saveLayout(),
-  );
-  g.addEventListener('dblclick', () => {
-    setFs(null);
-    saveLayout();
-  });
-  g.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    measure();
-    setFs(texFsForHeight(f0, h0, (e.key === 'ArrowDown' ? 0.1 : -0.1) * h0, wr));
-    saveLayout();
-  });
-}
-PANELS.forEach(k => {
-  const g = document.createElement('div');
-  g.className = 'pgrip';
-  g.tabIndex = 0;
-  g.setAttribute('role', 'separator');
-  g.setAttribute('aria-orientation', 'horizontal');
-  panelOf(k).append(g);
-  if (k === 'tf' || k === 'loop') {
-    i18nTitle(g, 'Drag to change the height of this area (the formulas are scaled to fit; double-click: original)');
-    tfGrip(g, k);
-    return;
-  }
-  i18nTitle(g, 'Drag to change the height of this area (all its plots in the same ratio; double-click: original)');
-  let plots = [],
-    h0 = [];
-  const measure = () => {
-    plots = panelPlots(k);
-    h0 = plots.map(p => byId(p.id).getBoundingClientRect().height);
-  };
-  dragger(
-    g,
-    'y',
-    () => {
-      measure();
-      return 0;
-    },
-    dh => setPlotHeights(plots, h0, scaleRatio(h0, plots, dh)),
-    () => {
-      saveLayout();
-      redraw();
-    },
-  );
-  g.addEventListener('dblclick', () => {
-    panelPlots(k).forEach(p => {
-      delete layout.h[p.id];
-      byId(p.id).style.height = '';
-      if (p.id === 'diagBox') byId(p.id).classList.remove('sized');
-    });
-    saveLayout();
-    redraw();
-  });
-  g.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    measure();
-    const sum = h0.reduce((a, b) => a + b, 0);
-    setPlotHeights(plots, h0, scaleRatio(h0, plots, (e.key === 'ArrowDown' ? 0.1 : -0.1) * sum));
-    saveLayout();
-    redraw();
-  });
-});
 // Moves panel k in the arrangement in rows and shows the result
 function moveRowTo(k, to) {
   if (!layout.rows) return;
@@ -19955,7 +19836,6 @@ function applyPanels() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout of the page: areas under the plots, their handles, the settings panel and the plot panels ================= */
-
 
 
 
@@ -20174,7 +20054,7 @@ on('redraw', () => {
 // diagram): the panel unfolded, on a phone the settings shown, and the choice saved
 function openSideCard(key) {
   setSideCard(key);
-  separateWindows.get(`card-${sideCardOf(key)}`)?.focus(); // a card in a separate window: its window to the front
+  windowOf(`card-${sideCardOf(key)}`)?.focus(); // a card in a separate window: its window to the front
   showSettings();
   saveLayout();
 }
@@ -20183,7 +20063,9 @@ function setSideCard(key) {
   layout.scard = key;
   layout.stab = CARD_GROUP[key];
   // a card in a separate window stays shown there; its place in the settings panel says where it is
-  sideCards.forEach(c => c.classList.toggle('tab-hidden', c.dataset.card !== key && !poppedCards.has(c.dataset.card)));
+  sideCards.forEach(c =>
+    c.classList.toggle('tab-hidden', c.dataset.card !== key && !inWindow(`card-${c.dataset.card}`)),
+  );
   document
     .querySelectorAll('.side > .pop-ph')
     .forEach(p => p.classList.toggle('tab-hidden', p.dataset.card !== key));
@@ -20231,17 +20113,12 @@ function addMinButtons(a, area, bar) {
       ['imin-on', '\u25BE', 'Restore this area', false],
     ] 
   ).forEach(([cls, sign, tip, on]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `imin ${cls}`;
-    b.textContent = sign;
-    b.setAttribute('aria-controls', (qs('.tsecs', area).id ||= `isecs-${a}`));
-    i18nTitle(b, tip);
-    b.addEventListener('click', () => {
+    const b = iconButton(`imin ${cls}`, sign, tip, () => {
       setInfoMin(a, on);
       saveLayout();
       requestAnimationFrame(redraw);
     });
+    b.setAttribute('aria-controls', (qs('.tsecs', area).id ||= `isecs-${a}`));
     head.append(b);
   });
 }
@@ -20330,18 +20207,18 @@ document.querySelectorAll('.tab[data-tab]').forEach(
 const TXT_PCLOSE = 'Hide this plot (show it again from "Plots to show")',
   TXT_PCLOSE_ANA = 'Hide this panel (show it again from "Analysis & design")';
 PANELS.forEach(k => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'pclose';
+  const b = iconButton(
+    'pclose',
+    '×',
+    $('panelList').querySelector(`.tab[data-tab="${k}"]`) ? TXT_PCLOSE : TXT_PCLOSE_ANA,
+    () => {
+      if (!shownPanels.has(k) || !canLeaveMain(k)) return;
+      shownPanels.delete(k);
+      panelsChanged();
+    },
+  );
   b.dataset.close = k;
-  b.textContent = '×';
-  i18nTitle(b, $('panelList').querySelector(`.tab[data-tab="${k}"]`) ? TXT_PCLOSE : TXT_PCLOSE_ANA);
   b.disabled = !canLeaveMain(k);
-  b.onclick = () => {
-    if (!shownPanels.has(k) || !canLeaveMain(k)) return;
-    shownPanels.delete(k);
-    panelsChanged();
-  };
   qs('.h2row', $(`panel-${k}`)).append(b);
 });
 // The buttons that put a panel under the settings panel (⇤, shown in the plot area) and back (⇥, shown there)
@@ -20352,18 +20229,14 @@ PANELS.forEach(k => {
       ['pside-in', '\u21E4', 'Place under the settings panel', undefined],
       ['pside-out', '\u21E5', 'Return to the plot area', null],
     ] 
-  ).forEach(([cls, sign, tip, index]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `pside ${cls}`;
-    b.textContent = sign;
-    i18nTitle(b, tip);
-    b.onclick = () => {
-      if (layout.sideCollapsed) setSideCollapsed(false);
-      moveSide(k, index);
-    };
-    close.before(b);
-  });
+  ).forEach(([cls, sign, tip, index]) =>
+    close.before(
+      iconButton(`pside ${cls}`, sign, tip, () => {
+        if (layout.sideCollapsed) setSideCollapsed(false);
+        moveSide(k, index);
+      }),
+    ),
+  );
 });
 // "All" shows the plots of its list ("Plots to show"), not the panels shown from "Analysis & design"
 $('panelsAll').onclick = () => {
@@ -20384,71 +20257,6 @@ $('pcols').onchange = () => {
   applyPanels();
   requestAnimationFrame(redraw);
 };
-const TIP = T(TXT_TIP);
-
-// Vertical: height of the block diagram and plots (hidden below half the minimum); the block diagram stops when it
-// fills the width
-document.querySelectorAll('.hgrip[data-target]').forEach(g => {
-  const id = g.dataset.target,
-    t = byId(id),
-    mn = Number(g.dataset.min),
-    mx = Number(g.dataset.max); // selected by [data-target]
-  g.title = TIP;
-  dragger(
-    g,
-    'y',
-    () => (isHidden(id) ? 0 : t.getBoundingClientRect().height),
-    (v) => {
-      if (v < mn * 0.5) {
-        if (!isHidden(id)) setHidden(id, true);
-        return;
-      }
-      if (isHidden(id)) setHidden(id, false);
-      v = Math.round(Math.max(mn, Math.min(mx, id === 'diagBox' ? diagMaxH() : Infinity, v)));
-      t.style.height = v + 'px';
-      layout.h[id] = v;
-      if (id === 'diagBox') t.classList.add('sized');
-      else scheduleRedraw();
-    },
-    () => {
-      saveLayout();
-      redraw();
-    },
-  );
-  g.addEventListener('dblclick', () => {
-    delete layout.h[id];
-    setHidden(id, false);
-    saveLayout();
-    applyLayout();
-    redraw();
-  });
-});
-// Horizontal: border between the left and right columns
-(() => {
-  const vs = $('vsplit'),
-    side = qs('.side');
-  dragger(
-    vs,
-    'x',
-    () => side.getBoundingClientRect().width,
-    (v) => {
-      const max = Math.max(260, window.innerWidth - SIDE_ROOM);
-      layout.sideW = Math.round(Math.max(240, Math.min(max, v)));
-      applySideW();
-      scheduleRedraw();
-    },
-    () => {
-      saveLayout();
-      redraw();
-    },
-  );
-  vs.addEventListener('dblclick', () => {
-    layout.sideW = null;
-    saveLayout();
-    applyLayout();
-    redraw();
-  });
-})();
 // Everything of the layout back to the defaults, except the open settings tab, the metrics view and the chosen tabs
 // under the plots (there is no button for it any more; kept for scripts and tests)
 function resetLayout() {
@@ -20463,67 +20271,6 @@ function resetLayout() {
 // "Reset the layout" (File tab of the settings panel)
 $('layoutDefault').onclick = () => resetLayout();
 
-// Scale of each section of the areas under the plots (0.6-3x): its value in the layout and how it is shown
-function secScale(key) {
-  const css = (el, prop, v) =>
-    v ? el.style.setProperty(prop, String(v)) : el.style.removeProperty(prop);
-  if (key === 'tsim')
-    return {
-      get: () => layout.ts,
-      set: v => {
-        layout.ts = v;
-        css($('tsimRow'), '--ts', v);
-      },
-    };
-  const mk = METRIC_SCALE[key];
-  if (mk)
-    return {
-      get: () => layout[mk],
-      set: v => {
-        layout[mk] = v;
-        css(byId(key), '--ms', v);
-      },
-    };
-  return {
-    get: () => layout.zs[key] ?? null,
-    set: v => {
-      if (v) layout.zs[key] = v;
-      else delete layout.zs[key];
-      css(byId(ZOOM_AREAS[key]), '--zs', v);
-    },
-  };
-}
-// The handle of an area scales the shown section (each keeps its own scale) and hides the whole area with its
-// tabs below 0.4x; double-click shows it with every section at its original size
-Object.entries(INFO_AREAS).forEach(([a, d]) =>
-  document.querySelectorAll(`.hgrip[data-scale="${a}"]`).forEach(g => {
-    const K = 100,
-      cur = () => secScale(layout.itabs[a] ?? d.tabs[0][0]);
-    g.title = TIP;
-    dragger(
-      g,
-      'y',
-      () => (isHidden(a) ? 0 : (cur().get() || 1) * K),
-      (v) => {
-        const s = v / K;
-        if (s < 0.4) {
-          if (!isHidden(a)) setHidden(a, true);
-          return;
-        }
-        if (isHidden(a)) setHidden(a, false);
-        cur().set(Math.round(Math.max(0.6, Math.min(3, s)) * 20) / 20); // not applyLayout: it moves the panels
-      },
-      () => saveLayout(),
-    );
-    g.addEventListener('dblclick', () => {
-      d.tabs.forEach(([k]) => secScale(k).set(null));
-      setHidden(a, false);
-      setInfoMin(a, false);
-      saveLayout();
-      applyLayout();
-    });
-  }),
-);
 applyLayout();
 // Redraw the plots when the right column width changes (e.g. a scrollbar appears)
 if (window.ResizeObserver) {
@@ -21776,13 +21523,13 @@ function numberHelp() {
   const btn = $('helpBtn'),
     back = $('helpBack');
   const close = () => {
-    const w = separateWindows.get('help');
+    const w = windowOf('help');
     if (w) return w.close(); // the manual in a separate window (97-panel-windows.ts): its window closes
     back.classList.remove('open');
     btn.focus();
   };
   btn.onclick = () => {
-    const w = separateWindows.get('help');
+    const w = windowOf('help');
     if (w && !w.closed) return w.focus();
     renderHelp();
     back.classList.add('open');
@@ -23749,12 +23496,26 @@ function movePlantPoint(kind, at, mx, my) {
 
 
 
-/** What a window holds: a panel, a card of the settings panel, or the user manual */
+/* What a window can hold: the kinds of parts, each with how it leaves the page and comes back. A new kind is one
+   more entry (and its ⧉ button below). */
 
 
 
 
-const partId = (p) => (p.kind === 'help' ? 'help' : `${p.kind}-${p.key}`);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const cardEl = (k) =>
   must(
     sideCards.find(c => c.dataset.card === k),
@@ -23762,27 +23523,52 @@ const cardEl = (k) =>
   );
 // the box of the manual (moved out of its dialog into the window)
 const helpBox = qs('.hp-box', $('helpBack'));
-const partEl = (p) => (p.kind === 'panel' ? byId(`panel-${p.key}`) : p.kind === 'card' ? cardEl(p.key) : helpBox);
-const helpPopped = new Set();
-const popped = (p) => (p.kind === 'panel' ? poppedPanels : p.kind === 'card' ? poppedCards : helpPopped);
+const PART_KINDS = {
+  panel: {
+    keys: () => PANELS,
+    el: k => byId(`panel-${k}`),
+    canOpen: canLeaveMain,
+    back: (_, el) => byId('panels').append(el), // (applyPanels puts it in its place)
+    changed: applyPanels,
+  },
+  card: {
+    keys: () => sideCards.map(c => c.dataset.card),
+    el: cardEl,
+    leave: (k, el) => el.before(cardNote(k)),
+    back: (k, el) => qs(`.side > .pop-ph[data-card="${k}"]`).replaceWith(el),
+    changed: () => setSideCard(layout.scard),
+    draw: k => (k === 'ex' ? drawExercise() : emit('cardShown', k)),
+  },
+  help: {
+    keys: () => ['help'],
+    single: true,
+    el: () => helpBox,
+    leave: () => {
+      if (!$('helpToc').children.length) renderHelp();
+      $('helpBack').classList.remove('open');
+    },
+    back: (_, el) => $('helpBack').append(el),
+  },
+};
+/** A part of the page: its kind and key */
+
+
+
+
+const partId = (p) => (PART_KINDS[p.kind].single ? p.kind : `${p.kind}-${p.key}`);
+const partEl = (p) => PART_KINDS[p.kind].el(p.key);
 // The part a saved id names (null for one this page no longer has)
 function partOf(id) {
-  if (id === 'help') return { kind: 'help', key: 'help' };
-  const at = id.indexOf('-'),
-    kind = id.slice(0, at),
-    key = id.slice(at + 1);
-  if (kind === 'panel' && (PANELS).includes(key)) return { kind, key };
-  if (kind === 'card' && sideCards.some(c => c.dataset.card === key)) return { kind, key };
+  for (const [kind, d] of Object.entries(PART_KINDS)) {
+    const key = d.single ? (id === kind ? kind : null) : id.startsWith(`${kind}-`) ? id.slice(kind.length + 1) : null;
+    if (key !== null && d.keys().includes(key)) return { kind, key };
+  }
   return null;
 }
-
-// Draws what part p shows again (its window resized, or back in the page)
+// Draws what part p shows again
 function drawPart(p) {
   redraw();
-  if (p.kind === 'card') {
-    if (p.key === 'ex') drawExercise();
-    else emit('cardShown', p.key);
-  }
+  PART_KINDS[p.kind].draw?.(p.key);
 }
 // ---- The places of the windows (layout.wins): kept while a window is open and when the page is left
 let leaving = false;
@@ -23814,21 +23600,19 @@ function newWindow(el, place) {
 // Opens part p in a new window (at the saved place), or brings its window to the front; false when the browser did
 // not open it
 function openPart(p, place) {
-  const open = separateWindows.get(partId(p));
+  const d = PART_KINDS[p.kind],
+    open = windowOf(partId(p));
   if (open && !open.closed) {
     open.focus();
     return true;
   }
-  if (p.kind === 'panel' && !canLeaveMain(p.key)) return true;
-  if (p.kind === 'help' && !$('helpToc').children.length) renderHelp();
+  if (d.canOpen && !d.canOpen(p.key)) return true;
   const el = partEl(p),
     w = newWindow(el, place);
   if (!w) return false;
-  separateWindows.set(partId(p), w);
-  popped(p).add(p.key);
+  setWindow(partId(p), w);
   addDocument(w.document);
-  if (p.kind === 'card') el.before(cardNote(p.key));
-  if (p.kind === 'help') $('helpBack').classList.remove('open');
+  d.leave?.(p.key, el);
   el.classList.add('popped');
   el.classList.remove('tab-hidden');
   w.document.body.append(el);
@@ -23838,8 +23622,7 @@ function openPart(p, place) {
   }, 100);
   w.addEventListener('resize', () => resize());
   w.addEventListener('pagehide', () => returnPart(p));
-  if (p.kind === 'panel') applyPanels();
-  if (p.kind === 'card') setSideCard(layout.scard);
+  d.changed?.();
   remember(p, w);
   requestAnimationFrame(() => drawPart(p));
   return true;
@@ -23851,22 +23634,17 @@ function openFromButton(p) {
 // Brings part p back from its window to its place in the page, and closes the window (kept to reopen when the page
 // itself is being left)
 function returnPart(p) {
-  const w = separateWindows.get(partId(p));
+  const d = PART_KINDS[p.kind],
+    w = windowOf(partId(p));
   if (!w) return;
-  separateWindows.delete(partId(p));
+  setWindow(partId(p), null);
   if (!leaving) forget(p);
   const el = partEl(p);
-  popped(p).delete(p.key);
   removeDocument(w.document);
   el.classList.remove('popped');
   document.adoptNode(el);
-  if (p.kind === 'panel') {
-    byId('panels').append(el);
-    applyPanels();
-  } else if (p.kind === 'card') {
-    qs(`.side > .pop-ph[data-card="${p.key}"]`).replaceWith(el);
-    setSideCard(layout.scard);
-  } else $('helpBack').append(el);
+  d.back(p.key, el);
+  d.changed?.();
   if (!w.closed) w.close();
   requestAnimationFrame(() => drawPart(p));
 }
@@ -23884,7 +23662,7 @@ function cardNote(k) {
   row.className = 'btns';
   (
     [
-      ['Show the window', () => separateWindows.get(`card-${k}`)?.focus()],
+      ['Show the window', () => windowOf(`card-${k}`)?.focus()],
       ['Return to the page', () => returnPart({ kind: 'card', key: k })],
     ] 
   ).forEach(([label, act]) => {
@@ -23904,15 +23682,7 @@ function winButtons(p) {
       ['pwin-out', '⧉', 'Open in a separate window', () => openFromButton(p)],
       ['pwin-in', '↩', 'Return to the page', () => returnPart(p)],
     ] 
-  ).map(([cls, sign, tip, act]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `pside ${cls}`;
-    b.textContent = sign;
-    i18nTitle(b, tip);
-    b.onclick = act;
-    return b;
-  });
+  ).map(([cls, sign, tip, act]) => iconButton(`pside ${cls}`, sign, tip, act));
 }
 // In the title of each panel, before its ×; at the top right of each card
 PANELS.forEach(k => qs('.pclose', byId(`panel-${k}`)).before(...winButtons({ kind: 'panel', key: k })));
@@ -23942,12 +23712,12 @@ PANELS.forEach(k => {
 qs('.cl-head', helpBox).insertBefore(winButtons({ kind: 'help', key: 'help' })[0], $('helpClose'));
 // the language changed: the manual in a window is drawn in it
 on('settingsReplaced', () => {
-  if (helpPopped.size) renderHelp();
+  if (inWindow('help')) renderHelp();
 });
 
 // ---- Opening the windows again after the page was left: View settings › Reopen the separate windows opens every
 // window it can (a browser may open only one window per click); the others are offered one by one in a bar
-const pending = () => layout.wins.filter(e => !separateWindows.has(e.id) && partOf(e.id));
+const pending = () => layout.wins.filter(e => !inWindow(e.id) && partOf(e.id));
 function reopenAll() {
   for (const e of pending()) if (!openPart(partOf(e.id), e)) break;
   showReopenBar();
@@ -23984,12 +23754,294 @@ addViewAction('Reopen the separate windows', reopenAll, () => pending().length >
 // The windows close with the page, their places kept to open them again
 window.addEventListener('pagehide', () => {
   leaving = true;
-  separateWindows.forEach((w, id) => {
+  const open = openWindows();
+  open.forEach(([id, w]) => {
     const p = partOf(id);
     if (p && !w.closed) remember(p, w);
   });
-  separateWindows.forEach(w => w.close());
+  open.forEach(([, w]) => w.close());
 });
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Sizes of the plots, panels and areas: their handles ================= */
+// The handle under each plot (its height), the bottom edge of a panel (all its plots by the same ratio), the bottom
+// edge of a panel of formulas (their size), the border of the settings panel (its width), and the handle of each area
+// under the plots (the scale of its sections). Each is dragged, moved with the arrow keys or reset by double-click.
+
+
+
+
+
+
+
+
+
+
+const TIP = T(TXT_TIP);
+
+// Vertical: height of the block diagram and plots (hidden below half the minimum); the block diagram stops when it
+// fills the width
+document.querySelectorAll('.hgrip[data-target]').forEach(g => {
+  const id = g.dataset.target,
+    t = byId(id),
+    mn = Number(g.dataset.min),
+    mx = Number(g.dataset.max); // selected by [data-target]
+  g.title = TIP;
+  dragger(
+    g,
+    'y',
+    () => (isHidden(id) ? 0 : t.getBoundingClientRect().height),
+    (v) => {
+      if (v < mn * 0.5) {
+        if (!isHidden(id)) setHidden(id, true);
+        return;
+      }
+      if (isHidden(id)) setHidden(id, false);
+      v = Math.round(Math.max(mn, Math.min(mx, id === 'diagBox' ? diagMaxH() : Infinity, v)));
+      t.style.height = v + 'px';
+      layout.h[id] = v;
+      if (id === 'diagBox') t.classList.add('sized');
+      else scheduleRedraw();
+    },
+    () => {
+      saveLayout();
+      redraw();
+    },
+  );
+  g.addEventListener('dblclick', () => {
+    delete layout.h[id];
+    setHidden(id, false);
+    saveLayout();
+    applyLayout();
+    redraw();
+  });
+});
+// Horizontal: border between the left and right columns
+(() => {
+  const vs = $('vsplit'),
+    side = qs('.side');
+  dragger(
+    vs,
+    'x',
+    () => side.getBoundingClientRect().width,
+    (v) => {
+      const max = Math.max(260, window.innerWidth - SIDE_ROOM);
+      layout.sideW = Math.round(Math.max(240, Math.min(max, v)));
+      applySideW();
+      scheduleRedraw();
+    },
+    () => {
+      saveLayout();
+      redraw();
+    },
+  );
+  vs.addEventListener('dblclick', () => {
+    layout.sideW = null;
+    saveLayout();
+    applyLayout();
+    redraw();
+  });
+})();
+
+// ---- Height of a panel: its bottom edge scales all its shown plots by the same ratio
+
+/** A plot of a panel with the heights its own handle allows */
+
+
+
+
+
+// The plots of panel k that are shown (a plot hidden with its own handle is left as it is)
+function panelPlots(k) {
+  return [...byId(`panel-${k}`).querySelectorAll('.hgrip[data-target]')]
+    .map(g => ({ id: g.dataset.target ?? '', min: Number(g.dataset.min), max: Number(g.dataset.max) }))
+    .filter(p => p.id && !isHidden(p.id));
+}
+// Ratio f that scales heights h0 so that their sum changes by dh, limited so that every plot stays within its
+// range (all plots keep the same ratio: the first one to reach its limit stops the others)
+function scaleRatio(h0, plots, dh) {
+  const sum = h0.reduce((a, b) => a + b, 0);
+  if (!(sum > 0)) return 1;
+  const lo = Math.max(...plots.map((p, i) => p.min / h0[i])),
+    hi = Math.min(...plots.map((p, i) => p.max / h0[i]));
+  return Math.max(lo, Math.min(hi, (sum + dh) / sum));
+}
+function setPlotHeights(plots, h0, f) {
+  plots.forEach((p, i) => {
+    let v = Math.round(h0[i] * f);
+    if (p.id === 'diagBox') {
+      v = Math.max(p.min, Math.min(v, diagMaxH())); // the diagram follows the height until it fills the width
+      byId(p.id).classList.add('sized');
+    }
+    byId(p.id).style.height = v + 'px';
+    layout.h[p.id] = v;
+  });
+  scheduleRedraw();
+}
+// ...when the width of the formulas' boxes changes (the window, the columns, the panel shown again)
+if (typeof ResizeObserver !== 'undefined')
+  (Object.keys(FORMULA_PANELS)).forEach(panel => {
+    let lastW = -1;
+    const el = byId(FORMULA_PANELS[panel].boxes[0]);
+    new ResizeObserver(() => {
+      const w = el.clientWidth;
+      if (w === lastW) return; // a new size of the formulas changes only their height
+      lastW = w;
+      fitTex(panel);
+    }).observe(el);
+  });
+// Bottom edge of a panel of formulas: the formulas are scaled to fit the height (their size, layout.texFs or
+// layout.loopFs)
+function tfGrip(g, panel) {
+  const d = FORMULA_PANELS[panel],
+    box = byId(d.wrap);
+  let f0 = 14,
+    h0 = 0,
+    wr = Infinity;
+  const measure = () => {
+    f0 = parseFloat(getComputedStyle(byId(d.boxes[0])).fontSize) || 14;
+    h0 = box.getBoundingClientRect().height;
+    wr = texWidthRatio(panel);
+  };
+  const setFs = (f) => {
+    layout[d.size] = f;
+    fitTex(panel);
+  };
+  dragger(
+    g,
+    'y',
+    () => {
+      measure();
+      return 0;
+    },
+    dh => setFs(texFsForHeight(f0, h0, dh, wr)),
+    () => saveLayout(),
+  );
+  g.addEventListener('dblclick', () => {
+    setFs(null);
+    saveLayout();
+  });
+  g.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    measure();
+    setFs(texFsForHeight(f0, h0, (e.key === 'ArrowDown' ? 0.1 : -0.1) * h0, wr));
+    saveLayout();
+  });
+}
+PANELS.forEach(k => {
+  const g = document.createElement('div');
+  g.className = 'pgrip';
+  g.tabIndex = 0;
+  g.setAttribute('role', 'separator');
+  g.setAttribute('aria-orientation', 'horizontal');
+  byId(`panel-${k}`).append(g);
+  if (k === 'tf' || k === 'loop') {
+    i18nTitle(g, 'Drag to change the height of this area (the formulas are scaled to fit; double-click: original)');
+    tfGrip(g, k);
+    return;
+  }
+  i18nTitle(g, 'Drag to change the height of this area (all its plots in the same ratio; double-click: original)');
+  let plots = [],
+    h0 = [];
+  const measure = () => {
+    plots = panelPlots(k);
+    h0 = plots.map(p => byId(p.id).getBoundingClientRect().height);
+  };
+  dragger(
+    g,
+    'y',
+    () => {
+      measure();
+      return 0;
+    },
+    dh => setPlotHeights(plots, h0, scaleRatio(h0, plots, dh)),
+    () => {
+      saveLayout();
+      redraw();
+    },
+  );
+  g.addEventListener('dblclick', () => {
+    panelPlots(k).forEach(p => {
+      delete layout.h[p.id];
+      byId(p.id).style.height = '';
+      if (p.id === 'diagBox') byId(p.id).classList.remove('sized');
+    });
+    saveLayout();
+    redraw();
+  });
+  g.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    measure();
+    const sum = h0.reduce((a, b) => a + b, 0);
+    setPlotHeights(plots, h0, scaleRatio(h0, plots, (e.key === 'ArrowDown' ? 0.1 : -0.1) * sum));
+    saveLayout();
+    redraw();
+  });
+});
+
+// Scale of each section of the areas under the plots (0.6-3x): its value in the layout and how it is shown
+function secScale(key) {
+  const css = (el, prop, v) =>
+    v ? el.style.setProperty(prop, String(v)) : el.style.removeProperty(prop);
+  if (key === 'tsim')
+    return {
+      get: () => layout.ts,
+      set: v => {
+        layout.ts = v;
+        css($('tsimRow'), '--ts', v);
+      },
+    };
+  const mk = METRIC_SCALE[key];
+  if (mk)
+    return {
+      get: () => layout[mk],
+      set: v => {
+        layout[mk] = v;
+        css(byId(key), '--ms', v);
+      },
+    };
+  return {
+    get: () => layout.zs[key] ?? null,
+    set: v => {
+      if (v) layout.zs[key] = v;
+      else delete layout.zs[key];
+      css(byId(ZOOM_AREAS[key]), '--zs', v);
+    },
+  };
+}
+// The handle of an area scales the shown section (each keeps its own scale) and hides the whole area with its
+// tabs below 0.4x; double-click shows it with every section at its original size
+Object.entries(INFO_AREAS).forEach(([a, d]) =>
+  document.querySelectorAll(`.hgrip[data-scale="${a}"]`).forEach(g => {
+    const K = 100,
+      cur = () => secScale(layout.itabs[a] ?? d.tabs[0][0]);
+    g.title = TIP;
+    dragger(
+      g,
+      'y',
+      () => (isHidden(a) ? 0 : (cur().get() || 1) * K),
+      (v) => {
+        const s = v / K;
+        if (s < 0.4) {
+          if (!isHidden(a)) setHidden(a, true);
+          return;
+        }
+        if (isHidden(a)) setHidden(a, false);
+        cur().set(Math.round(Math.max(0.6, Math.min(3, s)) * 20) / 20); // not applyLayout: it moves the panels
+      },
+      () => saveLayout(),
+    );
+    g.addEventListener('dblclick', () => {
+      d.tabs.forEach(([k]) => secScale(k).set(null));
+      setHidden(a, false);
+      setInfoMin(a, false);
+      saveLayout();
+      applyLayout();
+    });
+  }),
+);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Start-up =================

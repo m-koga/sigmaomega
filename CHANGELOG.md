@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.1 (2026-12-06)
+- Development: the handles (plots, panels, formulas, the settings panel, the areas under the plots) moved from 78-tiles.ts and 79-layout.ts to 98-sizes.ts; the icon buttons of the titles made by one shared part (iconButton); the kinds of parts of the separate windows in one table (PART_KINDS); which parts are in separate windows kept by 42-layout.ts and recorded only by 97-panel-windows.ts; tests that keep these rules, and a test of the delayed calls and wheel listeners that did not look at event names.
+
 ## v1.140.0 (2026-12-06)
 - The user manual can be opened in a separate window too (⧉ in its title).
 - After a reload, View settings › Reopen the separate windows opens the windows that were open when the page was left, at their places; when the browser opens only one window per click, a bar opens the others one by one.

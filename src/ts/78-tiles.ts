@@ -8,31 +8,20 @@
    boundary between two columns changes their widths; the plots keep their own height handles. On a narrow
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 41-view.ts (normTiles); 79-layout.ts applies it. */
-import { $, byId, dragger, i18nTitle, qs, qsAll } from './40-dom.ts';
+import { $, byId, i18nTitle, qs, qsAll } from './40-dom.ts';
 import { MAX_COLS, PANELS, presetCols } from './41-view.ts';
 import {
   MIN_COL_W,
-  isHidden,
   layout,
   mainShown,
-  poppedPanels,
+  inWindow,
   rowsFromPreset,
   saveLayout,
   shownPanels,
   splitFullRows,
   tilesFromPreset,
 } from './42-layout.ts';
-import { diagMaxH } from './53-block-diagram.ts';
-import {
-  FORMULA_PANELS,
-  LOOP_TFS,
-  fitTex,
-  loopBox,
-  renderFormulas,
-  texFsForHeight,
-  texWidthRatio,
-} from './55-formulas.ts';
-import type { FormulaPanel } from './55-formulas.ts';
+import { LOOP_TFS, loopBox, renderFormulas } from './55-formulas.ts';
 import { results } from './13-state.ts';
 import { POLE_TFS, polesBox, renderPoles } from './56-poles-table.ts';
 import { redraw, scheduleRedraw } from './62-update.ts';
@@ -100,7 +89,7 @@ function panelOf(k: string) {
 }
 // Puts panel k into el, unless it is shown in a separate window
 function put(el: HTMLElement, k: string) {
-  if (!poppedPanels.has(k)) el.append(panelOf(k));
+  if (!inWindow(`panel-${k}`)) el.append(panelOf(k));
 }
 // Puts the panels into their columns (free), their rows (rows) or back into the grid of the preset layouts
 export function arrangePanels(mode: string) {
@@ -134,7 +123,7 @@ export function arrangePanels(mode: string) {
   layout.side.forEach(k => put(side, k));
   side.classList.toggle(
     'on',
-    layout.side.some(k => shownPanels.has(k) && !poppedPanels.has(k)),
+    layout.side.some(k => shownPanels.has(k) && !inWindow(`panel-${k}`)),
   );
   if (focus && focus !== document.activeElement) (focus as HTMLElement).focus?.(); // moving a node loses the focus
 }
@@ -304,7 +293,7 @@ function startMove(e: PointerEvent, k: string) {
   if (
     e.button !== 0 ||
     narrow() ||
-    poppedPanels.has(k) ||
+    inWindow(`panel-${k}`) ||
     (e.target as HTMLElement).closest('button:not(.pmove), [data-csv]')
   )
     return;
@@ -398,147 +387,10 @@ PANELS.forEach(k => {
   });
 });
 
-// ---- Height of a panel: its bottom edge scales all its shown plots by the same ratio
-
-/** A plot of a panel with the heights its own handle allows */
-interface PanelPlot {
-  id: string;
-  min: number;
-  max: number;
-}
-// The plots of panel k that are shown (a plot hidden with its own handle is left as it is)
-function panelPlots(k: string): PanelPlot[] {
-  return [...panelOf(k).querySelectorAll<HTMLElement>('.hgrip[data-target]')]
-    .map(g => ({ id: g.dataset.target ?? '', min: Number(g.dataset.min), max: Number(g.dataset.max) }))
-    .filter(p => p.id && !isHidden(p.id));
-}
-// Ratio f that scales heights h0 so that their sum changes by dh, limited so that every plot stays within its
-// range (all plots keep the same ratio: the first one to reach its limit stops the others)
-export function scaleRatio(h0: number[], plots: PanelPlot[], dh: number): number {
-  const sum = h0.reduce((a, b) => a + b, 0);
-  if (!(sum > 0)) return 1;
-  const lo = Math.max(...plots.map((p, i) => p.min / h0[i])),
-    hi = Math.min(...plots.map((p, i) => p.max / h0[i]));
-  return Math.max(lo, Math.min(hi, (sum + dh) / sum));
-}
-function setPlotHeights(plots: PanelPlot[], h0: number[], f: number) {
-  plots.forEach((p, i) => {
-    let v = Math.round(h0[i] * f);
-    if (p.id === 'diagBox') {
-      v = Math.max(p.min, Math.min(v, diagMaxH())); // the diagram follows the height until it fills the width
-      byId(p.id).classList.add('sized');
-    }
-    byId(p.id).style.height = v + 'px';
-    layout.h[p.id] = v;
-  });
-  scheduleRedraw();
-}
-// ...when the width of the formulas' boxes changes (the window, the columns, the panel shown again)
-if (typeof ResizeObserver !== 'undefined')
-  (Object.keys(FORMULA_PANELS) as FormulaPanel[]).forEach(panel => {
-    let lastW = -1;
-    const el = byId(FORMULA_PANELS[panel].boxes[0]);
-    new ResizeObserver(() => {
-      const w = el.clientWidth;
-      if (w === lastW) return; // a new size of the formulas changes only their height
-      lastW = w;
-      fitTex(panel);
-    }).observe(el);
-  });
 // The transfer functions of the loop chosen with the buttons of their panel
 LOOP_TFS.forEach(([k]) => (loopBox(k).onchange = renderFormulas));
 // The transfer functions whose poles are listed, chosen with the buttons of their panel
 POLE_TFS.forEach(([k]) => (polesBox(k).onchange = () => renderPoles(results())));
-// Bottom edge of a panel of formulas: the formulas are scaled to fit the height (their size, layout.texFs or
-// layout.loopFs)
-function tfGrip(g: HTMLElement, panel: FormulaPanel) {
-  const d = FORMULA_PANELS[panel],
-    box = byId(d.wrap);
-  let f0 = 14,
-    h0 = 0,
-    wr = Infinity;
-  const measure = () => {
-    f0 = parseFloat(getComputedStyle(byId(d.boxes[0])).fontSize) || 14;
-    h0 = box.getBoundingClientRect().height;
-    wr = texWidthRatio(panel);
-  };
-  const setFs = (f: number | null) => {
-    layout[d.size] = f;
-    fitTex(panel);
-  };
-  dragger(
-    g,
-    'y',
-    () => {
-      measure();
-      return 0;
-    },
-    dh => setFs(texFsForHeight(f0, h0, dh, wr)),
-    () => saveLayout(),
-  );
-  g.addEventListener('dblclick', () => {
-    setFs(null);
-    saveLayout();
-  });
-  g.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    measure();
-    setFs(texFsForHeight(f0, h0, (e.key === 'ArrowDown' ? 0.1 : -0.1) * h0, wr));
-    saveLayout();
-  });
-}
-PANELS.forEach(k => {
-  const g = document.createElement('div');
-  g.className = 'pgrip';
-  g.tabIndex = 0;
-  g.setAttribute('role', 'separator');
-  g.setAttribute('aria-orientation', 'horizontal');
-  panelOf(k).append(g);
-  if (k === 'tf' || k === 'loop') {
-    i18nTitle(g, 'Drag to change the height of this area (the formulas are scaled to fit; double-click: original)');
-    tfGrip(g, k);
-    return;
-  }
-  i18nTitle(g, 'Drag to change the height of this area (all its plots in the same ratio; double-click: original)');
-  let plots: PanelPlot[] = [],
-    h0: number[] = [];
-  const measure = () => {
-    plots = panelPlots(k);
-    h0 = plots.map(p => byId(p.id).getBoundingClientRect().height);
-  };
-  dragger(
-    g,
-    'y',
-    () => {
-      measure();
-      return 0;
-    },
-    dh => setPlotHeights(plots, h0, scaleRatio(h0, plots, dh)),
-    () => {
-      saveLayout();
-      redraw();
-    },
-  );
-  g.addEventListener('dblclick', () => {
-    panelPlots(k).forEach(p => {
-      delete layout.h[p.id];
-      byId(p.id).style.height = '';
-      if (p.id === 'diagBox') byId(p.id).classList.remove('sized');
-    });
-    saveLayout();
-    redraw();
-  });
-  g.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    measure();
-    const sum = h0.reduce((a, b) => a + b, 0);
-    setPlotHeights(plots, h0, scaleRatio(h0, plots, (e.key === 'ArrowDown' ? 0.1 : -0.1) * sum));
-    saveLayout();
-    redraw();
-  });
-});
 // Moves panel k in the arrangement in rows and shows the result
 function moveRowTo(k: string, to: RowDrop) {
   if (!layout.rows) return;

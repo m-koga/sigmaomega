@@ -261,15 +261,40 @@ test('no other file imports a variable that can be assigned again, but the langu
 /* The shared parts of the page are in 40-dom.ts: a delayed call (debounced) instead of a pair of clearTimeout and
    setTimeout, zoom and pan with the pointer (panZoom) instead of their own listeners of the wheel and the double click,
    the pointer on an element (pointerAt) and the frame of a table (tableHTML). */
-test('the delayed calls and the zoom and pan with the pointer use the shared parts of 40-dom.ts', () => {
+// The code without comments, strings kept (to look for event names)
+const codeWithStrings = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+test('the delayed calls and the zoom with the wheel use the shared parts of 40-dom.ts', () => {
+  // (a double-click on a handle resets its size: those listeners are the handles' own)
   const bad = files
     .filter(f => f !== '40-dom.ts')
     .flatMap(f =>
-      code(source(f))
+      codeWithStrings(source(f))
         .split('\n')
         .flatMap((l, i) =>
-          /\bclearTimeout\(|addEventListener\(\s*'(wheel|dblclick)'/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [],
+          /\bclearTimeout\(|addEventListener\(\s*'wheel'/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [],
         ),
+    );
+  assert.deepEqual(bad, []);
+});
+
+// The separate windows have one owner: 42-layout.ts keeps which parts are in them, only 97-panel-windows.ts records
+// it (setWindow); the others ask (inWindow, windowOf)
+test('only 97-panel-windows.ts records the separate windows', () => {
+  const bad = files.filter(
+    f => !['42-layout.ts', '97-panel-windows.ts'].includes(f) && /\bsetWindow\b/.test(code(source(f))),
+  );
+  assert.deepEqual(bad, []);
+});
+
+// Whether a card of the settings panel is shown (in the settings panel or in a separate window) is asked with
+// cardShown() of 42-layout.ts; only the settings panel itself (79-layout.ts) compares the card chosen there
+test('whether a card is shown is asked with cardShown()', () => {
+  const bad = files
+    .filter(f => !['42-layout.ts', '79-layout.ts'].includes(f))
+    .flatMap(f =>
+      codeWithStrings(source(f))
+        .split('\n')
+        .flatMap((l, i) => (/layout\.scard\s*[!=]==?\s*'/.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
     );
   assert.deepEqual(bad, []);
 });

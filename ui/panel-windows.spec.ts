@@ -11,7 +11,7 @@ test('the time response can be opened in a separate window and brought back', as
   const [win] = await Promise.all([context.waitForEvent('page'), page.click('#panel-time .pwin-out')]);
   await expect(win.locator('#panel-time #cvY')).toBeVisible();
   await expect(page.locator('#panel-time')).toHaveCount(0);
-  expect(await page.evaluate(() => [...poppedPanels])).toEqual(['time']);
+  expect(await page.evaluate(() => openWindows().map(([id]) => id))).toEqual(['panel-time']);
   await expect(win.locator('#panel-time .pclose')).toBeHidden();
   // a change of the settings in the page is drawn in the window
   const before = await canvas(win);
@@ -42,7 +42,7 @@ test('the time response can be opened in a separate window and brought back', as
   await expect(win2.locator('#cvY')).toBeVisible();
   await win2.close();
   await expect(page.locator('#panels #panel-time')).toBeVisible();
-  expect(await page.evaluate(() => [...poppedPanels])).toEqual([]);
+  expect(await page.evaluate(() => openWindows().length)).toBe(0);
 });
 
 test('every panel and every card of the settings panel can be opened in a separate window', async ({

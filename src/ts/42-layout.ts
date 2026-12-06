@@ -128,18 +128,27 @@ export function setShownPanels(keys: Iterable<string>) {
   shownPanels = new Set([...keys].filter(k => (PANELS as readonly string[]).includes(k)));
   if (!shownPanels.size) shownPanels.add('time');
 }
-// Panels and cards of the settings panel shown in separate windows (97-panel-windows.ts), and the windows (keys
-// `panel-<k>`, `card-<k>`); not saved
-export const poppedPanels = new Set<string>();
-export const poppedCards = new Set<string>();
-export const separateWindows = new Map<string, Window>();
+// The parts of the page shown in separate windows, by id (`panel-<k>`, `card-<k>`, `help`): set only by
+// 97-panel-windows.ts (setWindow), read by the others with windowOf / inWindow; not saved
+const windows = new Map<string, Window>();
+/** The separate window that shows part id (undefined when it is in the page) */
+export const windowOf = (id: string): Window | undefined => windows.get(id);
+/** Whether part id is shown in a separate window */
+export const inWindow = (id: string) => windows.has(id);
+/** The ids of the parts shown in separate windows, with their windows */
+export const openWindows = () => [...windows];
+/** Records that part id is shown in window w (null: back in the page) */
+export function setWindow(id: string, w: Window | null) {
+  if (w) windows.set(id, w);
+  else windows.delete(id);
+}
 // Whether card k of the settings panel is shown (chosen in the settings panel, or in a separate window)
 export function cardShown(k: string) {
-  return layout.scard === k || poppedCards.has(k);
+  return layout.scard === k || inWindow(`card-${k}`);
 }
 // The shown panels that are in the plot area (not under the settings panel, not in a separate window)
 export function mainShown(): Set<string> {
-  return new Set([...shownPanels].filter(k => !layout.side.includes(k) && !poppedPanels.has(k)));
+  return new Set([...shownPanels].filter(k => !layout.side.includes(k) && !inWindow(`panel-${k}`)));
 }
 // Replace the layout (from a scenario); applyLayout() shows it
 export function setLayout(l: Layout) {

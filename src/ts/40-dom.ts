@@ -272,6 +272,16 @@ export function i18nTitle(el: HTMLElement, key: string) {
   I18N_EL.push([el, 'title', key]);
   el.title = T(key);
 }
+/** A small button showing a sign (⇤, ⧉, ×, ▴, …) with a translated tooltip; classes cls, act on click */
+export function iconButton(cls: string, sign: string, tip: string, act: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = cls;
+  b.textContent = sign;
+  i18nTitle(b, tip);
+  b.onclick = act;
+  return b;
+}
 // The same for the label of an option group made by the script
 export function i18nLabel(el: HTMLElement, key: string) {
   I18N_EL.push([el, 'label', key]);
