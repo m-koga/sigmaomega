@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.139.1',
+    d: '2026-12-06',
+    en: [
+      'Fix: in a narrow panel the title keeps its width; the buttons of the title (save, ⇤, ⧉, ×) go together to the next line, on the right, instead of squeezing the title onto several lines.',
+    ],
+    ja: [
+      '修正：幅の狭い区画で、題が何行にも折り返されないようにした。題の横に入らないときは、題のボタン（保存、⇤、⧉、×）をまとめて次の行の右に置く。',
+    ],
+  },
+  {
     v: '1.139.0',
     d: '2026-12-06',
     en: [

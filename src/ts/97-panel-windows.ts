@@ -146,5 +146,18 @@ sideCards.forEach(card => {
   box.append(...winButtons({ kind: 'card', key: card.dataset.card! }));
   card.prepend(box);
 });
+// The buttons of each panel's title as one group (made last, when all are there): beside the title when they fit,
+// else together on the next line at the right
+PANELS.forEach(k => {
+  const row = qs('.h2row', byId(`panel-${k}`)),
+    group = document.createElement('div');
+  group.className = 'ptools';
+  group.append(
+    ...[...row.querySelectorAll<HTMLElement>(':scope > *')].filter(
+      c => c.tagName !== 'H2' && !c.classList.contains('pmove'),
+    ),
+  );
+  row.append(group);
+});
 // The windows close with the page
 window.addEventListener('pagehide', () => separateWindows.forEach(w => w.close()));

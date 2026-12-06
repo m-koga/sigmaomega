@@ -408,8 +408,10 @@ canvas{width:100%;display:block}
 .pclose{flex:none;align-self:center;border:none;background:none;padding:0 2px;margin-right:-4px;font-size:18px;line-height:1;color:#b9b4ab;cursor:pointer}
 .pclose:hover,.pclose:focus-visible{color:var(--accent)}
 .pclose:disabled{opacity:.35;cursor:default;color:#b9b4ab}
-.tabpanel .h2row{justify-content:flex-start}
-.tabpanel .h2row h2{flex:1;cursor:grab}
+/* the title keeps its width; when the buttons do not fit beside it, they go to the next line, on the right */
+.tabpanel .h2row{justify-content:flex-end;flex-wrap:wrap;row-gap:4px}
+.tabpanel .h2row h2{flex:1 1 auto;cursor:grab}
+.ptools{display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto;max-width:100%}
 .tabpanel.dragging{opacity:.45}
 /* panels placed under the settings panel (layout.side), at its width */
 .side-panels{position:relative;display:none;flex-direction:column;gap:12px;margin-top:12px}
