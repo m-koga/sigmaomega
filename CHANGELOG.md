@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.3 (2026-12-07)
+- Fix: on a phone, long words (as in German) no longer make the settings panel wider than the screen.
+- Development: the saved layout and scenarios carry the number of their format (145-saved-formats.ts); older data is brought to the current format step by step before it is read, and the browser and scenarios read the layout with one reader (readLayout). Tests of the formats with data saved by older versions, and a record of the saved keys.
+- Development: a browser test measures the layout at four widths in three languages (every panel, card and arrangement): nothing sticks out of its panel or card, no title squeezed by the buttons beside it, no page wider than the window.
+
 ## v1.140.2 (2026-12-07)
 - Development: the files of src/ts renumbered with three digits in tens (01-changelog.ts → 010-changelog.ts, …, 99-init.ts → 990-init.ts), so that there is room for new files between any two; the layers are 010–099, 100–149, 150–399, 400–449, 450–699, 700–989 and 990–999.
 

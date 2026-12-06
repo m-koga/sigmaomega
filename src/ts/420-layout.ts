@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout: the arrangements of the panels, the shown panels, the areas under the plots, the stored layout ================= */
-import { sideCardOf } from './120-cards.ts';
-import { PANEL_DEFS, PANELS, PANELS_V, withoutTex, storedPanels, presetCols, MAX_COLS } from './410-view.ts';
+import { CARD_GROUP, sideCardOf } from './120-cards.ts';
+import { LAYOUT_FORMAT, upgradeLayout } from './145-saved-formats.ts';
+import { PANEL_DEFS, PANELS, storedPanels, presetCols, MAX_COLS } from './410-view.ts';
 
 // A valid arrangement in rows from stored data: every panel exactly once (the block diagram, when missing, in a row
 // of its own on top; other missing panels together in a new row at the bottom), positive widths; null when nothing
@@ -211,7 +212,7 @@ export const INFO_AREAS: Record<string, { label: string; tabs: InfoTab[] }> = {
 };
 // The layout of a first visit: the one place that lists every item of the layout with its default (used at start,
 // by resetLayout and for scenarios without a layout, 800-scenarios.ts). A new item is added here, to the Layout type
-// and, if it is stored, to the reading below and to scLayout
+// and, if it is stored, to readLayout (and, if older layouts need it, a step in 145-saved-formats.ts)
 export function defaultLayout(): Layout {
   return {
     sideW: null,
@@ -225,7 +226,6 @@ export function defaultLayout(): Layout {
     hidden: {},
     subs: {},
     panels: null,
-    pv: PANELS_V,
     pcols: null,
     tiles: null,
     rows: null,
@@ -241,11 +241,10 @@ export function defaultLayout(): Layout {
   };
 }
 export let layout: Layout = defaultLayout();
-// Selected tab of each area: a known section, else the first (ttab: the setting of version 1.50)
-export function infoTabs(src: unknown, ttab?: unknown): Record<string, string> {
+// Selected tab of each area: a known section, else the first
+function infoTabs(src: unknown): Record<string, string> {
   const r: Record<string, string> = {},
     o = src && typeof src === 'object' ? (src as Record<string, unknown>) : {};
-  if (ttab === 'tsim' && o.tinfo === undefined) r.tinfo = 'tsim';
   Object.entries(INFO_AREAS).forEach(([a, d]) => {
     const v = o[a];
     if (typeof v === 'string' && d.tabs.some(([k]) => k === v)) r[a] = v;
@@ -253,7 +252,7 @@ export function infoTabs(src: unknown, ttab?: unknown): Record<string, string> {
   return r;
 }
 // Panels under the settings panel: known panels, each once
-export function sideKeys(src: unknown): string[] {
+function sideKeys(src: unknown): string[] {
   return Array.isArray(src) ? PANELS.filter(k => src.includes(k)).sort((a, b) => src.indexOf(a) - src.indexOf(b)) : [];
 }
 // Separate windows to open again: entries with an id and finite numbers, each id once
@@ -267,7 +266,7 @@ function winPlaces(src: unknown): WinPlace[] {
     .map(e => ({ id: e.id!, x: e.x!, y: e.y!, w: e.w!, h: e.h! }));
 }
 // Minimized areas: the known areas set to true
-export function infoMins(src: unknown): Record<string, boolean> {
+function infoMins(src: unknown): Record<string, boolean> {
   const o = src && typeof src === 'object' ? (src as Record<string, unknown>) : {};
   return Object.fromEntries(
     Object.keys(INFO_AREAS)
@@ -275,40 +274,56 @@ export function infoMins(src: unknown): Record<string, boolean> {
       .map(a => [a, true]),
   );
 }
+// A layout from stored data of any format (the browser, a scenario): brought to the current format, then only known
+// keys with valid values are taken; the others keep their defaults
+export function readLayout(stored: unknown): Layout {
+  const L: Layout = defaultLayout(),
+    src = upgradeLayout(stored);
+  if (!src) return L;
+  const num = (v: unknown, lo: number, hi: number): number | null =>
+    typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null;
+  const nums = (o: unknown, lo: number, hi: number) =>
+    Object.fromEntries(
+      Object.entries(o && typeof o === 'object' ? o : {}).flatMap(([k, v]) => {
+        const x = num(v, lo, hi);
+        return x === null ? [] : [[k, x]];
+      }),
+    ) as Record<string, number>;
+  const bools = (o: unknown) =>
+    Object.fromEntries(
+      Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'),
+    ) as Record<string, boolean>;
+  L.sideW = num(src.sideW, 150, 2000);
+  L.texFs = num(src.texFs, 4, 80);
+  L.loopFs = num(src.loopFs, 4, 80);
+  L.ms = num(src.ms, 0.3, 5);
+  L.msb = num(src.msb, 0.3, 5);
+  L.ts = num(src.ts, 0.3, 5);
+  L.h = nums(src.h, 0, 5000);
+  L.zs = nums(src.zs, 0.3, 5);
+  L.hidden = bools(src.hidden);
+  L.subs = bools(src.subs);
+  L.panels = storedPanels(src.panels);
+  if (['1', '2', 'row', 'free', 'rows'].includes(src.pcols)) L.pcols = src.pcols;
+  L.tiles = normTiles(src.tiles);
+  L.rows = normRows(src.rows);
+  L.scard = sideCardOf(src.scard, src.stab);
+  L.stab = CARD_GROUP[L.scard];
+  L.sideCollapsed = src.sideCollapsed === true;
+  if (src.mview === 'table') L.mview = 'table';
+  L.itabs = infoTabs(src.itabs);
+  L.imin = infoMins(src.imin);
+  L.side = sideKeys(src.side);
+  L.wins = winPlaces(src.wins);
+  if (src.mtab === 'set') L.mtab = 'set';
+  return L;
+}
 try {
-  const s = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
-  if (s && typeof s === 'object')
-    layout = {
-      ...defaultLayout(), // items not read below keep their defaults
-      sideW: s.sideW || null,
-      h: s.h || {},
-      texFs: s.texFs || null,
-      loopFs: s.loopFs || null,
-      ms: s.ms || null,
-      msb: 'msb' in s ? s.msb || null : s.ms || null, // layouts saved before msb existed: the same as ms
-      ts: s.ts || null,
-      zs: s.zs || {},
-      hidden: withoutTex(s.hidden || {}),
-      subs: s.subs || {},
-      panels: storedPanels(s.panels, s.pv, s.hidden),
-      pv: PANELS_V,
-      pcols: s.pcols || null,
-      tiles: normTiles(s.tiles),
-      rows: normRows(s.rows),
-      stab: s.stab || 'sys',
-      scard: sideCardOf(s.scard, s.stab),
-      sideCollapsed: !!s.sideCollapsed,
-      mview: s.mview === 'table' ? 'table' : 'cards',
-      itabs: infoTabs(s.itabs, s.ttab),
-      imin: infoMins(s.imin),
-      wins: winPlaces(s.wins),
-      side: sideKeys(s.side),
-      mtab: s.mtab === 'set' ? 'set' : 'plot',
-    };
+  layout = readLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'));
 } catch (e) {}
 export function saveLayout() {
   try {
-    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify({ format: LAYOUT_FORMAT, ...layout }));
   } catch (e) {}
 }
 export const isHidden = (key: string) => !!layout.hidden[key];

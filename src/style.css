@@ -19,7 +19,8 @@ header .lang-sel,header .ver{flex:none}
 @media (max-width:480px){header .ver{display:none} header h1{font-size:15px} header .lang-sel{max-width:96px} header .app-sub{display:none} .app-logo svg{width:24px;height:24px}}
 .wrap{display:grid;grid-template-columns:min(var(--sideW,330px),var(--sideMax,40vw)) 12px minmax(0,1fr);gap:4px;padding:16px;max-width:none;margin:0 auto}
 /* Side-by-side down to 641 px (the settings panel narrows with the window); stacked below */
-@media (max-width:640px){.wrap{grid-template-columns:1fr;gap:12px}.vsplit{display:none}}
+/* (minmax(0, …): long words or names do not make the single column wider than the window) */
+@media (max-width:640px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px}.vsplit{display:none}}
 /* Resize handles */
 .vsplit{cursor:col-resize;position:relative;touch-action:none}
 .vsplit::after{content:"";position:absolute;left:5px;top:16px;bottom:16px;width:2px;border-radius:1px;background:var(--line)}

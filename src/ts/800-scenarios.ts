@@ -4,23 +4,13 @@
 import { emit } from './050-hooks.ts';
 import { APP_VERSION } from './010-changelog.ts';
 import { hardRange } from './100-parameters.ts';
-import { CARD_GROUP, sideCardOf } from './120-cards.ts';
 import { S, clearHeld, defaults } from './130-state.ts';
-import { checkSettings, setSwitch } from './140-settings-changes.ts';
+import { LAYOUT_FORMAT, SCENARIO_FORMAT, upgradeScenario } from './145-saved-formats.ts';
+import { checkSettings } from './140-settings-changes.ts';
 import { SWEEP_MAX } from './280-sweep.ts';
 import { $ } from './400-dom.ts';
-import { PLOT_VIEWS, setViewOn, storedPanels, VIEW_KEYS, viewOptions, withoutTex } from './410-view.ts';
-import {
-  defaultLayout,
-  infoMins,
-  infoTabs,
-  layout,
-  sideKeys,
-  normRows,
-  normTiles,
-  saveLayout,
-  setLayout,
-} from './420-layout.ts';
+import { PLOT_VIEWS, setViewOn, VIEW_KEYS, viewOptions } from './410-view.ts';
+import { layout, readLayout, saveLayout, setLayout } from './420-layout.ts';
 import { bodeDescDefault } from './470-bode-plot.ts';
 import { settingsChanged } from './620-update.ts';
 import { applyLayout } from './790-layout.ts';
@@ -121,14 +111,14 @@ export function scenarioData(name: string, note: string, withLayout?: boolean): 
   });
   const d: Scenario = {
     app: 'ctrlsim',
-    format: 1,
+    format: SCENARIO_FORMAT,
     version: APP_VERSION,
     name: String(name || ''),
     note: String(note || ''),
     S: s as Partial<State>,
   };
   if (withLayout) {
-    d.layout = JSON.parse(JSON.stringify(layout));
+    d.layout = JSON.parse(JSON.stringify({ format: LAYOUT_FORMAT, ...layout }));
     d.view = viewOptions();
   }
   return d;
@@ -160,13 +150,11 @@ function scMerge(dst: Record<string, any>, src: any) {
   });
 }
 // Apply a scenario: start from the defaults, merge the stored settings, rebuild the inputs
-export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
-  if (!data || typeof data !== 'object' || !data.S) throw new Error('format');
+export function applyScenario(stored: Scenario, opts: { layout?: boolean } = {}) {
+  const data = upgradeScenario(stored) as Scenario | null; // (older formats brought to the current one)
+  if (!data || !data.S || typeof data.S !== 'object') throw new Error('format');
   defaults();
   scMerge(S, data.S);
-  // a scenario saved before the noise had its switch (1.132.0) adds the noise when its standard deviation is above 0
-  const saved = (data.S ?? {}) as Partial<Record<string, unknown>>;
-  if (!Object.hasOwn(saved, 'nOn')) setSwitch('nOn', typeof saved.noise === 'number' && saved.noise > 0);
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them
@@ -178,54 +166,12 @@ export function applyScenario(data: Scenario, opts: { layout?: boolean } = {}) {
   showTask(data.name, data.note);
   settingsChanged({ formulas: true });
 }
-// Layout stored in a scenario: only known keys with valid values are taken
-export function scLayout(src: any): Layout {
-  const L: Layout = defaultLayout();
-  if (!src || typeof src !== 'object') return L;
-  const num = (v: unknown, lo: number, hi: number): number | null =>
-    typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null;
-  const nums = (o: any, lo: number, hi: number) => {
-    const r: Record<string, number> = {};
-    if (o && typeof o === 'object')
-      Object.keys(o).forEach(k => {
-        const v = num(o[k], lo, hi);
-        if (v !== null) r[k] = v;
-      });
-    return r;
-  };
-  const bools = (o: any) => {
-    const r: Record<string, boolean> = {};
-    if (o && typeof o === 'object')
-      Object.keys(o).forEach(k => {
-        if (typeof o[k] === 'boolean') r[k] = o[k];
-      });
-    return r;
-  };
-  L.sideW = num(src.sideW, 150, 2000);
-  L.texFs = num(src.texFs, 4, 80);
-  L.loopFs = num(src.loopFs, 4, 80);
-  L.ms = num(src.ms, 0.3, 5);
-  L.msb = num(src.msb, 0.3, 5);
-  L.ts = num(src.ts, 0.3, 5);
-  L.h = nums(src.h, 0, 5000);
-  L.zs = nums(src.zs, 0.3, 5);
-  L.hidden = withoutTex(bools(src.hidden));
-  L.subs = bools(src.subs);
-  L.panels = storedPanels(src.panels, src.pv, src.hidden);
-  if (['1', '2', 'row', 'free', 'rows'].includes(src.pcols)) L.pcols = src.pcols;
-  L.tiles = normTiles(src.tiles);
-  L.rows = normRows(src.rows);
-  L.scard = sideCardOf(src.scard, src.stab);
-  L.stab = CARD_GROUP[L.scard];
-  L.sideCollapsed = src.sideCollapsed === true;
-  if (src.mview === 'table') L.mview = 'table';
-  L.itabs = infoTabs(src.itabs, src.ttab);
-  L.imin = infoMins(src.imin);
-  L.side = sideKeys(src.side);
-  L.wins = layout.wins; // the windows of this browser, not of the example
-  return L;
+// Layout stored in a scenario (any format): only known keys with valid values are taken; the separate windows and
+// the phone view stay those of this browser
+export function scLayout(src: unknown): Layout {
+  return { ...readLayout(src), wins: layout.wins, mtab: layout.mtab };
 }
-export function applyScenarioLayout(d: Scenario) {
+function applyScenarioLayout(d: Scenario) {
   const mtab = layout.mtab;
   setLayout(scLayout(d.layout));
   layout.mtab = mtab;
@@ -237,14 +183,6 @@ export function applyScenarioLayout(d: Scenario) {
       const v = view[id];
       if (typeof v === 'boolean') setViewOn(id, v);
     });
-  // the system of the block diagram panel: diagPlant, saved as timePlantOnly before v1.118.0
-  if (
-    view &&
-    typeof view === 'object' &&
-    typeof view.diagPlant !== 'boolean' &&
-    typeof view.timePlantOnly === 'boolean'
-  )
-    setViewOn('diagPlant', view.timePlantOnly);
   if (typeof bodeDescDefault === 'function') bodeDescDefault();
 }
 function PLOT_VIEWS_RESET() {

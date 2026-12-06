@@ -78,28 +78,12 @@ export type PanelKey = keyof typeof PANEL_DEFS;
 export const PANELS = Object.keys(PANEL_DEFS) as PanelKey[];
 // Panels shown when nothing is stored
 export const DEFAULT_PANELS = ['diag', 'time', 'tf'];
-// Version of the stored panel list: before 2 the transfer functions and before 3 the block diagram were not panels
-// but always shown above the plots
-export const PANELS_V = 3;
-// Hidden areas from stored data without the formulas: hidden with their own handle before they became a panel
-// (now the panel is hidden instead, see storedPanels)
-export function withoutTex(hidden: Record<string, boolean>): Record<string, boolean> {
-  const r = { ...hidden };
-  delete r.tex;
-  return r;
-}
-// Shown panels from stored data (valid keys only; null when none). A list saved before the transfer functions
-// became a panel gets them added, unless they had been hidden with their handle; one saved before the block diagram
-// became a panel gets it added (it was always shown).
-export function storedPanels(panels: unknown, pv: unknown, hidden: unknown): string[] | null {
+// Shown panels from stored data (valid keys only, in their order; null when none). Lists of older layouts get the
+// panels added since then by 145-saved-formats.ts first.
+export function storedPanels(panels: unknown): string[] | null {
   if (!Array.isArray(panels)) return null;
   const p = PANELS.filter(k => panels.includes(k)) as string[];
-  if (!p.length) return null;
-  const v = typeof pv === 'number' ? pv : 1,
-    texHidden = !!hidden && typeof hidden === 'object' && (hidden as Record<string, unknown>).tex === true;
-  if (v < 2 && !texHidden) p.push('tf');
-  if (v < 3) p.push('diag');
-  return PANELS.filter(k => p.includes(k));
+  return p.length ? p : null;
 }
 // Number of grid columns of a preset layout (1 column, 2 columns, 1 row) for the shown panels; the block diagram
 // is not counted: it lies on top across the whole width

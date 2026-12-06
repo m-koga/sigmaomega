@@ -17,6 +17,20 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.3',
+    d: '2026-12-07',
+    en: [
+      'Fix: on a phone, long words (as in German) no longer make the settings panel wider than the screen.',
+      'Development: the saved layout and scenarios carry the number of their format (145-saved-formats.ts); older data is brought to the current format step by step before it is read, and the browser and scenarios read the layout with one reader (readLayout). Tests of the formats with data saved by older versions, and a record of the saved keys.',
+      'Development: a browser test measures the layout at four widths in three languages (every panel, card and arrangement): nothing sticks out of its panel or card, no title squeezed by the buttons beside it, no page wider than the window.',
+    ],
+    ja: [
+      '修正：スマートフォンで、長い単語（ドイツ語など）のために設定パネルが画面より広くならないようにした。',
+      '開発：保存するレイアウトと例題に形式の番号を持たせた（145-saved-formats.ts）。古いデータは 1 段ずつ今の形式に直してから読み、ブラウザと例題のレイアウトは 1 つの読み込み（readLayout）で読む。古い版が保存したデータで形式を確かめるテストと、保存するキーの記録を加えた。',
+      '開発：画面の配置を 4 つの幅と 3 つの言語で測るブラウザのテストを加えた（すべての区画・カード・並べ方）。区画やカードからはみ出す要素、横のボタンに押された題、ウィンドウより広いページがないことを確かめる。',
+    ],
+  },
+  {
     v: '1.140.2',
     d: '2026-12-07',
     en: [

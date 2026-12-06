@@ -154,8 +154,6 @@ interface Layout {
   hidden: Record<string, boolean>;
   subs: Record<string, boolean>;
   panels: string[] | null;
-  /** version of the panel list (PANELS_V in 410-view.ts) */
-  pv: number;
   /** '1', '2', 'row' or 'free' (tiles) */
   pcols: string | null;
   tiles: Tiles | null;

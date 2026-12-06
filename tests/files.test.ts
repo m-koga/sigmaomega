@@ -188,7 +188,6 @@ test('scenario layout: only known keys with valid values are taken', () => {
   assert.equal(L.hack, undefined);
   const D = JSON.parse(JSON.stringify(a.scLayout(null)));
   assert.equal(D.panels, null);
-  assert.equal(D.pv, a.PANELS_V);
   assert.equal(D.stab, 'sys');
   assert.equal(D.mview, 'cards');
   // a scenario saved without the layout has no layout key
@@ -197,17 +196,20 @@ test('scenario layout: only known keys with valid values are taken', () => {
 
 test('stored panel lists: the panels of the transfer functions and the block diagram are added to lists saved before they existed', () => {
   const a = fresh();
-  // saved before version 2: the formulas and the diagram were always shown, so their panels are shown
-  assert.deepEqual(plain(a.storedPanels(['bode', 'time'], undefined, {})), ['diag', 'time', 'tf', 'bode']);
-  // ...the formulas unless they had been hidden with their handle
-  assert.deepEqual(plain(a.storedPanels(['bode'], undefined, { tex: true })), ['diag', 'bode']);
-  // saved with version 2: the transfer functions taken as they are (hidden on purpose), the diagram added
-  assert.deepEqual(plain(a.storedPanels(['nyq', 'time'], 2, {})), ['diag', 'time', 'nyq']);
-  // saved with version 3: taken as it is
-  assert.deepEqual(plain(a.storedPanels(['nyq'], a.PANELS_V, {})), ['nyq']);
-  assert.equal(a.PANELS_V, 3);
-  assert.equal(a.storedPanels(['bogus'], a.PANELS_V, {}), null);
-  assert.equal(a.storedPanels('time', undefined, {}), null);
+  const panels = (L: unknown) => plain(a.readLayout(L).panels);
+  // layout format 1, panel list version (pv) 1: the formulas and the diagram were always shown, so their panels are
+  // shown
+  assert.deepEqual(panels({ panels: ['bode', 'time'] }), ['diag', 'time', 'tf', 'bode']);
+  // ...the formulas unless they had been hidden with their handle (that handle is gone)
+  assert.deepEqual(panels({ panels: ['bode'], hidden: { tex: true } }), ['diag', 'bode']);
+  assert.deepEqual(plain(a.readLayout({ hidden: { tex: true, cvY: true } }).hidden), { cvY: true });
+  // pv 2: the transfer functions taken as they are (hidden on purpose), the diagram added
+  assert.deepEqual(panels({ panels: ['nyq', 'time'], pv: 2 }), ['diag', 'time', 'nyq']);
+  // pv 3, or the current format: taken as it is
+  assert.deepEqual(panels({ panels: ['nyq'], pv: 3 }), ['nyq']);
+  assert.deepEqual(panels({ format: a.LAYOUT_FORMAT, panels: ['nyq'] }), ['nyq']);
+  assert.equal(a.storedPanels(['bogus']), null);
+  assert.equal(a.storedPanels('time'), null);
   // scenario layouts use the same rule
   assert.deepEqual(plain(a.scLayout({ panels: ['pz'] }).panels), ['diag', 'tf', 'pz']);
   assert.deepEqual(plain(a.scLayout({ panels: ['pz'], pv: 2 }).panels), ['diag', 'pz']);
@@ -244,8 +246,6 @@ test('the bottom edge of the transfer functions panel scales the formulas to fit
   assert.equal(a.texFsForHeight(20, 100, 50, 0.8), 16);
   assert.equal(a.texFsForHeight(20, 100, -50, 0.8), 10);
   assert.equal(a.texFsForHeight(14, 100, 0, 0.1), a.TEX_FS_MIN); // never below 4 px
-  // the formulas hidden with their old handle: no longer an area of its own
-  assert.deepEqual(plain(a.withoutTex({ tex: true, cvY: true })), { cvY: true });
 });
 
 test('the formulas are shown smaller while the chosen size is wider than the panel, and grow back with room', () => {
@@ -276,5 +276,4 @@ test('the layout defaults come from one place: defaultLayout()', () => {
   // a few of the defaults
   assert.equal(D.scard, 'plant');
   assert.equal(D.mview, 'cards');
-  assert.equal(D.pv, a.PANELS_V);
 });

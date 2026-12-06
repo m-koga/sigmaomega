@@ -98,8 +98,13 @@ test('block diagram panel: the plant alone chosen (no reference, no feedback loo
   expect(await page.evaluate(() => viewOptions().diagPlant)).toBe(false);
   // a scenario saved before v1.118.0 (timePlantOnly) still chooses the plant alone
   await page.evaluate(() => {
-    applyScenarioLayout({ view: { timePlantOnly: true } } as unknown as Scenario);
-    update();
+    // (format 1: brought to the current format by upgradeScenario when it is applied)
+    applyScenario(
+      { app: 'ctrlsim', format: 1, S: {}, layout: {}, view: { timePlantOnly: true } } as unknown as Scenario,
+      {
+        layout: true,
+      },
+    );
   });
   await expect(page.locator('#diagPlant')).toBeChecked();
   await expect(page.locator('#tTitleP')).toBeVisible();

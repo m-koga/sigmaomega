@@ -57,7 +57,9 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
 - 関数は 80 行以内（`tests/modules.test.ts`）。長くなったら、何をするかをコメントに書いた名前付きの部分に分ける。数行を超えるイベント処理も名前付きの関数にして `build…()` で割り当てる。
 - 計算関数は設定を最後の引数 `st: State = S` で受け取る（グローバルを暗黙に読まない）。
 - 数値精度は `ACCURACY.md`（`npm run accuracy`、`tests/accuracy.test.ts`）、時間効率は `PERFORMANCE.md`（`npm run performance`、約 4 分、`tests/performance.test.ts`）。計算や描画を変えて結果や時間が変わったら、日英の表を更新する。
-- レイアウト（`layout`）は設定と別。ブラウザに保存し、例題にも入る（読み込みの検証は `800-scenarios.ts` の `scLayout`）。新しい項目は、既定値を `420-layout.ts` の `defaultLayout()`（1 か所）に足し、保存するなら 42 の読み込みと 80 の `scLayout` の検証にも足す。
+- レイアウト（`layout`）は設定と別。ブラウザに保存し、例題にも入る。読み込みはブラウザも例題も `420-layout.ts` の `readLayout()` 1 つ（値の検証）。新しい項目は、既定値を `defaultLayout()`（1 か所）に足し、保存するなら `readLayout()` に足す。
+- 保存データ（レイアウト・例題）には形式の番号がある（`145-saved-formats.ts` の `LAYOUT_FORMAT`・`SCENARIO_FORMAT`）。古い形式は `upgradeLayout`・`upgradeScenario` が 1 段ずつ今の形式に直してから読む。古いデータを今までどおりの意味で読むのに変換が要る変更（キーの名前や意味を変える、古い一覧にも出すべき区画を足す）では、段を 1 つ足して形式の番号を上げ、`tests/saved-formats.test.ts` に古い形式のデータの例を足す。既定値で困らない新しいキーには段は要らない。どちらの場合も、保存するキーが変わったら `tests/saved-formats.json` を更新する（テストが変更を知らせる）。
+- 画面の配置は `ui/layout-check.spec.ts` が測って確かめる（4 つの幅、英・日・独、すべての区画とカード、設定パネルの下の区画）：区画やカードからはみ出す要素、ボタンに押されて 3 行以上になる題、ウィンドウより広いページがないこと。見た目の配置を変えたときに流す。
 
 ## 2. 書き方の決まり
 

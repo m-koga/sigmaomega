@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.140.2">
+<meta name="version" content="1.140.3">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -41,7 +41,8 @@ header .lang-sel,header .ver{flex:none}
 @media (max-width:480px){header .ver{display:none} header h1{font-size:15px} header .lang-sel{max-width:96px} header .app-sub{display:none} .app-logo svg{width:24px;height:24px}}
 .wrap{display:grid;grid-template-columns:min(var(--sideW,330px),var(--sideMax,40vw)) 12px minmax(0,1fr);gap:4px;padding:16px;max-width:none;margin:0 auto}
 /* Side-by-side down to 641 px (the settings panel narrows with the window); stacked below */
-@media (max-width:640px){.wrap{grid-template-columns:1fr;gap:12px}.vsplit{display:none}}
+/* (minmax(0, …): long words or names do not make the single column wider than the window) */
+@media (max-width:640px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px}.vsplit{display:none}}
 /* Resize handles */
 .vsplit{cursor:col-resize;position:relative;touch-action:none}
 .vsplit::after{content:"";position:absolute;left:5px;top:16px;bottom:16px;width:2px;border-radius:1px;background:var(--line)}
@@ -3378,6 +3379,20 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.140.3',
+    d: '2026-12-07',
+    en: [
+      'Fix: on a phone, long words (as in German) no longer make the settings panel wider than the screen.',
+      'Development: the saved layout and scenarios carry the number of their format (145-saved-formats.ts); older data is brought to the current format step by step before it is read, and the browser and scenarios read the layout with one reader (readLayout). Tests of the formats with data saved by older versions, and a record of the saved keys.',
+      'Development: a browser test measures the layout at four widths in three languages (every panel, card and arrangement): nothing sticks out of its panel or card, no title squeezed by the buttons beside it, no page wider than the window.',
+    ],
+    ja: [
+      '修正：スマートフォンで、長い単語（ドイツ語など）のために設定パネルが画面より広くならないようにした。',
+      '開発：保存するレイアウトと例題に形式の番号を持たせた（145-saved-formats.ts）。古いデータは 1 段ずつ今の形式に直してから読み、ブラウザと例題のレイアウトは 1 つの読み込み（readLayout）で読む。古い版が保存したデータで形式を確かめるテストと、保存するキーの記録を加えた。',
+      '開発：画面の配置を 4 つの幅と 3 つの言語で測るブラウザのテストを加えた（すべての区画・カード・並べ方）。区画やカードからはみ出す要素、横のボタンに押された題、ウィンドウより広いページがないことを確かめる。',
+    ],
+  },
   {
     v: '1.140.2',
     d: '2026-12-07',
@@ -7340,6 +7355,83 @@ function checkSettings(st = S) {
     setCtrlTF('1', '1', false, st);
   }
 }
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Formats of the saved data ================= */
+// The layout (kept in the browser and in scenarios with their layout) and the scenarios (files, links, the list in
+// the browser) carry the number of their format. Data of an older format is brought to the current one by the steps
+// below, one format at a time, before it is checked and read (420-layout.ts, 800-scenarios.ts); data without a number
+// is of format 1. When a change of the app needs older data to be read differently (a key renamed, a meaning
+// changed, a panel added that old lists should show), add a step and raise the format; a new key whose default is
+// right for old data needs no step (tests/saved-formats.test.ts lists the keys of each format).
+
+/** The current format of the layout */
+const LAYOUT_FORMAT = 2;
+/** The current format of a scenario */
+const SCENARIO_FORMAT = 2;
+
+
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/* Layout: step i brings format i + 1 to format i + 2 */
+const LAYOUT_STEPS = [
+  // 1 → 2 (1.140.3): the changes made in format 1 as the app grew, read until now by the readers themselves
+  o => {
+    // the scale of the metrics under the Bode plot (msb) was the one under the time response (ms) before it existed
+    if (!('msb' in o) && 'ms' in o) o.msb = o.ms;
+    // the tab of the area under the time response was ttab before every area had its tabs (itabs)
+    if (o.ttab === 'tsim' && !(isObj(o.itabs) && o.itabs.tinfo !== undefined))
+      o.itabs = { ...(isObj(o.itabs) ? o.itabs : {}), tinfo: 'tsim' };
+    delete o.ttab;
+    // the list of panels: its own version pv. Before 2 the transfer functions were not a panel (shown unless hidden
+    // with their handle, hidden.tex), before 3 the block diagram was always shown
+    if (Array.isArray(o.panels)) {
+      const pv = typeof o.pv === 'number' ? o.pv : 1,
+        texHidden = isObj(o.hidden) && o.hidden.tex === true;
+      o.panels = [...o.panels];
+      if (pv < 2 && !texHidden) o.panels.push('tf');
+      if (pv < 3) o.panels.push('diag');
+    }
+    delete o.pv;
+    if (isObj(o.hidden)) {
+      o.hidden = { ...o.hidden };
+      delete o.hidden.tex;
+    }
+  },
+];
+
+/* Scenario: step i brings format i + 1 to format i + 2 */
+const SCENARIO_STEPS = [
+  // 1 → 2 (1.140.3)
+  d => {
+    // the noise had no switch before 1.132.0: it was added when its standard deviation was above 0
+    if (isObj(d.S) && !('nOn' in d.S)) d.S.nOn = typeof d.S.noise === 'number' && d.S.noise > 0;
+    // the system of the block diagram panel (diagPlant) was timePlantOnly before 1.118.0
+    if (isObj(d.view) && typeof d.view.diagPlant !== 'boolean' && typeof d.view.timePlantOnly === 'boolean')
+      d.view.diagPlant = d.view.timePlantOnly;
+  },
+];
+
+// A copy of data brought from its format (field format, 1 when there is none) to the current one by the steps; data
+// of a newer format is left as it is (its known keys are read, the others dropped)
+function upgrade(src, steps) {
+  if (!isObj(src)) return null;
+  const o = JSON.parse(JSON.stringify(src)),
+    from = typeof o.format === 'number' && Number.isInteger(o.format) && o.format >= 1 ? o.format : 1;
+  for (let f = from; f <= steps.length; f++) steps[f - 1](o);
+  o.format = Math.max(from, steps.length + 1);
+  return o;
+}
+/** A layout of any format, brought to the current one (null when it is not an object) */
+const upgradeLayout = (src) => upgrade(src, LAYOUT_STEPS);
+/** A scenario of any format, brought to the current one (its layout too); null when it is not an object */
+function upgradeScenario(src) {
+  const d = upgrade(src, SCENARIO_STEPS);
+  if (d && isObj(d.layout)) d.layout = upgradeLayout(d.layout);
+  return d;
+}
+/** The number of steps of each kind of data, for the tests: format n has n - 1 steps */
+const SAVED_STEPS = () => ({ layout: LAYOUT_STEPS.length, scenario: SCENARIO_STEPS.length });
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Frequency response ================= */
@@ -12904,28 +12996,12 @@ const PANEL_DEFS = {
 const PANELS = Object.keys(PANEL_DEFS);
 // Panels shown when nothing is stored
 const DEFAULT_PANELS = ['diag', 'time', 'tf'];
-// Version of the stored panel list: before 2 the transfer functions and before 3 the block diagram were not panels
-// but always shown above the plots
-const PANELS_V = 3;
-// Hidden areas from stored data without the formulas: hidden with their own handle before they became a panel
-// (now the panel is hidden instead, see storedPanels)
-function withoutTex(hidden) {
-  const r = { ...hidden };
-  delete r.tex;
-  return r;
-}
-// Shown panels from stored data (valid keys only; null when none). A list saved before the transfer functions
-// became a panel gets them added, unless they had been hidden with their handle; one saved before the block diagram
-// became a panel gets it added (it was always shown).
-function storedPanels(panels, pv, hidden) {
+// Shown panels from stored data (valid keys only, in their order; null when none). Lists of older layouts get the
+// panels added since then by 145-saved-formats.ts first.
+function storedPanels(panels) {
   if (!Array.isArray(panels)) return null;
   const p = PANELS.filter(k => panels.includes(k));
-  if (!p.length) return null;
-  const v = typeof pv === 'number' ? pv : 1,
-    texHidden = !!hidden && typeof hidden === 'object' && (hidden).tex === true;
-  if (v < 2 && !texHidden) p.push('tf');
-  if (v < 3) p.push('diag');
-  return PANELS.filter(k => p.includes(k));
+  return p.length ? p : null;
 }
 // Number of grid columns of a preset layout (1 column, 2 columns, 1 row) for the shown panels; the block diagram
 // is not counted: it lies on top across the whole width
@@ -13037,6 +13113,7 @@ VIEW_KEYS.forEach(showViewBox);
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout: the arrangements of the panels, the shown panels, the areas under the plots, the stored layout ================= */
+
 
 
 
@@ -13247,7 +13324,7 @@ const INFO_AREAS = {
 };
 // The layout of a first visit: the one place that lists every item of the layout with its default (used at start,
 // by resetLayout and for scenarios without a layout, 800-scenarios.ts). A new item is added here, to the Layout type
-// and, if it is stored, to the reading below and to scLayout
+// and, if it is stored, to readLayout (and, if older layouts need it, a step in 145-saved-formats.ts)
 function defaultLayout() {
   return {
     sideW: null,
@@ -13261,7 +13338,6 @@ function defaultLayout() {
     hidden: {},
     subs: {},
     panels: null,
-    pv: PANELS_V,
     pcols: null,
     tiles: null,
     rows: null,
@@ -13277,11 +13353,10 @@ function defaultLayout() {
   };
 }
 let layout = defaultLayout();
-// Selected tab of each area: a known section, else the first (ttab: the setting of version 1.50)
-function infoTabs(src, ttab) {
+// Selected tab of each area: a known section, else the first
+function infoTabs(src) {
   const r = {},
     o = src && typeof src === 'object' ? (src) : {};
-  if (ttab === 'tsim' && o.tinfo === undefined) r.tinfo = 'tsim';
   Object.entries(INFO_AREAS).forEach(([a, d]) => {
     const v = o[a];
     if (typeof v === 'string' && d.tabs.some(([k]) => k === v)) r[a] = v;
@@ -13311,40 +13386,56 @@ function infoMins(src) {
       .map(a => [a, true]),
   );
 }
+// A layout from stored data of any format (the browser, a scenario): brought to the current format, then only known
+// keys with valid values are taken; the others keep their defaults
+function readLayout(stored) {
+  const L = defaultLayout(),
+    src = upgradeLayout(stored);
+  if (!src) return L;
+  const num = (v, lo, hi) =>
+    typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null;
+  const nums = (o, lo, hi) =>
+    Object.fromEntries(
+      Object.entries(o && typeof o === 'object' ? o : {}).flatMap(([k, v]) => {
+        const x = num(v, lo, hi);
+        return x === null ? [] : [[k, x]];
+      }),
+    );
+  const bools = (o) =>
+    Object.fromEntries(
+      Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'),
+    );
+  L.sideW = num(src.sideW, 150, 2000);
+  L.texFs = num(src.texFs, 4, 80);
+  L.loopFs = num(src.loopFs, 4, 80);
+  L.ms = num(src.ms, 0.3, 5);
+  L.msb = num(src.msb, 0.3, 5);
+  L.ts = num(src.ts, 0.3, 5);
+  L.h = nums(src.h, 0, 5000);
+  L.zs = nums(src.zs, 0.3, 5);
+  L.hidden = bools(src.hidden);
+  L.subs = bools(src.subs);
+  L.panels = storedPanels(src.panels);
+  if (['1', '2', 'row', 'free', 'rows'].includes(src.pcols)) L.pcols = src.pcols;
+  L.tiles = normTiles(src.tiles);
+  L.rows = normRows(src.rows);
+  L.scard = sideCardOf(src.scard, src.stab);
+  L.stab = CARD_GROUP[L.scard];
+  L.sideCollapsed = src.sideCollapsed === true;
+  if (src.mview === 'table') L.mview = 'table';
+  L.itabs = infoTabs(src.itabs);
+  L.imin = infoMins(src.imin);
+  L.side = sideKeys(src.side);
+  L.wins = winPlaces(src.wins);
+  if (src.mtab === 'set') L.mtab = 'set';
+  return L;
+}
 try {
-  const s = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
-  if (s && typeof s === 'object')
-    layout = {
-      ...defaultLayout(), // items not read below keep their defaults
-      sideW: s.sideW || null,
-      h: s.h || {},
-      texFs: s.texFs || null,
-      loopFs: s.loopFs || null,
-      ms: s.ms || null,
-      msb: 'msb' in s ? s.msb || null : s.ms || null, // layouts saved before msb existed: the same as ms
-      ts: s.ts || null,
-      zs: s.zs || {},
-      hidden: withoutTex(s.hidden || {}),
-      subs: s.subs || {},
-      panels: storedPanels(s.panels, s.pv, s.hidden),
-      pv: PANELS_V,
-      pcols: s.pcols || null,
-      tiles: normTiles(s.tiles),
-      rows: normRows(s.rows),
-      stab: s.stab || 'sys',
-      scard: sideCardOf(s.scard, s.stab),
-      sideCollapsed: !!s.sideCollapsed,
-      mview: s.mview === 'table' ? 'table' : 'cards',
-      itabs: infoTabs(s.itabs, s.ttab),
-      imin: infoMins(s.imin),
-      wins: winPlaces(s.wins),
-      side: sideKeys(s.side),
-      mtab: s.mtab === 'set' ? 'set' : 'plot',
-    };
+  layout = readLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'));
 } catch (e) {}
 function saveLayout() {
   try {
-    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify({ format: LAYOUT_FORMAT, ...layout }));
   } catch (e) {}
 }
 const isHidden = (key) => !!layout.hidden[key];
@@ -20310,16 +20401,6 @@ if (window.ResizeObserver) {
 
 
 
-
-
-
-
-
-
-
-
-
-
 const SC_KEY = 'ctrlsim-scenarios-v1';
 // the most scenarios kept in the browser
 const SC_MAX = 50;
@@ -20416,14 +20497,14 @@ function scenarioData(name, note, withLayout) {
   });
   const d = {
     app: 'ctrlsim',
-    format: 1,
+    format: SCENARIO_FORMAT,
     version: APP_VERSION,
     name: String(name || ''),
     note: String(note || ''),
     S: s,
   };
   if (withLayout) {
-    d.layout = JSON.parse(JSON.stringify(layout));
+    d.layout = JSON.parse(JSON.stringify({ format: LAYOUT_FORMAT, ...layout }));
     d.view = viewOptions();
   }
   return d;
@@ -20455,13 +20536,11 @@ function scMerge(dst, src) {
   });
 }
 // Apply a scenario: start from the defaults, merge the stored settings, rebuild the inputs
-function applyScenario(data, opts = {}) {
-  if (!data || typeof data !== 'object' || !data.S) throw new Error('format');
+function applyScenario(stored, opts = {}) {
+  const data = upgradeScenario(stored); // (older formats brought to the current one)
+  if (!data || !data.S || typeof data.S !== 'object') throw new Error('format');
   defaults();
   scMerge(S, data.S);
-  // a scenario saved before the noise had its switch (1.132.0) adds the noise when its standard deviation is above 0
-  const saved = (data.S ?? {});
-  if (!Object.hasOwn(saved, 'nOn')) setSwitch('nOn', typeof saved.noise === 'number' && saved.noise > 0);
   checkSettings(S);
   // the settings that other files own (the exercises, the compensator design, the feedforward and cascade
   // structures, the self-check exercises, the design tasks) are checked by them
@@ -20473,52 +20552,10 @@ function applyScenario(data, opts = {}) {
   showTask(data.name, data.note);
   settingsChanged({ formulas: true });
 }
-// Layout stored in a scenario: only known keys with valid values are taken
+// Layout stored in a scenario (any format): only known keys with valid values are taken; the separate windows and
+// the phone view stay those of this browser
 function scLayout(src) {
-  const L = defaultLayout();
-  if (!src || typeof src !== 'object') return L;
-  const num = (v, lo, hi) =>
-    typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null;
-  const nums = (o, lo, hi) => {
-    const r = {};
-    if (o && typeof o === 'object')
-      Object.keys(o).forEach(k => {
-        const v = num(o[k], lo, hi);
-        if (v !== null) r[k] = v;
-      });
-    return r;
-  };
-  const bools = (o) => {
-    const r = {};
-    if (o && typeof o === 'object')
-      Object.keys(o).forEach(k => {
-        if (typeof o[k] === 'boolean') r[k] = o[k];
-      });
-    return r;
-  };
-  L.sideW = num(src.sideW, 150, 2000);
-  L.texFs = num(src.texFs, 4, 80);
-  L.loopFs = num(src.loopFs, 4, 80);
-  L.ms = num(src.ms, 0.3, 5);
-  L.msb = num(src.msb, 0.3, 5);
-  L.ts = num(src.ts, 0.3, 5);
-  L.h = nums(src.h, 0, 5000);
-  L.zs = nums(src.zs, 0.3, 5);
-  L.hidden = withoutTex(bools(src.hidden));
-  L.subs = bools(src.subs);
-  L.panels = storedPanels(src.panels, src.pv, src.hidden);
-  if (['1', '2', 'row', 'free', 'rows'].includes(src.pcols)) L.pcols = src.pcols;
-  L.tiles = normTiles(src.tiles);
-  L.rows = normRows(src.rows);
-  L.scard = sideCardOf(src.scard, src.stab);
-  L.stab = CARD_GROUP[L.scard];
-  L.sideCollapsed = src.sideCollapsed === true;
-  if (src.mview === 'table') L.mview = 'table';
-  L.itabs = infoTabs(src.itabs, src.ttab);
-  L.imin = infoMins(src.imin);
-  L.side = sideKeys(src.side);
-  L.wins = layout.wins; // the windows of this browser, not of the example
-  return L;
+  return { ...readLayout(src), wins: layout.wins, mtab: layout.mtab };
 }
 function applyScenarioLayout(d) {
   const mtab = layout.mtab;
@@ -20532,14 +20569,6 @@ function applyScenarioLayout(d) {
       const v = view[id];
       if (typeof v === 'boolean') setViewOn(id, v);
     });
-  // the system of the block diagram panel: diagPlant, saved as timePlantOnly before v1.118.0
-  if (
-    view &&
-    typeof view === 'object' &&
-    typeof view.diagPlant !== 'boolean' &&
-    typeof view.timePlantOnly === 'boolean'
-  )
-    setViewOn('diagPlant', view.timePlantOnly);
   if (typeof bodeDescDefault === 'function') bodeDescDefault();
 }
 function PLOT_VIEWS_RESET() {
