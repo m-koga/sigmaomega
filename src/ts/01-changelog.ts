@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.139.0',
+    d: '2026-12-06',
+    en: [
+      'Every panel (button ⧉ in its title) and every card of the settings panel (⧉ at its top right) can be opened in a separate window of the browser, where it works as in the page; ↩ or closing the window brings it back. While a card is in its window, choosing it in the settings panel shows a note with buttons to show its window or bring it back.',
+    ],
+    ja: [
+      'すべての区画（題の ⧉）と設定パネルのすべてのカード（右上の ⧉）を、ブラウザの別のウィンドウに表示できるようにした。ページと同じように使え、↩ かウィンドウを閉じると戻る。カードを別のウィンドウに出している間に設定パネルでそのカードを選ぶと、ウィンドウを表示するボタンと戻すボタンのある案内を表示する。',
+    ],
+  },
+  {
     v: '1.138.0',
     d: '2026-12-06',
     en: [

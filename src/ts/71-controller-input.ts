@@ -8,7 +8,7 @@ import { paramDef } from './10-parameters.ts';
 import { MODE_NAMES } from './11-kinds.ts';
 import { S } from './13-state.ts';
 import { ctrlTFText, setCtrlTF } from './14-settings-changes.ts';
-import { $, debounced, errMessage, fmtVal } from './40-dom.ts';
+import { $, debounced, errMessage, fmtVal, qsAll } from './40-dom.ts';
 import { settingsChanged } from './62-update.ts';
 import { rootsInfo, subsec } from './70-controls.ts';
 /* ---- Controller transfer function input ---- */
@@ -54,7 +54,7 @@ export function buildCtrlCustom() {
     });
     $(id).addEventListener('change', () => apply.now());
   });
-  document.querySelectorAll<HTMLElement>('[data-cex]').forEach(
+  qsAll('[data-cex]').forEach(
     b =>
       (b.onclick = () => {
         const ex = CTRL_EXAMPLES[Number(b.dataset.cex)];

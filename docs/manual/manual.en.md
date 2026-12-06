@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.138.0** (2026-12-06)
+**Version 1.139.0** (2026-12-06)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -471,6 +471,7 @@ Choose the arrangement in **View settings › Plot arrangement** (Table 6.1).
 - Drag the bottom edge of a panel or the border between columns to resize; double-click returns to the original size and <span class="kbd">Esc</span> while dragging cancels. The handles also work with the arrow keys.
 - The button **▴** at the right of the tabs under a plot minimizes that area to its tabs; **▾** or a tab shows it again (kept in the browser).
 - The button **⇤** in the title of a panel (or dragging **⠿** onto the settings panel) places the panel under the settings panel, at its width; **⇥** returns it to the plot area. The plot area always keeps one panel.
+- The button **⧉** in the title of a panel, or at the top right of a card of the settings panel, opens it in a separate window of the browser, where it works as in the page (a panel follows the settings; a card changes the system). **↩** or closing the window brings it back. While a card is in its window, choosing it in the settings panel shows a note with buttons to show its window or bring it back. If the browser blocks pop-up windows, a message says so.
 - The areas under the plots (metrics, display items, notes) switch with tabs; their handles scale or hide them.
 - The layout is remembered by the browser. **File › Compare & reset › Reset the layout** returns to the first one.
 

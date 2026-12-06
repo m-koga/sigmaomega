@@ -424,6 +424,11 @@ body.pdrag .side-panels{display:flex;min-height:40px}
 .pwin-in,.popped .pside,.popped .pclose,.popped .pmove{display:none}
 .popped .pwin-in{display:inline-block}
 body.popwin{margin:0;padding:12px;min-height:100vh;box-sizing:border-box}
+/* the buttons ⧉ / ↩ of a card of the settings panel, at its top right */
+.side .card,.popwin > .card{position:relative}
+.cwin{position:absolute;top:12px;right:10px;display:flex;gap:2px}
+.side .card > h2,.popwin > .card > h2{padding-right:26px}
+.popwin > .card{max-width:none}
 /* Bottom edge of a plot panel: changes the heights of its plots in the same ratio */
 .tabpanel{position:relative}
 /* Tabs of the time response area: response metrics or simulation time */

@@ -3,7 +3,7 @@
 /* ================= Bode plot: its curve buttons (redraw, the description of the hovered one) and the frequency range set by hand ================= */
 import { results } from './13-state.ts';
 import { autoBodeRange, setBodeRange } from './15-frequency.ts';
-import { $, must } from './40-dom.ts';
+import { $, must, qsAll } from './40-dom.ts';
 import { PLOT_VIEWS } from './41-view.ts';
 import { shownPanels } from './42-layout.ts';
 import { bodeDescDefault, drawBode } from './47-bode-plot.ts';
@@ -18,7 +18,7 @@ import { update } from './62-update.ts';
         if (shownPanels.has('bode') && results().fr) drawBode(results());
       }),
   );
-  document.querySelectorAll<HTMLElement>('#bodeOpts .ctg').forEach(l => {
+  qsAll('#bodeOpts .ctg').forEach(l => {
     l.dataset.desc = l.getAttribute('title') ?? '';
     const show = () => {
       $('bodeDesc').textContent = l.title;

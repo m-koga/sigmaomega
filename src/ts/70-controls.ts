@@ -9,7 +9,7 @@ import { PARAMS, REFP, entriesOf, hardRange, paramDef } from './10-parameters.ts
 import { CONTROLLERS, EXAMPLES, PLANTS, REF_TYPES } from './11-kinds.ts';
 import { S } from './13-state.ts';
 import { setParam, setPlantTF, setReferenceType } from './14-settings-changes.ts';
-import { $, debounced, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
+import { $, debounced, errMessage, fmtVal, i18nLabel, i18nText, must, qsAll } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './42-layout.ts';
 import { scheduleTeX } from './55-formulas.ts';
 import { settingsChanged, update } from './62-update.ts';
@@ -176,7 +176,7 @@ export function buildPlant() {
       });
       $(id).addEventListener('change', () => apply.now());
     });
-    document.querySelectorAll<HTMLElement>('[data-ex]').forEach(
+    qsAll('[data-ex]').forEach(
       b =>
         (b.onclick = () => {
           const ex = EXAMPLES[Number(b.dataset.ex)];

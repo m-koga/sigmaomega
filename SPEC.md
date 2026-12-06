@@ -314,7 +314,7 @@ Common operations:
 - Borders and bottom handles work by dragging, with the arrow keys, and by double-click (reset). Esc cancels a drag.
 - A hidden panel keeps its place in the layout and returns there when shown again.
 - In every arrangement, a panel can be placed under the settings panel, at its width, with the button ⇤ in its title or by dragging ⠿ onto the settings panel; ⇥ (or dragging it back) returns it to its place in the plot area. The plot area always keeps one panel. The panels there are hidden while the settings panel is folded, and are kept with the layout (`side`).
-- The time response panel can be opened in a separate window of the browser with the button ⧉ in its title (first step; the other panels and the settings cards will follow). The window shows the same panel, kept up to date with the settings of the page; ↩ or closing the window brings it back to its place. If the browser blocks the new window, a message says so. The windows are not kept after a reload.
+- Every panel (button ⧉ in its title) and every card of the settings panel (⧉ at its top right) can be opened in a separate window of the browser. The window shows the same panel or card, working as in the page: a panel is kept up to date with the settings, and a card changes the system of the page. ↩ or closing the window brings it back to its place. While a card is in its window, the settings panel shows the other cards as before; choosing that card shows a note with buttons to show its window or bring it back. The plot area keeps one panel. If the browser blocks the new window, a message says so. The windows close with the page and are not kept after a reload.
 - In the free arrangement, the area's bottom edge resizes all plots by the same factor, stopping when the first plot reaches its limit.
 
 ### 7.1 Transfer functions panel
@@ -422,7 +422,7 @@ The source is TypeScript in `src/` (67 script files in layers, one topic each, a
 | `94-pole-zero-controls` | Pole-zero map: zoom and pan, tooltip, a click on the root locus, dragging the plant's poles and zeros, its options |
 | `95-bode-controls` | Bode plot: its curve buttons (redraw, description) and the frequency range set by hand |
 | `96-time-controls` | Time response: its options, and the system chosen in the block diagram panel |
-| `97-panel-windows` | Panels in separate windows of the browser |
+| `97-panel-windows` | Panels and settings cards in separate windows of the browser |
 | `91-structures-card` | Feedforward and cascade control card |
 | `99-init` | Start-up |
 

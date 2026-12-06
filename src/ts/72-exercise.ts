@@ -14,9 +14,9 @@ import {
   freqExResponse,
   freqExercisePlant,
 } from './26-exercises.ts';
-import { $ } from './40-dom.ts';
+import { $, qsAll } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
-import { layout } from './42-layout.ts';
+import { cardShown } from './42-layout.ts';
 import { plot } from './45-plot.ts';
 import { settingsChanged } from './62-update.ts';
 /* ---- Estimation exercise ---- */
@@ -83,14 +83,14 @@ const exText = (): ExKindView => EX_TEXT[exBode() ? exFreq().kind : 'step'];
 function exLabels() {
   const t = exText();
   $('exKind').value = S.ex.kind;
-  document.querySelectorAll<HTMLElement>('#exTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.ex.kind));
+  qsAll('#exTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.ex.kind));
   $('exHint').textContent = T(t.hint);
   (['exKL', 'exTL', 'exLL'] as const).forEach((id, i) => ($(id).textContent = T(t.labels[i])));
   $('cvEx2').style.display = exBode() ? '' : 'none';
 }
 // The plot of the hidden plant (and of the estimates once checked), while its card is shown
 export function drawExercise() {
-  if (layout.scard !== 'ex') return;
+  if (!cardShown('ex')) return;
   if (exBode()) {
     drawExerciseBode();
     return;

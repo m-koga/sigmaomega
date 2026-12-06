@@ -20,7 +20,7 @@ import { polyText, sameRational } from './06-rational.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';
 import { quizSteps } from './33-quiz-steps.ts';
-import { $, byId } from './40-dom.ts';
+import { $, byId, qsAll } from './40-dom.ts';
 import { setViewOn } from './41-view.ts';
 import { settingsChanged } from './62-update.ts';
 import { blockQuizSVG } from './66-block-svg.ts';
@@ -257,7 +257,7 @@ function resetQuiz() {
   qzShown = false;
   qzOn = `${S.quiz.kind}:${S.quiz.n}`;
   $('qzKind').value = S.quiz.kind;
-  document.querySelectorAll<HTMLElement>('#qzTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.quiz.kind));
+  qsAll('#qzTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.quiz.kind));
   $('qzN').value = String(S.quiz.n);
   $('qzHint').textContent = QZ_VIEW[S.quiz.kind].hint();
   qzLang = LANG;
@@ -286,7 +286,7 @@ function relabelQuiz() {
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('qzTask')]).catch(() => {});
   }
   QZ_VIEW[S.quiz.kind].labels(q).forEach((l, i) => {
-    const el = document.querySelector(`label[for="qzIn${i}"]`);
+    const el = qsAll(`label[for="qzIn${i}"]`)[0];
     if (el) el.textContent = l;
   });
   if (qzShown) showQuizAnswer();

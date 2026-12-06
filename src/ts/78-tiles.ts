@@ -8,7 +8,7 @@
    boundary between two columns changes their widths; the plots keep their own height handles. On a narrow
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 41-view.ts (normTiles); 79-layout.ts applies it. */
-import { $, byId, dragger, i18nTitle, qs } from './40-dom.ts';
+import { $, byId, dragger, i18nTitle, qs, qsAll } from './40-dom.ts';
 import { MAX_COLS, PANELS, presetCols } from './41-view.ts';
 import {
   MIN_COL_W,
@@ -559,7 +559,7 @@ export function applyPanels() {
   });
   if (!mainShown().size) layout.side = []; // the plot area always shows a panel
   // the last panel shown in the plot area cannot be hidden: its × is not available
-  document.querySelectorAll<HTMLButtonElement>('.pclose').forEach(b => (b.disabled = !canLeaveMain(b.dataset.close!)));
+  qsAll<HTMLButtonElement>('.pclose').forEach(b => (b.disabled = !canLeaveMain(b.dataset.close!)));
   PANELS.forEach(k => {
     // made in 79-layout.ts and 97-panel-windows.ts
     panelOf(k)

@@ -3,7 +3,7 @@
 /* ================= Plots: frame, axes, grid, curves, legend, metric cards, and saving as PNG ================= */
 import { UIFONT } from './02-i18n.ts';
 import { PLOTS } from './12-cards.ts';
-import { ctx2d, savePNG } from './40-dom.ts';
+import { ctx2d, qsAll, savePNG } from './40-dom.ts';
 import { COLORS, PLOT_VIEWS } from './41-view.ts';
 import { layout } from './42-layout.ts';
 
@@ -109,7 +109,7 @@ function plotFrame(cv: HTMLCanvasElement, o: PlotOptions): PlotFrame | null {
   if (vw?.x) [xmin, xmax] = vw.x;
   if (vw?.y) [ymin, ymax] = vw.y;
   cv._tf = { m, pw, ph, xmin, xmax, ymin, ymax, lx };
-  const tools = document.querySelector<HTMLElement>(`.plot-tools[data-for="${cv.id}"]`);
+  const tools = qsAll(`.plot-tools[data-for="${cv.id}"]`)[0];
   if (tools) tools.classList.toggle('zoomed', !!vw);
   const lmin = Math.log10(xmin),
     lmax = Math.log10(xmax);

@@ -22,8 +22,8 @@ import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';
 import type { DesignKind, DesignTask } from './34-design-task.ts';
-import { $ } from './40-dom.ts';
-import { layout } from './42-layout.ts';
+import { $, qsAll } from './40-dom.ts';
+import { cardShown } from './42-layout.ts';
 import { settingsChanged } from './62-update.ts';
 
 // the task the card shows (kind:number) and the language of its texts
@@ -90,9 +90,9 @@ function taskHTML(t: DesignTask | null): string {
  *  only while the card is shown */
 function resetTask() {
   $('dtKind').value = S.task.kind;
-  document.querySelectorAll<HTMLElement>('#dtTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.task.kind));
+  qsAll('#dtTitle [data-k]').forEach(e => (e.hidden = e.dataset.k !== S.task.kind));
   $('dtN').value = String(S.task.n);
-  if (layout.scard !== 'task') {
+  if (!cardShown('task')) {
     dtOn = '';
     return;
   }
@@ -229,7 +229,7 @@ function buildTask() {
 buildTask();
 // a scenario that was loaded may hold another task; another language (the texts in it, the result cleared)
 on('computed', () => {
-  if (layout.scard === 'task' && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();
+  if (cardShown('task') && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();
 });
 on('cardShown', card => {
   if (card === 'task' && (dtOn !== `${S.task.kind}:${S.task.n}` || dtLang !== LANG)) resetTask();

@@ -20,6 +20,10 @@ export function addDocument(d: Document) {
 export function removeDocument(d: Document) {
   otherDocs.delete(d);
 }
+// Elements matching sel in the page and in its separate windows
+export function qsAll<E extends Element = HTMLElement>(sel: string): E[] {
+  return [document, ...otherDocs].flatMap(d => [...d.querySelectorAll<E>(sel)]);
+}
 function findId(id: string): HTMLElement | null {
   const e = document.getElementById(id);
   if (e) return e;

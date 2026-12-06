@@ -128,8 +128,15 @@ export function setShownPanels(keys: Iterable<string>) {
   shownPanels = new Set([...keys].filter(k => (PANELS as readonly string[]).includes(k)));
   if (!shownPanels.size) shownPanels.add('time');
 }
-// Panels shown in separate windows (97-panel-windows.ts); not saved
+// Panels and cards of the settings panel shown in separate windows (97-panel-windows.ts), and the windows (keys
+// `panel-<k>`, `card-<k>`); not saved
 export const poppedPanels = new Set<string>();
+export const poppedCards = new Set<string>();
+export const separateWindows = new Map<string, Window>();
+// Whether card k of the settings panel is shown (chosen in the settings panel, or in a separate window)
+export function cardShown(k: string) {
+  return layout.scard === k || poppedCards.has(k);
+}
 // The shown panels that are in the plot area (not under the settings panel, not in a separate window)
 export function mainShown(): Set<string> {
   return new Set([...shownPanels].filter(k => !layout.side.includes(k) && !poppedPanels.has(k)));

@@ -10,7 +10,7 @@ import { quizAnswers, quizBode, quizLoop, quizState } from './32-quiz.ts';
 import type { QuizKind, QuizLoop } from './32-quiz.ts';
 import { $ } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
-import { layout } from './42-layout.ts';
+import { cardShown } from './42-layout.ts';
 import { plot } from './45-plot.ts';
 
 // The frequencies drawn for the margins: whole decades around the crossovers
@@ -40,7 +40,7 @@ const QUIZ_PLOTS: Record<QuizKind, { draw: (q: QuizLoop) => void; two: boolean }
 };
 /** The plots of the exercise while its card is shown (the canvases of a kind without plots hidden) */
 export function drawQuiz() {
-  if (layout.scard !== 'quiz') return;
+  if (!cardShown('quiz')) return;
   const p = QUIZ_PLOTS[S.quiz.kind];
   $('cvQz').style.display = p ? '' : 'none';
   $('cvQz2').style.display = p?.two ? '' : 'none';

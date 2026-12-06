@@ -4,15 +4,17 @@
 import { emit, on } from './05-hooks.ts';
 import { T, TXT_COLLAPSED, TXT_TIP } from './02-i18n.ts';
 import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './12-cards.ts';
-import { $, byId, dragger, i18nText, i18nTitle, qs } from './40-dom.ts';
+import { $, byId, dragger, i18nText, i18nTitle, qs, qsAll } from './40-dom.ts';
 import { DEFAULT_PANELS, PANELS, PANEL_DEFS } from './41-view.ts';
 import {
   INFO_AREAS,
   defaultLayout,
   isHidden,
   layout,
+  poppedCards,
   rowsFromPreset,
   saveLayout,
+  separateWindows,
   setLayout,
   setShownPanels,
   shownPanels,
@@ -46,13 +48,13 @@ export const AREA_LABELS: Record<string, string> = {
   ...Object.fromEntries(Object.entries(INFO_AREAS).map(([k, v]) => [k, v.label])),
 };
 export function refreshGripLabels() {
-  document.querySelectorAll<HTMLElement>('.hgrip[data-key]').forEach(g => {
+  qsAll('.hgrip[data-key]').forEach(g => {
     const k = g.dataset.key!; // selected by [data-key]
     const name = AREA_LABELS[k] || 'This area';
     g.dataset.label = T(name);
     g.dataset.msg = T(TXT_COLLAPSED, { name: T(name) });
   });
-  document.querySelectorAll<HTMLElement>('.hgrip').forEach(g => (g.title = T(TXT_TIP)));
+  qsAll('.hgrip').forEach(g => (g.title = T(TXT_TIP)));
 }
 refreshGripLabels();
 const areaEls = (key: string): HTMLElement[] =>
@@ -69,7 +71,7 @@ export function setHidden(key: string, on: boolean) {
   if (on) layout.hidden[key] = true;
   else delete layout.hidden[key];
   areaEls(key).forEach(el => (el.style.display = on ? 'none' : ''));
-  document.querySelectorAll<HTMLElement>(`.hgrip[data-key="${key}"]`).forEach(g => g.classList.toggle('collapsed', on));
+  qsAll(`.hgrip[data-key="${key}"]`).forEach(g => g.classList.toggle('collapsed', on));
 }
 
 // The width of the settings panel: the default (330 px, at most 40 % of the window), or the width set by dragging the
@@ -98,7 +100,7 @@ export function applyLayout() {
     else m.style.removeProperty('--ms');
   });
   fitTex();
-  document.querySelectorAll<HTMLElement>('.hgrip[data-target]').forEach(g => {
+  qsAll('.hgrip[data-target]').forEach(g => {
     const id = g.dataset.target!,
       t = byId(id),
       v = layout.h[id]; // selected by [data-target]
@@ -218,6 +220,7 @@ on('redraw', () => {
 // diagram): the panel unfolded, on a phone the settings shown, and the choice saved
 export function openSideCard(key: string) {
   setSideCard(key);
+  separateWindows.get(`card-${sideCardOf(key)}`)?.focus(); // a card in a separate window: its window to the front
   showSettings();
   saveLayout();
 }
@@ -225,7 +228,11 @@ export function setSideCard(key: string) {
   key = sideCardOf(key);
   layout.scard = key;
   layout.stab = CARD_GROUP[key];
-  sideCards.forEach(c => c.classList.toggle('tab-hidden', c.dataset.card !== key));
+  // a card in a separate window stays shown there; its place in the settings panel says where it is
+  sideCards.forEach(c => c.classList.toggle('tab-hidden', c.dataset.card !== key && !poppedCards.has(c.dataset.card!)));
+  document
+    .querySelectorAll<HTMLElement>('.side > .pop-ph')
+    .forEach(p => p.classList.toggle('tab-hidden', p.dataset.card !== key));
   document.querySelectorAll<HTMLElement>('.smenu-btn').forEach(b => {
     const on = b.dataset.group === layout.stab;
     b.classList.toggle('on', on);

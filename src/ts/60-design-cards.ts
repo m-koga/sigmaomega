@@ -12,7 +12,7 @@ import { COMP_METHODS, compDesign, isCompMethod } from './25-compensator.ts';
 import type { CompDesign, CompMethod, CompSettings } from './25-compensator.ts';
 import { evalSpecs, specIcon } from './27-specs.ts';
 import { $, byId, i18nText } from './40-dom.ts';
-import { layout } from './42-layout.ts';
+import { cardShown } from './42-layout.ts';
 /* ---- Design specifications: rows of the card and their results ---- */
 export function renderSpecs(): SpecEval {
   specRows();
@@ -63,8 +63,7 @@ let lastTune: TuneResult | null = null;
 /** The result of the tuning rule shown in its card (none when the card is hidden or the rule cannot be used) */
 export const tuneShown = () => lastTune;
 function tuneVisible() {
-  const c = document.querySelector<HTMLElement>('.side > .card[data-card="tune"]');
-  return !!c && layout.scard === 'tune'; // the card shown in the settings panel
+  return cardShown('tune'); // the card shown in the settings panel or in a separate window
 }
 export function renderTune() {
   const box = $('tuneOut');
@@ -142,7 +141,7 @@ let lastComp: CompDesign | null = null;
 /** The compensator designed in its card (none when the card is hidden or the design failed) */
 export const compShown = () => lastComp;
 function compVisible() {
-  return layout.scard === 'comp'; // the card shown in the settings panel
+  return cardShown('comp'); // the card shown in the settings panel or in a separate window
 }
 // The steps of a lead-lag design: the new crossover ωc, the phase to add there, then the lead (α, T₁) and the lag
 // (β, T₂)

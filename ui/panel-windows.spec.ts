@@ -44,3 +44,62 @@ test('the time response can be opened in a separate window and brought back', as
   await expect(page.locator('#panels #panel-time')).toBeVisible();
   expect(await page.evaluate(() => [...poppedPanels])).toEqual([]);
 });
+
+test('every panel and every card of the settings panel can be opened in a separate window', async ({
+  page,
+  context,
+}) => {
+  await page.evaluate(() => {
+    setShownPanels(new Set(PANELS));
+    applyPanels();
+  });
+  for (const k of await page.evaluate(() => [...PANELS])) {
+    const [win] = await Promise.all([context.waitForEvent('page'), page.click(`#panel-${k} .pwin-out`)]);
+    await expect(win.locator(`#panel-${k} h2`).first()).toBeVisible();
+    await win.close();
+    await expect(page.locator(`#panels #panel-${k}`)).toBeVisible();
+  }
+  for (const k of await page.evaluate(() => sideCards.map(c => c.dataset.card!))) {
+    await page.evaluate(k => openSideCard(k), k);
+    const [win] = await Promise.all([
+      context.waitForEvent('page'),
+      page.click(`.side > .card[data-card="${k}"] .pwin-out`),
+    ]);
+    await expect(win.locator(`.card[data-card="${k}"] h2`).first()).toBeVisible();
+    await expect(page.locator(`.side > .pop-ph[data-card="${k}"]`)).toBeVisible();
+    await win.close();
+    await expect(page.locator(`.side > .card[data-card="${k}"]`)).toBeVisible();
+    await expect(page.locator('.pop-ph')).toHaveCount(0);
+  }
+});
+
+test('a card in a separate window changes the system of the page; the settings panel shows where it is', async ({
+  page,
+  context,
+}) => {
+  await page.evaluate(() => openSideCard('plant'));
+  const [win] = await Promise.all([
+    context.waitForEvent('page'),
+    page.click('.side > .card[data-card="plant"] .pwin-out'),
+  ]);
+  const before = await page.evaluate(() => (document.getElementById('cvY') as HTMLCanvasElement).toDataURL());
+  await win.evaluate(() => {
+    const i = document.querySelector('input[type=range]') as HTMLInputElement;
+    i.value = String(+i.max * 0.8);
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect
+    .poll(() => page.evaluate(() => (document.getElementById('cvY') as HTMLCanvasElement).toDataURL()))
+    .not.toBe(before);
+  // another card is shown in the settings panel while the plant stays in its window; choosing the plant again shows
+  // the note with its buttons
+  await page.evaluate(() => openSideCard('ctrl'));
+  await expect(page.locator('.side > .card[data-card="ctrl"]')).toBeVisible();
+  await expect(page.locator('.side > .pop-ph')).toBeHidden();
+  await expect(win.locator('.card[data-card="plant"] select').first()).toBeVisible();
+  await page.evaluate(() => openSideCard('plant'));
+  await expect(page.locator('.side > .pop-ph[data-card="plant"]')).toBeVisible();
+  await page.locator('.side > .pop-ph button').nth(1).click();
+  expect(win.isClosed()).toBe(true);
+  await expect(page.locator('.side > .card[data-card="plant"]')).toBeVisible();
+});

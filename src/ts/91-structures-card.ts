@@ -11,7 +11,7 @@ import { ffGainAuto, setStructKind, setStructValue, simulateStructure, structDis
 import type { StructKind, StructResponse } from './37-structures.ts';
 import { $, tableHTML } from './40-dom.ts';
 import { COLORS } from './41-view.ts';
-import { layout } from './42-layout.ts';
+import { cardShown } from './42-layout.ts';
 import { fmtNum, plot } from './45-plot.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './66-block-svg.ts';
 
@@ -159,7 +159,7 @@ const pair = (a: number | null | undefined, b: number | null | undefined, d: num
   [a, b].map(v => (v === null || v === undefined || !isFinite(v) ? '—' : fmtNum(v, d, u)));
 /** The card: the hint, the diagram, the two responses (y and u) and a table of their metrics */
 function renderFF() {
-  if (layout.scard !== 'ff') return;
+  if (!cardShown('ff')) return;
   const kind = S.ffc.kind;
   $('ffKind').value = kind;
   if (ffOn !== `${kind}:${T('Structure')}`) {

@@ -10,13 +10,13 @@ import { bodeAsymptote } from './19-bode-asymptote.ts';
 import type { BodeAsymptote } from './19-bode-asymptote.ts';
 import { evalSpecs, specIcon, specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';
-import { $ } from './40-dom.ts';
+import { $, qsAll } from './40-dom.ts';
 import { COLORS, VIEW_KEYS, viewOn } from './41-view.ts';
 import type { ViewKey } from './41-view.ts';
 import { fmtNum, metricsHTML, niceTicks, plot, stretch } from './45-plot.ts';
 import { sineNow } from './46-time-plot.ts';
 export function bodeDescDefault() {
-  const on = [...document.querySelectorAll<HTMLElement>('#bodeOpts .ctg')]
+  const on = qsAll('#bodeOpts .ctg')
     .filter(l => {
       const id = l.querySelector<HTMLInputElement>('input')?.id ?? '';
       return (VIEW_KEYS as string[]).includes(id) && viewOn(id as ViewKey);
