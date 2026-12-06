@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Routh–Hurwitz stability test ================= */
 import { polyRoots, trimPoly } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { loopRational } from './17-loop.ts';
 /** Characteristic polynomial of the closed loop for the gain factor k (C(s) → k C(s)): D(s) + k N(s) = 0, with D and N
  *  of the same length (descending powers of s, the leading coefficient of D made 1); approx: with a dead time, replaced

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.135.11">
+<meta name="version" content="1.135.12">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3343,6 +3343,16 @@ const CHANGELOG_OLD = [
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.12',
+    d: '2026-12-06',
+    en: [
+      'Development: 10-definitions.ts (531 lines, 32 exports) is split by topic into 10-parameters.ts (the numeric parameters of the plant, the controller, the reference, the inputs, the disturbance, the 2-DOF form and the saturation), 11-kinds.ts (the kinds of controller, reference and plant, and the design specifications) and 12-cards.ts (the plots and the cards of the settings panel); to make room in the layer of the model, 11-state.ts becomes 13-state.ts and 12-settings-changes.ts becomes 14-settings-changes.ts. The other files keep their numbers. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：10-definitions.ts（531 行、export 32 個）を話題ごとに 10-parameters.ts（制御対象・制御器・目標値・入力・外乱・2自由度・飽和の数値のパラメータ）、11-kinds.ts（制御器・目標値・制御対象の種類と設計仕様）、12-cards.ts（図と設定パネルのカード）に分けた。モデルの層に番号の空きを作るため、11-state.ts を 13-state.ts に、12-settings-changes.ts を 14-settings-changes.ts にした。ほかのファイルの番号は変わらない。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.11',
     d: '2026-12-06',
     en: [
@@ -6012,8 +6022,8 @@ const nmpFigure = pfSvg(
 
 
 
-const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 10-definitions.ts)
-/** The parameters of the physical models, added to PARAMS (10-definitions.ts): the values give time scales of
+const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 10-parameters.ts)
+/** The parameters of the physical models, added to PARAMS (10-parameters.ts): the values give time scales of
  *  seconds, like the other plants */
 const PHYSICAL_PARAMS = {
   mass: { label: 'Mass \\(m\\) [kg]', min: 0.1, max: 10, step: 0.1, val: 1, hard: [1e-6, PHYS_BIG], sym: 'm' },
@@ -6188,7 +6198,7 @@ const motorTF = (p) => [
   [p.motK],
   pMul([p.motJ, p.motB], [p.motL, p.motR]).map((v, i) => (i === 2 ? v + p.motK * p.motK : v)),
 ];
-/** The physical models, added to PLANTS (10-definitions.ts) before "Enter transfer function": the transfer function
+/** The physical models, added to PLANTS (11-kinds.ts) before "Enter transfer function": the transfer function
  *  follows from the equations of the model */
 const PHYSICAL_PLANTS = {
   msd: {
@@ -6331,10 +6341,9 @@ const PHYSICAL_PLANTS = {
 };
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Definitions ================= */
+/* ================= Definitions: the numeric parameters (plant, controller, reference, inputs, disturbance, 2-DOF, saturation) ================= */
+
 // Entries of a set of setting definitions, with the keys typed as numeric settings of State
-
-
 
 const entriesOf = (defs) => Object.entries(defs);
 // Typed values may go beyond the slider range up to the limits hard of each parameter (physically meaningful limits)
@@ -6393,6 +6402,70 @@ const CTRL = {
     sweep: [2, 5, 10, 20],
   },
 };
+const REFP = {
+  R: { label: '', min: -2, max: 2, step: 0.1, val: 1, hard: [-BIG, BIG] },
+  rT0: { label: 'Start time \\(t_0\\) [s]', min: 0, max: 100, step: 0.5, val: 0, hard: [0, 1e5] },
+  rPer: { label: 'Period \\(T_p\\) [s]', min: 0.2, max: 50, step: 0.1, val: 5, hard: [1e-6, 1e5] },
+  rW: { label: '', min: 0.1, max: 50, step: 0.1, val: 2, hard: [1e-6, 1e5] },
+};
+const INPUTS = {
+  noise: {
+    label: 'Measurement noise std. dev. \\(\\sigma_n\\)',
+    min: 0,
+    max: 0.2,
+    step: 0.005,
+    val: 0.02, // added when the noise is turned on (nOn)
+    hard: [0, 1e3],
+  },
+};
+const DIST = {
+  d: { label: 'Disturbance magnitude \\(d\\)', min: -2, max: 2, step: 0.05, val: 0.5, hard: [-BIG, BIG] },
+  td: { label: 'Disturbance time [s]', min: 0, max: 100, step: 0.5, val: 10, hard: [0, 1e5] },
+};
+const TDOF = {
+  bw: {
+    label: 'Set-point weight on P \\(b\\)',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    val: 1,
+    hard: [0, 10],
+    sym: 'b',
+    sweep: [0, 0.25, 0.5, 1],
+  },
+  cw: {
+    label: 'Set-point weight on D \\(c\\)',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    val: 0,
+    hard: [0, 10],
+    sym: 'c',
+    sweep: [0, 0.25, 0.5, 1],
+  },
+};
+const SAT = {
+  umax: { label: 'Saturation limit \\(|u|\\le u_{\\max}\\)', min: 0.2, max: 20, step: 0.1, val: 3, hard: [1e-6, BIG] },
+};
+// Every numeric setting with an input, by key: a new parameter goes into one of the tables above, with its label,
+// slider range (min, max, step), initial value val, typed-value limits hard, and optionally its short symbol sym and
+// the values the parameter sweep offers (sweep)
+/** Every parameter with a slider: its keys are the numeric parameters of State (ParamValues in types.d.ts) */
+const ALL_PARAMS = { ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...TDOF, ...SAT };
+// the same, looked up by any name
+const PARAM_TABLE = ALL_PARAMS;
+const paramDef = (k) => PARAM_TABLE[k];
+const paramSym = (k) => PARAM_TABLE[k]?.sym ?? k;
+// Limits of a typed value of setting k (other numeric settings, such as the simulation time: [-fallback, fallback])
+function hardRange(k, fallback = BIG) {
+  return PARAM_TABLE[k]?.hard ?? [-fallback, fallback];
+}
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Definitions: the kinds of controller, reference and plant, and the design specifications ================= */
+
+
+
 /* ---- Kinds of controller ----
    To add a kind of controller, add an entry to CONTROLLERS (and its new parameters to CTRL, with their limits hard).
    The menu, the parameter inputs, simulation, frequency response, pole-zero map, root locus and scenario
@@ -6526,12 +6599,6 @@ const hasTerm = (st, t) =>
 // Initial value of parameter k for controller kind m
 const ctrlDefault = (m, k) =>
   CONTROLLERS[m]?.defaults?.[k] ?? (CTRL)[k].val;
-const REFP = {
-  R: { label: '', min: -2, max: 2, step: 0.1, val: 1, hard: [-BIG, BIG] },
-  rT0: { label: 'Start time \\(t_0\\) [s]', min: 0, max: 100, step: 0.5, val: 0, hard: [0, 1e5] },
-  rPer: { label: 'Period \\(T_p\\) [s]', min: 0.2, max: 50, step: 0.1, val: 5, hard: [1e-6, 1e5] },
-  rW: { label: '', min: 0.1, max: 50, step: 0.1, val: 2, hard: [1e-6, 1e5] },
-};
 /** Kind of reference, with everything the program needs to know of it, so that a new kind is one entry of REF_TYPES
  *  (and its words in src/i18n.json): name, label of its amplitude R, label of its width W, extra parameters,
  *  formula, its value, its Laplace transform, and the metrics shown for the time response */
@@ -6635,58 +6702,6 @@ const REF_TYPES = {
 const refKind = (st) => REF_TYPES[st.refType] ?? REF_TYPES.step;
 /** Whether the time response has the metrics of a step (rise and settling time, overshoot): a step or a trapezoid */
 const stepLike = (st) => refKind(st).metrics === 'step';
-const INPUTS = {
-  noise: {
-    label: 'Measurement noise std. dev. \\(\\sigma_n\\)',
-    min: 0,
-    max: 0.2,
-    step: 0.005,
-    val: 0.02, // added when the noise is turned on (nOn)
-    hard: [0, 1e3],
-  },
-};
-const DIST = {
-  d: { label: 'Disturbance magnitude \\(d\\)', min: -2, max: 2, step: 0.05, val: 0.5, hard: [-BIG, BIG] },
-  td: { label: 'Disturbance time [s]', min: 0, max: 100, step: 0.5, val: 10, hard: [0, 1e5] },
-};
-const TDOF = {
-  bw: {
-    label: 'Set-point weight on P \\(b\\)',
-    min: 0,
-    max: 1,
-    step: 0.05,
-    val: 1,
-    hard: [0, 10],
-    sym: 'b',
-    sweep: [0, 0.25, 0.5, 1],
-  },
-  cw: {
-    label: 'Set-point weight on D \\(c\\)',
-    min: 0,
-    max: 1,
-    step: 0.05,
-    val: 0,
-    hard: [0, 10],
-    sym: 'c',
-    sweep: [0, 0.25, 0.5, 1],
-  },
-};
-const SAT = {
-  umax: { label: 'Saturation limit \\(|u|\\le u_{\\max}\\)', min: 0.2, max: 20, step: 0.1, val: 3, hard: [1e-6, BIG] },
-};
-// Every numeric setting with an input, by key: a new parameter goes into one of the tables above, with its label,
-// slider range (min, max, step), initial value val, typed-value limits hard, and optionally its short symbol sym and
-// the values the parameter sweep offers (sweep)
-/** Every parameter with a slider: its keys are the numeric parameters of State (ParamValues in types.d.ts) */
-const ALL_PARAMS = { ...PARAMS, ...CTRL, ...REFP, ...INPUTS, ...DIST, ...TDOF, ...SAT };
-// the same, looked up by any name
-const PARAM_TABLE = ALL_PARAMS;
-const paramDef = (k) => PARAM_TABLE[k];
-const paramSym = (k) => PARAM_TABLE[k]?.sym ?? k;
-// Limits of a typed value of setting k (other numeric settings, such as the simulation time: [-fallback, fallback])
-function hardRange(k, fallback = BIG) {
-  return PARAM_TABLE[k]?.hard ?? [-fallback, fallback];
-}
 
 /* ---- Design specifications ----
    In the order of the card "Design specifications". To add one, add an entry here and its measurement to
@@ -6775,6 +6790,17 @@ const PLANTS = {
     unstable: p => !!p.cUnstable,
   },
 };
+const EXAMPLES = [
+  { label: 'Third-order', n: '1', d: '(s+1)(0.5s+1)(0.2s+1)' },
+  { label: 'Lightly damped', n: '4', d: 's^2 + 0.2s + 4' },
+  { label: 'Non-minimum phase', n: '-0.5s + 1', d: '(s+1)^2' },
+  { label: 'Type 1 (integrator)', n: 's + 2', d: 's(s+1)(s+3)' },
+  { label: 'Coefficient vector', n: '[2 1]', d: '[1 4 6 4 1]' },
+];
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Definitions: the plots and the cards of the settings panel ================= */
+
 /* ---- Plots ----
    To add a plot, put its canvas in a <div class="plot-wrap"> of index.html (with a <div class="hgrip"> below it for
    its height), add an entry to PLOTS (and its label's translations in i18n.json) and draw it in update().
@@ -6801,13 +6827,6 @@ const PLOTS = {
   cvNi: { label: 'Nichols chart', file: 'nichols', zoom: true },
   cvPZ: { label: 'Pole-zero map plot', file: 'pole_zero_map', zoom: false },
 };
-const EXAMPLES = [
-  { label: 'Third-order', n: '1', d: '(s+1)(0.5s+1)(0.2s+1)' },
-  { label: 'Lightly damped', n: '4', d: 's^2 + 0.2s + 4' },
-  { label: 'Non-minimum phase', n: '-0.5s + 1', d: '(s+1)^2' },
-  { label: 'Type 1 (integrator)', n: 's + 2', d: 's(s+1)(s+3)' },
-  { label: 'Coefficient vector', n: '[2 1]', d: '[1 4 6 4 1]' },
-];
 
 /* ---- Cards of the settings panel ----
    Chosen one at a time from four drop-down lists (System setup, Analysis & design, Exercises, File); only the chosen
@@ -6863,17 +6882,6 @@ function sideCardOf(scard, stab) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= State: the settings, what follows directly from them, and the last results ================= */
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -6966,6 +6974,7 @@ function refValue(t, st = S) {
 // (lastPid: the card of the entered transfer function converts from it). The files that change them (the settings
 // panel, the exercises, the design tasks, the scenarios) do it with the functions here, so that they stay
 // consistent; a test checks that no other file assigns them.
+
 
 
 
@@ -10024,6 +10033,7 @@ function specKRanges(locus, reg) {
 
 
 
+
 const SWEEP_COLORS = ['#0f9d8a', '#c99700', '#c2185b', '#558b2f', '#8d6e63', '#0097a7', '#ec7fa9', '#455a64'];
 const SWEEP_MAX = 8;
 // Parameters that affect the current plant and controller
@@ -12601,7 +12611,7 @@ const COLORS = {
 /* ---- Panels of the plot area ----
    In their order. To add a panel: an entry here; its <div class="card tabpanel" id="panel-KEY"> with a
    <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what is drawn in it registered by
-   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (10-definitions.ts) and its CSV in CSV_EXPORTS
+   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (12-cards.ts) and its CSV in CSV_EXPORTS
    (76-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
      label: the item in the menu (English, translated through the dictionary); menu: 'plots' ("Plots to show")
      or 'ana' ("Analysis & design"); text: a panel without a plot (when hidden panels are gathered in rows, the
@@ -15464,6 +15474,7 @@ function diagMaxH() {
 
 
 
+
 // Label around a check box (shown, hidden or greyed out with it)
 const labelOf = (id) => must($(id).parentElement, `label of ${id}`);
 function syncControls() {
@@ -16677,6 +16688,7 @@ on('computed', () => {
 
 
 
+
 let sweepKeys = ''; // parameters and language of the sweep inputs last built (rebuilt when they change)
 // The sweep inputs are rebuilt at the next update (after the settings were replaced)
 function resetSweepUI() {
@@ -17489,15 +17501,6 @@ QUIZ_KINDS.forEach(k => {
 
 
 
-
-
-
-
-
-
-
-
-
 function slider(key, def) {
   return `<div class="row" id="row-${key}"><div class="top"><label for="in-${key}">${T(def.label)}</label><input type="number" class="num" id="v-${key}" step="any" value="${fmtVal(key, S[key], def)}" title="${T('Type a value and press Enter (values outside the slider range are allowed)')}"></div>
     <input type="range" id="in-${key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${S[key]}"></div>`;
@@ -17761,6 +17764,7 @@ on('settingsChanged', p => {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Controller transfer function input ================= */
+
 
 
 
@@ -18150,6 +18154,7 @@ function buildExercise() {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design controls: specifications, tuning rule, compensator design, parameter sweep, loop gain and comparison ================= */
+
 
 
 
@@ -18631,6 +18636,7 @@ document.querySelectorAll('.plot-tools').forEach(tb =>
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Export of results (CSV, PNG) ================= */
+
 
 
 
@@ -20125,6 +20131,7 @@ if (window.ResizeObserver) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Scenarios: what is saved, the examples, applying one, text, links and storage in the browser ================= */
+
 
 
 
@@ -21768,6 +21775,7 @@ function polyRootsReal(p) {
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design tasks card: the task, setting it up, grading the student's controller, an example design ================= */
+
 
 
 

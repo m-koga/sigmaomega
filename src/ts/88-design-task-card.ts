@@ -4,9 +4,10 @@
 import { on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { PLANTS, SPECS, paramDef } from './10-definitions.ts';
+import { paramDef } from './10-parameters.ts';
+import { PLANTS, SPECS } from './11-kinds.ts';
 import { distMetrics } from './15-frequency.ts';
-import { S, results } from './11-state.ts';
+import { S, results } from './13-state.ts';
 import {
   chooseExercise,
   setController,
@@ -16,7 +17,7 @@ import {
   setSwitch,
   stepReference,
   taskSettings,
-} from './12-settings-changes.ts';
+} from './14-settings-changes.ts';
 import { errorConstants } from './22-steady-state-error.ts';
 import { evalSpecs } from './27-specs.ts';
 import { DESIGN_KINDS, DESIGN_SPECS, designTask, taskConditions, taskSpecs } from './34-design-task.ts';

@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist stability criterion ================= */
 import { cdiv, cmul, groupRoots, polyRoots, polyval } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { loopTFs } from './17-loop.ts';
 import type { LoopTF } from './17-loop.ts';
 /** Counting for the Nyquist criterion along the Nyquist contour (up the imaginary axis from −jW to +jW, around the

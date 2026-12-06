@@ -3,7 +3,7 @@
 /* ================= Layout of the page: areas under the plots, their handles, the settings panel and the plot panels ================= */
 import { emit, on } from './05-hooks.ts';
 import { T, TXT_COLLAPSED, TXT_TIP } from './02-i18n.ts';
-import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './10-definitions.ts';
+import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './12-cards.ts';
 import { $, byId, dragger, i18nText, i18nTitle, qs } from './40-dom.ts';
 import { DEFAULT_PANELS, PANELS, PANEL_DEFS } from './41-view.ts';
 import {

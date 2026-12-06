@@ -3,8 +3,9 @@
 /* ================= Settings panel: showing the state in its inputs ================= */
 import { T } from './02-i18n.ts';
 import { lastOf, numStr } from './03-math.ts';
-import { COMP_MODES, CTRL, MODE_PARAMS, PID_MODES, hasTerm } from './10-definitions.ts';
-import { S, ctrlRational } from './11-state.ts';
+import { CTRL } from './10-parameters.ts';
+import { COMP_MODES, MODE_PARAMS, PID_MODES, hasTerm } from './11-kinds.ts';
+import { S, ctrlRational } from './13-state.ts';
 import { $, must } from './40-dom.ts';
 import { syncBlockDiagram } from './53-block-diagram.ts';
 

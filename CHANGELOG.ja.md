@@ -6,6 +6,9 @@
 
 > このファイルは `npm run docs` で `src/ts/01-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.135.12（2026-12-06）
+- 開発：10-definitions.ts（531 行、export 32 個）を話題ごとに 10-parameters.ts（制御対象・制御器・目標値・入力・外乱・2自由度・飽和の数値のパラメータ）、11-kinds.ts（制御器・目標値・制御対象の種類と設計仕様）、12-cards.ts（図と設定パネルのカード）に分けた。モデルの層に番号の空きを作るため、11-state.ts を 13-state.ts に、12-settings-changes.ts を 14-settings-changes.ts にした。ほかのファイルの番号は変わらない。表示と計算は変わらない（ピクセル比較で一致）。
+
 ## v1.135.11（2026-12-06）
 - 開発：代入し直せる変数を、ほかのファイルは持ち主のファイルの関数を通して読むようにした。保持した応答（heldResponses、holdResponse、clearHeld）、最後に描いた極・零点配置の表示範囲と点（pzShownView、pzPoints、pzLocusPoints、pzLegend）、ナイキスト経路でたどっている点（nyqMapPoint）、調整則と補償器のカードの結果（tuneShown、compShown）。設定用の関数を持つ言語・表示する図・レイアウトを除き、このような変数をほかのファイルが import しないことを tests/modules.test.ts が確かめる。表示と計算は変わらない（ピクセル比較で一致）。
 

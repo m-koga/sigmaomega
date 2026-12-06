@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= View basics: colours, the panels of the plot area, the views of the plots and their options ================= */
-import { PLOTS } from './10-definitions.ts';
+import { PLOTS } from './12-cards.ts';
 
 /* Colours of the plots, by role (the colours of the page itself are in style.css) */
 export const COLORS = {
@@ -52,7 +52,7 @@ export const COLORS = {
 /* ---- Panels of the plot area ----
    In their order. To add a panel: an entry here; its <div class="card tabpanel" id="panel-KEY"> with a
    <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what is drawn in it registered by
-   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (10-definitions.ts) and its CSV in CSV_EXPORTS
+   the file that draws it (onPanel or on('computed'), 05-hooks.ts); and, for a plot, its canvases in PLOTS (12-cards.ts) and its CSV in CSV_EXPORTS
    (76-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
      label: the item in the menu (English, translated through the dictionary); menu: 'plots' ("Plots to show")
      or 'ana' ("Analysis & design"); text: a panel without a plot (when hidden panels are gathered in rows, the

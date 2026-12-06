@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Feedforward and cascade control: the response with the added structure beside feedback alone ================= */
 import { on } from './05-hooks.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S, refValue } from './11-state.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S, refValue } from './13-state.ts';
 import {
   delayLine,
   discretize,

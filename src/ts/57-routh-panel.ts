@@ -4,7 +4,7 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { cT, lastOf, nT, numStr, pMul, polyTeX } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { charPolyK, hurwitzK, positiveKRanges, routhArray } from './18-routh.ts';
 import { stableKRanges } from './23-loop-analysis.ts';
 import { byId } from './40-dom.ts';

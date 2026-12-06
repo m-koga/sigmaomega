@@ -2,19 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= State: the settings, what follows directly from them, and the last results ================= */
 import { parsePoly } from './04-parser.ts';
-import {
-  CONTROLLERS,
-  CTRL,
-  DIST,
-  INPUTS,
-  PARAMS,
-  REFP,
-  SAT,
-  TDOF,
-  entriesOf,
-  refKind,
-  specDefaults,
-} from './10-definitions.ts';
+import { CTRL, DIST, INPUTS, PARAMS, REFP, SAT, TDOF, entriesOf } from './10-parameters.ts';
+import { CONTROLLERS, refKind, specDefaults } from './11-kinds.ts';
 
 export const S = {} as State; // filled by defaults()
 export function defaults() {

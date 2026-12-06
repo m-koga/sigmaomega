@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Gain and phase: the minimum-phase system with the same gain, and Bode's gain-phase relation ================= */
 import { polyRoots, trimPoly } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { bodeSeries } from './15-frequency.ts';
 import { loopTFs } from './17-loop.ts';
 

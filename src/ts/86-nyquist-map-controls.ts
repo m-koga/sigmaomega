@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot: its options, and following the Nyquist contour (the tab "Contour mapping") ================= */
 import { T } from './02-i18n.ts';
-import { results } from './11-state.ts';
+import { results } from './13-state.ts';
 import { $ } from './40-dom.ts';
 import { shownPanels } from './42-layout.ts';
 import { drawNyq } from './48-nyquist-plot.ts';

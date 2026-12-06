@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/01-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.135.12 (2026-12-06)
+- Development: 10-definitions.ts (531 lines, 32 exports) is split by topic into 10-parameters.ts (the numeric parameters of the plant, the controller, the reference, the inputs, the disturbance, the 2-DOF form and the saturation), 11-kinds.ts (the kinds of controller, reference and plant, and the design specifications) and 12-cards.ts (the plots and the cards of the settings panel); to make room in the layer of the model, 11-state.ts becomes 13-state.ts and 12-settings-changes.ts becomes 14-settings-changes.ts. The other files keep their numbers. What is shown and computed is unchanged (pixel comparison identical).
+
 ## v1.135.11 (2026-12-06)
 - Development: the variables that can be assigned again are read by other files through accessors of their own file: the held responses (heldResponses, holdResponse, clearHeld), the view and the points of the pole-zero map as last drawn (pzShownView, pzPoints, pzLocusPoints, pzLegend), the point followed on the Nyquist contour (nyqMapPoint) and the results of the tuning rule and compensator cards (tuneShown, compShown). tests/modules.test.ts checks that no other file imports such a variable, except the language, the shown panels and the layout, which have setters. What is shown and computed is unchanged (pixel comparison identical).
 

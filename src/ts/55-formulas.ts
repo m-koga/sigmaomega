@@ -3,8 +3,8 @@
 /* ================= Formulas: P(s), C(s) and the transfer functions of the loop with the numbers substituted ================= */
 import { T } from './02-i18n.ts';
 import { cT, nT, polyTeX } from './03-math.ts';
-import { CONTROLLERS, PLANTS, REF_TYPES, hasTerm } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { CONTROLLERS, PLANTS, REF_TYPES, hasTerm } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { loopTFs, reduceLoopTF } from './17-loop.ts';
 import type { LoopTF, LoopTFKey } from './17-loop.ts';

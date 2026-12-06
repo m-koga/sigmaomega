@@ -5,7 +5,7 @@ import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
 import { svgDot } from './07-svg-parts.ts';
-import { S, refValue } from './11-state.ts';
+import { S, refValue } from './13-state.ts';
 import { stepMetrics } from './16-simulation.ts';
 import { ffGainAuto, setStructKind, setStructValue, simulateStructure, structDistMetrics } from './37-structures.ts';
 import type { StructKind, StructResponse } from './37-structures.ts';

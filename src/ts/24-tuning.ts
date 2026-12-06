@@ -3,8 +3,8 @@
 /* ================= Tuning rules: plant models from the step and the ultimate gain, and the PID gains ================= */
 import { T } from './02-i18n.ts';
 import { lastOf, polyRoots, trimPoly } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { bodeSeries, evalPr, freqRange } from './15-frequency.ts';
 import { discretize, makeSS, ssOut, ssStepD } from './16-simulation.ts';
 

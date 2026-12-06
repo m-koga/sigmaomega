@@ -13,7 +13,7 @@
      selects #pcols and #mview
    Every list opens and closes the same way (dropdown below); the buttons only name their lists, the chosen items are
    checked in the open lists. */
-import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './10-definitions.ts';
+import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './12-cards.ts';
 import type { QuizKind } from './32-quiz.ts';
 import { $, I18N_EL, byId, i18nText, qs } from './40-dom.ts';
 import { layout, saveLayout } from './42-layout.ts';

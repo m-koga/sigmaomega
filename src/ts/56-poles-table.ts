@@ -4,8 +4,8 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { S } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { loopPoles } from './17-loop.ts';
 import type { PoleKey } from './17-loop.ts';
 import { byId } from './40-dom.ts';

@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Plots: frame, axes, grid, curves, legend, metric cards, and saving as PNG ================= */
 import { UIFONT } from './02-i18n.ts';
-import { PLOTS } from './10-definitions.ts';
+import { PLOTS } from './12-cards.ts';
 import { ctx2d, savePNG } from './40-dom.ts';
 import { COLORS, PLOT_VIEWS } from './41-view.ts';
 import { layout } from './42-layout.ts';

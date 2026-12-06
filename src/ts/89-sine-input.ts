@@ -4,10 +4,10 @@
 import { on, onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr, polyRoots } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S, results } from './11-state.ts';
-import type { Results } from './11-state.ts';
-import { setParam, sineReference } from './12-settings-changes.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S, results } from './13-state.ts';
+import type { Results } from './13-state.ts';
+import { setParam, sineReference } from './14-settings-changes.ts';
 import { plantStability, sineStep } from './35-sine-response.ts';
 import { $ } from './40-dom.ts';
 import { setViewOn, viewOn } from './41-view.ts';

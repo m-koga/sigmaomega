@@ -10,8 +10,9 @@
 // consistent; a test checks that no other file assigns them.
 import { numStr, pScale, polyRoots } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
-import { CONTROLLERS, PARAMS, PLANTS, REF_TYPES, SPECS, ctrlDefault } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { PARAMS } from './10-parameters.ts';
+import { CONTROLLERS, PLANTS, REF_TYPES, SPECS, ctrlDefault } from './11-kinds.ts';
+import { S } from './13-state.ts';
 
 /** Whether the polynomial den has a root in the open right half-plane (a pole of an unstable transfer function) */
 const hasRHPRoot = (den: Poly) => polyRoots(den).some(r => r[0] > 1e-6);

@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Second-order approximation of the closed loop by its dominant poles: the textbook formulas of the step response ================= */
 import { lastOf } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { stepMetrics } from './16-simulation.ts';
 import { computePZ, loopPoles, loopTFs } from './17-loop.ts';
 

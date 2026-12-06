@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Bode plot: its curve buttons (redraw, the description of the hovered one) and the frequency range set by hand ================= */
-import { results } from './11-state.ts';
+import { results } from './13-state.ts';
 import { autoBodeRange, setBodeRange } from './15-frequency.ts';
 import { $, must } from './40-dom.ts';
 import { PLOT_VIEWS } from './41-view.ts';

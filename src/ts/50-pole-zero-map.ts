@@ -4,8 +4,8 @@
 import { emit, on, onPanel } from './05-hooks.ts';
 import { T, UIFONT } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { S } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import type { LocusRules } from './21-root-locus-rules.ts';
 import { rules } from './23-loop-analysis.ts';
 import { poleRegion } from './27-specs.ts';

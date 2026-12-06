@@ -3,7 +3,7 @@
 /* ================= Updating and redrawing ================= */
 import { drawPanel, emit } from './05-hooks.ts';
 import type { SettingsParts } from './05-hooks.ts';
-import { results, setResults } from './11-state.ts';
+import { results, setResults } from './13-state.ts';
 import { bodeResp, fitBodeRange, freqResp } from './15-frequency.ts';
 import { simulate } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';

@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nyquist plot ================= */
 import { onPanel } from './05-hooks.ts';
-import { S } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { S } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { nyqCount, nyqPath } from './23-loop-analysis.ts';
 import { specOn } from './27-specs.ts';
 import { sweepSeries } from './28-sweep.ts';

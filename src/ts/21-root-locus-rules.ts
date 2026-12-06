@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Construction rules of the root locus ================= */
 import { cdiv, groupRoots, lastOf, pAddDesc, pMul, pScale, polyRoots, polyval, trimPoly } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { loopRational } from './17-loop.ts';
 /** The rules for sketching the root locus of D(s) + k N(s) = 0 (k > 0) with L(s) = N(s)/D(s) as in rootLocus:
  *  n poles and m zeros of L; sign: the sign of the leading coefficients of N/D (negative: the 0° locus, where the

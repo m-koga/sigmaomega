@@ -4,8 +4,9 @@
 import { APP_VERSION } from './01-changelog.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { PLANTS, paramSym } from './10-definitions.ts';
-import { S, refValue, results } from './11-state.ts';
+import { paramSym } from './10-parameters.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S, refValue, results } from './13-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { ctrlTF, loopTFs } from './17-loop.ts';
 import type { LoopTFKey } from './17-loop.ts';

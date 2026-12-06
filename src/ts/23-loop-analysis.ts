@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Analyses of the current loop: the root locus, its stable gains, its rules and the Nyquist count, computed once per change ================= */
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { LOCUS_KS, rootLocus, stableRanges } from './17-loop.ts';
 import { nyquistCount, nyquistPath } from './20-nyquist-criterion.ts';
 import type { NyquistCount } from './20-nyquist-criterion.ts';

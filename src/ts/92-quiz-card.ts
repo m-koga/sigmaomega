@@ -6,8 +6,8 @@ import { LANG, T } from './02-i18n.ts';
 import { numStr, polyTeX } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
 import { PHYSICAL_PLANTS } from './09-physical-models.ts';
-import { paramDef } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { paramDef } from './10-parameters.ts';
+import { S } from './13-state.ts';
 import {
   chooseExercise,
   setController,
@@ -15,7 +15,7 @@ import {
   setPlantTF,
   setSimTime,
   stepReference,
-} from './12-settings-changes.ts';
+} from './14-settings-changes.ts';
 import { polyText, sameRational } from './06-rational.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './32-quiz.ts';
 import type { QuizAnswer, QuizKind, QuizLoop } from './32-quiz.ts';

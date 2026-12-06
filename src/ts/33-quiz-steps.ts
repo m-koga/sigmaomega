@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the steps of the solution of each problem, with its numbers ================= */
 import { nT, numStr, polyRoots, polyTeX, trimPoly } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { freqResp } from './15-frequency.ts';
 import { routhArray } from './18-routh.ts';
 import { nyquistCount } from './20-nyquist-criterion.ts';

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Design specifications ================= */
-import { SPECS, SPEC_KEYS, stepLike } from './10-definitions.ts';
-import { S, results } from './11-state.ts';
+import { SPECS, SPEC_KEYS, stepLike } from './11-kinds.ts';
+import { S, results } from './13-state.ts';
 import { stepMetrics } from './16-simulation.ts';
 
 export const specOn = (k: SpecKey, st: State = S): boolean => st.spec[k].on;

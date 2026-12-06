@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Frequency response ================= */
 import { cadd, cdiv, cmul, polyRoots, polyval } from './03-math.ts';
-import { CONTROLLERS, PID_MODES, PLANTS, hasTerm } from './10-definitions.ts';
-import { S, ctrlRational, isTFMode } from './11-state.ts';
+import { CONTROLLERS, PID_MODES, PLANTS, hasTerm } from './11-kinds.ts';
+import { S, ctrlRational, isTFMode } from './13-state.ts';
 
 // C(jω)P(jω) (without dead time)
 // C(jω)

@@ -34,7 +34,7 @@ interface SpecItem {
   on: boolean;
   v: number;
 }
-/** Definition of a design specification (SPECS in 10-definitions.ts) */
+/** Definition of a design specification (SPECS in 11-kinds.ts) */
 interface SpecDef {
   /** text before the limit, in English (translated through the dictionary) */
   label: string;
@@ -51,9 +51,9 @@ interface SpecDef {
 /** The design specifications (the keys of SPECS), and whether they are drawn on the plots */
 type Specs = Record<SpecKey, SpecItem> & { show: boolean };
 
-/** The numeric parameters with sliders: one for each entry of the parameter tables (ALL_PARAMS of 10-definitions.ts,
+/** The numeric parameters with sliders: one for each entry of the parameter tables (ALL_PARAMS of 10-parameters.ts,
  *  with the physical models of 09-physical-models.ts), so that a parameter is added in its table only */
-type ParamValues = Record<keyof typeof import('./10-definitions.ts').ALL_PARAMS, number>;
+type ParamValues = Record<keyof typeof import('./10-parameters.ts').ALL_PARAMS, number>;
 /** State of the simulator (the settings panel); saved in scenarios: the parameters, and the other settings */
 interface State extends ParamValues {
   // 2-DOF weights
@@ -249,7 +249,7 @@ type StepMetrics = ReturnType<typeof import('./16-simulation.ts').stepMetrics>;
 type Timer = ReturnType<typeof setTimeout>;
 
 type PZResult = ReturnType<typeof import('./17-loop.ts').computePZ>;
-type SpecKey = keyof typeof import('./10-definitions.ts').SPECS;
+type SpecKey = keyof typeof import('./11-kinds.ts').SPECS;
 /** Result of one specification: checked or not, whether it applies, measured value, met or not */
 interface SpecResult {
   key: SpecKey;
@@ -352,7 +352,7 @@ interface PlotPoint {
 }
 /** Label and value of a metric */
 type Metric = [string, string];
-/** A kind of plant (10-definitions.ts: PLANTS) */
+/** A kind of plant (11-kinds.ts: PLANTS) */
 interface PlantType {
   /** name in the menu (English; translated) */
   name: string;

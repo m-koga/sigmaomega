@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.135.12',
+    d: '2026-12-06',
+    en: [
+      'Development: 10-definitions.ts (531 lines, 32 exports) is split by topic into 10-parameters.ts (the numeric parameters of the plant, the controller, the reference, the inputs, the disturbance, the 2-DOF form and the saturation), 11-kinds.ts (the kinds of controller, reference and plant, and the design specifications) and 12-cards.ts (the plots and the cards of the settings panel); to make room in the layer of the model, 11-state.ts becomes 13-state.ts and 12-settings-changes.ts becomes 14-settings-changes.ts. The other files keep their numbers. What is shown and computed is unchanged (pixel comparison identical).',
+    ],
+    ja: [
+      '開発：10-definitions.ts（531 行、export 32 個）を話題ごとに 10-parameters.ts（制御対象・制御器・目標値・入力・外乱・2自由度・飽和の数値のパラメータ）、11-kinds.ts（制御器・目標値・制御対象の種類と設計仕様）、12-cards.ts（図と設定パネルのカード）に分けた。モデルの層に番号の空きを作るため、11-state.ts を 13-state.ts に、12-settings-changes.ts を 14-settings-changes.ts にした。ほかのファイルの番号は変わらない。表示と計算は変わらない（ピクセル比較で一致）。',
+    ],
+  },
+  {
     v: '1.135.11',
     d: '2026-12-06',
     en: [

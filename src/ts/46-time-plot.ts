@@ -4,9 +4,9 @@
 import { onPanel } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { refKind, stepLike } from './10-definitions.ts';
-import { S, heldResponses, refValue } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { refKind, stepLike } from './11-kinds.ts';
+import { S, heldResponses, refValue } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { distMetrics, twoDof } from './15-frequency.ts';
 import { impulseMetrics, metricWindow, simulatePlant, sineMetrics, stepMetrics } from './16-simulation.ts';
 import { loopTFs } from './17-loop.ts';

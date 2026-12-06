@@ -3,8 +3,8 @@
 /* ================= Design tasks: a plant and specifications that a reference design is known to meet, and the grading ================= */
 import { on } from './05-hooks.ts';
 import { nT, pMul, polyTeX } from './03-math.ts';
-import { PLANTS, SPECS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { PLANTS, SPECS } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { distMetrics, freqResp } from './15-frequency.ts';
 import { mulberry32, simulate, stepMetrics } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';

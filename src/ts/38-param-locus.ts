@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Parameter root locus: the closed-loop poles as one parameter of the plant or the controller varies ================= */
 import { matchRoots, pAddDesc, polyRoots, trimPoly } from './03-math.ts';
-import { hardRange, paramDef } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { hardRange, paramDef } from './10-parameters.ts';
+import { S } from './13-state.ts';
 import { loopRational } from './17-loop.ts';
 import { sweepParams } from './28-sweep.ts';
 

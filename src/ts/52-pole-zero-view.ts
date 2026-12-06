@@ -3,7 +3,7 @@
 /* ================= Pole-zero map: view, zoom and tooltips ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import type { Results } from './11-state.ts';
+import type { Results } from './13-state.ts';
 import { plainLabel } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import { locusParam } from './44-locus-param.ts';

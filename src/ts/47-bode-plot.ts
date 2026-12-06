@@ -4,8 +4,8 @@
 import { onPanel } from './05-hooks.ts';
 import { T, TXT_BODE_RANGE, TXT_BODE_UNSTABLE } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { S } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { bodeAsymptote } from './19-bode-asymptote.ts';
 import type { BodeAsymptote } from './19-bode-asymptote.ts';
 import { evalSpecs, specIcon, specOn } from './27-specs.ts';

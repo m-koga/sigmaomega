@@ -15,8 +15,8 @@ import {
   polyval,
   trimPoly,
 } from './03-math.ts';
-import { CONTROLLERS, PLANTS } from './10-definitions.ts';
-import { S, ctrlRational, isTFMode } from './11-state.ts';
+import { CONTROLLERS, PLANTS } from './11-kinds.ts';
+import { S, ctrlRational, isTFMode } from './13-state.ts';
 import { spWeights } from './15-frequency.ts';
 
 // Controller transfer function (P/PI/PD/PID are converted to rational form; common factors at the origin are cancelled).

@@ -4,8 +4,8 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { S } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { dominantApprox, simulatedShape, stepFinal } from './30-second-order.ts';
 import type { DominantApprox, StepShape } from './30-second-order.ts';
 import { byId } from './40-dom.ts';

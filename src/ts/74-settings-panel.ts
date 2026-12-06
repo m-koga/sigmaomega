@@ -2,9 +2,9 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Settings panel: building its static parts (sliders and cards) ================= */
 import { on } from './05-hooks.ts';
-import { CTRL, DIST, INPUTS, SAT, TDOF, entriesOf } from './10-definitions.ts';
-import { S } from './11-state.ts';
-import { setSimTime } from './12-settings-changes.ts';
+import { CTRL, DIST, INPUTS, SAT, TDOF, entriesOf } from './10-parameters.ts';
+import { S } from './13-state.ts';
+import { setSimTime } from './14-settings-changes.ts';
 import { $ } from './40-dom.ts';
 import { PLOT_VIEWS } from './41-view.ts';
 import { update } from './62-update.ts';

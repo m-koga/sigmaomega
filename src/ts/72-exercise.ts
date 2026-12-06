@@ -3,8 +3,8 @@
 /* ================= Estimation exercise card ================= */
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { S } from './11-state.ts';
-import { chooseExercise, setPlant, setPlantTF } from './12-settings-changes.ts';
+import { S } from './13-state.ts';
+import { chooseExercise, setPlant, setPlantTF } from './14-settings-changes.ts';
 import {
   exerciseCheck,
   exercisePlant,

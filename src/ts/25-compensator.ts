@@ -3,8 +3,8 @@
 /* ================= Lead and lag compensator design: from the frequency response, and a lead from the root locus (the classical steps) ================= */
 import { on } from './05-hooks.ts';
 import { cdiv, cmul, polyRoots, polyval } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { evalPr, freqRange } from './15-frequency.ts';
 import { computePZ } from './17-loop.ts';
 /** Settings of the design: the kind, the target phase margin [deg], the gain Kc (chosen for the steady-state error)

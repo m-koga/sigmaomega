@@ -138,13 +138,13 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
 /* Settings that go together are changed together, by the file that owns them; the other files call its functions.
    The kind of plant and its dead times, the text, coefficients and unstable flag of an entered transfer function, and
    the kind of controller with the last one used other than an entered transfer function: the changes of the settings
-   (12-settings-changes.ts). The parameter sweep (on, its parameter and values): 28-sweep.ts. The range of the Bode
-   plot set by hand: 15-frequency.ts. Every setting starts in defaults() (11-state.ts). */
+   (14-settings-changes.ts). The parameter sweep (on, its parameter and values): 28-sweep.ts. The range of the Bode
+   plot set by hand: 15-frequency.ts. Every setting starts in defaults() (13-state.ts). */
 const OWNED_SETTINGS = [
   {
     fields:
       'plant|L_custom|cNum|cDen|cNumStr|cDenStr|cUnstable|mode|lastPid|ccNum|ccDen|ccNumStr|ccDenStr|ccUnstable|ccTouched',
-    owner: '12-settings-changes.ts',
+    owner: '14-settings-changes.ts',
   },
   { fields: 'sweep(?:\\.\\w+)?', owner: '28-sweep.ts' },
   { fields: 'wr(?:\\.\\w+)?', owner: '15-frequency.ts' },
@@ -156,7 +156,7 @@ for (const { fields, owner } of OWNED_SETTINGS)
       'g',
     );
     const bad = files
-      .filter(f => f !== owner && f !== '11-state.ts')
+      .filter(f => f !== owner && f !== '13-state.ts')
       .flatMap(f =>
         code(source(f))
           .split('\n')
@@ -166,7 +166,7 @@ for (const { fields, owner } of OWNED_SETTINGS)
   });
 
 /* The files of the page (40 and above) do not assign the settings S: they call the functions of the file that owns
-   them (12-settings-changes.ts and the computing files), so that every change of the settings is made below the page
+   them (14-settings-changes.ts and the computing files), so that every change of the settings is made below the page
    and can be tested without it. */
 test('the files of the page do not assign the settings: they call the functions of their owners', () => {
   const re =
@@ -181,13 +181,13 @@ test('the files of the page do not assign the settings: they call the functions 
   assert.deepEqual(bad, []);
 });
 
-/* The results of update() (11-state.ts) are set only by update() (62-update.ts), which gives them to the panels it
+/* The results of update() (13-state.ts) are set only by update() (62-update.ts), which gives them to the panels it
    draws: the files that show them (45-69) take them as arguments of their drawings (onPanel and the hooks 'computed'
    and 'sweepComputed') and never read them themselves; only the controls (70 and above) read them, when the user acts
    (zoom, tooltips, export). */
 test('the files that show the results take them as arguments; only update() sets them', () => {
   const imports = (f: string) =>
-    [...source(f).matchAll(/^import \{([^}]*)\} from '\.\/11-state\.ts';/gm)].flatMap(m =>
+    [...source(f).matchAll(/^import \{([^}]*)\} from '\.\/13-state\.ts';/gm)].flatMap(m =>
       m[1].split(',').map(x => x.trim()),
     );
   const bad = files.flatMap(f => {

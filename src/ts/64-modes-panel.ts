@@ -4,8 +4,8 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { nT, numStr } from './03-math.ts';
-import { S, noiseOn } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { S, noiseOn } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { metricWindow } from './16-simulation.ts';
 import { modeValue, responseModes, sortedModes } from './31-modes.ts';
 import type { Mode, ModeResult } from './31-modes.ts';

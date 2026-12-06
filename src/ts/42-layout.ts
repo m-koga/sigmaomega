@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Layout: the arrangements of the panels, the shown panels, the areas under the plots, the stored layout ================= */
-import { sideCardOf } from './10-definitions.ts';
+import { sideCardOf } from './12-cards.ts';
 import { PANEL_DEFS, PANELS, PANELS_V, withoutTex, storedPanels, presetCols, MAX_COLS } from './41-view.ts';
 
 // A valid arrangement in rows from stored data: every panel exactly once (the block diagram, when missing, in a row

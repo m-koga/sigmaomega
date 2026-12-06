@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The plant written from its poles and zeros: moving one of them (dragged on the pole-zero map) ================= */
 import { pMul, polyRoots, polyval } from './03-math.ts';
-import { S } from './11-state.ts';
-import { PLANTS } from './10-definitions.ts';
+import { S } from './13-state.ts';
+import { PLANTS } from './11-kinds.ts';
 
 // A number as typed in a transfer function: at most 4 significant digits, no exponent for ordinary sizes
 const num4 = (v: number): string => String(+v.toPrecision(4));

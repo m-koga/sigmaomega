@@ -3,7 +3,7 @@
 /* ================= Self-check exercises card: the plots of the exercise (Bode, Nyquist, poles and zeros, step responses) ================= */
 import { T } from './02-i18n.ts';
 import { polyval } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { rootLocus } from './17-loop.ts';
 import { secondPoles, secondStep } from './30-second-order.ts';
 import { quizAnswers, quizBode, quizLoop, quizState } from './32-quiz.ts';

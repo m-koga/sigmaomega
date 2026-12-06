@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= System type and steady-state error ================= */
 import { originOrder, pMul, trimPoly } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { ctrlTF, loopTFs } from './17-loop.ts';
 import type { LoopTF } from './17-loop.ts';
 /** System type and error constants of the open loop L(s) = N(s)e^{−Ls}/D(s): near s = 0, L(s) ≈ K/s^type (the dead

@@ -3,9 +3,10 @@
 /* ================= Scenarios: what is saved, the examples, applying one, text, links and storage in the browser ================= */
 import { emit } from './05-hooks.ts';
 import { APP_VERSION } from './01-changelog.ts';
-import { CARD_GROUP, hardRange, sideCardOf } from './10-definitions.ts';
-import { S, clearHeld, defaults } from './11-state.ts';
-import { checkSettings, setSwitch } from './12-settings-changes.ts';
+import { hardRange } from './10-parameters.ts';
+import { CARD_GROUP, sideCardOf } from './12-cards.ts';
+import { S, clearHeld, defaults } from './13-state.ts';
+import { checkSettings, setSwitch } from './14-settings-changes.ts';
 import { SWEEP_MAX } from './28-sweep.ts';
 import { $ } from './40-dom.ts';
 import { PLOT_VIEWS, setViewOn, storedPanels, VIEW_KEYS, viewOptions, withoutTex } from './41-view.ts';

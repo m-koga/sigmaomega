@@ -4,8 +4,8 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { SPECS, SPEC_KEYS } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { SPECS, SPEC_KEYS } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { TUNE_RULES, tuneErr, tuneGains, tuneRule } from './24-tuning.ts';
 import type { TuneResult } from './24-tuning.ts';
 import { COMP_METHODS, compDesign, isCompMethod } from './25-compensator.ts';

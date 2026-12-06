@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Modes of the response to the reference: partial fractions of Y(s) = G_yr(s) R(s) and the term of each pole ================= */
 import { cadd, cdiv, cmul, groupRoots, pMul, pade3, polyRoots, trimPoly } from './03-math.ts';
-import { refKind } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { refKind } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { loopTFs } from './17-loop.ts';
 
 /** The term of a pole p (and of its conjugate when p is complex) in y(t):

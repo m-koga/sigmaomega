@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Nichols chart ================= */
 import { onPanel } from './05-hooks.ts';
-import type { Results } from './11-state.ts';
+import type { Results } from './13-state.ts';
 import { T } from './02-i18n.ts';
 import { mContour } from './15-frequency.ts';
 import { sweepSeries } from './28-sweep.ts';

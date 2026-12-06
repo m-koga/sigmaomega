@@ -4,9 +4,10 @@
 import { on } from './05-hooks.ts';
 import { CTRL_FMT, T } from './02-i18n.ts';
 import { parsePoly } from './04-parser.ts';
-import { MODE_NAMES, paramDef } from './10-definitions.ts';
-import { S } from './11-state.ts';
-import { ctrlTFText, setCtrlTF } from './12-settings-changes.ts';
+import { paramDef } from './10-parameters.ts';
+import { MODE_NAMES } from './11-kinds.ts';
+import { S } from './13-state.ts';
+import { ctrlTFText, setCtrlTF } from './14-settings-changes.ts';
 import { $, errMessage, fmtVal } from './40-dom.ts';
 import { settingsChanged } from './62-update.ts';
 import { rootsInfo, subsec } from './70-controls.ts';

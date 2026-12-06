@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Asymptotic (straight-line) approximation of the Bode gain plot ================= */
 import { groupRoots, originOrder, polyRoots } from './03-math.ts';
-import { S } from './11-state.ts';
+import { S } from './13-state.ts';
 import { loopTFs } from './17-loop.ts';
 /** The straight-line approximation of |L(jω)| in dB: K/ω^q at low frequencies (q: poles minus zeros at the origin,
  *  K: the ratio of their lowest coefficients) and, at each break frequency ω_b = |root| of the other poles and zeros,

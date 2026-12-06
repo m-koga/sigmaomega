@@ -4,8 +4,9 @@
 import { on } from './05-hooks.ts';
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { CONTROLLERS, PLANTS, SPEC_KEYS, paramDef } from './10-definitions.ts';
-import { S, clearHeld, heldResponses, holdResponse, results } from './11-state.ts';
+import { paramDef } from './10-parameters.ts';
+import { CONTROLLERS, PLANTS, SPEC_KEYS } from './11-kinds.ts';
+import { S, clearHeld, heldResponses, holdResponse, results } from './13-state.ts';
 import {
   scaleLoopGain,
   selectController,
@@ -16,7 +17,7 @@ import {
   setSwitch,
   setTune,
   showSpecs,
-} from './12-settings-changes.ts';
+} from './14-settings-changes.ts';
 import { resetLocus } from './23-loop-analysis.ts';
 import { TUNE_METHODS, TUNE_TYPES, tuneGains, tuneLabel } from './24-tuning.ts';
 import { COMP_METHODS, isCompMethod, setCompCrossover, setCompMethod, setCompValue } from './25-compensator.ts';

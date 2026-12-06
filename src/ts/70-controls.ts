@@ -5,19 +5,10 @@ import { on } from './05-hooks.ts';
 import { PLANT_FMT, T } from './02-i18n.ts';
 import { lastOf, numStr, polyRoots, rootList } from './03-math.ts';
 import { parsePoly } from './04-parser.ts';
-import {
-  CONTROLLERS,
-  EXAMPLES,
-  PARAMS,
-  PLANTS,
-  REFP,
-  REF_TYPES,
-  entriesOf,
-  hardRange,
-  paramDef,
-} from './10-definitions.ts';
-import { S } from './11-state.ts';
-import { setParam, setPlantTF, setReferenceType } from './12-settings-changes.ts';
+import { PARAMS, REFP, entriesOf, hardRange, paramDef } from './10-parameters.ts';
+import { CONTROLLERS, EXAMPLES, PLANTS, REF_TYPES } from './11-kinds.ts';
+import { S } from './13-state.ts';
+import { setParam, setPlantTF, setReferenceType } from './14-settings-changes.ts';
 import { $, errMessage, fmtVal, i18nLabel, i18nText, must } from './40-dom.ts';
 import { layout, saveLayout, subFolded } from './42-layout.ts';
 import { scheduleTeX } from './55-formulas.ts';

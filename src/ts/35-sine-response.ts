@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Sine input: the steady-state sine of the output against P(jω) (plant alone) or Gyr(jω) (feedback system) ================= */
 import { polyRoots } from './03-math.ts';
-import { PLANTS } from './10-definitions.ts';
-import { S, noiseOn } from './11-state.ts';
+import { PLANTS } from './11-kinds.ts';
+import { S, noiseOn } from './13-state.ts';
 import { evalPr, evalT } from './15-frequency.ts';
 
 /** A sine fitted to y over [t1, t2]: y ≈ M sin(ω(t − t0) + φ) + c (least squares); null with too few points */

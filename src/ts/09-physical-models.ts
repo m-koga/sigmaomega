@@ -12,8 +12,8 @@ import {
   tanksFigure,
 } from './08-physical-figures.ts';
 
-const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 10-definitions.ts)
-/** The parameters of the physical models, added to PARAMS (10-definitions.ts): the values give time scales of
+const PHYS_BIG = 1e6; // the largest value that may be typed (as BIG in 10-parameters.ts)
+/** The parameters of the physical models, added to PARAMS (10-parameters.ts): the values give time scales of
  *  seconds, like the other plants */
 export const PHYSICAL_PARAMS = {
   mass: { label: 'Mass \\(m\\) [kg]', min: 0.1, max: 10, step: 0.1, val: 1, hard: [1e-6, PHYS_BIG], sym: 'm' },
@@ -188,7 +188,7 @@ const motorTF = (p: State): [Poly, Poly] => [
   [p.motK],
   pMul([p.motJ, p.motB], [p.motL, p.motR]).map((v, i) => (i === 2 ? v + p.motK * p.motK : v)),
 ];
-/** The physical models, added to PLANTS (10-definitions.ts) before "Enter transfer function": the transfer function
+/** The physical models, added to PLANTS (11-kinds.ts) before "Enter transfer function": the transfer function
  *  follows from the equations of the model */
 export const PHYSICAL_PLANTS: Record<string, PlantType> = {
   msd: {

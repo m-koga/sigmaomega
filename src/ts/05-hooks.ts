@@ -7,7 +7,7 @@
 // is the order of the files.
 
 type PanelKey = import('./41-view.ts').PanelKey;
-type Results = import('./11-state.ts').Results;
+type Results = import('./13-state.ts').Results;
 type PZFrame = import('./50-pole-zero-map.ts').PZFrame;
 type LocusRules = import('./21-root-locus-rules.ts').LocusRules;
 

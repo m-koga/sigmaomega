@@ -5,8 +5,9 @@
 // here (a test checks it), so that the values always belong to the parameter and the parameter to the loop.
 import { T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { MODE_PARAMS, PID_MODES, PLANTS, hardRange, paramDef, paramSym, stepLike } from './10-definitions.ts';
-import { S } from './11-state.ts';
+import { hardRange, paramDef, paramSym } from './10-parameters.ts';
+import { MODE_PARAMS, PID_MODES, PLANTS, stepLike } from './11-kinds.ts';
+import { S } from './13-state.ts';
 import { bodeRange, freqResp } from './15-frequency.ts';
 import { simulate, stepMetrics } from './16-simulation.ts';
 import { computePZ } from './17-loop.ts';

@@ -7,8 +7,8 @@
    through [n] and, in the 2-DOF form u = Cr(s) r − C(s) y (2-DOF PID and PI-D), through C(s). */
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { PID_MODES, PLANTS, hasTerm } from './10-definitions.ts';
-import { S, noiseOn } from './11-state.ts';
+import { PID_MODES, PLANTS, hasTerm } from './11-kinds.ts';
+import { S, noiseOn } from './13-state.ts';
 import { spWeights } from './15-frequency.ts';
 import { $, byId } from './40-dom.ts';
 import { viewOn } from './41-view.ts';

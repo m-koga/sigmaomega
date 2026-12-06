@@ -4,9 +4,10 @@
 import { on } from './05-hooks.ts';
 import { LANG, T } from './02-i18n.ts';
 import { numStr } from './03-math.ts';
-import { SPEC_KEYS, paramSym, stepLike } from './10-definitions.ts';
-import { S } from './11-state.ts';
-import type { Results } from './11-state.ts';
+import { paramSym } from './10-parameters.ts';
+import { SPEC_KEYS, stepLike } from './11-kinds.ts';
+import { S } from './13-state.ts';
+import type { Results } from './13-state.ts';
 import { specIcon } from './27-specs.ts';
 import { SWEEP_COLORS, plainLabel, sweepParams } from './28-sweep.ts';
 import { $ } from './40-dom.ts';

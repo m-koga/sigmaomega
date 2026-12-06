@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Simulation ================= */
 import { pAddDesc, pMul, pade3, polyRoots } from './03-math.ts';
-import { PLANTS, hasTerm, refKind } from './10-definitions.ts';
-import { S, ctrlRational, isTFMode, noiseOn, refValue } from './11-state.ts';
+import { PLANTS, hasTerm, refKind } from './11-kinds.ts';
+import { S, ctrlRational, isTFMode, noiseOn, refValue } from './13-state.ts';
 import { evalCP, evalT, freqRange, spWeights } from './15-frequency.ts';
 
 export function mulberry32(a: number): () => number {
