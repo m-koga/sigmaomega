@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.4',
+    d: '2026-12-07',
+    en: [
+      'Development: quicker checks. npm run test:ui:affected runs only the browser tests a change can affect (scripts/ui-affected.ts); all of them run on GitHub Actions on every push, and a version is published once they pass. The screenshots of the user manual are taken several pages at a time (JOBS) and wait for the page to finish drawing (whenIdle, texReady, the CSS transitions) instead of fixed times: npm run shots from about 1 min 50 s to 1 min, npm run manual -- --shots from about 7 min 30 s to 3 min 10 s, with the same pictures.',
+    ],
+    ja: [
+      '開発：確認を速くした。npm run test:ui:affected は、変更が影響しうるブラウザのテストだけを実行する（scripts/ui-affected.ts）。全件は push のたびに GitHub Actions が実行し、通ってから公開する。利用者マニュアルのスクリーンショットは複数のページで同時に撮り（JOBS）、決まった時間ではなくページの描画が終わるまで待つ（whenIdle、texReady、CSS の遷移）。npm run shots は約 1 分 50 秒から 1 分に、npm run manual -- --shots は約 7 分 30 秒から 3 分 10 秒になり、撮れる画像は同じ。',
+    ],
+  },
+  {
     v: '1.140.3',
     d: '2026-12-07',
     en: [

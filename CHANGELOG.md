@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.4 (2026-12-07)
+- Development: quicker checks. npm run test:ui:affected runs only the browser tests a change can affect (scripts/ui-affected.ts); all of them run on GitHub Actions on every push, and a version is published once they pass. The screenshots of the user manual are taken several pages at a time (JOBS) and wait for the page to finish drawing (whenIdle, texReady, the CSS transitions) instead of fixed times: npm run shots from about 1 min 50 s to 1 min, npm run manual -- --shots from about 7 min 30 s to 3 min 10 s, with the same pictures.
+
 ## v1.140.3 (2026-12-07)
 - Fix: on a phone, long words (as in German) no longer make the settings panel wider than the screen.
 - Development: the saved layout and scenarios carry the number of their format (145-saved-formats.ts); older data is brought to the current format step by step before it is read, and the browser and scenarios read the layout with one reader (readLayout). Tests of the formats with data saved by older versions, and a record of the saved keys.

@@ -9,11 +9,15 @@
 // Pillow to convert the PNG screenshots to WebP.
 import { SHOT_WIDTH } from './build.ts';
 import type { Page } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { launchBrowser } from './browser.ts';
+import { inPool, JOBS, launchBrowser, settled } from './browser.ts';
+
+// Python (with Pillow) run without blocking the other pages: argv as for python3
+const python3 = (args: string[]) => promisify(execFile)('python3', args);
 
 const root = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(root, 'src', 'help-img');
@@ -89,14 +93,14 @@ async function take(page: Page, s: Shot, lang: string, file: string) {
     },
     [s, lang] as const,
   );
-  await page.waitForTimeout(400);
+  await settled(page);
   const loc = page.locator(s.target);
   await loc.scrollIntoViewIfNeeded();
   const png = path.join(os.tmpdir(), `${s.name}.${lang}.png`);
   await loc.screenshot({ path: png, animations: 'disabled' });
   // taken at twice the size on the screen, so that the text stays sharp; wider ones are shrunk to SHOT_WIDTH
   // (the build tells the two apart by their width) and saved as WebP
-  execFileSync('python3', [
+  await python3([
     '-c',
     `import sys
 from PIL import Image
@@ -121,8 +125,10 @@ if (process.argv[1] === import.meta.filename) {
         .readdirSync(path.join(root, 'src', 'help'))
         .filter(f => f.endsWith('.html'))
         .map(f => f.replace('.html', ''));
-  for (const lang of langs) {
-    for (const s of SHOTS) {
+  // every shot in every language, JOBS at a time
+  const jobs = langs.flatMap(lang => SHOTS.map(s => ({ lang, s })));
+  await inPool(jobs, JOBS, async ({ lang, s }) => {
+    {
       // a fresh page for each shot, so that no setting is left from the one before
       const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2 });
       await page.route('**/*', r => {
@@ -138,6 +144,6 @@ if (process.argv[1] === import.meta.filename) {
       console.log(`${path.relative(root, file)}: ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
       await page.close();
     }
-  }
+  });
   await browser.close();
 }

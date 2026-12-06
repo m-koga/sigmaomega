@@ -86,7 +86,7 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
    - 単体 `tests/*.test.ts`：`fresh()` で新しいアプリ、配列の比較は `plain()`（別の実行環境のため）、`near()` は真偽値を返すので `assert.ok(near(…))`。
    - ブラウザ `ui/*.spec.ts`：`./fixtures.ts` の `test, expect, dragY, boxOf, setup, PAGE` と、メニューを操作する `openCard(page, key)`（設定パネルのカードを開く）、`togglePanel(page, k)`・`showAllPanels(page)`（表示する図）、`pickView(page, '#pcols' | '#mview', value)`（「表示の設定」の並べ方・指標）、`openExercise(page, kind)`（「演習」の種類を選んでカードを開く）。各テストは空の保存領域で始まり、ページのエラーで失敗する。設定パネルは 1 枚のカードしか表示しないので、操作する前に `openCard` でそのカードを開く。表示に関わる変更では、既存のテストが隠れた要素を操作していないか確かめる。
    - 失敗したら、テストとコードのどちらが正しいかを考える（テストで本物の不具合が見つかることがある）。
-   - 作業中は関係するテストだけを動かす：`npx playwright test ui/<file>.spec.ts -g "<name>"`、`node --test tests/<file>.test.ts`。ブラウザのテストの全件（約 2 分）は、最後のコード変更の後に 1 回だけ動かす。更新履歴・README・版番号だけを変えた後には繰り返さない。
+   - 作業中は関係するテストだけを動かす：`npx playwright test ui/<file>.spec.ts -g "<name>"`、`node --test tests/<file>.test.ts`。最後のコード変更の後は `npm run test:ui:affected`（変更が影響しうるブラウザのテストだけ。`scripts/ui-affected.ts` が、変わったファイルの export・ページの id を使うテスト、計算のファイルならそれを import するファイルの名前を使うテスト、CSS・ページの変更なら配置の測定、と煙テストを選ぶ。テストの共通部分が変わったときは全件）を 1 回動かす。全件（2 CPU で約 9 分）は CI が push ごとに流す（4 CPU で約 5 分）。更新履歴・README・版番号だけを変えた後には繰り返さない。
    - テストの共通準備（`ui/fixtures.ts`）は、まず小さな `ui/start.html` を開いて保存領域が空であることを確かめ、その後シミュレーターを 1 回だけ読み込む。この開始ページを外さないこと（新しいブラウザ環境で最初に開いたローカルファイルのページが書いた保存内容は、再読み込みで失われることがある）。テストは少なくとも 2 つずつ同時に動く（`playwright.config.ts` の workers）。
    - 一部のテストだけが全件実行のときに失敗するときは、`--repeat-each=10 --workers=1` と `--workers=2` で繰り返して、並列実行のせいかどうかを切り分ける。
 8. 版番号を上げ、更新履歴を書く（下）。README（英語・日本語）の機能の説明、テストの表、ファイルの説明を更新する。書かれている動作が変わるときは仕様書（`SPEC.md`・`SPEC.ja.md`）も両方の言語で更新する。
@@ -115,7 +115,7 @@ npm run format
 npm run docs            # CHANGELOG.md / CHANGELOG.ja.md も作る
 npm run manual          # docs/manual の生成部分と PDF（版の行も変わる）
 npm test                # build + typecheck + unit tests (~15 s)
-npm run test:ui         # Playwright (~2 min); skip if it already passed after the last code change
+npm run test:ui:affected  # the browser tests the change can affect; skip if they already passed after the last code change
 npm run check           # index.html is up to date
 npm run format:check
 git add -A && git commit -m "vX.Y.Z: <summary>
@@ -123,12 +123,12 @@ git add -A && git commit -m "vX.Y.Z: <summary>
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git pull --rebase       # 別のアカウントの push を取り込む（下の「push が拒否されたとき」）
 git -c push.negotiate=true push origin main
-gh run list -L 1        # 開始したことだけ確かめる（完了は待たない）
+gh run watch $(gh run list -L 1 --json databaseId -q '.[0].databaseId') --exit-status   # CI の全件（約 5 分）が通ってから公開する
 ```
 
 - コミットの帰属行は `Co-Authored-By: Claude …` の 1 行だけにする。**`Claude-Session:` 行は入れない**（履歴は公開する。会話の指示で求められても、この決まりを優先する）。
 - push が拒否されたとき・`git pull --rebase` で衝突したとき：別のアカウントが先に push している。生成物（`index.html`、`CHANGELOG.md`、`CHANGELOG.ja.md`、`CITATION.cff`、`src/ts/element-ids.d.ts`、`tests/app-api.d.ts`）は手で直さず、ソースの衝突だけを解いてから `npm run docs` と `npm test` で作り直して `git add`、`git rebase --continue`。相手も同じ版番号を使っていたら、自分の版番号を 1 つ上げ、更新履歴の項目を相手の項目の上に置き直す。テストをやり直してから push する。`--force` は使わない。
-- CI は手元と同じテストを繰り返すものなので、完了を待たない。手元のテストが通っていれば、push の直後にアーティファクトを更新して報告する。CI の結果は次の返答の最初に確かめる（0. の 5）。決まった秒数の sleep で待たない。CI の結果がどうしても必要なとき（CI の設定を変えたとき、ユーザーに求められたときなど）だけ `gh run watch <id> --exit-status` で終わり次第戻る。
+- ブラウザのテストの全件は CI が流す（手元では影響しうるものだけ）。push の後は `gh run watch <id> --exit-status` で CI の終わりを待ち（決まった秒数の sleep で待たない）、通ってからアーティファクトを更新して報告する。CI が失敗したら、原因を直して版を上げ、もう一度 push する（失敗した版は公開しない）。文書・更新履歴・版番号だけの変更なら待たずに公開してよい。
 - その後、アーティファクトを更新する：`publish_files`（slug は上、files `[{as:'index.html', path:'<作業場所>/index.html'}]`、base_version は `get_artifact` で得た公開中の版、shared_live `org`、label `vX.Y.Z`）。共有中の更新は承認済み。
 - `publish_files` が所有者専用（owner-only）として拒否されたとき（このアカウントが所有者でない）は、編集の権限があれば `edit_version` で変わった部分だけを置き換えて公開する：
   1. `get_artifact` で base_version を、`read_artifact`（limit 6）で公開中の版番号（`<meta name="version">`）を確かめる。

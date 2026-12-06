@@ -5,12 +5,16 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { launchBrowser } from './browser.ts';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { inPool, JOBS, launchBrowser, settled } from './browser.ts';
 import { MANUAL_DIR, MANUAL_LANGS, ROOT } from './manual-paths.ts';
 import { SHOTS_SCREEN } from './manual-shots-screen.ts';
 import { SHOTS_EXAMPLES } from './manual-shots-examples.ts';
 import { SHOTS_CHAPTER10 } from './manual-shots-chapter10.ts';
+
+// Python (with Pillow) run without blocking the other pages: argv as for python3
+const python3 = (args: string[]) => promisify(execFile)('python3', args);
 
 /** A screenshot of the manual: the settings changed in the page (code run in it, with the names of the page's
  *  script), and the element captured (none: the whole window) */
@@ -170,8 +174,10 @@ export async function takeShots(only?: string[]) {
   const mathjax = fs.readFileSync(path.join(ROOT, 'node_modules/mathjax/es5/tex-svg.js'));
   const out = path.join(MANUAL_DIR, 'img');
   fs.mkdirSync(out, { recursive: true });
-  for (const l of MANUAL_LANGS)
-    for (const s of MANUAL_SHOTS.filter(s => !only || only.includes(s.name))) {
+  // every shot in every language, JOBS at a time
+  const jobs = MANUAL_LANGS.flatMap(l => MANUAL_SHOTS.filter(s => !only || only.includes(s.name)).map(s => ({ l, s })));
+  await inPool(jobs, JOBS, async ({ l, s }) => {
+    {
       const page = await browser.newPage({
         viewport: { width: s.width ?? 1400, height: s.height ?? 1800 },
         deviceScaleFactor: 2,
@@ -186,16 +192,13 @@ export async function takeShots(only?: string[]) {
       await page.goto('file://' + path.join(ROOT, 'index.html'));
       await page.waitForFunction(() => document.querySelector('#tex-C svg'));
       await page.evaluate(`setLang('${l}'); ${s.code}; renderTeX();`);
-      await page.waitForTimeout(600);
-      await page.evaluate(() => (window as any).MathJax?.startup?.promise);
-      await page.waitForTimeout(400);
+      await settled(page);
       const png = path.join(os.tmpdir(), `${s.name}.${l}.png`),
         file = path.join(out, `${s.name}.${l}.webp`);
       const box = await capture(page, s, png);
-      if (s.marks)
-        execFileSync('python3', ['-c', DRAW_MARKS, png, png, JSON.stringify(await markPlaces(page, s, box, 2))]);
+      if (s.marks) await python3(['-c', DRAW_MARKS, png, png, JSON.stringify(await markPlaces(page, s, box, 2))]);
       // at most 1600 pixels wide, as WebP
-      execFileSync('python3', [
+      await python3([
         '-c',
         `import sys
 from PIL import Image
@@ -209,5 +212,6 @@ im.save(sys.argv[2], 'WEBP', quality=82, method=6)`,
       console.log(`${path.relative(ROOT, file)}: ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
       await page.close();
     }
+  });
   await browser.close();
 }

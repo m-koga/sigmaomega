@@ -219,7 +219,7 @@ npx playwright install chromium    # can be skipped if Chrome or Chromium is ins
 npm run test:ui
 ```
 
-The browser is the one installed by Playwright, otherwise an installed Chrome or Chromium is found automatically (or set `CHROME_PATH=/path/to/chrome`). `index.html` is built from `src/` before the tests start, and MathJax is served from `node_modules`, so the tests run offline. At least two tests run at a time; each test has its own browser context with empty storage, opens the small `ui/start.html` first (storage written by the first page of a new context is sometimes lost on a reload of a local file) and then loads the simulator once. While working on a change, run only the tests concerned; run all of them once before publishing. Useful ways to run them:
+The browser is the one installed by Playwright, otherwise an installed Chrome or Chromium is found automatically (or set `CHROME_PATH=/path/to/chrome`). `index.html` is built from `src/` before the tests start, and MathJax is served from `node_modules`, so the tests run offline. At least two tests run at a time; each test has its own browser context with empty storage, opens the small `ui/start.html` first (storage written by the first page of a new context is sometimes lost on a reload of a local file) and then loads the simulator once. While working on a change, run only the tests concerned; `npm run test:ui:affected` runs the tests that the changes not yet committed can affect (`scripts/ui-affected.ts`; `-- origin/main` for the changes since a commit, `-- --list` to list them), and GitHub Actions runs all of them on every push. Useful ways to run them:
 
 ```
 npx playwright test ui/layout.spec.ts            # one file
@@ -300,6 +300,7 @@ The page is edited in `src/` and built into the single file `index.html`, which 
 | `CONTRIBUTING.md`, `CONTRIBUTING.ja.md` | How to set up, build, test and contribute, and the rules for changes |
 | `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | Time efficiency: the measurements and their results, and the script that makes them in a browser (`npm run performance`) |
 | `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy.ts` | Numerical accuracy: the evaluation and its results, and the script that computes them (`npm run accuracy`; the references in `scripts/accuracy-reference.ts`, the cases of the responses in `accuracy-cases.ts` and those of the analyses in `accuracy-analyses.ts`) |
+| `scripts/ui-affected.ts` | The browser tests a change can affect (`npm run test:ui:affected`): the changed test files, the tests that use the names exported or the ids looked up by a changed script (for a script below the page, also by the scripts that import it), the measured layout for the styles and the page, and the smoke tests |
 | `scripts/browser.ts` | The browser of the development scripts (screenshots, PDF, pixel comparison, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium |
 | `CLAUDE.md`, `.claude/` | For the maintainer only: the procedure for the AI coding assistant he works with (Claude Code; the skill is in Japanese), see `.claude/README.md`. Not needed to use or contribute |
 | `LICENSE`, `NOTICE` | The Apache License 2.0, and the copyright and attribution notice to be passed on with copies |
@@ -319,7 +320,7 @@ npm run edits -- 1.62.1      # text replacements from the published version 1.62
                              # and the lines to read back after publishing (/tmp/publish-edits-checks.json)
 npm run icon     # make the PNG icons (src/icon-180.png, -192, -512, -maskable-512) from src/icon.svg again (then npm run build)
 npm run pages    # write the GitHub Pages site to site/: index.html with a manifest link, the manifest and its icons
-npm run shots    # take the screenshots of the user manual from index.html again (src/help-img; then npm run build)
+npm run shots    # take the screenshots of the user manual from index.html again (src/help-img; then npm run build); JOBS=n pages at a time (default: the processors)
 npm run manual   # fill the generated blocks of docs/manual/manual.<lang>.md and write the PDFs (-- --shots: screenshots first)
 ```
 

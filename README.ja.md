@@ -218,7 +218,7 @@ npx playwright install chromium    # Chrome または Chromium がインスト�
 npm run test:ui
 ```
 
-ブラウザは、Playwright でインストールしたものがあればそれを使い、なければインストール済みの Chrome や Chromium を自動で探します（`CHROME_PATH=/path/to/chrome` で指定も可能）。テストの前に `src/` から `index.html` を自動でビルドし、MathJax は `node_modules` から読み込むため、ネットワークなしで実行できます。テストは少なくとも 2 つずつ同時に動きます。各テストは保存領域が空の専用のブラウザ環境で、まず小さな `ui/start.html` を開き（新しい環境で最初に開いたローカルファイルのページが書いた保存内容は、再読み込みで失われることがあるため）、その後シミュレーターを 1 回だけ読み込みます。変更の作業中は関係するテストだけを動かし、公開前に一度すべてを実行します。次のような実行方法も使えます。
+ブラウザは、Playwright でインストールしたものがあればそれを使い、なければインストール済みの Chrome や Chromium を自動で探します（`CHROME_PATH=/path/to/chrome` で指定も可能）。テストの前に `src/` から `index.html` を自動でビルドし、MathJax は `node_modules` から読み込むため、ネットワークなしで実行できます。テストは少なくとも 2 つずつ同時に動きます。各テストは保存領域が空の専用のブラウザ環境で、まず小さな `ui/start.html` を開き（新しい環境で最初に開いたローカルファイルのページが書いた保存内容は、再読み込みで失われることがあるため）、その後シミュレーターを 1 回だけ読み込みます。変更の作業中は関係するテストだけを動かします。`npm run test:ui:affected` は、まだコミットしていない変更が影響しうるテストだけを実行します（`scripts/ui-affected.ts`。`-- origin/main` でそのコミットからの変更、`-- --list` で一覧だけ）。すべてのテストは push のたびに GitHub Actions が実行します。次のような実行方法も使えます。
 
 ```
 npx playwright test ui/layout.spec.ts            # 1 つのファイルだけ
@@ -299,6 +299,7 @@ GitHub に push すると、GitHub Actions（`.github/workflows/test.yml`）で�
 | `CONTRIBUTING.md`、`CONTRIBUTING.ja.md` | 準備、ビルド、テスト、貢献の方法と、変更するときの決まり |
 | `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | 時間効率の計測と結果、それをブラウザで計測するスクリプト（`npm run performance`） |
 | `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts` | 数値精度の評価と結果、それを計算するスクリプト（`npm run accuracy`。参照解は `scripts/accuracy-reference.ts`、応答の場合は `accuracy-cases.ts`、解析の場合は `accuracy-analyses.ts`） |
+| `scripts/ui-affected.ts` | 変更が影響しうるブラウザのテスト（`npm run test:ui:affected`）：変わったテストのファイル、変わったスクリプトが export する名前やそれが探すページの id を使うテスト（ページより下のスクリプトなら、それを import するスクリプトの名前も）、スタイルとページの変更なら配置の測定、それに煙テスト |
 | `scripts/browser.ts` | 開発用スクリプト（スクリーンショット・PDF・ピクセル比較・時間の計測）のブラウザ：`CHROME_PATH`、なければ `/usr/bin/google-chrome`、それもなければ Playwright の Chromium |
 | `CLAUDE.md`、`.claude/` | 開発者（メンテナー）専用：開発者が使う AI のコーディング支援ツール（Claude Code）向けの手順（スキルは日本語）。`.claude/README.md` を参照。利用や貢献には不要 |
 | `LICENSE`、`NOTICE` | Apache License 2.0 の本文と、複製に引き継ぐ著作権・帰属の表示 |
@@ -318,7 +319,7 @@ npm run edits -- 1.62.1      # 公開中の版 1.62.1 から index.html への�
                              # 公開後に読んで確かめる行（/tmp/publish-edits-checks.json）
 npm run icon     # src/icon.svg から PNG のアイコン（src/icon-180.png、-192、-512、-maskable-512）を作り直す（その後 npm run build）
 npm run pages    # GitHub Pages 用のサイトを site/ に書き出す（マニフェストへのリンクを足した index.html、マニフェスト、アイコン）
-npm run shots    # 利用者マニュアルのスクリーンショットを index.html から撮り直す（src/help-img。その後 npm run build）
+npm run shots    # 利用者マニュアルのスクリーンショットを index.html から撮り直す（src/help-img。その後 npm run build）。JOBS=n で同時に撮るページの数（既定はプロセッサの数）
 npm run manual   # docs/manual/manual.<言語>.md の生成部分を埋め、PDF を書き出す（-- --shots で先にスクリーンショット）
 ```
 

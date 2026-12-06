@@ -90,16 +90,37 @@ export function dragger(
 /** A function that calls fn ms after its last call, with the arguments of that call (calls in between are dropped);
  *  .now() calls fn at once and drops a pending call */
 export function debounced<A extends unknown[]>(fn: (...a: A) => void, ms: number) {
-  let t: Timer | undefined;
+  let t: Timer | undefined,
+    waiting = false;
+  // (the calls of up to a second are the work of the page, counted for whenIdle; longer ones hide messages)
+  const wait = (on: boolean) => {
+    if (ms > 1000 || on === waiting) return;
+    waiting = on;
+    pendingCalls += on ? 1 : -1;
+  };
   const d = (...a: A) => {
     clearTimeout(t);
-    t = setTimeout(() => fn(...a), ms);
+    wait(true);
+    t = setTimeout(() => {
+      wait(false);
+      fn(...a);
+    }, ms);
   };
   d.now = (...a: A) => {
     clearTimeout(t);
+    wait(false);
     fn(...a);
   };
   return d;
+}
+// The delayed calls (debounced) that are waiting
+let pendingCalls = 0;
+/** Resolves when no delayed call of the page is waiting (for the scripts that take screenshots) */
+export function whenIdle(): Promise<void> {
+  return new Promise(resolve => {
+    const check = () => (pendingCalls > 0 ? setTimeout(check, 20) : resolve());
+    check();
+  });
 }
 /** The pointer of a mouse or pointer event in the coordinates of an element [px from its top left corner] */
 export function pointerAt(el: Element, e: MouseEvent): [number, number] {

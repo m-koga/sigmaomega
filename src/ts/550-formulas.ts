@@ -185,6 +185,11 @@ export function renderFormulas() {
   }
 }
 // Formulas of P(s) and C(s) (MathJax); also called by MathJax when it has loaded (src/index.html)
+// The typesetting of the last renderTeX (resolved at once without MathJax): the scripts that take screenshots wait
+// for it (texReady)
+let texDone: Promise<unknown> = Promise.resolve();
+/** Resolves when the formulas written by the last renderTeX are typeset */
+export const texReady = () => texDone;
 export function renderTeX() {
   $('tex-P').innerHTML = '\\[' + plantTeX() + '\\]';
   $('tex-C').innerHTML = displayTeX(ctrlTeXLines());
@@ -193,7 +198,7 @@ export function renderTeX() {
   if ($('tex-r')) $('tex-r').innerHTML = '\\(' + REF_TYPES[S.refType].tex + '\\)';
   if (window.MathJax && MathJax.typesetPromise) {
     MathJax.typesetClear && MathJax.typesetClear();
-    MathJax.typesetPromise([document.body])
+    texDone = MathJax.typesetPromise([document.body])
       .then(() => {
         $('tex-P').dataset.tex = plantTeX();
         $('tex-C').dataset.tex = ctrlTeX();

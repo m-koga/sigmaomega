@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.140.3">
+<meta name="version" content="1.140.4">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3379,6 +3379,16 @@ const CHANGELOG_OLD = [
 ];
 const CHANGELOG = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.140.4',
+    d: '2026-12-07',
+    en: [
+      'Development: quicker checks. npm run test:ui:affected runs only the browser tests a change can affect (scripts/ui-affected.ts); all of them run on GitHub Actions on every push, and a version is published once they pass. The screenshots of the user manual are taken several pages at a time (JOBS) and wait for the page to finish drawing (whenIdle, texReady, the CSS transitions) instead of fixed times: npm run shots from about 1 min 50 s to 1 min, npm run manual -- --shots from about 7 min 30 s to 3 min 10 s, with the same pictures.',
+    ],
+    ja: [
+      '開発：確認を速くした。npm run test:ui:affected は、変更が影響しうるブラウザのテストだけを実行する（scripts/ui-affected.ts）。全件は push のたびに GitHub Actions が実行し、通ってから公開する。利用者マニュアルのスクリーンショットは複数のページで同時に撮り（JOBS）、決まった時間ではなくページの描画が終わるまで待つ（whenIdle、texReady、CSS の遷移）。npm run shots は約 1 分 50 秒から 1 分に、npm run manual -- --shots は約 7 分 30 秒から 3 分 10 秒になり、撮れる画像は同じ。',
+    ],
+  },
   {
     v: '1.140.3',
     d: '2026-12-07',
@@ -12706,16 +12716,37 @@ function dragger(
 /** A function that calls fn ms after its last call, with the arguments of that call (calls in between are dropped);
  *  .now() calls fn at once and drops a pending call */
 function debounced(fn, ms) {
-  let t;
+  let t,
+    waiting = false;
+  // (the calls of up to a second are the work of the page, counted for whenIdle; longer ones hide messages)
+  const wait = (on) => {
+    if (ms > 1000 || on === waiting) return;
+    waiting = on;
+    pendingCalls += on ? 1 : -1;
+  };
   const d = (...a) => {
     clearTimeout(t);
-    t = setTimeout(() => fn(...a), ms);
+    wait(true);
+    t = setTimeout(() => {
+      wait(false);
+      fn(...a);
+    }, ms);
   };
   d.now = (...a) => {
     clearTimeout(t);
+    wait(false);
     fn(...a);
   };
   return d;
+}
+// The delayed calls (debounced) that are waiting
+let pendingCalls = 0;
+/** Resolves when no delayed call of the page is waiting (for the scripts that take screenshots) */
+function whenIdle() {
+  return new Promise(resolve => {
+    const check = () => (pendingCalls > 0 ? setTimeout(check, 20) : resolve());
+    check();
+  });
 }
 /** The pointer of a mouse or pointer event in the coordinates of an element [px from its top left corner] */
 function pointerAt(el, e) {
@@ -16181,6 +16212,11 @@ function renderFormulas() {
   }
 }
 // Formulas of P(s) and C(s) (MathJax); also called by MathJax when it has loaded (src/index.html)
+// The typesetting of the last renderTeX (resolved at once without MathJax): the scripts that take screenshots wait
+// for it (texReady)
+let texDone = Promise.resolve();
+/** Resolves when the formulas written by the last renderTeX are typeset */
+const texReady = () => texDone;
 function renderTeX() {
   $('tex-P').innerHTML = '\\[' + plantTeX() + '\\]';
   $('tex-C').innerHTML = displayTeX(ctrlTeXLines());
@@ -16189,7 +16225,7 @@ function renderTeX() {
   if ($('tex-r')) $('tex-r').innerHTML = '\\(' + REF_TYPES[S.refType].tex + '\\)';
   if (window.MathJax && MathJax.typesetPromise) {
     MathJax.typesetClear && MathJax.typesetClear();
-    MathJax.typesetPromise([document.body])
+    texDone = MathJax.typesetPromise([document.body])
       .then(() => {
         $('tex-P').dataset.tex = plantTeX();
         $('tex-C').dataset.tex = ctrlTeX();

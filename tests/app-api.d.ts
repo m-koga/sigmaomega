@@ -538,6 +538,7 @@ interface AppApi {
   taskState: typeof import('../src/ts/340-design-task.ts').taskState;
   texFsForHeight: typeof import('../src/ts/550-formulas.ts').texFsForHeight;
   texFsShown: typeof import('../src/ts/550-formulas.ts').texFsShown;
+  texReady: typeof import('../src/ts/550-formulas.ts').texReady;
   texWidthRatio: typeof import('../src/ts/550-formulas.ts').texWidthRatio;
   tfCSV: typeof import('../src/ts/760-export.ts').tfCSV;
   tfCode: typeof import('../src/ts/760-export.ts').tfCode;
@@ -559,6 +560,7 @@ interface AppApi {
   viewOn: typeof import('../src/ts/410-view.ts').viewOn;
   viewOptions: typeof import('../src/ts/410-view.ts').viewOptions;
   wgcRatio: typeof import('../src/ts/360-freq-time.ts').wgcRatio;
+  whenIdle: typeof import('../src/ts/400-dom.ts').whenIdle;
   windowOf: typeof import('../src/ts/420-layout.ts').windowOf;
   zetaOfPm: typeof import('../src/ts/360-freq-time.ts').zetaOfPm;
 }
@@ -1098,6 +1100,7 @@ declare var taskSpecs: AppApi['taskSpecs'];
 declare var taskState: AppApi['taskState'];
 declare var texFsForHeight: AppApi['texFsForHeight'];
 declare var texFsShown: AppApi['texFsShown'];
+declare var texReady: AppApi['texReady'];
 declare var texWidthRatio: AppApi['texWidthRatio'];
 declare var tfCSV: AppApi['tfCSV'];
 declare var tfCode: AppApi['tfCode'];
@@ -1119,5 +1122,6 @@ declare var upgradeScenario: AppApi['upgradeScenario'];
 declare var viewOn: AppApi['viewOn'];
 declare var viewOptions: AppApi['viewOptions'];
 declare var wgcRatio: AppApi['wgcRatio'];
+declare var whenIdle: AppApi['whenIdle'];
 declare var windowOf: AppApi['windowOf'];
 declare var zetaOfPm: AppApi['zetaOfPm'];
