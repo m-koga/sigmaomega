@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.5 (2026-12-07)
+- Fix: the table of the feedforward and cascade card is never wider than the card (long words, as in German, may break); found by the layout check on GitHub Actions, whose fonts are wider.
+
 ## v1.140.4 (2026-12-07)
 - Development: quicker checks. npm run test:ui:affected runs only the browser tests a change can affect (scripts/ui-affected.ts); all of them run on GitHub Actions on every push, and a version is published once they pass. The screenshots of the user manual are taken several pages at a time (JOBS) and wait for the page to finish drawing (whenIdle, texReady, the CSS transitions) instead of fixed times: npm run shots from about 1 min 50 s to 1 min, npm run manual -- --shots from about 7 min 30 s to 3 min 10 s, with the same pictures.
 

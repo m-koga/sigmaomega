@@ -17,6 +17,16 @@ const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.5',
+    d: '2026-12-07',
+    en: [
+      'Fix: the table of the feedforward and cascade card is never wider than the card (long words, as in German, may break); found by the layout check on GitHub Actions, whose fonts are wider.',
+    ],
+    ja: [
+      '修正：フィードフォワード・カスケードのカードの表が、カードより広くならないようにした（ドイツ語などの長い単語は途中で折り返す）。フォントの幅が広い GitHub Actions で、配置のテストが見つけた。',
+    ],
+  },
+  {
     v: '1.140.4',
     d: '2026-12-07',
     en: [
