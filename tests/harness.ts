@@ -9,7 +9,7 @@ import { build, buildScript } from '../scripts/build.ts';
 
 const HTML_PATH = path.join(import.meta.dirname, '..', 'index.html');
 
-/** The page script as the tests see it: every top-level name (AppApi, generated in tests/app-api.d.ts),
+/** The page script as the tests see it: every exported name of src/ts (AppApi, generated in tests/app-api.d.ts),
  *  plus setLang/getLang, which set and read only the language variable (no UI rebuild) */
 type Api = Omit<AppApi, 'setLang'> & { setLang(l: string): void; getLang(): string };
 /** Options of load(): browser languages, e.g. ['en-US', 'en'] */
@@ -106,8 +106,8 @@ function load(opts: LoadOptions = {}): { api: Api; html: string } {
   return { api: makeApi(sandbox), html };
 }
 
-// Access to the top-level names of the script in the sandbox. Top-level const/let/function of a classic
-// script live in the global scope of its realm, so a name is read by evaluating it there.
+// Access to the exported names of the script in the sandbox. The page script puts them on the global object of its
+// realm as getters (and setters for a few variables, scripts/build.ts), so a name is read by evaluating it there.
 function makeApi(sandbox: vm.Context): Api {
   const own = {
     setLang: (l: string) => vm.runInContext(`LANG = ${JSON.stringify(l)}`, sandbox), // only the language variable, no UI rebuild

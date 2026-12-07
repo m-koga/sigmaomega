@@ -26,7 +26,10 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
 ## 1. 構成
 
 - `src/index.html`（`@@VERSION@@`、`/*@@CSS@@*/`、`//@@JS@@` を置き換えるひな形）、`src/style.css`、`src/i18n.json`、`src/ts/*.ts`。
-- `src/ts/NN-*.ts` は ES モジュール。`scripts/build.ts` が型を除き、`import`/`export` を消して、ファイル名の順に 1 つのスクリプトにつなぎ、`index.html` を作る。
+- `src/ts/NNN-*.ts` は ES モジュール。`scripts/build.ts` が esbuild でまとめ（入口がすべてのファイルをファイル名の順に import する。IIFE、縮小しない）、`index.html` を作る。export しない名前はほかのファイルからもページからも見えない。
+  - export した名前はページ（`window`）から読める（読むたびに現在の値）。ページから代入できるのは `shownPanels`・`LANG`・`scDownloads` だけ（`scripts/build.ts` の `PAGE_SETTERS`。ほかは TypeError）。ページで関数を置き換えても（`drawLegend = …` など）モジュールの中の呼び出しは変わらないので、テストはページのふるまいを見る。スクリーンショットのスクリプト（`scripts/manual-shots*.ts`、教科書の `tools/shots.mjs`）が使う名前は export し、状態を変えるときは関数（`setPZView`・`holdResponse` など）を通す。コードは `'use strict'` で実行するので、export していない名前への代入はエラーになる。
+  - バンドルは最上位の `const`/`let` を `var` にする。定義より前に使うと TDZ のエラーではなく `undefined` になる。
+  - 2 つのファイルが同じ名前を export するとビルドが失敗する。
   - 新しいソースファイルの先頭には `// SPDX-License-Identifier: Apache-2.0` と `// Copyright 2026 Masanobu Koga` の 2 行を入れる（CSS・YAML・HTML はそれぞれのコメントの書き方。`tests/license-headers.test.ts` が確かめる）。
   - ファイルは層。番号が層を表し、番号は 3 桁で 10 刻みに振ってあり、どの 2 つのファイルの間にも空きがある（`tests/modules.test.ts` が確かめる：どのファイルもいずれかの層にある、先頭にタイトル（何を持つか）、番号の小さいファイルからだけ import する、400 未満はページに触れない、600 行以内（更新履歴を除く）、関数は 80 行以内）。1 ファイルに 1 つの話題。新しいファイルは関係するファイルの間の空き番号（例：780 と 790 の間なら 785）にし、ほかの番号は変えない。下の層が上の層を呼ぶ必要ができたら、そのコードを下に移すか、上の層で設定する：
     - 基礎 010–099：010 更新履歴、020 翻訳（`T()`・`LANGUAGES`）、030 複素数と多項式・数の表記（`groupRoots`・`originOrder` も）、040 構文解析、050 フック（`on`/`emit`、`onPanel`/`drawPanel`。下のファイルが上のファイルを呼ぶ仕組みはこれ 1 つ。新しいフックは `Hooks` の型に 1 行足す）、070 小さな SVG の部品（図の枠・矢じり・分岐点）、080 物理モデルの図（SVG）とその部品、090 物理モデルの制御対象（`PHYSICAL_PARAMS`・`PHYSICAL_PLANTS`。100 の表に加える。不安定な倒立振子・磁気浮上と非最小位相の逆応答も）。
@@ -69,7 +72,7 @@ description: "Use when changing, testing or releasing the SigmaOmega (Feedback C
 - コメントは行の上か行末に書く。コードの途中には絶対に入れない（過去にコードを飲み込む不具合が出た）。
 - 変数への代入は宣言したファイルの中だけ（オブジェクトのプロパティの変更は可）。`export let` の変数をほかのファイルが import して読むのは `LANG`・`shownPanels`・`layout` だけ。ほかはその持ち主のファイルに読み取り用の関数を作る（`tests/modules.test.ts`）。間を置いた呼び出しは `debounced`、拡大と移動は `panZoom`、ポインターの位置は `pointerAt`、表の枠は `tableHTML`（どれも `400-dom.ts`）を使う。画面のファイル（400 以上）は設定 `S` に代入しない。`140-settings-changes.ts`（`setParam`・`setSwitch`・`setSimTime`・`setSpec`・`setTune`・`chooseExercise` など）や、その設定を持つ計算のファイル（`250-compensator.ts`、`370-structures.ts`、`280-sweep.ts`、`150-frequency.ts`）の関数を呼ぶ（`tests/modules.test.ts`）。新しい設定には、その持ち主のファイルに値を確かめる関数を作る。設定を変えた後は `settingsChanged({ plant, controller, ref, statics, formulas, all })`（`620-update.ts`）を 1 回呼ぶ。`buildPlant`・`buildRef`・`buildStatic`・`buildCtrlCustom`・`renderTeX` を直接呼ばない（`tests/modules.test.ts`）。
 - Python でファイルを書き換えるときは、必ず全体を読んでから書き込み用に開く（読む前に `open(P,'w')` して空にした事故がある）。置換は `assert a in s` で確かめる。Prettier が行をまとめることがあるので、置換前に現在の文面を確かめる。
-- 読み込み順の落とし穴：17 は読み込み中に `applyLayout()` などを実行する。そこから呼ばれる 18 などの関数は function 宣言にし、使う定数は先に定義されるファイル（09 など）か、使う場所より上に置く。保存データの読み込みは try/catch の中なので、TDZ のエラーは黙って既定値に戻る。
+- 読み込み順の落とし穴：17 は読み込み中に `applyLayout()` などを実行する。そこから呼ばれる 18 などの関数は function 宣言にし、使う定数は先に定義されるファイル（09 など）か、使う場所より上に置く。保存データの読み込みは try/catch の中なので、定義前の値（バンドルでは `undefined`）による失敗は黙って既定値に戻る。
 - DOM のノードを移動するとポインターのキャプチャとフォーカスが外れる。ドラッグ中に `applyLayout()`（パネルを並べ替える）を呼ばず、必要なスタイルだけ変える。
 - 単体テストの環境（`tests/harness.ts`）には `HTMLElement` などが無い。`instanceof HTMLElement` は使わない。
 - `$(id)` は HTML の id から型が付く。スクリプトで作る要素や動的な id は `byId<T>(id)` を使う。
@@ -136,7 +139,7 @@ gh run watch $(gh run list -L 1 --json databaseId -q '.[0].databaseId') --exit-s
   3. そのファイルを Read し、`edit_version`（slug は上、base_version、edits はファイルの中身をそのまま、shared_live `org`、label `vX.Y.Z`）を呼ぶ。old_text・new_text は空白も含めて一字一句写す。置き換え元が 1 か所でも合わなければ何も公開されないので、そのときは手順 1 からやり直す。
   4. 書き写しの誤りがないかを確かめる：`/tmp/publish-edits-checks.json` の `totalLines` が `read_artifact` の `total_lines` と一致すること、`checks` の各項目について `read_artifact`（offset・limit はその項目の値）で読んだ内容が `text` と一字一句同じであること（版番号の行も含まれる）。互いに関係のない読み取りはまとめて並行に呼ぶ。違っていたら、正しい内容に直す置き換えを `edit_version` で当て直し、もう一度確かめる。
   - スクリプトが too large と言ったとき（置き換えが 64 個、置き換え元か置き換え後が合計 64 KiB を超える。新しいスクリーンショットを入れた版は必ずこれにあたる）と、`edit_version` も権限で拒否されたときは、回避しない。push までで止め、「GitHub には vX.Y.Z を push 済み。アーティファクトの更新は所有者のアカウントで `index.html` を公開する必要がある」と報告する。別の新しいアーティファクトを勝手に作らない。
-- 公開用の `index.html` は、ビルドが型を消した跡の空白を詰めたもの（`scripts/build.ts` の `compact()`）。行は `src/ts` と同じ。単体テストとカバレッジは桁も保ったスクリプト（`buildScript()`）を使う。
+- 公開用の `index.html` のスクリプトは esbuild のバンドル（縮小しない）。1 つのファイルの変更はページの対応する部分だけを変える（esbuild が名前の衝突を避けるために局所的な名前を変える（`name2` など）と、離れた行が変わることがある）。単体テストは `990-init.ts` を除いた同じバンドル（`buildScript({ withInit: false })`）、カバレッジはソースマップで `src/ts` に対応づける。
 - タグはユーザーが手で作る。タグの push が拒否されても回避しない。開発者が `vX.Y.Z` のタグを push すると、`.github/workflows/release.yml` が GitHub のリリース（`index.html` とサイトの zip、説明は更新履歴から）を作り、Pages の公開元が GitHub Actions なら GitHub Pages にも配置する。タグの版が更新履歴の最新でないと失敗する。リリースの後は `gh run list -w Release -L 1` で結果を確かめ、失敗していれば原因を報告する。
 - `coverage/` を見たいときは `npm run coverage`（`coverage/uncovered-lines.txt` に実行されなかった行）。ブラウザのテストは `COV_DIR` があると `ui/global-setup.ts` が詰めないページで実行し、終わると通常の `index.html` に戻す。
 - `npm run edits` は、変わっていない `<title>` の行を置き換えの前後から外す（`edit_version` は題名の要素に触れる置き換えを拒むため）。手で直す必要はない。

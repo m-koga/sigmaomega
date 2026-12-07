@@ -3,7 +3,7 @@
 // Generate tests/app-api.d.ts: the types of the page script as the tests see it.
 //  - AppApi: every exported name of src/ts with its type, e.g.  simulate: typeof import('../src/ts/160-simulation.ts').simulate;
 //    tests/harness.ts gives the tests an object of this type (api.S, api.simulate, ...).
-//  - the same names declared as globals: in the built page they are globals, which the browser tests use in
+//  - the same names declared as globals: the built page puts them on window, which the browser tests use in
 //    code run inside the page (page.evaluate).
 // The names come from TypeScript's declaration output for src/ts (written to a temporary folder).
 // Run by npm run typecheck before the scripts and tests are type-checked; the file is written only when it changes.
@@ -85,7 +85,7 @@ function generate(): string {
       ...entries.map(([n, f]) => `  ${n}: typeof import('../src/ts/${f}').${n};`),
       '}',
       '',
-      '// In the built page these names are globals (one classic script): for code run in the page (page.evaluate)',
+      '// In the built page these names are on window (read live; scripts/build.ts): for code run in the page (page.evaluate)',
       ...entries.map(([n]) => `declare var ${n}: AppApi['${n}'];`),
       '',
     ].join('\n');

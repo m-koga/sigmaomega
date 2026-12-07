@@ -501,6 +501,10 @@ function drawPZLegend(f: PZFrame, pts: PZPoint[], rl: LocusRules | null = null) 
 export function resetPZView() {
   pzView = null;
 }
+/** Show the pole-zero map with this view (null: the automatic one); for the scripts that take screenshots */
+export function setPZView(v: PZView | null) {
+  pzView = v;
+}
 export function pzCurrentView(r: Readonly<Results>): PZView {
   if (!pzView) {
     const cv = $('cvPZ');

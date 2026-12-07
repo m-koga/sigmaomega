@@ -82,6 +82,18 @@ test('a file imports only from files with a lower number (no cycles)', () => {
   assert.deepEqual(bad, [], 'imports from a higher-numbered file:\n' + bad.join('\n'));
 });
 
+test('imports and exports have the one form the other checks read (named, from ./NNN-name.ts)', () => {
+  const bad: string[] = [];
+  for (const f of files) {
+    const src = source(f),
+      all = src.match(/^import\b/gm)?.length ?? 0,
+      named = src.match(/^import (?:type )?\{[^}]*\} from '\.\/\d{3}-[\w-]+\.ts';$/gm)?.length ?? 0;
+    if (all !== named) bad.push(`${f}: ${all - named} other import(s)`);
+    for (const m of src.matchAll(/^export (?:\*|\{|default\b).*/gm)) bad.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('the basics, the model and the computing (files 010–390) do not touch the page', () => {
   const bad: string[] = [];
   for (const f of files.filter(f => !layerOf(f)?.page)) {

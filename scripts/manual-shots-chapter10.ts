@@ -169,7 +169,7 @@ export const SHOTS_CHAPTER10: ManualShot[] = [
     name: 'ex9-pz',
     code: `S.plant = 'tanks'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.5; emit('settingsReplaced'); shownPanels = new Set(['pz']);
       panelsChanged(); const c = document.getElementById('pzCtrl'); c.checked = true; c.dispatchEvent(new Event('change'));
-      update(); pzView = { cx: -0.6, cy: 0, k: 220 }; update(); document.getElementById('itab-pztable').click();`,
+      update(); setPZView({ cx: -0.6, cy: 0, k: 220 }); update(); document.getElementById('itab-pztable').click();`,
     target: '#panel-pz',
     marks: [
       { sel: '#cvPZ', at: [0.542, 0.474], side: 'bottom', len: 50 },

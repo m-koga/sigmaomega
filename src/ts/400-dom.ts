@@ -198,6 +198,10 @@ export function toast(msg: string, err?: boolean) {
 // elsewhere (GitHub Pages, a local file) an ordinary download link is used
 /** downloads capability of the artifact viewer: undefined while it is requested, null if unavailable */
 export let scDownloads: { save(file: { filename: string; data: string | Blob }): Promise<unknown> } | null | undefined;
+/** Sets the downloads capability (the tests: as if it were not there yet) */
+export function setDownloads(d: typeof scDownloads) {
+  scDownloads = d;
+}
 try {
   if (window.claude && typeof window.claude.use === 'function')
     window.claude

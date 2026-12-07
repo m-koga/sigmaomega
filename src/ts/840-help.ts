@@ -15,7 +15,7 @@ import { windowOf } from './420-layout.ts';
    (tests/help.test.ts). */
 type HelpText = Record<string, [string, string, string][]>;
 // prettier-ignore
-export const HELP: HelpText = /*@@HELP@@*/{};
+export const HELP = '@@HELP@@' as unknown as HelpText; // the build puts the user manual (src/help) here
 /** The chapters of the manual in a language (English when it has none) */
 export const helpChapters = (lang: string = LANG): [string, string, string][] => HELP[lang] ?? HELP.en;
 

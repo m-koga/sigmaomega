@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.6 (2026-12-07)
+- Development: the files of src/ts are real modules: the build bundles them with esbuild (one function, not minified) instead of joining them into one script, so a file can no longer reach a name that another file does not export. The exported names are still reachable on the page for the tests and the screenshot scripts (read live; only the panels shown, the language and the downloads capability can be set there). The coverage report is mapped back to src/ts through the source map. No change in what the page shows.
+
 ## v1.140.5 (2026-12-07)
 - Fix: the table of the feedforward and cascade card is never wider than the card (long words, as in German, may break); found by the layout check on GitHub Actions, whose fonts are wider.
 

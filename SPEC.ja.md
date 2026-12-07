@@ -431,7 +431,7 @@ SigmaOmega（フィードバック制御シミュレーター）は、ブラウ�
 ### 11.2 ビルドから公開まで
 
 1. `src/` を編集する（`index.html` は直接編集しない）。
-2. `npm run build`：Node.js だけで型と import/export を取り除き、ファイル名の順に 1 つのスクリプトにつなぐ。行は `src/ts` と同じに保ち、行の中では取り除いた跡に空白の並びを残さない（新しい版を少数の文字列の置き換えで公開できるようにするため。単体テストとカバレッジは桁も保ったスクリプトを使う）。
+2. `npm run build`：`src/ts` のモジュールを esbuild でページの 1 つのスクリプトにまとめる（IIFE、ファイル名の順、縮小しない）。1 つのファイルの変更はページの対応する部分だけを変えるので、新しい版を少数の文字列の置き換えで公開できる。単体テストは `990-init.ts` を除いた同じバンドルを使い、カバレッジはソースマップで `src/ts` に対応づける。
 3. `npm test`：型チェックと単体テスト。画面に関わる変更では `npm run test:ui` も実行する。
 4. 版番号と更新履歴（英語・日本語）を更新し、`npm run docs` で CHANGELOG.md と CHANGELOG.ja.md を生成する。仕様が変わったときは本書（SPEC.md と SPEC.ja.md）も更新する。
 5. GitHub に push すると、GitHub Actions がビルド結果の一致、書式、単体テスト、ブラウザのテストを実行する（Node.js 22）。
@@ -445,7 +445,7 @@ SigmaOmega（フィードバック制御シミュレーター）は、ブラウ�
 | | files、tiles、rows | 例題、保存したレイアウトの確認と変換、配置の移動 |
 | | i18n、leftovers | 訳し漏れ、画面文字列の直書き、使われなくなった訳語・CSS・保存項目 |
 | | learning、physical、quiz | 制御対象の極・零点の移動、2次系近似、モード（部分分数展開）、標本化したナイキスト経路とその回転数、物理モデルの伝達関数 |
-| | build、version、publish-edits、tutorial、help、pages | `index.html` が最新、版番号と更新履歴の整合、詰めたページのスクリプト、文字列の置き換えによる公開、マニュアルの演習の手順に書いた数値、マニュアルの図・表と参照、GitHub Pages 用のファイル |
+| | build、version、publish-edits、tutorial、help、pages | `index.html` が最新、版番号と更新履歴の整合、まとめたページのスクリプト、文字列の置き換えによる公開、マニュアルの演習の手順に書いた数値、マニュアルの図・表と参照、GitHub Pages 用のファイル |
 | ブラウザのテスト（`ui/`、Playwright、19 ファイル） | layout、plots、interaction、tiles、rows | メニュー、区画の配置と大きさ、式の拡大縮小、拡大と移動、スマートフォン |
 | | learning | 極・零点配置での極のドラッグ、2次系近似とモードのタブ、根軌跡法による位相進み補償器の設計、ナイキスト経路をたどる操作 |
 | | design、files、failures、details、i18n、help | 設計支援、例題、障害時の動作、まれな操作、すべての言語の表示、利用者マニュアル |

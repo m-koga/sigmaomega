@@ -65,10 +65,11 @@ test('no Japanese is written directly in the UI strings of index.html', () => {
     assert.ok(a >= 0 && b > a, `section not found: ${from}`);
     src = src.slice(0, a) + src.slice(b);
   };
-  cut('const I18N', 'const isLang'); // dictionary, and the language table (names of the languages in their scripts)
-  cut('const CHANGELOG_OLD', '\n];'); // the old versions of the change log (src/changelog-old.json; ja items)
-  cut('const CHANGELOG = [', '\n];'); // change log (ja items)
-  cut('const HELP =', 'const helpChapters'); // user manual (src/help/<lang>.html)
+  // (the bundle declares the top-level constants of the modules with var)
+  cut('var I18N =', 'var isLang'); // dictionary, and the language table (names of the languages in their scripts)
+  cut('var CHANGELOG_OLD =', '\n];'); // the old versions of the change log (src/changelog-old.json; ja items)
+  cut('var CHANGELOG = [', '\n  ];'); // change log (ja items)
+  cut('var HELP =', 'var helpChapters'); // user manual (src/help/<lang>.html)
   src = src
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1')

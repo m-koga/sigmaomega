@@ -142,17 +142,22 @@ test('the buttons of every plot (also the pole-zero map) appear only with the po
 
 test('the Bode plot names its curve also when only one is shown', async ({ page }) => {
   await togglePanel(page, 'bode');
-  // record the names drawn in the legends of the gain and phase plots
+  // record the texts drawn on the plots while they are drawn again (the legends of the gain and phase plots name
+  // the curves)
   const legends = () =>
     page.evaluate(() => {
-      const got: string[][] = [];
-      const orig = drawLegend;
-      drawLegend = (f, series) => {
-        got.push(series.filter(s => s.name).map(s => s.name!));
-        orig(f, series);
+      const got: string[] = [];
+      const proto = CanvasRenderingContext2D.prototype,
+        orig = proto.fillText;
+      proto.fillText = function (t: string, x: number, y: number, w?: number) {
+        got.push(t);
+        orig.call(this, t, x, y, w);
       };
-      redraw();
-      drawLegend = orig;
+      try {
+        redraw();
+      } finally {
+        proto.fillText = orig;
+      }
       return got;
     });
   // only L(jω) (the curve shown at first): named in both plots
@@ -162,12 +167,15 @@ test('the Bode plot names its curve also when only one is shown', async ({ page 
     ),
   ).toEqual(['bodeL']);
   const one = await legends();
-  expect(one.filter(n => n.length === 1 && n[0] === 'L(jω)').length).toBeGreaterThanOrEqual(2);
+  expect(one.filter(t => t === 'L(jω)').length).toBeGreaterThanOrEqual(2);
+  expect(one).not.toContain('P(jω)');
   // only P(jω): its name
   await page.click('label.ctg:has(#bodeP)'); // the curve buttons under the plot
   await page.click('label.ctg:has(#bodeL)');
   expect(await page.evaluate(() => [$('bodeL').checked, $('bodeP').checked])).toEqual([false, true]);
-  expect((await legends()).filter(n => n.length === 1 && n[0] === 'P(jω)').length).toBeGreaterThanOrEqual(2);
+  const two = await legends();
+  expect(two.filter(t => t === 'P(jω)').length).toBeGreaterThanOrEqual(2);
+  expect(two).not.toContain('L(jω)');
 });
 
 test('the frequency range of the Bode plot can be set by hand and returns to automatic when the poles change', async ({

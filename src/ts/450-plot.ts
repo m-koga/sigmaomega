@@ -300,7 +300,7 @@ function drawPoints(f: PlotFrame, points: NonNullable<PlotOptions['points']>) {
 }
 
 // Legend of the named curves, in the top right corner
-export function drawLegend(f: PlotFrame, series: PlotSeries[], pos: 'tr' | 'bl' = 'tr') {
+function drawLegend(f: PlotFrame, series: PlotSeries[], pos: 'tr' | 'bl' = 'tr') {
   const leg = series.filter((s): s is PlotSeries & { name: string } => !!s.name);
   if (!leg.length) return;
   const { g, m, pw, ph } = f;

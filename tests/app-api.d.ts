@@ -181,7 +181,6 @@ interface AppApi {
   dragger: typeof import('../src/ts/400-dom.ts').dragger;
   drawBode: typeof import('../src/ts/470-bode-plot.ts').drawBode;
   drawExercise: typeof import('../src/ts/720-exercise.ts').drawExercise;
-  drawLegend: typeof import('../src/ts/450-plot.ts').drawLegend;
   drawNyq: typeof import('../src/ts/480-nyquist-plot.ts').drawNyq;
   drawNyqMap: typeof import('../src/ts/650-nyquist-map.ts').drawNyqMap;
   drawPZ: typeof import('../src/ts/500-pole-zero-map.ts').drawPZ;
@@ -433,6 +432,7 @@ interface AppApi {
   setCompValue: typeof import('../src/ts/250-compensator.ts').setCompValue;
   setController: typeof import('../src/ts/140-settings-changes.ts').setController;
   setCtrlTF: typeof import('../src/ts/140-settings-changes.ts').setCtrlTF;
+  setDownloads: typeof import('../src/ts/400-dom.ts').setDownloads;
   setHidden: typeof import('../src/ts/790-layout.ts').setHidden;
   setInfoMin: typeof import('../src/ts/790-layout.ts').setInfoMin;
   setInfoTab: typeof import('../src/ts/790-layout.ts').setInfoTab;
@@ -440,6 +440,7 @@ interface AppApi {
   setLangCode: typeof import('../src/ts/020-i18n.ts').setLangCode;
   setLayout: typeof import('../src/ts/420-layout.ts').setLayout;
   setNyqMapAt: typeof import('../src/ts/480-nyquist-plot.ts').setNyqMapAt;
+  setPZView: typeof import('../src/ts/500-pole-zero-map.ts').setPZView;
   setParam: typeof import('../src/ts/140-settings-changes.ts').setParam;
   setPlant: typeof import('../src/ts/140-settings-changes.ts').setPlant;
   setPlantTF: typeof import('../src/ts/140-settings-changes.ts').setPlantTF;
@@ -565,7 +566,7 @@ interface AppApi {
   zetaOfPm: typeof import('../src/ts/360-freq-time.ts').zetaOfPm;
 }
 
-// In the built page these names are globals (one classic script): for code run in the page (page.evaluate)
+// In the built page these names are on window (read live; scripts/build.ts): for code run in the page (page.evaluate)
 declare var $: AppApi['$'];
 declare var ALL_PARAMS: AppApi['ALL_PARAMS'];
 declare var APP_VERSION: AppApi['APP_VERSION'];
@@ -743,7 +744,6 @@ declare var dominantApprox: AppApi['dominantApprox'];
 declare var dragger: AppApi['dragger'];
 declare var drawBode: AppApi['drawBode'];
 declare var drawExercise: AppApi['drawExercise'];
-declare var drawLegend: AppApi['drawLegend'];
 declare var drawNyq: AppApi['drawNyq'];
 declare var drawNyqMap: AppApi['drawNyqMap'];
 declare var drawPZ: AppApi['drawPZ'];
@@ -995,6 +995,7 @@ declare var setCompMethod: AppApi['setCompMethod'];
 declare var setCompValue: AppApi['setCompValue'];
 declare var setController: AppApi['setController'];
 declare var setCtrlTF: AppApi['setCtrlTF'];
+declare var setDownloads: AppApi['setDownloads'];
 declare var setHidden: AppApi['setHidden'];
 declare var setInfoMin: AppApi['setInfoMin'];
 declare var setInfoTab: AppApi['setInfoTab'];
@@ -1002,6 +1003,7 @@ declare var setLang: AppApi['setLang'];
 declare var setLangCode: AppApi['setLangCode'];
 declare var setLayout: AppApi['setLayout'];
 declare var setNyqMapAt: AppApi['setNyqMapAt'];
+declare var setPZView: AppApi['setPZView'];
 declare var setParam: AppApi['setParam'];
 declare var setPlant: AppApi['setPlant'];
 declare var setPlantTF: AppApi['setPlantTF'];

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Publishing a new version as text replacements (scripts/publish-edits.ts) and the compact script of the page
-// (scripts/build.ts) that keeps those replacements small and free of long runs of spaces
+// Publishing a new version as text replacements (scripts/publish-edits.ts), and the page script (scripts/build.ts)
+// that keeps those replacements free of long runs of spaces
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { build, buildScript, compact, scriptParts } from '../scripts/build.ts';
+import { build, buildScript } from '../scripts/build.ts';
 import { MAX_EDITS, applyEdits, makeChecks, makeEdits, trimTitle } from '../scripts/publish-edits.ts';
 
 const page = build().html;
@@ -49,18 +49,10 @@ test('many scattered changes are merged into at most 64 edits', () => {
   assert.equal(applyEdits(page, edits), next);
 });
 
-test('the compact page script only drops blanks, keeps the lines and runs', () => {
-  for (const { file, ts, js } of scriptParts()) {
-    const c = compact(ts, js);
-    assert.equal(c.split('\n').length, js.split('\n').length, `${file}: lines`);
-    assert.equal(c.replace(/\s/g, ''), js.replace(/\s/g, ''), `${file}: more than blanks removed`);
-    assert.ok(!/\S {4,}\S/.test(c), `${file}: a long run of spaces is left`);
-    assert.ok(c.length < js.length || !/\S/.test(js), `${file}: nothing removed`);
-  }
-  // the script compiles, and the page uses the compact one
-  const { js } = buildScript({ compact: true });
+test('the page script compiles, has no long runs of spaces, and is the one in the page', () => {
+  const { js } = buildScript();
   assert.doesNotThrow(() => new vm.Script(js));
-  assert.ok(page.includes(js.slice(0, 2000)));
+  assert.ok(page.includes(js));
   assert.ok(!/\S {4,}\S/.test(js.replace(/\/\*[\s\S]*?\*\//g, '')));
 });
 

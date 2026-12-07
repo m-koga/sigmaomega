@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { build, buildScript, scriptLayout } from '../scripts/build.ts';
+import { INIT_FILE, build, buildScript, scriptFiles } from '../scripts/build.ts';
 
 test('index.html is up to date with src/ (npm run build)', () => {
   const cur = fs.readFileSync(path.join(import.meta.dirname, '..', 'index.html'), 'utf8');
@@ -18,24 +18,32 @@ test('the version number of the page is the first entry of CHANGELOG', () => {
   assert.ok(!/@@[A-Z0-9]+@@/.test(html), 'a placeholder is left in the built page');
 });
 
-test('the place of each source file in the script adds up to the whole script (used by npm run coverage)', () => {
+test('the page script is the bundle of every source file, with the data put in once (used by npm run coverage)', () => {
   for (const withInit of [true, false]) {
-    const { js } = buildScript({ withInit }),
-      parts = scriptLayout({ withInit });
-    assert.equal(parts[0].start, 0);
-    parts.forEach(
-      (p, i) => i && assert.equal(p.start, parts[i - 1].end, `${p.file} does not follow the file before it`),
-    );
-    assert.equal(
-      parts.at(-1)!.end,
-      js.length,
-      'the files do not add up to the script: is a placeholder missing in scriptData()?',
-    );
+    const { js, raw, map, inserted, files } = buildScript({ withInit, sourceMap: true }),
+      sources = (JSON.parse(map!) as { sources: string[] }).sources.map(s => path.basename(s));
+    assert.deepEqual(files, scriptFiles({ withInit }));
+    assert.equal(files.includes(INIT_FILE), withInit);
+    // every source file is in the source map (the coverage is mapped back to the files with it)
+    for (const f of files) assert.ok(sources.includes(f), `${f} is not in the source map`);
     // the inserted data: the dictionary, the old change log and the manual, each once, as JSON-like text
-    const data = parts.flatMap(p => p.data);
-    assert.equal(data.length, 3);
-    for (const [a, b] of data) assert.ok(b > a && /^[[{]/.test(js.slice(a, b)) && /[\]}]$/.test(js.slice(a, b)));
+    assert.equal(inserted.length, 3);
+    let d = 0;
+    for (const x of inserted) {
+      const t = js.slice(x.at, x.at + x.length);
+      assert.ok(/^[[{]/.test(t) && /[\]}]$/.test(t));
+      assert.match(raw.slice(x.at - d, x.at - d + x.mark), /^"@@[A-Z0-9_]+@@"$/);
+      d += x.length - x.mark;
+    }
+    assert.equal(js.length, raw.length + d);
   }
+});
+
+test('each module keeps its own names; the exported ones are reachable on the page', () => {
+  const { js } = buildScript();
+  // an IIFE, so that only the exported names are put on the page (by the entry of the bundle)
+  assert.match(js, /^\(\(\) => \{/);
+  assert.match(js, /cannot be set from outside its module/);
 });
 
 test('the screenshots of the user manual: one in each language for each figure, all in the page', async () => {
@@ -103,13 +111,4 @@ test('the copyright notice and the license (package.json, change log), in three 
   assert.match(license, /^\s+Apache License\n\s+Version 2\.0, January 2004\n/);
   assert.match(license, /END OF TERMS AND CONDITIONS/);
   assert.match(fs.readFileSync(path.join(root, 'NOTICE'), 'utf8'), /Copyright 2026 Masanobu Koga/);
-});
-
-test('the uncompacted page (coverage of the browser tests) holds the script with every character in place', () => {
-  const full = build({ compact: false }).html,
-    { js } = buildScript();
-  assert.ok(full.includes(js), 'scripts/coverage.ts finds the source files in the page by this script');
-  // the published page is the compact one, and differs from the full one only in its script
-  const small = build().html;
-  assert.ok(!small.includes(js) && small.length < full.length);
 });

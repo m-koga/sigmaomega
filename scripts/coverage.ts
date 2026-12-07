@@ -4,13 +4,14 @@
 //   npm run coverage            unit tests and browser tests
 //   npm run coverage -- --unit  unit tests only (no browser needed)
 // The unit tests are run with V8 coverage (NODE_V8_COVERAGE), the browser tests with Playwright's
-// JavaScript coverage (COV_DIR, see ui/fixtures.ts). The ranges are mapped back to the source files.
+// JavaScript coverage (COV_DIR, see ui/fixtures.ts). The ranges are mapped back to the source files with the source
+// map of the bundle (scripts/build.ts): a piece of the source counts as run when the code built from it ran.
 // Output: a table on the console, coverage/summary.json, coverage/uncovered.txt (functions never run) and
 // coverage/uncovered-lines.txt (code lines not run, by file, as ranges).
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildScript, scriptLayout } from './build.ts';
+import { buildScript, scriptFiles } from './build.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'coverage');
@@ -32,35 +33,101 @@ fs.mkdirSync(path.join(OUT, 'ui'), { recursive: true });
 let ok = run(process.execPath, [path.join(import.meta.dirname, 'build.ts')], {});
 ok = run(process.execPath, ['--test', 'tests/*.test.ts'], { NODE_V8_COVERAGE: path.join(OUT, 'unit') }) && ok;
 if (!unitOnly) {
-  // the browser tests run on a page whose script keeps every character in place (the published page is compacted),
-  // so that the coverage can be mapped to the source files (ui/global-setup.ts builds it when COV_DIR is set);
-  // the normal page is built again afterwards
-  try {
-    ok = run('npx', ['playwright', 'test'], { COV_DIR: path.join(OUT, 'ui') }) && ok;
-  } finally {
-    run(process.execPath, [path.join(import.meta.dirname, 'build.ts')], {});
+  ok = run('npx', ['playwright', 'test'], { COV_DIR: path.join(OUT, 'ui') }) && ok;
+}
+
+// ---- the page scripts and their source maps
+// The unit tests run the script without 990-init.ts, the browser tests the page: two bundles, each with its map.
+/** A piece of the bundle built from one place of a source file: [from, to) offsets in the script of the page (with
+ *  the data), and the place in the source (file, line from 1, column from 0) */
+interface Piece {
+  from: number;
+  to: number;
+  file: string;
+  line: number;
+  col: number;
+}
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** The numbers of one segment of a source map (base-64 VLQ) */
+function vlq(seg: string): number[] {
+  const out: number[] = [];
+  let v = 0,
+    shift = 0;
+  for (const ch of seg) {
+    const d = B64.indexOf(ch);
+    v += (d & 31) << shift;
+    if (d & 32) shift += 5;
+    else {
+      out.push(v & 1 ? -(v >> 1) : v >> 1);
+      v = shift = 0;
+    }
   }
+  return out;
+}
+/** The pieces of a bundle, in the order of the script (only those built from src/ts/NNN-*.ts) */
+function pieces(withInit: boolean): { js: string; pieces: Piece[] } {
+  const b = buildScript({ withInit, sourceMap: true }),
+    map = JSON.parse(b.map!) as { sources: string[]; mappings: string },
+    names = map.sources.map(s => path.basename(s)),
+    files = new Set(scriptFiles()),
+    lineStart = [0];
+  for (let i = 0; i < b.raw.length; i++) if (b.raw[i] === '\n') lineStart.push(i + 1);
+  // an offset of the bundle before the data were put in → the offset in the script (null: in a placeholder)
+  const shifted = (o: number): number | null => {
+    let d = 0;
+    for (const x of b.inserted) {
+      const at = x.at - d; // the place of the placeholder before the data
+      if (o >= at + x.mark) d += x.length - x.mark;
+      else if (o >= at) return null;
+    }
+    return o + d;
+  };
+  const raw: { at: number; file: string; line: number; col: number }[] = [];
+  let src = 0,
+    line = 0,
+    col = 0;
+  map.mappings.split(';').forEach((l, gl) => {
+    let gc = 0;
+    for (const seg of l.split(',')) {
+      if (!seg) continue;
+      const v = vlq(seg);
+      gc += v[0];
+      if (v.length < 4) continue;
+      src += v[1];
+      line += v[2];
+      col += v[3];
+      raw.push({ at: lineStart[gl] + gc, file: names[src], line: line + 1, col });
+    }
+  });
+  const out: Piece[] = [];
+  raw.forEach((r, k) => {
+    const from = shifted(r.at),
+      to = shifted(k + 1 < raw.length ? raw[k + 1].at : b.raw.length);
+    // (the namespace object of each module, made by the bundler for the entry, is mapped to the start of the file,
+    // which is a comment line: not code of the file)
+    const ns = r.line === 1 && r.col === 0;
+    if (from !== null && to !== null && to > from && files.has(r.file) && !ns) out.push({ ...r, from, to });
+  });
+  return { js: b.js, pieces: out };
+}
+const unitScript = pieces(false),
+  pageScript = pieces(true);
+/** The piece of a bundle that holds an offset (the last one starting at or before it) */
+function pieceAt(ps: Piece[], o: number): Piece | undefined {
+  let lo = 0,
+    hi = ps.length - 1,
+    r = -1;
+  while (lo <= hi) {
+    const m = (lo + hi) >> 1;
+    if (ps[m].from <= o) {
+      r = m;
+      lo = m + 1;
+    } else hi = m - 1;
+  }
+  return r >= 0 && o < ps[r].to ? ps[r] : undefined;
 }
 
-// ---- the page script and the place of each source file in it
-const { js } = buildScript(); // the unit tests run the same script without 990-init.ts (same offsets)
-/** A source file in the page script: [start, end) offsets and the ranges of the data inserted at placeholders */
-interface Part {
-  f: string;
-  start: number;
-  end: number;
-  data: [number, number][];
-}
-// (type stripping keeps every character in place, so offsets and lines are those of src/ts)
-const parts: Part[] = scriptLayout().map(p => ({ f: p.file, start: p.start, end: p.end, data: p.data }));
-if (parts.at(-1)!.end !== js.length) throw new Error('source files do not add up to the page script');
-/** Whether an offset of the script is in data inserted at a placeholder (the dictionary, the manual…): not code */
-const inData = (p: Part, i: number) => p.data.some(([a, b]) => i >= a && i < b);
-/** The lines of inserted data before an offset of a file, which are not lines of the source file */
-const dataLinesBefore = (p: Part, k: number) =>
-  p.data.filter(([, b]) => b <= k).reduce((n, [a, b]) => n + js.slice(a, b).split('\n').length - 1, 0);
-
-// ---- merge the coverage: a character is covered if the innermost range containing it ran at least once
+// ---- merge the coverage of each run, by place in the source
 // V8 coverage of one script: functions with their ranges (offsets in the script) and call counts
 interface V8Range {
   startOffset: number;
@@ -72,61 +139,89 @@ interface V8Script {
   source?: string;
   functions: { functionName: string; ranges: V8Range[] }[];
 }
-/** Coverage of the page script: covered characters, and call counts of the functions by start offset */
+const key = (p: { file: string; line: number; col: number }) => `${p.file}:${p.line}:${p.col}`;
+/** Coverage by place in the source ("file:line:col"): the code characters built from it and whether they ran, and
+ *  the functions starting there with their call counts */
 interface Coverage {
-  covered: Uint8Array;
-  fn: Map<number, { name: string; count: number }>;
+  code: Map<string, { chars: number; hit: boolean }>;
+  fn: Map<string, { name: string; count: number }>;
 }
 function collect(dir: string, kind: 'unit' | 'ui'): Coverage {
-  const covered = new Uint8Array(js.length),
-    fn: Coverage['fn'] = new Map();
-  if (!fs.existsSync(dir)) return { covered, fn };
-  for (const file of fs.readdirSync(dir)) {
-    const d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
-    for (const r of (Array.isArray(d) ? d : d.result || []) as V8Script[]) {
-      let base = 0;
-      if (kind === 'unit') {
-        if (!String(r.url).includes('page script')) continue;
-      } else {
-        if (!r.source || !r.source.includes(js)) continue;
-        base = r.source.indexOf(js);
-      }
-      const ranges = r.functions
-        .flatMap(f => f.ranges)
-        .sort((a, b) => b.endOffset - b.startOffset - (a.endOffset - a.startOffset));
-      const cnt = new Int8Array(js.length).fill(-1);
-      for (const g of ranges) {
-        const v = g.count > 0 ? 1 : 0;
-        for (let i = Math.max(0, g.startOffset - base), e = Math.min(js.length, g.endOffset - base); i < e; i++)
-          cnt[i] = v;
-      }
-      for (let i = 0; i < js.length; i++) if (cnt[i] === 1) covered[i] = 1;
-      for (const f of r.functions) {
-        const g = f.ranges[0],
-          start = g.startOffset - base;
-        if (start < 0 || g.endOffset - base > js.length || g.endOffset - g.startOffset >= js.length - 1) continue; // the whole script
-        const e = fn.get(start) || { name: f.functionName, count: 0 };
-        e.count += g.count;
-        fn.set(start, e);
+  const { js, pieces: ps } = kind === 'unit' ? unitScript : pageScript,
+    cov: Coverage = { code: new Map(), fn: new Map() },
+    covered = new Uint8Array(js.length);
+  let seen = false;
+  if (fs.existsSync(dir))
+    for (const file of fs.readdirSync(dir)) {
+      const d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      for (const r of (Array.isArray(d) ? d : d.result || []) as V8Script[]) {
+        let base = 0;
+        if (kind === 'unit') {
+          if (!String(r.url).includes('page script')) continue;
+        } else {
+          if (!r.source || !r.source.includes(js)) continue;
+          base = r.source.indexOf(js);
+        }
+        seen = true;
+        // a character ran if the innermost range containing it ran at least once
+        const ranges = r.functions
+          .flatMap(f => f.ranges)
+          .sort((a, b) => b.endOffset - b.startOffset - (a.endOffset - a.startOffset));
+        const cnt = new Int8Array(js.length).fill(-1);
+        for (const g of ranges) {
+          const v = g.count > 0 ? 1 : 0;
+          for (let i = Math.max(0, g.startOffset - base), e = Math.min(js.length, g.endOffset - base); i < e; i++)
+            cnt[i] = v;
+        }
+        for (let i = 0; i < js.length; i++) if (cnt[i] === 1) covered[i] = 1;
+        for (const f of r.functions) {
+          const g = f.ranges[0],
+            p = pieceAt(ps, g.startOffset - base);
+          if (!p || g.endOffset - g.startOffset >= js.length - 1) continue; // the whole script
+          const e = cov.fn.get(key(p)) || { name: f.functionName, count: 0 };
+          e.count += g.count;
+          cov.fn.set(key(p), e);
+        }
       }
     }
+  if (!seen) return cov;
+  // each piece: its code characters (not blanks) and whether its first one ran
+  for (const p of ps) {
+    const text = js.slice(p.from, p.to),
+      k = text.search(/\S/);
+    if (k < 0) continue;
+    const e = cov.code.get(key(p)) || { chars: 0, hit: false };
+    e.chars += text.replace(/\s/g, '').length;
+    e.hit ||= covered[p.from + k] === 1;
+    cov.code.set(key(p), e);
   }
-  return { covered, fn };
+  return cov;
 }
 const unit = collect(path.join(OUT, 'unit'), 'unit');
 const ui = unitOnly ? null : collect(path.join(OUT, 'ui'), 'ui');
-const all: Coverage = { covered: unit.covered.map((v, i) => v | (ui ? ui.covered[i] : 0)), fn: new Map(unit.fn) };
-if (ui)
-  for (const [k, e] of ui.fn) {
-    const a = all.fn.get(k) || { name: e.name, count: 0 };
-    all.fn.set(k, { name: a.name || e.name, count: a.count + e.count });
+/** Both runs together: a place ran if it ran in either (its size is the larger of the two) */
+function merge(a: Coverage, b: Coverage | null): Coverage {
+  if (!b) return a;
+  const code = new Map(a.code),
+    fn = new Map(a.fn);
+  for (const [k, e] of b.code) {
+    const x = code.get(k);
+    code.set(k, x ? { chars: Math.max(x.chars, e.chars), hit: x.hit || e.hit } : e);
   }
+  for (const [k, e] of b.fn) {
+    const x = fn.get(k);
+    fn.set(k, { name: x?.name || e.name, count: (x?.count ?? 0) + e.count });
+  }
+  return { code, fn };
+}
+const all = merge(unit, ui);
 
-// ---- per file: lines (first character of each code line), code characters, functions
-const code = js
-  .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
-  .replace(/(^|[^:'"\\])\/\/.*$/gm, (m, a) => a + ' '.repeat(m.length - a.length)); // comments do not count
-const lineOf = (i: number) => js.slice(0, i).split('\n').length;
+// ---- per file: code lines (a line counts as run if the code of its first place ran), code characters, functions
+const FILES = scriptFiles();
+const place = (k: string) => {
+  const [file, line, col] = k.split(':');
+  return { file, line: Number(line), col: Number(col) };
+};
 /** Counts of one file: code lines, code characters and functions, and how many of them ran */
 interface Row {
   file: string;
@@ -137,35 +232,36 @@ interface Row {
   fns: number;
   fnsHit: number;
 }
+/** The code lines of each file, each with whether its first place ran */
+function linesOf(c: Coverage): Map<string, Map<number, { col: number; hit: boolean }>> {
+  const by = new Map(FILES.map(f => [f, new Map<number, { col: number; hit: boolean }>()]));
+  for (const [k, e] of c.code) {
+    const p = place(k),
+      m = by.get(p.file)!,
+      x = m.get(p.line);
+    if (!x || p.col < x.col) m.set(p.line, { col: p.col, hit: e.hit });
+  }
+  return by;
+}
 function measure(c: Coverage): Row[] {
-  return parts.map(p => {
-    let lines = 0,
-      linesHit = 0,
-      chars = 0,
-      charsHit = 0,
-      fns = 0,
-      fnsHit = 0,
-      ls = p.start;
-    for (let i = p.start; i <= p.end; i++) {
-      if (i === p.end || js[i] === '\n') {
-        const k = code.slice(ls, i).search(/\S/);
-        if (k >= 0 && !inData(p, ls)) {
-          lines++;
-          if (c.covered[ls + k]) linesHit++;
-        }
-        ls = i + 1;
-      }
-      if (i < p.end && !inData(p, i) && /\S/.test(code[i])) {
-        chars++;
-        if (c.covered[i]) charsHit++;
-      }
+  const lines = linesOf(c);
+  return FILES.map(file => {
+    const r: Row = { file, lines: 0, linesHit: 0, chars: 0, charsHit: 0, fns: 0, fnsHit: 0 };
+    for (const x of lines.get(file)!.values()) {
+      r.lines++;
+      if (x.hit) r.linesHit++;
     }
-    for (const [k, e] of c.fn)
-      if (k >= p.start && k < p.end) {
-        fns++;
-        if (e.count > 0) fnsHit++;
+    for (const [k, e] of c.code)
+      if (place(k).file === file) {
+        r.chars += e.chars;
+        if (e.hit) r.charsHit += e.chars;
       }
-    return { file: p.f, lines, linesHit, chars, charsHit, fns, fnsHit };
+    for (const [k, e] of c.fn)
+      if (place(k).file === file) {
+        r.fns++;
+        if (e.count > 0) r.fnsHit++;
+      }
+    return r;
   });
 }
 const pct = (a: number, b: number) => (b ? (100 * a) / b : 100);
@@ -211,29 +307,19 @@ const summary = {
 fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 1));
 const never = [...all.fn]
   .filter(([, e]) => e.count === 0)
-  .sort((a, b) => a[0] - b[0])
-  .map(([k, e]) => {
-    const p = parts.find(x => k >= x.start && x.end > k)!; // every function is in one of the files
-    let line = lineOf(k) - lineOf(p.start) + 1;
-    line -= dataLinesBefore(p, k); // the inserted data are not in the source file
-    return `src/ts/${p.f}:${line}  ${e.name || js.slice(k, k + 50).replace(/\s+/g, ' ')}`;
-  });
+  .map(([k, e]) => ({ ...place(k), name: e.name }))
+  .sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.col - b.col)
+  .map(p => `src/ts/${p.file}:${p.line}  ${p.name || '(anonymous)'}`);
 fs.writeFileSync(path.join(OUT, 'uncovered.txt'), never.join('\n') + '\n');
 console.log(`\nFunctions never run: ${never.length} (listed in coverage/uncovered.txt)`);
 
 // Code lines not run (the first character of the line not covered), as ranges per file
-const lineRanges = parts.map(p => {
-  const lines: number[] = [];
-  let ls = p.start,
-    n = 1;
-  for (let i = p.start; i <= p.end; i++) {
-    if (i === p.end || js[i] === '\n') {
-      const k = code.slice(ls, i).search(/\S/);
-      if (k >= 0 && !inData(p, ls) && !all.covered[ls + k]) lines.push(n);
-      if (!inData(p, ls)) n++;
-      ls = i + 1;
-    }
-  }
+const allLines = linesOf(all);
+const lineRanges = FILES.map(file => {
+  const lines = [...allLines.get(file)!]
+    .filter(([, x]) => !x.hit)
+    .map(([n]) => n)
+    .sort((a, b) => a - b);
   const ranges: string[] = [];
   for (let i = 0; i < lines.length; i++) {
     let j = i;
@@ -241,7 +327,7 @@ const lineRanges = parts.map(p => {
     ranges.push(i === j ? `${lines[i]}` : `${lines[i]}-${lines[j]}`);
     i = j;
   }
-  return `src/ts/${p.f}: ${ranges.join(', ') || '—'}`;
+  return `src/ts/${file}: ${ranges.join(', ') || '—'}`;
 });
 fs.writeFileSync(path.join(OUT, 'uncovered-lines.txt'), lineRanges.join('\n') + '\n');
 if (!ok) {

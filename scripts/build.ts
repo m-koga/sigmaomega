@@ -6,22 +6,21 @@
 //   src/i18n.json      translation dictionary (keys are the English strings)
 //   src/changelog-old.json  the versions of the change log before 1.100.0 (put at /*@@CHANGELOG_OLD@@*/[] of
 //                      010-changelog.ts)
-//   src/ts/*.ts        script in TypeScript, one ES module per topic; joined in file-name order into one classic script
-//                      (020-i18n.ts holds the placeholder /*@@I18N@@*/{} for the dictionary;
-//                       990-init.ts builds the page and is left out when the unit tests load the script)
-// The types are removed with Node's built-in type stripping, which replaces them with spaces, and the module
-// syntax (import lines, the export keyword) is blanked the same way: every character of the script keeps its line
-// and column, so error messages and coverage point at src/ts. The imports matter to the type checker only; in the
-// page the modules share one scope, and the file-name order is the order in which their top-level code runs.
-// Only TypeScript that can be erased is allowed (no enum, namespace or parameter properties);
-// tsconfig.json checks this with erasableSyntaxOnly. Type checking is separate: npm run typecheck.
+//   src/ts/*.ts        script in TypeScript, one ES module per topic, bundled by esbuild into one script of the page
+//                      (an IIFE: the names of each module stay its own). The entry imports every file in file-name
+//                      order, which is the order in which their top-level code runs (each file imports only files
+//                      with a lower number); 990-init.ts builds the page and is left out when the unit tests load
+//                      the script. The data are put at placeholder strings: '@@I18N@@' in 020-i18n.ts (src/i18n.json),
+//                      '@@CHANGELOG_OLD@@' in 010-changelog.ts (src/changelog-old.json), '@@HELP@@' in 840-help.ts.
+//                      The exported names are also reachable on the page (window), read live, for the tests, the
+//                      scripts that take screenshots and the console (PAGE_API below).
+// Type checking is separate: npm run typecheck.
 // The build also writes src/ts/element-ids.d.ts (the element type of every id; scripts/gen-element-ids.ts).
 // The version number in <meta name="version"> is taken from the first entry of CHANGELOG.
 //   Usage: npm run build            (writes index.html)
 //          npm run build -- --check (fails if index.html is not up to date)
-//          node scripts/build.ts --full (index.html with the script uncompacted, for the coverage report)
 import fs from 'node:fs';
-import * as nodeModule from 'node:module';
+import * as esbuild from 'esbuild';
 import * as ids from './gen-element-ids.ts'; // element type of every id, for $(id) (src/ts/element-ids.d.ts)
 import path from 'node:path';
 
@@ -29,12 +28,13 @@ const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
 const INIT_FILE = '990-init.ts';
-const I18N_MARK = '/*@@I18N@@*/{}';
-// the place of the old versions of the change log (src/changelog-old.json) in 010-changelog.ts
-const CHANGELOG_OLD_MARK = /\/\*@@CHANGELOG_OLD@@\*\/ ?\[\]/;
+// The placeholders of the data in the script (string literals, as esbuild writes them)
+const I18N_MARK = '"@@I18N@@"';
+// the old versions of the change log (src/changelog-old.json) in 010-changelog.ts
+const CHANGELOG_OLD_MARK = '"@@CHANGELOG_OLD@@"';
 // The user manual, one file per language (src/help/<lang>.html: one <section id="…" title="…"> per chapter), put
 // into the script at this placeholder of src/ts/840-help.ts as {lang: [[id, title, HTML], …]}, one chapter per line
-const HELP_MARK = '/*@@HELP@@*/{}';
+const HELP_MARK = '"@@HELP@@"';
 const HELP_DIR = path.join(SRC, 'help');
 // Screenshots of the user manual (scripts/help-shots.ts), put into the page at the placeholder <!--@@HELPIMG@@-->
 // of src/index.html: one <script type="text/plain" data-help-img="<name>.<lang>"> per picture, holding the WebP
@@ -79,95 +79,51 @@ export function helpImages(): { key: string; w: number; b64: string }[] {
 
 const read = (f: string) => fs.readFileSync(path.join(SRC, f), 'utf8');
 
-// Remove the TypeScript types of one file (Node 22.18 or later); the experimental warning is not shown
-function stripTypes(code: string, file: string): string {
-  const { stripTypeScriptTypes } = nodeModule;
-  if (!stripTypeScriptTypes) throw new Error('Node.js 22.18 or later is needed (type stripping)');
-  const emit = process.emitWarning;
-  process.emitWarning = ((w: string | Error, ...a: unknown[]) => {
-    if (!/stripTypeScriptTypes/.test(String(w))) (emit as (...x: unknown[]) => void).call(process, w, ...a);
-  }) as typeof process.emitWarning;
-  try {
-    return stripTypeScriptTypes(code, { mode: 'strip' });
-  } catch (e) {
-    throw new Error(`src/ts/${file}: ${e instanceof Error ? e.message : e}`);
-  } finally {
-    process.emitWarning = emit;
-  }
-}
-
-// Remove the module syntax, keeping every character in place: import statements become blank, and the export
-// keyword before a declaration becomes spaces. The files then share one scope, as one classic script.
-// (Imports of types only are already removed with the types.) Other forms of import/export are refused.
-function stripModuleSyntax(js: string, file: string): string {
-  const blank = (s: string) => s.replace(/[^\n]/g, ' ');
-  const out = js
-    .replace(/^import \{[^}]*\} from '\.\/[\w.-]+\.ts';/gm, blank)
-    .replace(/^export (?=(?:async )?function |const |let )/gm, '       ');
-  const bad = out.match(/^(?:import|export)\b.*$/m);
-  if (bad) throw new Error(`src/ts/${file}: unsupported module syntax: ${bad[0]}`);
-  return out;
-}
-
-// The script files in order, each with its types and module syntax removed (the dictionary is not inserted yet).
-// ts is the source, so that compact() can tell the blanked characters from the spaces of the source.
-function scriptParts({ withInit = true } = {}) {
+// The script files of the page in file-name order (withInit: false leaves out the start-up file, for the unit tests)
+export function scriptFiles({ withInit = true } = {}): string[] {
   return fs
     .readdirSync(path.join(SRC, 'ts'))
-    .filter(f => f.endsWith('.ts') && !f.endsWith('.d.ts'))
+    .filter(f => /^\d{3}-[\w-]+\.ts$/.test(f))
     .sort()
-    .filter(f => withInit || f !== INIT_FILE)
-    .map(f => {
-      const ts = read(path.join('ts', f));
-      return { file: f, ts, js: stripModuleSyntax(stripTypes(ts, f), f) };
+    .filter(f => withInit || f !== INIT_FILE);
+}
+
+// The module variables that the tests and the scripts may set from outside (on the page), with the function of the
+// module that sets each; the other exported names can only be read there
+const PAGE_SETTERS: Record<string, [string, string]> = {
+  shownPanels: ['420-layout.ts', 'setShownPanels'],
+  LANG: ['020-i18n.ts', 'setLangCode'],
+  scDownloads: ['400-dom.ts', 'setDownloads'],
+};
+// The entry of the bundle: every file in order, then their exported names put on the page (PAGE_API): a getter
+// reads the module's current value (a variable may be given a new value), a setter exists only for PAGE_SETTERS.
+// Two modules may not export the same name.
+function entry(files: string[]): string {
+  const mods = files.map((f, i) => `import * as m${i} from './${f}';`).join('\n');
+  return `${mods}
+const mods = [${files.map((f, i) => `['${f}', m${i}]`).join(', ')}];
+const setters = { ${Object.entries(PAGE_SETTERS)
+    .map(([n, [f, fn]]) => `${n}: m${files.indexOf(f)}?.${fn}`)
+    .join(', ')} };
+const seen = {};
+for (const [file, m] of mods)
+  for (const name of Object.keys(m)) {
+    if (seen[name]) throw new Error(name + ' is exported by both ' + seen[name] + ' and ' + file);
+    seen[name] = file;
+    const set = setters[name];
+    Object.defineProperty(globalThis, name, {
+      get: () => m[name],
+      set: set ? v => set(v) : () => { throw new TypeError(name + ' cannot be set from outside its module'); },
+      configurable: true,
+      enumerable: true,
     });
-}
-
-// Remove the characters that were blanked (types, imports, the export keyword) from a script file, keeping its
-// lines: a blanked run is dropped (or becomes one space between two word characters, or two operator characters
-// that would otherwise join), and a line left with only blanks and indentation becomes empty. The published
-// page then has no long runs of spaces, which keeps it small and lets a new version be published as a few
-// exact text replacements (scripts/publish-edits.ts). The unit tests and the coverage use the script with
-// every character in place (buildScript({ compact: false })).
-function compact(ts: string, js: string): string {
-  if (ts.length !== js.length) throw new Error('type stripping changed the length of a file');
-  const word = /[\w$]/,
-    op = /[+\-/*<>=&|]/;
-  let out = '',
-    line = '',
-    blanked = false;
-  for (let i = 0; i < js.length;) {
-    if (js[i] === ' ' && ts[i] !== ' ') {
-      // the run: blanks on this line up to the last blanked character (a space of the source after it stays)
-      let j = i;
-      for (let k = i; k < js.length && js[k] === ' '; k++) if (ts[k] !== ' ') j = k + 1;
-      // a space of the source after the run is not needed after a space or at the start of a line ("export f")
-      if (js[j] === ' ' && /(^|\s)$/.test(line)) j++;
-      // nor a space before a closing bracket or separator ("x as T)" becomes "x)")
-      if (/[)\]};,]/.test(js[j] ?? '') && /\S\s+$/.test(line)) line = line.trimEnd();
-      const a = line[line.length - 1] ?? '',
-        b = js[j] ?? '';
-      if ((word.test(a) && word.test(b)) || (op.test(a) && op.test(b))) line += ' ';
-      blanked = true;
-      i = j;
-      continue;
-    }
-    if (js[i] === '\n') {
-      out += (blanked && !line.trim() ? '' : line) + '\n';
-      line = '';
-      blanked = false;
-    } else line += js[i];
-    i++;
   }
-  return out + (blanked && !line.trim() ? '' : line);
+`;
 }
 
-// The page script. withInit: false leaves out the start-up file (for the unit tests); compact: removes the
-// blanked characters (for the published page; offsets and columns then no longer match src/ts, lines still do).
 // The data put into the page script at placeholders of src/ts: the dictionary, the old versions of the change log
-// and the user manual. buildScript() and the coverage (scripts/coverage.ts, via scriptLayout()) both use this list,
-// so that a new placeholder cannot be forgotten by one of them.
-function scriptData(): { name: string; mark: string | RegExp; text: () => string }[] {
+// and the user manual
+function scriptData(): { name: string; mark: string; text: () => string }[] {
   const json = (f: string) => () => {
     const t = read(f).replace(/\s+$/, '');
     JSON.parse(t); // fail early on a broken file
@@ -180,55 +136,56 @@ function scriptData(): { name: string; mark: string | RegExp; text: () => string
   ];
 }
 
-// Where a placeholder (a string or a regular expression) first appears in a text, and its length
-function findMark(t: string, mark: string | RegExp): { index: number; length: number } | null {
-  if (typeof mark === 'string') {
-    const i = t.indexOf(mark);
-    return i < 0 ? null : { index: i, length: mark.length };
-  }
-  const m = new RegExp(mark.source, mark.flags.replace('g', '')).exec(t);
-  return m ? { index: m.index, length: m[0].length } : null;
+/** A place where data was put into the script: at offset at (of the script with the data), the mark of length
+ *  mark was replaced by length characters */
+export interface Inserted {
+  at: number;
+  mark: number;
+  length: number;
 }
-
-// The source files in the page script (without type stripping changing any offset), each with its range
-// [start, end) and the ranges of the data put into it at a placeholder (scriptData()). The ranges cover the whole
-// script returned by buildScript() with the same options (checked by tests/build.test.ts).
-function scriptLayout({ withInit = true } = {}) {
-  const data = scriptData().map(d => ({ ...d, value: d.text() }));
-  let pos = 0;
-  return scriptParts({ withInit }).map(({ file, js }) => {
-    const start = pos,
-      inserted: [number, number][] = [];
-    let t = js;
-    for (;;) {
-      // the first placeholder left in this file, with the data put there
-      let first: { at: number; len: number; value: string } | null = null;
-      for (const d of data) {
-        const at = findMark(t, d.mark);
-        if (at && (!first || at.index < first.at)) first = { at: at.index, len: at.length, value: d.value };
-      }
-      if (!first) break;
-      t = t.slice(0, first.at) + first.value + t.slice(first.at + first.len);
-      inserted.push([start + first.at, start + first.at + first.value.length]);
-    }
-    pos += t.length;
-    return { file, start, end: pos, data: inserted };
-  });
-}
-
-function buildScript({ withInit = true, compact: small = false } = {}) {
-  const parts = scriptParts({ withInit }),
-    files = parts.map(p => p.file);
-  let js = parts.map(p => (small ? compact(p.ts, p.js) : p.js)).join('');
-  for (const d of scriptData()) {
+// The page script: the modules bundled by esbuild, with the data put at the placeholders. withInit: false leaves out
+// the start-up file (the unit tests); sourceMap: also the source map of the bundle before the data were put in (raw),
+// and the places of the data (the coverage, scripts/coverage.ts)
+function buildScript({ withInit = true, sourceMap = false } = {}) {
+  const files = scriptFiles({ withInit }),
+    out = esbuild.buildSync({
+      stdin: { contents: entry(files), resolveDir: path.join(SRC, 'ts'), sourcefile: 'page-entry.js', loader: 'js' },
+      bundle: true,
+      format: 'iife',
+      target: 'es2022',
+      charset: 'utf8',
+      legalComments: 'none',
+      write: false,
+      outfile: path.join(ROOT, 'page.js'),
+      sourcemap: sourceMap ? 'external' : false,
+      sourcesContent: false,
+      logLevel: 'silent',
+    });
+  const raw = out.outputFiles.find(o => o.path.endsWith('.js'))!.text;
+  let js = raw;
+  const map = sourceMap ? out.outputFiles.find(o => o.path.endsWith('.map'))!.text : null;
+  // the data, each at its placeholder (exactly once), in the order of the placeholders in the script
+  const data = scriptData().map(d => {
     if (js.split(d.mark).length !== 2)
       throw new Error(`the placeholder of the ${d.name} must appear exactly once in src/ts`);
-    const v = d.text();
-    js = js.replace(d.mark, () => v);
+    return { ...d, index: js.indexOf(d.mark) };
+  });
+  const inserted: Inserted[] = [];
+  let shift = 0;
+  for (const d of data.sort((a, b) => a.index - b.index)) {
+    const v = d.text(),
+      at = d.index + shift;
+    js = js.slice(0, at) + v + js.slice(at + d.mark.length);
+    inserted.push({ at, mark: d.mark.length, length: v.length });
+    shift += v.length - d.mark.length;
   }
-  const m = js.match(/const CHANGELOG\s*=\s*\[[\s\S]*?\bv: *'([^']+)'/); // first entry (any formatting; types blanked)
+  return { js, files, version: version(), raw, map, inserted };
+}
+// The version number: the first entry of CHANGELOG in 010-changelog.ts
+function version(): string {
+  const m = read('ts/010-changelog.ts').match(/const CHANGELOG\b[^=]*=\s*\[[\s\S]*?\bv: *'([^']+)'/);
   if (!m) throw new Error('the version number was not found in the first entry of CHANGELOG');
-  return { js, files, version: m[1] };
+  return m[1];
 }
 
 // The chapters of the user manual in each language (src/help/<lang>.html), as the text of an object literal
@@ -276,10 +233,9 @@ export function copyright(js: string) {
   return { author, notice: `Copyright © ${y0 === y1 ? y0 : `${y0}–${y1}`} ${author}`, license: lic };
 }
 
-// The page. compact: false keeps every character of the script in place (for the coverage of the browser tests,
-// scripts/coverage.ts, which finds the source files in the page by their offsets)
-function build({ compact: small = true } = {}) {
-  const { js, files, version } = buildScript({ compact: small });
+// The page
+function build() {
+  const { js, files, version } = buildScript();
   let html = read('index.html');
   for (const ph of [
     '@@VERSION@@',
@@ -325,8 +281,7 @@ function build({ compact: small = true } = {}) {
 
 if (process.argv[1] === import.meta.filename) {
   // run as a program (not imported)
-  // --full: the script with every character in place (npm run coverage; index.html is built again afterwards)
-  const { html, version, files } = build({ compact: !process.argv.includes('--full') });
+  const { html, version, files } = build();
   if (process.argv.includes('--check')) {
     if (!ids.update({ check: true })) {
       console.error('src/ts/element-ids.d.ts is not up to date with the ids of the page. Run: npm run build');
@@ -347,4 +302,4 @@ if (process.argv[1] === import.meta.filename) {
   }
 }
 
-export { build, buildScript, compact, scriptLayout, scriptParts, INIT_FILE, I18N_MARK };
+export { build, buildScript, INIT_FILE, I18N_MARK };

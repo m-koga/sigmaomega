@@ -13,9 +13,19 @@ interface ChangeEntry {
   en: string[];
   ja: string[];
 }
-const CHANGELOG_OLD: ChangeEntry[] = /*@@CHANGELOG_OLD@@*/ [];
+const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the build puts src/changelog-old.json here
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
+  {
+    v: '1.140.6',
+    d: '2026-12-07',
+    en: [
+      'Development: the files of src/ts are real modules: the build bundles them with esbuild (one function, not minified) instead of joining them into one script, so a file can no longer reach a name that another file does not export. The exported names are still reachable on the page for the tests and the screenshot scripts (read live; only the panels shown, the language and the downloads capability can be set there). The coverage report is mapped back to src/ts through the source map. No change in what the page shows.',
+    ],
+    ja: [
+      '開発：src/ts のファイルを本当のモジュールにした。ビルドはファイルを 1 つのスクリプトにつなぐ代わりに esbuild でまとめる（1 つの関数、縮小しない）。ほかのファイルが export しない名前は使えなくなった。export した名前は、テストとスクリーンショットのスクリプトのために、引き続きページから使える（読むたびに現在の値。ページから設定できるのは表示する図、言語、ダウンロードの機能だけ）。カバレッジはソースマップで src/ts に対応づける。ページの表示は変わらない。',
+    ],
+  },
   {
     v: '1.140.5',
     d: '2026-12-07',

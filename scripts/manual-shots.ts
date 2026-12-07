@@ -191,7 +191,8 @@ export async function takeShots(only?: string[]) {
       });
       await page.goto('file://' + path.join(ROOT, 'index.html'));
       await page.waitForFunction(() => document.querySelector('#tex-C svg'));
-      await page.evaluate(`setLang('${l}'); ${s.code}; renderTeX();`);
+      // strict: a name that the page does not export is an error, not a new global variable
+      await page.evaluate(`'use strict'; setLang('${l}'); ${s.code}; renderTeX();`);
       await settled(page);
       const png = path.join(os.tmpdir(), `${s.name}.${l}.png`),
         file = path.join(out, `${s.name}.${l}.webp`);

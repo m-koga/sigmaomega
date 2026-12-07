@@ -431,7 +431,7 @@ The source is TypeScript in `src/` (99 script files in layers, one topic each, a
 ### 11.2 From build to release
 
 1. Edit `src/` (never edit `index.html` directly).
-2. `npm run build`: with Node.js only, remove the types and import/export, and join the files in name order into one script. The lines stay the same as in `src/ts`; within a line the removed text leaves no run of spaces, so that a new version can be published as a few exact text replacements (the unit tests and the coverage use the script with every column in place).
+2. `npm run build`: bundle the modules of `src/ts` with esbuild into one script of the page (an IIFE, in file-name order, not minified), so that a change in one file changes only its part of the page and a new version can be published as a few exact text replacements. The unit tests use the same bundle without `990-init.ts`; the coverage maps it back to `src/ts` with its source map.
 3. `npm test`: type check and unit tests. For changes to the page, also run `npm run test:ui`.
 4. Update the version number and the change log (English and Japanese), and generate CHANGELOG.md and CHANGELOG.ja.md with `npm run docs`. When the specification changes, update this document (SPEC.md and SPEC.ja.md) too.
 5. Pushing to GitHub runs GitHub Actions: build up to date, formatting, unit tests and browser tests (Node.js 22).
@@ -445,7 +445,7 @@ The source is TypeScript in `src/` (99 script files in layers, one topic each, a
 | | files, tiles, rows | Scenarios, checking and converting saved layouts, moving panels |
 | | i18n, leftovers | Missing translations, hard-coded UI strings, unused translations, CSS and stored items |
 | | learning, physical, quiz | Moving a pole or zero of the plant, the second-order approximation, the modes (partial fractions), the sampled Nyquist contour and its turns; the transfer functions of the physical models |
-| | build, version, publish-edits, tutorial, help, pages | `index.html` up to date, version number and change log consistent, the compact page script, publishing as text replacements, the numbers quoted in the manual's walkthrough of the exercises, the manual's figures, tables and references, the files of the GitHub Pages site |
+| | build, version, publish-edits, tutorial, help, pages | `index.html` up to date, version number and change log consistent, the bundled page script, publishing as text replacements, the numbers quoted in the manual's walkthrough of the exercises, the manual's figures, tables and references, the files of the GitHub Pages site |
 | Browser tests (`ui/`, Playwright, 19 files) | layout, plots, interaction, tiles, rows | Menus, panel arrangement and sizes, formula scaling, zoom and pan, smartphones |
 | | learning | Dragging a pole on the pole-zero map, the tabs of the second-order approximation and the modes, the lead design on the root locus, following the Nyquist contour |
 | | design, files, failures, details, i18n, help | Design support, scenarios, failure handling, rarely used operations, display in every language, the user manual |

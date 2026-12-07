@@ -6,7 +6,7 @@
    through the dictionary I18N (keys are the English strings).
    T(english, {vars}) returns the string in the current language; strings missing from the dictionary stay in English. */
 // prettier-ignore
-export const I18N: I18nDict = /*@@I18N@@*/{}; // the build puts the dictionary (src/i18n.json) here
+export const I18N = '@@I18N@@' as unknown as I18nDict; // the build puts the dictionary (src/i18n.json) here
 /** The display languages, in the order of the language menu. To add a language: an entry here, its translations in
  * src/i18n.json (the key of the entry; tests/i18n.test.ts asks for every string), its type in I18nDict
  * (types.d.ts), and its font in the Google Fonts link of src/index.html.
