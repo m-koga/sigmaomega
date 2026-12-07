@@ -6,6 +6,9 @@
 
 > このファイルは `npm run docs` で `src/ts/010-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.140.7（2026-12-07）
+- ポルトガル語：画面と利用者マニュアルをブラジル・ポルトガル語に統一した（「controlo」→「controle」、「sinusoide」→「senoide」、「sobre-elevação」→「sobressinal」、「tempo de estabelecimento」→「tempo de acomodação」、「desfasamento」→「defasagem」、「prima」→「pressione」、「introduza」→「digite」、「ficheiro」→「arquivo」、「definições」→「configurações」、「utilizador」→「usuário」、引用符、演習の指示を命令形に）。カスケード制御のカードは「Pré-alimentação e controle em cascata」、ボード線図のタブは「Entrada senoidal」になった。
+
 ## v1.140.6（2026-12-07）
 - 開発：src/ts のファイルを本当のモジュールにした。ビルドはファイルを 1 つのスクリプトにつなぐ代わりに esbuild でまとめる（1 つの関数、縮小しない）。ほかのファイルが export しない名前は使えなくなった。export した名前は、テストとスクリーンショットのスクリプトのために、引き続きページから使える（読むたびに現在の値。ページから設定できるのは表示する図、言語、ダウンロードの機能だけ）。カバレッジはソースマップで src/ts に対応づける。ページの表示は変わらない。
 

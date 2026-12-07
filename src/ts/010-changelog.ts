@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.7',
+    d: '2026-12-07',
+    en: [
+      'Portuguese: the interface and the user manual are now consistently in Brazilian Portuguese: “controle” (not “controlo”), “senoide/senoidal”, “sobressinal”, “tempo de acomodação”, “defasagem”, “pressione”, “digite”, “arquivo”, “configurações”, “usuário”, curly quotes, and the instructions of the exercises in the imperative. The cascade-control card is now “Pré-alimentação e controle em cascata”, and the Bode tab “Entrada senoidal”.',
+    ],
+    ja: [
+      'ポルトガル語：画面と利用者マニュアルをブラジル・ポルトガル語に統一した（「controlo」→「controle」、「sinusoide」→「senoide」、「sobre-elevação」→「sobressinal」、「tempo de estabelecimento」→「tempo de acomodação」、「desfasamento」→「defasagem」、「prima」→「pressione」、「introduza」→「digite」、「ficheiro」→「arquivo」、「definições」→「configurações」、「utilizador」→「usuário」、引用符、演習の指示を命令形に）。カスケード制御のカードは「Pré-alimentação e controle em cascata」、ボード線図のタブは「Entrada senoidal」になった。',
+    ],
+  },
+  {
     v: '1.140.6',
     d: '2026-12-07',
     en: [
