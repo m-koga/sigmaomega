@@ -69,7 +69,7 @@ test('smartphone: bottom bar switches between plots and settings; one-row plot b
   expect(await page.evaluate(() => S.Kp)).toBe(4);
 });
 
-test('"Reset the layout" in the File tab brings back the first layout and keeps the settings', async ({ page }) => {
+test('View settings › Reset the layout brings back the first layout and keeps the settings', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 900 });
   // a changed layout and a changed setting
   await pickView(page, '#pcols', 'rows');
@@ -77,17 +77,18 @@ test('"Reset the layout" in the File tab brings back the first layout and keeps 
   await togglePanel(page, 'tf');
   await pickView(page, '#mview', 'table');
   await dragY(page, '#panel-time .pgrip', 80);
+  await openCard(page, 'compare');
   await page.evaluate(() => {
     S.Kp = 3.5;
     syncControls();
     update();
   });
-  // the button in the File tab, beside "Reset to defaults"
-  await openCard(page, 'compare');
-  const btn = page.locator('#layoutDefault');
+  // the item at the end of View settings
+  await page.click('#viewBtn');
+  const btn = page.locator('#viewList .vb-act', { hasText: await page.evaluate(() => T('Reset the layout')) });
   await expect(btn).toBeVisible();
-  await expect(btn).toHaveText(await page.evaluate(() => T('Reset the layout')));
   await btn.click();
+  await expect(page.locator('#viewList')).toBeHidden();
   // the layout as at first: 2 columns, the first panels, no stored sizes; the metrics view and the tab are kept
   expect(
     await page.evaluate(() => [layout.pcols, layout.rows, [...shownPanels].sort(), Object.keys(layout.h).length]),

@@ -423,7 +423,7 @@ $('pcols').onchange = () => {
   requestAnimationFrame(redraw);
 };
 // Everything of the layout back to the defaults, except the open settings tab, the metrics view and the chosen tabs
-// under the plots (there is no button for it any more; kept for scripts and tests)
+// under the plots (View settings › Reset the layout, 820-menubar.ts)
 export function resetLayout() {
   const { stab, scard, mview, itabs, mtab } = layout;
   setLayout({ ...defaultLayout(), stab, scard, mview, itabs, mtab });
@@ -432,9 +432,6 @@ export function resetLayout() {
   applyLayout();
   redraw();
 }
-
-// "Reset the layout" (File tab of the settings panel)
-$('layoutDefault').onclick = () => resetLayout();
 
 applyLayout();
 // Redraw the plots when the right column width changes (e.g. a scrollbar appears)

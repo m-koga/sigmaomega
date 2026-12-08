@@ -147,7 +147,7 @@ test('after a reload, View settings reopens the separate windows at their places
   expect(await page.evaluate(() => layout.wins.map(e => e.id))).toEqual(['panel-time', 'card-ctrl']);
   // the menu item, enabled while there are windows to open again
   await page.click('#viewBtn');
-  const item = page.locator('#viewList .vb-act');
+  const item = page.locator('#viewList .vb-act').last();
   await expect(item).toBeEnabled();
   const opened: import('@playwright/test').Page[] = [];
   context.on('page', p => opened.push(p));
@@ -171,7 +171,7 @@ test('the bar offers the windows a browser did not open at once', async ({ page 
     window.open = () => null;
   });
   await page.click('#viewBtn');
-  await page.click('#viewList .vb-act');
+  await page.locator('#viewList .vb-act').last().click();
   await expect(page.locator('#reopenBar')).toContainText('2');
   await page.click('#reopenBar .reopen-x');
   await expect(page.locator('#reopenBar')).toHaveCount(0);

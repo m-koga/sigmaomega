@@ -9,7 +9,7 @@
 <p>Términos usados: <i>L</i> = <i>CP</i> es la función de transferencia en lazo abierto, <i>S</i> = 1/(1+<i>L</i>) la sensibilidad y <i>T</i> = <i>L</i>/(1+<i>L</i>) la sensibilidad complementaria. Un <b>panel</b> es un marco con una gráfica, una <b>tarjeta</b> un grupo de campos del panel de ajustes, y un <b>escenario</b> una copia con nombre de todos los ajustes.</p>
 </section>
 <section id="quick" title="Inicio rápido">
-<p>Empiece desde la pantalla tal como se abre, con los paneles <b>Diagrama de bloques</b>, <b>Respuesta temporal</b> y <b>Funciones de transferencia P(s), C(s)</b> (capítulo 3). Si hay otras gráficas o estas están ocultas, pulse <b>Archivo › Comparar y restablecer › Restablecer la disposición</b> (los ajustes se conservan); para empezar también con los ajustes iniciales, pulse <b>Restablecer valores predeterminados</b> en la misma tarjeta.</p>
+<p>Empiece desde la pantalla tal como se abre, con los paneles <b>Diagrama de bloques</b>, <b>Respuesta temporal</b> y <b>Funciones de transferencia P(s), C(s)</b> (capítulo 3). Si hay otras gráficas o estas están ocultas, pulse <b>Visualización › Restablecer la disposición</b> (los ajustes se conservan); para empezar también con los ajustes iniciales, pulse <b>Archivo › Comparar y restablecer › Restablecer valores predeterminados</b>.</p>
 <p>Siga estos pasos para ver qué hace el control PID.</p>
 <ol>
 <li>En <b>Sistema › Planta P(s)</b>, elija <b>Tercer orden (constantes de tiempo iguales)</b>: <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
@@ -35,7 +35,7 @@
 <tr><td>Sistema</td><td>Tarjetas de la planta, el controlador, la referencia, la perturbación, el ruido de medida y la saturación del actuador</td></tr>
 <tr><td>Análisis y diseño</td><td>Tarjetas <b>Especificaciones de diseño</b>, <b>Sintonía automática</b>, <b>Diseño de compensadores de adelanto y atraso</b>, <b>Prealimentación y control en cascada</b> y <b>Barrido de parámetro</b>; debajo se muestran u ocultan los paneles <b>Criterio de Routh–Hurwitz</b> y <b>Error en estado estacionario</b></td></tr>
 <tr><td>Ejercicios</td><td>Todos los ejercicios, agrupados por tema en el orden de aprendizaje: <b>1. Funciones de transferencia y diagramas de bloques</b>: Función de transferencia de un modelo físico, Reducción de diagramas de bloques; <b>2. Respuesta transitoria</b>: Estimar la planta a partir de su respuesta al escalón, Respuesta transitoria de un sistema de segundo orden, Polos y respuestas al escalón, Fracciones parciales y respuesta al escalón; <b>3. Estabilidad y error en estado estacionario</b>: Tabla de Routh, Error en estado estacionario; <b>4. Respuesta en frecuencia</b>: Respuesta estacionaria a una entrada senoidal, Asíntotas del diagrama de Bode, Estimar la planta a partir de su diagrama de Bode, Criterio de estabilidad de Nyquist, Márgenes de estabilidad en el diagrama de Bode; <b>5. Lugar de las raíces</b>: Reglas de construcción del lugar de las raíces, Ganancia sobre el lugar de las raíces; <b>6. Diseño del controlador</b>: Tarea de diseño: especificaciones de la respuesta al escalón, Tarea de diseño: márgenes de estabilidad y tiempo de establecimiento, Tarea de diseño: compensador de adelanto y atraso, Tarea de diseño: rechazo de perturbaciones, Tarea de diseño: control de dos grados de libertad, Tarea de diseño: estabilización de una planta inestable, Tarea de diseño: saturación y antiwindup; al elegirlo se muestra su tarjeta (<b>Ejercicio de estimación</b>, <b>Ejercicios de autoevaluación</b> o <b>Tareas de diseño</b>)</td></tr>
-<tr><td>Visualización</td><td><b>Disposición</b>: cómo se disponen los paneles (capítulo 6); <b>Indicadores</b>: indicadores como tarjetas o como tabla</td></tr>
+<tr><td>Visualización</td><td><b>Disposición</b>: cómo se disponen los paneles (capítulo 6); <b>Indicadores</b>: indicadores como tarjetas o como tabla. <b>Restablecer la disposición</b>: las gráficas, su disposición y tamaños como al principio (los ajustes se conservan).</td></tr>
 <tr><td>Ayuda</td><td>Este manual</td></tr>
 </table>
 <ul>
@@ -117,7 +117,7 @@
 <li>El borde inferior de un panel y los límites entre columnas cambian los tamaños; un doble clic recupera el tamaño original, y <kbd>Esc</kbd> cancela un arrastre. Las teclas de flecha también actúan sobre un asa con el foco.</li>
 <li>El manual de usuario también tiene ⧉. Tras recargar, Visualización › Volver a abrir las ventanas aparte abre de nuevo las ventanas que estaban abiertas, en su lugar.</li>
 <li>El área bajo cada gráfica (indicadores, opciones, notas) tiene pestañas; su asa cambia su tamaño o la oculta.</li>
-<li>La disposición se recuerda en el navegador. <b>Archivo › Comparar y restablecer › Restablecer la disposición</b> recupera la primera.</li>
+<li>La disposición se recuerda en el navegador. <b>Visualización › Restablecer la disposición</b> recupera la primera.</li>
 </ul>
 </section>
 <section id="design" title="Ayudas al diseño">
@@ -244,6 +244,6 @@ Con <i>K</i><sub>I</sub> = 0.4 el tiempo de establecimiento es de unos 8.8 s, el
 <dt>La gráfica muestra solo una parte de la curva.</dt><dd>Puede estar ampliada: pulse <b>Ajustar</b> o haga doble clic en la gráfica. En el diagrama de Bode, compruebe también si se fijó un rango de frecuencias a mano (<b>Auto</b> recupera el automático).</dd>
 <dt>No se acepta una función de transferencia.</dt><dd>Lea el mensaje bajo el campo. La planta debe ser estrictamente propia y el controlador propio; una derivada ideal <i>K</i><sub>D</sub><i>s</i> necesita un filtro como <i>K</i><sub>D</sub><i>s</i>/(τ<i>s</i>+1).</dd>
 <dt>No se guarda un archivo o una imagen.</dt><dd>Algunos visores no permiten descargas; los datos se copian entonces al portapapeles (o se muestran seleccionados para copiarlos a mano).</dd>
-<dt>La disposición está desordenada.</dt><dd>Use <b>Archivo › Comparar y restablecer › Restablecer la disposición</b>; los ajustes se conservan.</dd>
+<dt>La disposición está desordenada.</dt><dd>Use <b>Visualización › Restablecer la disposición</b>; los ajustes se conservan.</dd>
 </dl>
 </section>

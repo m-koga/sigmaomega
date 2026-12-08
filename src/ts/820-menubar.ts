@@ -15,9 +15,9 @@
    checked in the open lists. */
 import { CARD_GROUP, CARD_GROUPS, CARD_KEYS } from './120-cards.ts';
 import type { QuizKind } from './320-quiz.ts';
-import { $, I18N_EL, byId, i18nText, qs } from './400-dom.ts';
+import { $, I18N_EL, byId, i18nText, i18nTitle, qs } from './400-dom.ts';
 import { layout, saveLayout } from './420-layout.ts';
-import { openSideCard, setSideCard, showPlotsOnPhone, showSettings, sideCards } from './790-layout.ts';
+import { openSideCard, resetLayout, setSideCard, showPlotsOnPhone, showSettings, sideCards } from './790-layout.ts';
 
 // One drop-down list: the button opens and closes it, a click elsewhere on the page or Escape closes it (Escape gives
 // the focus back to the button), the arrow keys move between the items. The click on the button goes on to the page,
@@ -246,8 +246,8 @@ const setViewOpen = dropdown($('viewMenu'), $('viewBtn'), () => viewItems.filter
   },
   focus: () => viewItems.find(viewChosen),
 });
-/** Adds an action (label through the dictionary) at the end of View settings, under a line */
-export function addViewAction(label: string, act: () => void, enabled: () => boolean) {
+/** Adds an action (label and title through the dictionary) at the end of View settings, under a line */
+export function addViewAction(label: string, act: () => void, enabled: () => boolean, title?: string) {
   const list = $('viewList');
   if (!viewActions.length) list.append(Object.assign(document.createElement('div'), { className: 'vb-ddsep' }));
   const b = document.createElement('button');
@@ -255,6 +255,7 @@ export function addViewAction(label: string, act: () => void, enabled: () => boo
   b.className = 'vb-opt vb-act';
   b.setAttribute('role', 'menuitem');
   i18nText(b, label);
+  if (title) i18nTitle(b, title);
   b.onclick = () => {
     setViewOpen(false);
     act();
@@ -291,3 +292,10 @@ function viewMenu() {
   });
 }
 viewMenu();
+// the plots, their arrangement and the sizes of the areas as at first (the settings are kept)
+addViewAction(
+  'Reset the layout',
+  resetLayout,
+  () => true,
+  'Show the plots, their arrangement and the sizes of the areas as at first (the settings are kept)',
+);

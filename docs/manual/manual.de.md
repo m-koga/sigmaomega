@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.140.13** (2026-12-09)
+**Version 1.140.14** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -167,7 +167,7 @@ Abbildung 2.1 zeigt den Bildschirm beim Öffnen: links den Einstellungsbereich, 
 
 **Abbildung 2.1** Der Bildschirm beim Öffnen: links die Karte der Regelstrecke im Einstellungsbereich; rechts Blockschaltbild, Zeitantwort und Übertragungsfunktionen. Nummern: ① Menüleiste, ② Einstellungsbereich (die gewählte Karte), ③ Blockschaltbild, ④ Zeitantwort, ⑤ Übertragungsfunktionen, ⑥ Version (öffnet den Änderungsverlauf), ⑦ Sprache.
 
-Beginnen Sie mit dem Bildschirm, wie er sich öffnet, mit den Bereichen **Blockschaltbild**, **Zeitantwort** und **Übertragungsfunktionen P(s), C(s)** (Kapitel 3). Sind andere Diagramme angezeigt oder diese ausgeblendet, drücken Sie **Datei › Vergleichen und zurücksetzen › Anordnung zurücksetzen** (die Einstellungen bleiben erhalten); um auch mit den ursprünglichen Einstellungen zu beginnen, drücken Sie **Auf Standardwerte zurücksetzen** in derselben Karte.
+Beginnen Sie mit dem Bildschirm, wie er sich öffnet, mit den Bereichen **Blockschaltbild**, **Zeitantwort** und **Übertragungsfunktionen P(s), C(s)** (Kapitel 3). Sind andere Diagramme angezeigt oder diese ausgeblendet, drücken Sie **Ansicht › Anordnung zurücksetzen** (die Einstellungen bleiben erhalten); um auch mit den ursprünglichen Einstellungen zu beginnen, drücken Sie **Datei › Vergleichen und zurücksetzen › Auf Standardwerte zurücksetzen**.
 
 Mit diesen Schritten sehen Sie, was ein PID-Regler bewirkt.
 
@@ -482,7 +482,7 @@ Wählen Sie die Anordnung unter **Ansicht › Anordnung** (Tabelle 6.1).
 - Die Schaltfläche **⧉** im Titel eines Feldes oder oben rechts an einer Karte des Einstellungsbereichs öffnet es in einem eigenen Browserfenster, wo es wie auf der Seite funktioniert (ein Feld folgt den Einstellungen; eine Karte ändert das System). **↩** oder das Schließen des Fensters holt es zurück. Solange eine Karte in ihrem Fenster ist, zeigt ihre Wahl im Einstellungsbereich einen Hinweis mit Schaltflächen, um ihr Fenster zu zeigen oder sie zurückzuholen. Blockiert der Browser Pop-up-Fenster, erscheint eine Meldung.
 - Auch das Benutzerhandbuch hat **⧉**. Die Fenster schließen sich mit der Seite; nach einem Neuladen öffnet **Ansicht › Eigene Fenster wieder öffnen** die offenen an ihren Plätzen wieder (ein von Hand geschlossenes Fenster wird nicht wieder geöffnet). Ein Browser, der pro Klick nur ein Fenster öffnet, zeigt die übrigen in einer Leiste, die mit **Nächstes öffnen** je Klick eines öffnet.
 - Die Bereiche unter den Diagrammen (Kennwerte, Anzeigeelemente, Hinweise) wechseln über Reiter; ihre Griffe skalieren oder verbergen sie.
-- Die Anordnung merkt sich der Browser. **Datei › Vergleichen und zurücksetzen › Anordnung zurücksetzen** kehrt zur ersten zurück.
+- Die Anordnung merkt sich der Browser. **Ansicht › Anordnung zurücksetzen** kehrt zur ersten zurück.
 
 Die Schaltflächen oben rechts am Einstellungsbereich, an seinen Karten, an den Feldern und an den Bereichen unter den Diagrammen (Abbildung 6.1) wirken wie in Tabelle 6.2.
 
@@ -2228,7 +2228,7 @@ MathJax, das die Formeln darstellt, konnte nicht aus dem Internet geladen werden
 Manche Umgebungen können nicht herunterladen. Der Simulator kopiert dann in die Zwischenablage (oder zeigt, falls das nicht geht, den Text markiert zum Kopieren von Hand).
 
 **Die Anordnung ist durcheinander**  
-Verwenden Sie **Datei › Vergleichen und zurücksetzen › Anordnung zurücksetzen**; die Einstellungen bleiben erhalten.
+Verwenden Sie **Ansicht › Anordnung zurücksetzen**; die Einstellungen bleiben erhalten.
 
 **Zu den ursprünglichen Einstellungen zurückkehren**  
 Verwenden Sie **Datei › Vergleichen und zurücksetzen › Auf Standardwerte zurücksetzen**; gespeicherte Szenarien bleiben erhalten.
@@ -2281,7 +2281,6 @@ Um eine Funktion nach dem zu finden, was Sie tun möchten, verwenden Sie die Tab
 | **Vergleichen und zurücksetzen › Aktuelle Antwort festhalten** | Behält die aktuelle Antwort als graue Linie (bis zu 4) | Drücken, dann eine Einstellung ändern | Vorher und nachher im selben Diagramm (Abschnitt 7.6) |
 | **Festgehaltene löschen** | Entfernt die festgehaltenen Linien | Drücken | |
 | **Auf Standardwerte zurücksetzen** | Setzt alle Einstellungen auf die ursprünglichen zurück | Drücken | Gespeicherte Szenarien bleiben erhalten |
-| **Anordnung zurücksetzen** | Setzt Anordnung und Größen der Diagramme auf die ursprünglichen zurück | Drücken | Die Einstellungen bleiben |
 
 **Tabelle 17.2** Funktionen des Menüs „Datei“
 
@@ -2372,7 +2371,7 @@ Zeigt oder verbirgt die Felder; mehrere lassen sich nacheinander wählen, und �
 
 ![Menü „Ansicht“](img/ref-view.de.webp)
 
-**Abbildung 17.7** Das geöffnete Menü **Ansicht**; ✓ kennzeichnet die aktuelle Wahl. Nummern: ① eine Spalte (zwei Spalten und eine Zeile ebenso), ② Frei, ③ Zeilen, ④ Kennwerte.
+**Abbildung 17.7** Das geöffnete Menü **Ansicht**; ✓ kennzeichnet die aktuelle Wahl. Nummern: ① eine Spalte (zwei Spalten und eine Zeile ebenso), ② Frei, ③ Zeilen, ④ Kennwerte, ⑤ Anordnung zurücksetzen.
 
 | Funktion | Was sie tut | Bedienung | Worauf achten |
 |---|---|---|---|
@@ -2380,6 +2379,7 @@ Zeigt oder verbirgt die Felder; mehrere lassen sich nacheinander wählen, und �
 | ② **Anordnung** › **Frei (ziehen ⠿)** | Ordnet die Felder frei in bis zu 4 Spalten an | Das **⠿** eines Felds oder seinen Titel ziehen | Zu vergleichende Diagramme nebeneinander stellen |
 | ③ **Anordnung** › **Zeilen (ziehen ⠿)** | 1 bis 3 Felder nebeneinander in jeder Zeile | **⠿** in eine andere Zeile ziehen | Die Felder einer Zeile sind gleich hoch |
 | ④ **Kennwerte** › **Karten**, **Tabelle** | Zeigt die Kennwerte der Antwort als Karten oder Tabelle | Einfach wählen | Eine Tabelle eignet sich, um viele Kennwerte auf einen Blick zu sehen |
+| ⑤ **Anordnung zurücksetzen** | Setzt Anordnung und Größen der Diagramme auf die ursprünglichen zurück | Drücken | Die Einstellungen bleiben |
 
 **Tabelle 17.7** Funktionen des Menüs „Ansicht“
 

@@ -3,7 +3,7 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.140.13** (2026-12-09)
+**Versión 1.140.14** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -167,7 +167,7 @@ La figura 2.1 muestra la pantalla al abrirla: el panel de ajustes a la izquierda
 
 **Figura 2.1** La pantalla al abrirla: la tarjeta de la planta en el panel de ajustes a la izquierda; el diagrama de bloques, la respuesta temporal y las funciones de transferencia a la derecha. Números: ① barra de menús, ② panel de ajustes (la tarjeta elegida), ③ diagrama de bloques, ④ respuesta temporal, ⑤ funciones de transferencia, ⑥ versión (abre el historial de cambios), ⑦ idioma.
 
-Empiece desde la pantalla tal como se abre, con los paneles **Diagrama de bloques**, **Respuesta temporal** y **Funciones de transferencia P(s), C(s)** (capítulo 3). Si hay otras gráficas o estas están ocultas, pulse **Archivo › Comparar y restablecer › Restablecer la disposición** (los ajustes se conservan); para empezar también con los ajustes iniciales, pulse **Restablecer valores predeterminados** en la misma tarjeta.
+Empiece desde la pantalla tal como se abre, con los paneles **Diagrama de bloques**, **Respuesta temporal** y **Funciones de transferencia P(s), C(s)** (capítulo 3). Si hay otras gráficas o estas están ocultas, pulse **Visualización › Restablecer la disposición** (los ajustes se conservan); para empezar también con los ajustes iniciales, pulse **Archivo › Comparar y restablecer › Restablecer valores predeterminados**.
 
 Siga estos pasos para ver qué hace el control PID.
 
@@ -482,7 +482,7 @@ Elija la disposición en **Visualización › Disposición** (tabla 6.1).
 - El botón **⧉** en el título de un panel, o arriba a la derecha de una tarjeta del panel de ajustes, lo abre en una ventana aparte del navegador, donde funciona como en la página (un panel sigue los ajustes; una tarjeta cambia el sistema). **↩** o cerrar la ventana lo devuelve. Mientras una tarjeta está en su ventana, elegirla en el panel de ajustes muestra una nota con botones para mostrar su ventana o devolverla. Si el navegador bloquea las ventanas emergentes, un mensaje lo indica.
 - El manual de usuario también tiene **⧉**. Las ventanas se cierran con la página; tras recargarla, **Visualización › Volver a abrir las ventanas aparte** abre las que estaban abiertas, en su lugar (una ventana cerrada a mano no se vuelve a abrir). Un navegador que abre solo una ventana por clic muestra las demás en una barra, que se abren de una en una con **Abrir la siguiente**.
 - Las áreas bajo las gráficas (indicadores, elementos de visualización, notas) se cambian con pestañas; sus tiradores las escalan o las ocultan.
-- El navegador recuerda la disposición. **Archivo › Comparar y restablecer › Restablecer la disposición** vuelve a la inicial.
+- El navegador recuerda la disposición. **Visualización › Restablecer la disposición** vuelve a la inicial.
 
 Los botones de arriba a la derecha del panel de ajustes, de sus tarjetas, de los paneles y de las áreas bajo los gráficos (figura 6.1) hacen lo que indica la tabla 6.2.
 
@@ -2228,7 +2228,7 @@ MathJax, que muestra las fórmulas, no pudo cargarse desde internet. Compruebe l
 Algunos entornos no pueden descargar. El simulador copia entonces al portapapeles (o, si no puede, muestra el texto seleccionado para copiarlo a mano).
 
 **La disposición está rota**  
-Use **Archivo › Comparar y restablecer › Restablecer la disposición**; los ajustes se conservan.
+Use **Visualización › Restablecer la disposición**; los ajustes se conservan.
 
 **Volver a los ajustes iniciales**  
 Use **Archivo › Comparar y restablecer › Restablecer valores predeterminados**; los escenarios guardados se conservan.
@@ -2281,7 +2281,6 @@ Para encontrar una función según lo que quiera hacer, use la tabla de la secci
 | **Comparar y restablecer › Conservar la respuesta actual** | Conserva la respuesta actual como línea gris (hasta 4) | Púlselo y cambie un ajuste | Antes y después en la misma gráfica (sección 7.6) |
 | **Borrar las conservadas** | Quita las líneas conservadas | Púlselo | |
 | **Restablecer valores predeterminados** | Devuelve todos los ajustes a los iniciales | Púlselo | Los escenarios guardados se conservan |
-| **Restablecer la disposición** | Devuelve la disposición y los tamaños de las gráficas a los iniciales | Púlselo | Los ajustes se mantienen |
 
 **Tabla 17.2** Funciones del menú «Archivo»
 
@@ -2372,7 +2371,7 @@ Muestra u oculta los paneles; pueden elegirse varios seguidos, y ⑩ **Todas** m
 
 ![Menú «Visualización»](img/ref-view.es.webp)
 
-**Figura 17.7** El menú **Visualización** abierto; ✓ marca la elección actual. Números: ① una columna (dos columnas y una fila igual), ② Libre, ③ Filas, ④ Indicadores.
+**Figura 17.7** El menú **Visualización** abierto; ✓ marca la elección actual. Números: ① una columna (dos columnas y una fila igual), ② Libre, ③ Filas, ④ Indicadores, ⑤ Restablecer la disposición.
 
 | Función | Qué hace | Cómo usarla | Qué observar |
 |---|---|---|---|
@@ -2380,6 +2379,7 @@ Muestra u oculta los paneles; pueden elegirse varios seguidos, y ⑩ **Todas** m
 | ② **Disposición** › **Libre (arrastrar ⠿)** | Coloca libremente los paneles en hasta 4 columnas | Arrastre el **⠿** de un panel o su título | Ponga juntas las gráficas que quiera comparar |
 | ③ **Disposición** › **Filas (arrastrar ⠿)** | De 1 a 3 paneles lado a lado en cada fila | Arrastre **⠿** a otra fila | Los paneles de una fila tienen la misma altura |
 | ④ **Indicadores** › **Tarjetas**, **Tabla** | Muestra los indicadores de la respuesta como tarjetas o tabla | Simplemente elija | Una tabla va bien para ver muchos indicadores de un vistazo |
+| ⑤ **Restablecer la disposición** | Devuelve la disposición y los tamaños de las gráficas a los iniciales | Púlselo | Los ajustes se mantienen |
 
 **Tabla 17.7** Funciones del menú «Visualización»
 

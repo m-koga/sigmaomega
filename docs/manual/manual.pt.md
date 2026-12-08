@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.140.13** (2026-12-09)
+**Versão 1.140.14** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -167,7 +167,7 @@ A figura 2.1 mostra a tela ao abrir: o painel de configurações à esquerda e o
 
 **Figura 2.1** A tela ao abrir: o cartão da planta no painel de configurações à esquerda; o diagrama de blocos, a resposta temporal e as funções de transferência à direita. Números: ① barra de menus, ② painel de configurações (o cartão escolhido), ③ diagrama de blocos, ④ resposta temporal, ⑤ funções de transferência, ⑥ versão (abre o histórico de alterações), ⑦ idioma.
 
-Comece pela tela como ela se abre, com os painéis **Diagrama de blocos**, **Resposta temporal** e **Funções de transferência P(s), C(s)** (capítulo 3). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione **Arquivo › Comparar e redefinir › Redefinir o layout** (as configurações são mantidas); para começar também com as configurações iniciais, pressione **Restaurar padrões** no mesmo cartão.
+Comece pela tela como ela se abre, com os painéis **Diagrama de blocos**, **Resposta temporal** e **Funções de transferência P(s), C(s)** (capítulo 3). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione **Exibição › Redefinir o layout** (as configurações são mantidas); para começar também com as configurações iniciais, pressione **Arquivo › Comparar e redefinir › Restaurar padrões**.
 
 Siga estes passos para ver o que o controle PID faz.
 
@@ -482,7 +482,7 @@ Escolha a disposição em **Exibição › Disposição** (tabela 6.1).
 - O botão **⧉** no título de um painel, ou no canto superior direito de um cartão do painel de configurações, abre-o numa janela separada do navegador, onde funciona como na página (um painel acompanha as configurações; um cartão altera o sistema). **↩** ou fechar a janela o traz de volta. Enquanto um cartão está em sua janela, escolhê-lo no painel de configurações mostra uma nota com botões para mostrar a janela ou trazê-lo de volta. Se o navegador bloquear janelas pop-up, uma mensagem avisa.
 - O manual do usuário também tem **⧉**. As janelas se fecham com a página; após recarregar, **Exibição › Reabrir as janelas separadas** reabre as que estavam abertas, em seus lugares (uma janela fechada à mão não é reaberta). Um navegador que abre só uma janela por clique mostra as demais numa barra, abertas uma por clique com **Abrir a próxima**.
 - As áreas sob os gráficos (indicadores, itens de exibição, notas) se alternam por abas; suas alças as redimensionam ou ocultam.
-- O navegador guarda a disposição. **Arquivo › Comparar e redefinir › Redefinir o layout** volta à inicial.
+- O navegador guarda a disposição. **Exibição › Redefinir o layout** volta à inicial.
 
 Os botões no canto superior direito do painel de configurações, de seus cartões, dos painéis e das áreas sob os gráficos (figura 6.1) fazem o que a tabela 6.2 indica.
 
@@ -2228,7 +2228,7 @@ O MathJax, que mostra as fórmulas, não pôde ser carregado da internet. Verifi
 Alguns ambientes não conseguem baixar. O simulador então copia para a área de transferência (ou, se não der, mostra o texto selecionado para copiar à mão).
 
 **O layout está quebrado**  
-Use **Arquivo › Comparar e redefinir › Redefinir o layout**; as configurações permanecem.
+Use **Exibição › Redefinir o layout**; as configurações permanecem.
 
 **Voltar às configurações iniciais**  
 Use **Arquivo › Comparar e redefinir › Restaurar padrões**; os cenários salvos são mantidos.
@@ -2281,7 +2281,6 @@ Para achar uma função pelo que você quer fazer, use a tabela da seção 17.9.
 | **Comparar e redefinir › Manter a resposta atual** | Mantém a resposta atual como linha cinza (até 4) | Pressione e mude uma configuração | Antes e depois no mesmo gráfico (seção 7.6) |
 | **Apagar as mantidas** | Remove as linhas mantidas | Pressione | |
 | **Restaurar padrões** | Volta todas as configurações às iniciais | Pressione | Os cenários salvos são mantidos |
-| **Redefinir o layout** | Volta a disposição e os tamanhos dos gráficos aos iniciais | Pressione | As configurações permanecem |
 
 **Tabela 17.2** Funções do menu “Arquivo”
 
@@ -2372,7 +2371,7 @@ Mostra ou oculta os painéis; vários podem ser escolhidos em sequência, e ⑩ 
 
 ![Menu “Exibição”](img/ref-view.pt.webp)
 
-**Figura 17.7** O menu **Exibição** aberto; ✓ marca a escolha atual. Números: ① uma coluna (duas colunas e uma linha igualmente), ② Livre, ③ Linhas, ④ Indicadores.
+**Figura 17.7** O menu **Exibição** aberto; ✓ marca a escolha atual. Números: ① uma coluna (duas colunas e uma linha igualmente), ② Livre, ③ Linhas, ④ Indicadores, ⑤ Redefinir o layout.
 
 | Função | O que faz | Como usar | O que observar |
 |---|---|---|---|
@@ -2380,6 +2379,7 @@ Mostra ou oculta os painéis; vários podem ser escolhidos em sequência, e ⑩ 
 | ② **Disposição** › **Livre (arrastar ⠿)** | Organiza os painéis livremente em até 4 colunas | Arraste o **⠿** de um painel ou seu título | Ponha lado a lado os gráficos a comparar |
 | ③ **Disposição** › **Linhas (arrastar ⠿)** | De 1 a 3 painéis lado a lado em cada linha | Arraste **⠿** para outra linha | Os painéis de uma linha têm a mesma altura |
 | ④ **Indicadores** › **Cartões**, **Tabela** | Mostra as métricas da resposta como cartões ou tabela | Basta escolher | Uma tabela serve para ver muitas métricas de relance |
+| ⑤ **Redefinir o layout** | Volta a disposição e os tamanhos dos gráficos aos iniciais | Pressione | As configurações permanecem |
 
 **Tabela 17.7** Funções do menu “Exibição”
 

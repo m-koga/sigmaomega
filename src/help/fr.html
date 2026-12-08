@@ -9,7 +9,7 @@
 <p>Termes employés : <i>L</i> = <i>CP</i> est la fonction de transfert en boucle ouverte, <i>S</i> = 1/(1+<i>L</i>) la sensibilité et <i>T</i> = <i>L</i>/(1+<i>L</i>) la sensibilité complémentaire. Un <b>panneau</b> est un cadre contenant un graphique, une <b>carte</b> un groupe de champs du panneau des réglages, et un <b>scénario</b> une copie nommée de tous les réglages.</p>
 </section>
 <section id="quick" title="Prise en main rapide">
-<p>Partez de l’écran tel qu’il s’ouvre, avec les panneaux <b>Schéma-bloc</b>, <b>Réponse temporelle</b> et <b>Fonctions de transfert P(s), C(s)</b> (chapitre 3). Si d’autres graphiques sont affichés ou si ceux-ci sont masqués, appuyez sur <b>Fichier › Comparer et réinitialiser › Réinitialiser la disposition</b> (les réglages sont conservés) ; pour repartir aussi des réglages initiaux, appuyez sur <b>Valeurs par défaut</b> dans la même carte.</p>
+<p>Partez de l’écran tel qu’il s’ouvre, avec les panneaux <b>Schéma-bloc</b>, <b>Réponse temporelle</b> et <b>Fonctions de transfert P(s), C(s)</b> (chapitre 3). Si d’autres graphiques sont affichés ou si ceux-ci sont masqués, appuyez sur <b>Affichage › Réinitialiser la disposition</b> (les réglages sont conservés) ; pour repartir aussi des réglages initiaux, appuyez sur <b>Fichier › Comparer et réinitialiser › Valeurs par défaut</b>.</p>
 <p>Suivez ces étapes pour voir ce que fait un correcteur PID.</p>
 <ol>
 <li>Dans <b>Système › Procédé P(s)</b>, choisissez <b>Troisième ordre (constantes de temps égales)</b> : <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
@@ -35,7 +35,7 @@
 <tr><td>Système</td><td>Cartes du procédé, du correcteur, de la consigne, de la perturbation, du bruit de mesure et de la saturation de l’actionneur</td></tr>
 <tr><td>Analyse et conception</td><td>Cartes <b>Cahier des charges</b>, <b>Réglage automatique</b>, <b>Conception de correcteurs à avance et retard de phase</b>, <b>Anticipation et commande en cascade</b> et <b>Balayage de paramètre</b> ; en dessous, les panneaux <b>Critère de Routh–Hurwitz</b> et <b>Erreur statique</b> sont affichés ou masqués</td></tr>
 <tr><td>Exercices</td><td>Tous les exercices, regroupés par thème dans l’ordre d’apprentissage : <b>1. Fonctions de transfert et schémas fonctionnels</b> : Fonction de transfert d’un modèle physique, Réduction de schéma-bloc ; <b>2. Réponse transitoire</b> : Estimer le procédé à partir de sa réponse indicielle, Réponse transitoire d’un système du second ordre, Pôles et réponses indicielles, Décomposition en éléments simples et réponse indicielle ; <b>3. Stabilité et erreur statique</b> : Tableau de Routh, Erreur statique ; <b>4. Réponse fréquentielle</b> : Réponse permanente à une entrée sinusoïdale, Asymptotes du diagramme de Bode, Estimer le procédé à partir de son diagramme de Bode, Critère de stabilité de Nyquist, Marges de stabilité sur le diagramme de Bode ; <b>5. Lieu des racines</b> : Règles de construction du lieu des racines, Gain sur le lieu des racines ; <b>6. Conception du correcteur</b> : Exercice de conception : cahier des charges de la réponse indicielle, Exercice de conception : marges de stabilité et temps de réponse, Exercice de conception : correcteur à avance et retard de phase, Exercice de conception : rejet de perturbation, Exercice de conception : commande à deux degrés de liberté, Exercice de conception : stabilisation d’un procédé instable, Exercice de conception : saturation et anti-emballement ; le choisir affiche sa carte (<b>Exercice d’estimation</b>, <b>Exercices autocorrigés</b> ou <b>Exercices de conception</b>)</td></tr>
-<tr><td>Affichage</td><td><b>Disposition</b> : disposition des panneaux (chapitre 6) ; <b>Indicateurs</b> : indicateurs sous forme de cartes ou de tableau</td></tr>
+<tr><td>Affichage</td><td><b>Disposition</b> : disposition des panneaux (chapitre 6) ; <b>Indicateurs</b> : indicateurs sous forme de cartes ou de tableau. <b>Réinitialiser la disposition</b> : les graphiques, leur disposition et leurs tailles comme au départ (les réglages sont conservés).</td></tr>
 <tr><td>Aide</td><td>Ce manuel</td></tr>
 </table>
 <ul>
@@ -117,7 +117,7 @@
 <li>Le bord inférieur d’un panneau et les limites entre colonnes changent les tailles ; un double-clic rétablit la taille d’origine, et <kbd>Esc</kbd> annule un glisser. Les flèches du clavier agissent aussi sur une poignée qui a le focus.</li>
 <li>Le mode d’emploi a aussi ⧉. Après un rechargement, Affichage › Rouvrir les fenêtres séparées rouvre les fenêtres qui étaient ouvertes, à leur place.</li>
 <li>La zone sous chaque graphique (indicateurs, options, remarques) a des onglets ; sa poignée change sa taille ou la masque.</li>
-<li>La disposition est mémorisée dans le navigateur. <b>Fichier › Comparer et réinitialiser › Réinitialiser la disposition</b> rétablit la disposition initiale.</li>
+<li>La disposition est mémorisée dans le navigateur. <b>Affichage › Réinitialiser la disposition</b> rétablit la disposition initiale.</li>
 </ul>
 </section>
 <section id="design" title="Aides à la conception">
@@ -244,6 +244,6 @@ Avec <i>K</i><sub>I</sub> = 0.4, le temps de réponse est d’environ 8.8 s, la 
 <dt>Le graphique ne montre qu’une partie de la courbe.</dt><dd>Il est peut-être zoomé : appuyez sur <b>Ajuster</b> ou double-cliquez sur le graphique. Pour le diagramme de Bode, vérifiez aussi si une plage de fréquences a été réglée à la main (<b>Auto</b> rétablit la plage automatique).</dd>
 <dt>Une fonction de transfert est refusée.</dt><dd>Lisez le message sous le champ. Le procédé doit être strictement propre et le correcteur propre ; une dérivée idéale <i>K</i><sub>D</sub><i>s</i> demande un filtre comme <i>K</i><sub>D</sub><i>s</i>/(τ<i>s</i>+1).</dd>
 <dt>Un fichier ou une image n’est pas enregistré.</dt><dd>Certaines visionneuses n’autorisent pas les téléchargements ; les données sont alors copiées dans le presse-papiers (ou affichées sélectionnées pour être copiées à la main).</dd>
-<dt>La disposition est en désordre.</dt><dd>Utilisez <b>Fichier › Comparer et réinitialiser › Réinitialiser la disposition</b> ; les réglages sont conservés.</dd>
+<dt>La disposition est en désordre.</dt><dd>Utilisez <b>Affichage › Réinitialiser la disposition</b> ; les réglages sont conservés.</dd>
 </dl>
 </section>

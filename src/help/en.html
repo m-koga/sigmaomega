@@ -9,7 +9,7 @@
 <p>Terms used here: <i>L</i> = <i>CP</i> is the open-loop transfer function, <i>S</i> = 1/(1+<i>L</i>) the sensitivity and <i>T</i> = <i>L</i>/(1+<i>L</i>) the complementary sensitivity. A <b>panel</b> is a frame with one plot, a <b>card</b> a group of inputs in the settings panel, and a <b>scenario</b> a named copy of all the settings.</p>
 </section>
 <section id="quick" title="Quick start">
-<p>Start from the screen as it opens, with the panels <b>Block diagram</b>, <b>Time response</b> and <b>Transfer functions P(s), C(s)</b> (section 3). If other plots are shown or these are hidden, press <b>File › Compare &amp; reset › Reset the layout</b> (the settings are kept); to start from the first settings too, press <b>Reset to defaults</b> in the same card.</p>
+<p>Start from the screen as it opens, with the panels <b>Block diagram</b>, <b>Time response</b> and <b>Transfer functions P(s), C(s)</b> (section 3). If other plots are shown or these are hidden, press <b>View settings › Reset the layout</b> (the settings are kept); to start from the first settings too, press <b>File › Compare &amp; reset › Reset to defaults</b>.</p>
 <p>Follow these steps to see what PID control does.</p>
 <ol>
 <li>In <b>System setup › Plant P(s)</b>, choose <b>Third-order lag (equal time constants)</b>: <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
@@ -35,7 +35,7 @@
 <tr><td>System setup</td><td>Cards for the plant, the controller, the reference, the disturbance, the measurement noise and the actuator saturation</td></tr>
 <tr><td>Analysis &amp; design</td><td>Cards <b>Design specifications</b>, <b>Auto-tuning</b>, <b>Lead and lag compensator design</b>, <b>Feedforward and cascade control</b>, <b>Parameter sweep</b>; below them, the panels <b>Routh–Hurwitz test</b> and <b>Steady-state error</b> are shown or hidden</td></tr>
 <tr><td>Exercises</td><td>Every kind of exercise, grouped by topic in the order of learning: <b>1. Transfer functions and block diagrams</b>: Transfer function of a physical model, Block diagram reduction; <b>2. Transient response</b>: Estimating the plant from its step response, Transient response of a second-order system, Poles and step responses, Partial fractions and the step response; <b>3. Stability and steady-state error</b>: Routh table, Steady-state error; <b>4. Frequency response</b>: Steady-state response to a sine input, Asymptotes of the Bode plot, Estimating the plant from its Bode plot, Nyquist stability criterion, Stability margins from the Bode plot; <b>5. Root locus</b>: Construction rules of the root locus, Gain on the root locus; <b>6. Controller design</b>: Design task: specifications of the step response, Design task: stability margins and settling time, Design task: lead and lag compensator, Design task: disturbance rejection, Design task: two-degree-of-freedom control, Design task: stabilizing an unstable plant, Design task: saturation and anti-windup; choosing one shows its card (<b>Estimation exercise</b>, <b>Self-check exercises</b> or <b>Design tasks</b>)</td></tr>
-<tr><td>View settings</td><td><b>Plot arrangement</b>: how the panels are arranged (section 6); <b>Metrics display</b>: metrics as cards or as a table</td></tr>
+<tr><td>View settings</td><td><b>Plot arrangement</b>: how the panels are arranged (section 6); <b>Metrics display</b>: metrics as cards or as a table. <b>Reset the layout</b>: the plots, their arrangement and sizes as at first (the settings are kept).</td></tr>
 <tr><td>Help</td><td>This manual</td></tr>
 </table>
 <ul>
@@ -117,7 +117,7 @@
 <li>The bottom edge of a panel and the borders between columns change the sizes; a double-click brings back the original size, and <kbd>Esc</kbd> cancels a drag. The arrow keys also work on a focused handle.</li>
 <li>The user manual has ⧉ too. After a reload, View settings › Reopen the separate windows opens the windows that were open, at their places.</li>
 <li>The area under each plot (metrics, options, notes) has tabs; its handle changes its size or hides it.</li>
-<li>The layout is remembered in the browser. <b>File › Compare &amp; reset › Reset the layout</b> brings back the first one.</li>
+<li>The layout is remembered in the browser. <b>View settings › Reset the layout</b> brings back the first one.</li>
 </ul>
 </section>
 <section id="design" title="Design aids">
@@ -244,6 +244,6 @@ With <i>K</i><sub>I</sub> = 0.4 the settling time is about 8.8 s, the phase marg
 <dt>The plot shows only part of the curve.</dt><dd>It may be zoomed: press <b>Fit</b> or double-click the plot. For the Bode plot, also check whether a frequency range was set by hand (<b>Auto</b> brings back the automatic one).</dd>
 <dt>A transfer function is not accepted.</dt><dd>Read the message under the input. The plant must be strictly proper and the controller proper; an ideal derivative <i>K</i><sub>D</sub><i>s</i> needs a filter such as <i>K</i><sub>D</sub><i>s</i>/(τ<i>s</i>+1).</dd>
 <dt>A file or a picture is not saved.</dt><dd>Some viewers do not allow downloads; the data is then copied to the clipboard (or shown selected so it can be copied by hand).</dd>
-<dt>The layout is in a muddle.</dt><dd>Use <b>File › Compare &amp; reset › Reset the layout</b>; the settings are kept.</dd>
+<dt>The layout is in a muddle.</dt><dd>Use <b>View settings › Reset the layout</b>; the settings are kept.</dd>
 </dl>
 </section>

@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.13** (2026-12-09)
+**Version 1.140.14** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -167,7 +167,7 @@ Figure 2.1 shows the screen as it opens: the settings panel on the left and the 
 
 **Figure 2.1** The screen as it opens: the plant card in the settings panel on the left; the block diagram, time response and transfer functions on the right. Numbers: ① menu bar, ② settings panel (the chosen card), ③ block diagram, ④ time response, ⑤ transfer functions, ⑥ version (opens the change log), ⑦ language.
 
-Start from the screen as it opens, with the panels **Block diagram**, **Time response** and **Transfer functions P(s), C(s)** (chapter 3). If other plots are shown or these are hidden, press **File › Compare & reset › Reset the layout** (the settings are kept); to start from the first settings too, press **Reset to defaults** in the same card.
+Start from the screen as it opens, with the panels **Block diagram**, **Time response** and **Transfer functions P(s), C(s)** (chapter 3). If other plots are shown or these are hidden, press **View settings › Reset the layout** (the settings are kept); to start from the first settings too, press **File › Compare & reset › Reset to defaults**.
 
 Follow these steps to see what PID control does.
 
@@ -482,7 +482,7 @@ Choose the arrangement in **View settings › Plot arrangement** (Table 6.1).
 - The button **⧉** in the title of a panel, or at the top right of a card of the settings panel, opens it in a separate window of the browser, where it works as in the page (a panel follows the settings; a card changes the system). **↩** or closing the window brings it back. While a card is in its window, choosing it in the settings panel shows a note with buttons to show its window or bring it back. If the browser blocks pop-up windows, a message says so.
 - The user manual has **⧉** too. The windows close with the page; after a reload, **View settings › Reopen the separate windows** opens the ones that were open, at their places (a window closed by hand is not reopened). A browser that opens only one window per click shows the others in a bar, opened one per click with **Open the next one**.
 - The areas under the plots (metrics, display items, notes) switch with tabs; their handles scale or hide them.
-- The layout is remembered by the browser. **File › Compare & reset › Reset the layout** returns to the first one.
+- The layout is remembered by the browser. **View settings › Reset the layout** returns to the first one.
 
 The buttons at the top right of the settings panel, its cards, the panels and the areas under the plots (Figure 6.1) do what Table 6.2 lists.
 
@@ -2229,7 +2229,7 @@ MathJax, which shows the formulas, could not be loaded from the internet. Check 
 Some environments cannot download. The simulator then copies to the clipboard (or, failing that, shows the text selected for copying by hand).
 
 **The layout is broken**  
-Use **File › Compare & reset › Reset the layout**; the settings stay.
+Use **View settings › Reset the layout**; the settings stay.
 
 **Going back to the first settings**  
 Use **File › Compare & reset › Reset to defaults**; saved scenarios are kept.
@@ -2282,7 +2282,6 @@ To find a feature from what you want to do, use the table of section 17.9.
 | **Compare & reset › Hold current response** | Keeps the current response as a gray line (up to 4) | Press it, then change a setting | Before and after on the same plot (section 7.6) |
 | **Clear held** | Removes the held lines | Press it | |
 | **Reset to defaults** | Returns all settings to the first ones | Press it | Saved scenarios are kept |
-| **Reset the layout** | Returns the arrangement and sizes of the plots to the first ones | Press it | The settings stay |
 
 **Table 17.2** Features of the menu "File"
 
@@ -2373,7 +2372,7 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 
 ![Menu "View settings"](img/ref-view.en.webp)
 
-**Figure 17.7** The menu **View settings** opened; ✓ marks the current choice. Numbers: ① one column (two columns and one row alike), ② Free, ③ Rows, ④ Metrics display.
+**Figure 17.7** The menu **View settings** opened; ✓ marks the current choice. Numbers: ① one column (two columns and one row alike), ② Free, ③ Rows, ④ Metrics display, ⑤ Reset the layout.
 
 | Feature | What it does | How to use it | What to look at |
 |---|---|---|---|
@@ -2381,6 +2380,7 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 | ② **Plot arrangement** › Free (drag ⠿) | Arranges the panels freely in up to 4 columns | Drag a panel's **⠿** or its title | Put the plots to compare side by side |
 | ③ **Plot arrangement** › Rows (drag ⠿) | 1 to 3 panels side by side in each row | Drag **⠿** to another row | The panels of a row have the same height |
 | ④ **Metrics display** › Cards, Table | Shows the response metrics as cards or a table | Just choose it | A table suits many metrics at a glance |
+| ⑤ **Reset the layout** | Returns the arrangement and sizes of the plots to the first ones | Press it | The settings stay |
 
 **Table 17.7** Features of the menu "View settings"
 

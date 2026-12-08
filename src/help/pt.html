@@ -9,7 +9,7 @@
 <p>Termos usados: <i>L</i> = <i>CP</i> é a função de transferência de malha aberta, <i>S</i> = 1/(1+<i>L</i>) a sensibilidade e <i>T</i> = <i>L</i>/(1+<i>L</i>) a sensibilidade complementar. Um <b>painel</b> é um quadro com um gráfico, um <b>cartão</b> um grupo de campos do painel de configurações, e um <b>cenário</b> uma cópia nomeada de todas as configurações.</p>
 </section>
 <section id="quick" title="Início rápido">
-<p>Comece pela tela como ela se abre, com os painéis <b>Diagrama de blocos</b>, <b>Resposta temporal</b> e <b>Funções de transferência P(s), C(s)</b> (capítulo 3). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione <b>Arquivo › Comparar e redefinir › Redefinir o layout</b> (as configurações são mantidas); para começar também com as configurações iniciais, pressione <b>Restaurar padrões</b> no mesmo cartão.</p>
+<p>Comece pela tela como ela se abre, com os painéis <b>Diagrama de blocos</b>, <b>Resposta temporal</b> e <b>Funções de transferência P(s), C(s)</b> (capítulo 3). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione <b>Exibição › Redefinir o layout</b> (as configurações são mantidas); para começar também com as configurações iniciais, pressione <b>Arquivo › Comparar e redefinir › Restaurar padrões</b>.</p>
 <p>Siga estes passos para ver o que o controle PID faz.</p>
 <ol>
 <li>Em <b>Sistema › Planta P(s)</b>, escolha <b>Terceira ordem (constantes de tempo iguais)</b>: <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
@@ -35,7 +35,7 @@
 <tr><td>Sistema</td><td>Cartões da planta, do controlador, da referência, da perturbação, do ruído de medição e da saturação do atuador</td></tr>
 <tr><td>Análise e projeto</td><td>Cartões <b>Especificações de projeto</b>, <b>Sintonia automática</b>, <b>Projeto de compensadores de avanço e atraso</b>, <b>Pré-alimentação e controle em cascata</b> e <b>Varredura de parâmetro</b>; abaixo deles, os painéis <b>Critério de Routh–Hurwitz</b> e <b>Erro em regime permanente</b> são mostrados ou ocultados</td></tr>
 <tr><td>Exercícios</td><td>Todos os exercícios, agrupados por tema na ordem de aprendizagem: <b>1. Funções de transferência e diagramas de blocos</b>: Função de transferência de um modelo físico, Redução de diagramas de blocos; <b>2. Resposta transitória</b>: Estimar a planta a partir da resposta ao degrau, Resposta transitória de um sistema de segunda ordem, Polos e respostas ao degrau, Frações parciais e resposta ao degrau; <b>3. Estabilidade e erro em regime permanente</b>: Tabela de Routh, Erro em regime permanente; <b>4. Resposta em frequência</b>: Resposta em regime a uma entrada senoidal, Assíntotas do diagrama de Bode, Estimar a planta a partir do diagrama de Bode, Critério de estabilidade de Nyquist, Margens de estabilidade no diagrama de Bode; <b>5. Lugar das raízes</b>: Regras de construção do lugar das raízes, Ganho sobre o lugar das raízes; <b>6. Projeto do controlador</b>: Tarefa de projeto: especificações da resposta ao degrau, Tarefa de projeto: margens de estabilidade e tempo de acomodação, Tarefa de projeto: compensador de avanço e atraso, Tarefa de projeto: rejeição de perturbações, Tarefa de projeto: controle de dois graus de liberdade, Tarefa de projeto: estabilização de uma planta instável, Tarefa de projeto: saturação e anti-windup; escolhê-lo mostra o cartão (<b>Exercício de estimação</b>, <b>Exercícios de autoavaliação</b> ou <b>Tarefas de projeto</b>)</td></tr>
-<tr><td>Exibição</td><td><b>Disposição</b>: como os painéis são dispostos (capítulo 6); <b>Indicadores</b>: indicadores como cartões ou como tabela</td></tr>
+<tr><td>Exibição</td><td><b>Disposição</b>: como os painéis são dispostos (capítulo 6); <b>Indicadores</b>: indicadores como cartões ou como tabela. <b>Redefinir o layout</b>: os gráficos, sua disposição e tamanhos como no início (as configurações são mantidas).</td></tr>
 <tr><td>Ajuda</td><td>Este manual</td></tr>
 </table>
 <ul>
@@ -117,7 +117,7 @@
 <li>A borda inferior de um painel e os limites entre colunas mudam os tamanhos; um clique duplo restaura o tamanho original, e <kbd>Esc</kbd> cancela um arrasto. As teclas de seta também funcionam em uma alça com foco.</li>
 <li>O manual do usuário também tem ⧉. Depois de recarregar, Exibição › Reabrir as janelas separadas reabre as janelas que estavam abertas, no seu lugar.</li>
 <li>A área abaixo de cada gráfico (indicadores, opções, notas) tem abas; sua alça muda seu tamanho ou a oculta.</li>
-<li>O layout é lembrado no navegador. <b>Arquivo › Comparar e redefinir › Redefinir o layout</b> traz de volta o primeiro.</li>
+<li>O layout é lembrado no navegador. <b>Exibição › Redefinir o layout</b> traz de volta o primeiro.</li>
 </ul>
 </section>
 <section id="design" title="Ferramentas de projeto">
@@ -244,6 +244,6 @@ Com <i>K</i><sub>I</sub> = 0.4 o tempo de acomodação é de cerca de 8.8 s, a m
 <dt>O gráfico mostra só parte da curva.</dt><dd>Ele pode estar ampliado: pressione <b>Ajustar</b> ou dê um clique duplo no gráfico. No diagrama de Bode, verifique também se uma faixa de frequências foi definida manualmente (<b>Auto</b> traz de volta a automática).</dd>
 <dt>Uma função de transferência não é aceita.</dt><dd>Leia a mensagem abaixo do campo. A planta deve ser estritamente própria e o controlador próprio; uma derivada ideal <i>K</i><sub>D</sub><i>s</i> precisa de um filtro como <i>K</i><sub>D</sub><i>s</i>/(τ<i>s</i>+1).</dd>
 <dt>Um arquivo ou uma imagem não é salvo.</dt><dd>Alguns visualizadores não permitem downloads; os dados são então copiados para a área de transferência (ou mostrados selecionados para copiar à mão).</dd>
-<dt>O layout está bagunçado.</dt><dd>Use <b>Arquivo › Comparar e redefinir › Redefinir o layout</b>; as configurações são mantidas.</dd>
+<dt>O layout está bagunçado.</dt><dd>Use <b>Exibição › Redefinir o layout</b>; as configurações são mantidas.</dd>
 </dl>
 </section>

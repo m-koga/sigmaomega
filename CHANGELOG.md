@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.14 (2026-12-09)
+- Reset the layout moved from File › Compare & reset to the end of the menu View settings, beside Reopen the separate windows; Help, the user manual (with the screenshots of the menu) and the specification follow, in the ten languages.
+
 ## v1.140.13 (2026-12-09)
 - Help and user manual: Quick start begins from the screen as it opens (the panels Block diagram, Time response and Transfer functions P(s), C(s)) and says how to get back to it (File › Compare & reset › Reset the layout, or Reset to defaults for the settings too), in the ten languages.
 

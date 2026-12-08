@@ -325,6 +325,7 @@ export const SHOTS_EXAMPLES: ManualShot[] = [
       { sel: '#viewList .vb-opt >> nth=3', side: 'right', len: 14 },
       { sel: '#viewList .vb-opt >> nth=4', side: 'right', len: 14 },
       { sel: '#viewList .vb-ddhead >> nth=1', side: 'right', len: 14 },
+      { sel: '#viewList .vb-act >> nth=0', side: 'right', len: 14 },
     ],
   },
 ];

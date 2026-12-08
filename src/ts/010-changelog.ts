@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.14',
+    d: '2026-12-09',
+    en: [
+      'Reset the layout moved from File › Compare & reset to the end of the menu View settings, beside Reopen the separate windows; Help, the user manual (with the screenshots of the menu) and the specification follow, in the ten languages.',
+    ],
+    ja: [
+      '「レイアウトを既定に戻す」を、ファイル › 比較・リセット から、メニュー「表示の設定」の最後（別のウィンドウを開き直す の隣）へ移動。使い方・利用者マニュアル（メニューのスクリーンショットも）・仕様書もあわせて直した（10 言語）。',
+    ],
+  },
+  {
     v: '1.140.13',
     d: '2026-12-09',
     en: [

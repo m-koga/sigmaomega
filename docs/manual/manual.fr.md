@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.140.13** (2026-12-09)
+**Version 1.140.14** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -167,7 +167,7 @@ La figure 2.1 montre l’écran à l’ouverture : le panneau des réglages à g
 
 **Figure 2.1** L’écran à l’ouverture : la carte du procédé dans le panneau des réglages à gauche ; le schéma-bloc, la réponse temporelle et les fonctions de transfert à droite. Numéros : ① barre de menus, ② panneau des réglages (la carte choisie), ③ schéma-bloc, ④ réponse temporelle, ⑤ fonctions de transfert, ⑥ version (ouvre l’historique des versions), ⑦ langue.
 
-Partez de l’écran tel qu’il s’ouvre, avec les panneaux **Schéma-bloc**, **Réponse temporelle** et **Fonctions de transfert P(s), C(s)** (chapitre 3). Si d’autres graphiques sont affichés ou si ceux-ci sont masqués, appuyez sur **Fichier › Comparer et réinitialiser › Réinitialiser la disposition** (les réglages sont conservés) ; pour repartir aussi des réglages initiaux, appuyez sur **Valeurs par défaut** dans la même carte.
+Partez de l’écran tel qu’il s’ouvre, avec les panneaux **Schéma-bloc**, **Réponse temporelle** et **Fonctions de transfert P(s), C(s)** (chapitre 3). Si d’autres graphiques sont affichés ou si ceux-ci sont masqués, appuyez sur **Affichage › Réinitialiser la disposition** (les réglages sont conservés) ; pour repartir aussi des réglages initiaux, appuyez sur **Fichier › Comparer et réinitialiser › Valeurs par défaut**.
 
 Suivez ces étapes pour voir ce que fait un correcteur PID.
 
@@ -482,7 +482,7 @@ Choisissez la disposition dans **Affichage › Disposition** (tableau 6.1).
 - Le bouton **⧉** dans le titre d’un panneau, ou en haut à droite d’une carte du panneau des réglages, l’ouvre dans une fenêtre séparée du navigateur, où il fonctionne comme dans la page (un panneau suit les réglages ; une carte modifie le système). **↩** ou la fermeture de la fenêtre le ramène. Tant qu’une carte est dans sa fenêtre, la choisir dans le panneau des réglages affiche une remarque avec des boutons pour montrer sa fenêtre ou la ramener. Si le navigateur bloque les fenêtres surgissantes, un message l’indique.
 - Le manuel d’utilisation a aussi **⧉**. Les fenêtres se ferment avec la page ; après un rechargement, **Affichage › Rouvrir les fenêtres séparées** rouvre celles qui étaient ouvertes, à leur place (une fenêtre fermée à la main n’est pas rouverte). Un navigateur qui n’ouvre qu’une fenêtre par clic montre les autres dans une barre, ouvertes une par clic avec **Ouvrir la suivante**.
 - Les zones sous les graphiques (indicateurs, éléments d’affichage, remarques) se changent par onglets ; leurs poignées les agrandissent, les réduisent ou les masquent.
-- La disposition est mémorisée par le navigateur. **Fichier › Comparer et réinitialiser › Réinitialiser la disposition** revient à la disposition initiale.
+- La disposition est mémorisée par le navigateur. **Affichage › Réinitialiser la disposition** revient à la disposition initiale.
 
 Les boutons en haut à droite du panneau des réglages, de ses cartes, des panneaux et des zones sous les graphiques (figure 6.1) ont les rôles du tableau 6.2.
 
@@ -2228,7 +2228,7 @@ MathJax, qui affiche les formules, n’a pas pu être chargé depuis Internet. V
 Certains environnements ne peuvent pas télécharger. Le simulateur copie alors dans le presse-papiers (ou, à défaut, affiche le texte sélectionné pour une copie à la main).
 
 **La disposition est cassée**  
-Utilisez **Fichier › Comparer et réinitialiser › Réinitialiser la disposition** ; les réglages sont conservés.
+Utilisez **Affichage › Réinitialiser la disposition** ; les réglages sont conservés.
 
 **Revenir aux réglages initiaux**  
 Utilisez **Fichier › Comparer et réinitialiser › Valeurs par défaut** ; les scénarios enregistrés sont conservés.
@@ -2281,7 +2281,6 @@ Pour trouver une fonction d’après ce que vous voulez faire, utilisez le table
 | **Comparer et réinitialiser › Garder la réponse actuelle** | Garde la réponse actuelle en ligne grise (jusqu’à 4) | Appuyez, puis changez un réglage | L’avant et l’après sur le même graphique (section 7.6) |
 | **Effacer les réponses gardées** | Retire les lignes gardées | Appuyez | |
 | **Valeurs par défaut** | Ramène tous les réglages aux premiers | Appuyez | Les scénarios enregistrés sont conservés |
-| **Réinitialiser la disposition** | Ramène la disposition et les tailles des graphiques aux premières | Appuyez | Les réglages restent |
 
 **Tableau 17.2** Fonctions du menu « Fichier »
 
@@ -2372,7 +2371,7 @@ Affiche ou masque les panneaux ; on peut en choisir plusieurs à la suite, et �
 
 ![Menu « Affichage »](img/ref-view.fr.webp)
 
-**Figure 17.7** Le menu **Affichage** ouvert ; ✓ marque le choix actuel. Numéros : ① une colonne (deux colonnes et une rangée de même), ② Libre, ③ Rangées, ④ Indicateurs.
+**Figure 17.7** Le menu **Affichage** ouvert ; ✓ marque le choix actuel. Numéros : ① une colonne (deux colonnes et une rangée de même), ② Libre, ③ Rangées, ④ Indicateurs, ⑤ Réinitialiser la disposition.
 
 | Fonction | Ce qu’elle fait | Comment l’utiliser | À regarder |
 |---|---|---|---|
@@ -2380,6 +2379,7 @@ Affiche ou masque les panneaux ; on peut en choisir plusieurs à la suite, et �
 | ② **Disposition** › **Libre (glisser ⠿)** | Place librement les panneaux sur jusqu’à 4 colonnes | Faites glisser le **⠿** d’un panneau ou son titre | Mettez côte à côte les graphiques à comparer |
 | ③ **Disposition** › **Rangées (glisser ⠿)** | 1 à 3 panneaux côte à côte dans chaque rangée | Faites glisser **⠿** vers une autre rangée | Les panneaux d’une rangée ont la même hauteur |
 | ④ **Indicateurs** › **Cartes**, **Tableau** | Affiche les indicateurs de la réponse en cartes ou en tableau | Choisissez simplement | Un tableau convient pour voir beaucoup d’indicateurs d’un coup d’œil |
+| ⑤ **Réinitialiser la disposition** | Ramène la disposition et les tailles des graphiques aux premières | Appuyez | Les réglages restent |
 
 **Tableau 17.7** Fonctions du menu « Affichage »
 

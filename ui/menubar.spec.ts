@@ -331,7 +331,7 @@ test('"View settings": the plot arrangement and the metrics display in one drop-
   await expect(list).toBeVisible();
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
   expect(await list.locator('> *').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.v || e.className))).toEqual(
-    // (then the action Reopen the separate windows, under a line)
+    // (then the actions Reset the layout and Reopen the separate windows, under a line)
     [
       'vb-ddhead',
       '1',
@@ -344,6 +344,7 @@ test('"View settings": the plot arrangement and the metrics display in one drop-
       'cards',
       'table',
       'vb-ddsep',
+      'vb-opt vb-act',
       'vb-opt vb-act',
     ],
   );

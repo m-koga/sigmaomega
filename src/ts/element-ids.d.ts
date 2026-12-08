@@ -128,7 +128,6 @@ interface ElementById {
   "hold": HTMLButtonElement;
   "input-params": HTMLDivElement;
   "langSel": HTMLSelectElement;
-  "layoutDefault": HTMLButtonElement;
   "loop-wrap": HTMLDivElement;
   "loopD": HTMLInputElement;
   "loopL": HTMLInputElement;
