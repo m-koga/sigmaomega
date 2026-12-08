@@ -79,6 +79,20 @@
 <li>Over a plot, the <b>wheel</b> zooms (<kbd>Shift</kbd>: horizontally only, <kbd>Alt</kbd>: vertically only), a <b>drag</b> pans and a <b>double-click</b> shows the whole plot. The buttons <b>＋</b>, <b>−</b>, <b>Fit</b> and <b>PNG</b> appear while the pointer is over the plot. The block diagram zooms in the same way.</li>
 <li><b>Save data (CSV)</b> in the title of a plot saves its data; <b>PNG</b> saves the picture. Where files cannot be saved, the data is copied to the clipboard instead. In the panels <b>Transfer functions P(s), C(s)</b> and <b>Loop transfer functions</b>, it saves the coefficients of the numerators and denominators (highest power of <i>s</i> first) with the dead time. Their buttons <b>MATLAB</b> and <b>Python</b> copy the transfer functions as code to paste into MATLAB (Control System Toolbox, with the dead time) or Python (python-control, the dead time by a Padé approximation).</li>
 </ul>
+<h4>Buttons at the top right</h4>
+<p>The buttons at the top right of the settings panel, its cards, the panels and the areas under the plots are listed in <a class="hp-ref" href="#" data-ref="corner"></a>.</p>
+<table data-id="corner"><caption>The buttons at the top right</caption>
+<tr><th>Button</th><th>Where</th><th>What it does</th></tr>
+<tr><td>⇔</td><td>Settings panel</td><td>Widens the settings panel to half the window; pressed again, back to the default width (<b>≪</b> at its top left folds it)</td></tr>
+<tr><td>⧉ / ↩</td><td>Each card of the settings panel</td><td>Opens the card in a separate window of the browser, where it changes the system as in the page; ↩ (in the window) or closing the window brings it back</td></tr>
+<tr><td><b>Save data (CSV)</b></td><td>Title of each panel</td><td>Saves the data of the plot or table as a CSV file</td></tr>
+<tr><td><b>MATLAB</b>, <b>Python</b></td><td>Title of the transfer-function panels</td><td>Copy the transfer functions as code to paste into MATLAB or Python</td></tr>
+<tr><td><b>Feedback system</b>, <b>Plant alone</b></td><td>Title of the block diagram</td><td>Shows the loop, or the plant alone (the time response then shows the response of the plant)</td></tr>
+<tr><td>⇤ / ⇥</td><td>Title of each panel</td><td>Places the panel under the settings panel, at its width; ⇥ (shown there) returns it to the plot area</td></tr>
+<tr><td>⧉ / ↩</td><td>Title of each panel</td><td>Opens the panel in a separate window, kept up to date with the settings; ↩ (in the window) or closing the window brings it back</td></tr>
+<tr><td>×</td><td>Right end of the title of each panel</td><td>Hides the panel; it is shown again from <b>Plots to show</b> (or <b>Analysis &amp; design</b>). The last panel shown cannot be hidden</td></tr>
+<tr><td>▴ / ▾</td><td>Right of the tabs under a plot</td><td>Minimizes the area under the plot to its tabs; ▾ or a tab shows it again</td></tr>
+</table>
 <h4>Arrangement and sizes</h4>
 <p>Under <b>Plot arrangement</b>, the menu <b>View settings</b> offers the layouts of <a class="hp-ref" href="#" data-ref="arrange"></a>.</p>
 <table data-id="arrange"><caption>The choices of Plot arrangement</caption>
@@ -89,9 +103,6 @@
 </table>
 <ul>
 <li>The bottom edge of a panel and the borders between columns change the sizes; a double-click brings back the original size, and <kbd>Esc</kbd> cancels a drag. The arrow keys also work on a focused handle.</li>
-<li>The button ▴ at the right of the tabs under a plot minimizes that area to its tabs; ▾ or a tab shows it again.</li>
-<li>The button ⇤ in the title of a panel (or dragging ⠿ onto the settings panel) places the panel under the settings panel, at its width; ⇥ returns it to the plot area.</li>
-<li>The button ⧉ in the title of a panel, or at the top right of a card of the settings panel, opens it in a separate window of the browser, where it works as in the page; ↩ or closing the window brings it back.</li>
 <li>The user manual has ⧉ too. After a reload, View settings › Reopen the separate windows opens the windows that were open, at their places.</li>
 <li>The area under each plot (metrics, options, notes) has tabs; its handle changes its size or hides it.</li>
 <li>The layout is remembered in the browser. <b>File › Compare &amp; reset › Reset the layout</b> brings back the first one.</li>

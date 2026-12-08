@@ -22,6 +22,24 @@ export const SHOTS_SCREEN: ManualShot[] = [
       { sel: '#langSel', side: 'left' },
     ],
   },
+  // the buttons at the top right of the settings panel, a card, the panels and the area under a plot
+  {
+    name: 'corner',
+    code: `shownPanels = new Set(['diag', 'tf', 'nyq']); panelsChanged(); update();`,
+    width: 1400,
+    height: 940,
+    marks: [
+      { sel: '#sideWide', side: 'left', len: 40 },
+      { sel: '.side .card:visible .pwin-out', side: 'right', len: 24 },
+      { sel: '#panel-nyq .ptools .tool', side: 'bottom', len: 24 },
+      { sel: '#panel-tf .ptools .tool >> nth=0', side: 'bottom', len: 24 },
+      { sel: '#panel-diag .dg-sys', side: 'bottom', len: 16 },
+      { sel: '#panel-nyq .pside-in', side: 'top', len: 24 },
+      { sel: '#panel-nyq .pwin-out', side: 'bottom', len: 40 },
+      { sel: '#panel-nyq .pclose', side: 'right', len: 20 },
+      { sel: '#panel-nyq .imin-off', side: 'left', len: 20 },
+    ],
+  },
   // a physical model in the plant card
   {
     name: 'plant-card',

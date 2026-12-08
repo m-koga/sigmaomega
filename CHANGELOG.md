@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.10 (2026-12-08)
+- Help: the chapter “Working with the plots” has a table of the buttons at the top right of the settings panel, its cards, the panels and the areas under the plots (⇔, ⧉ and ↩, Save data (CSV), MATLAB and Python, Feedback system and Plant alone, ⇤ and ⇥, ×, ▴ and ▾), in every language.
+- Documentation: the user manual (docs/manual) has the same table in section 6.2, with a screenshot that numbers the buttons, in all ten languages.
+
 ## v1.140.9 (2026-12-08)
 - Development: the PDFs of the user manual are no longer kept in the repository. The Release workflow writes them in all ten languages and attaches them to the GitHub release of each version tag; the README and the manuals link to those of the latest release. npm run manual now writes the PDFs only with -- --pdf.
 

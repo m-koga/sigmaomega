@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.9** (2026-12-08)
+**Version 1.140.10** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -471,12 +471,30 @@ Choose the arrangement in **View settings › Plot arrangement** (Table 6.1).
 **Table 6.1** The choices of the plot arrangement
 
 - Drag the bottom edge of a panel or the border between columns to resize; double-click returns to the original size and <span class="kbd">Esc</span> while dragging cancels. The handles also work with the arrow keys.
-- The button **▴** at the right of the tabs under a plot minimizes that area to its tabs; **▾** or a tab shows it again (kept in the browser).
-- The button **⇤** in the title of a panel (or dragging **⠿** onto the settings panel) places the panel under the settings panel, at its width; **⇥** returns it to the plot area. The plot area always keeps one panel.
 - The button **⧉** in the title of a panel, or at the top right of a card of the settings panel, opens it in a separate window of the browser, where it works as in the page (a panel follows the settings; a card changes the system). **↩** or closing the window brings it back. While a card is in its window, choosing it in the settings panel shows a note with buttons to show its window or bring it back. If the browser blocks pop-up windows, a message says so.
 - The user manual has **⧉** too. The windows close with the page; after a reload, **View settings › Reopen the separate windows** opens the ones that were open, at their places (a window closed by hand is not reopened). A browser that opens only one window per click shows the others in a bar, opened one per click with **Open the next one**.
 - The areas under the plots (metrics, display items, notes) switch with tabs; their handles scale or hide them.
 - The layout is remembered by the browser. **File › Compare & reset › Reset the layout** returns to the first one.
+
+The buttons at the top right of the settings panel, its cards, the panels and the areas under the plots (Figure 6.1) do what Table 6.2 lists.
+
+![The buttons at the top right](img/corner.en.webp)
+
+**Figure 6.1** The buttons at the top right. Numbers: ① ⇔ of the settings panel, ② ⧉ of a card, ③ Save data (CSV), ④ MATLAB (and Python beside it), ⑤ Feedback system and Plant alone, ⑥ ⇤, ⑦ ⧉, ⑧ ×, ⑨ ▴ of the area under the plot.
+
+| Button | Where | What it does |
+|---|---|---|
+| ① ⇔ | Settings panel | Widens the settings panel to half the window; pressed again, back to the default width (**≪** at its top left folds it) |
+| ② ⧉ / ↩ | Each card of the settings panel | Opens the card in a separate window of the browser, where it changes the system as in the page; ↩ (in the window) or closing the window brings it back |
+| ③ **Save data (CSV)** | Title of each panel | Saves the data of the plot or table as a CSV file |
+| ④ **MATLAB**, **Python** | Title of the transfer-function panels | Copy the transfer functions as code to paste into MATLAB or Python |
+| ⑤ **Feedback system**, **Plant alone** | Title of the block diagram | Shows the loop, or the plant alone (the time response then shows the response of the plant) |
+| ⑥ ⇤ / ⇥ | Title of each panel | Places the panel under the settings panel, at its width; ⇥ (shown there) returns it to the plot area |
+| ⑦ ⧉ / ↩ | Title of each panel | Opens the panel in a separate window, kept up to date with the settings; ↩ (in the window) or closing the window brings it back |
+| ⑧ × | Right end of the title of each panel | Hides the panel; it is shown again from **Plots to show** (or **Analysis & design**). The last panel shown cannot be hidden |
+| ⑨ ▴ / ▾ | Right of the tabs under a plot | Minimizes the area under the plot to its tabs; ▾ or a tab shows it again |
+
+**Table 6.2** The buttons at the top right
 
 ### 6.3 Saving data and pictures
 

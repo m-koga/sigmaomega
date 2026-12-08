@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.140.9** (2026-12-08)
+**Version 1.140.10** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -471,12 +471,30 @@ Wählen Sie die Anordnung unter **Ansicht › Anordnung** (Tabelle 6.1).
 **Tabelle 6.1** Die Möglichkeiten der Anordnung
 
 - Ziehen Sie den unteren Rand eines Feldes oder die Grenze zwischen Spalten, um die Größe zu ändern; ein Doppelklick stellt die ursprüngliche Größe wieder her, <span class="kbd">Esc</span> während des Ziehens bricht ab. Die Griffe funktionieren auch mit den Pfeiltasten.
-- Die Schaltfläche **▴** rechts neben den Reitern unter einem Diagramm minimiert diesen Bereich auf seine Reiter; **▾** oder ein Reiter zeigt ihn wieder (vom Browser gespeichert).
-- Die Schaltfläche **⇤** im Titel eines Feldes (oder das Ziehen von **⠿** auf den Einstellungsbereich) legt das Feld unter den Einstellungsbereich, in dessen Breite; **⇥** bringt es in den Diagrammbereich zurück. Der Diagrammbereich behält immer ein Feld.
 - Die Schaltfläche **⧉** im Titel eines Feldes oder oben rechts an einer Karte des Einstellungsbereichs öffnet es in einem eigenen Browserfenster, wo es wie auf der Seite funktioniert (ein Feld folgt den Einstellungen; eine Karte ändert das System). **↩** oder das Schließen des Fensters holt es zurück. Solange eine Karte in ihrem Fenster ist, zeigt ihre Wahl im Einstellungsbereich einen Hinweis mit Schaltflächen, um ihr Fenster zu zeigen oder sie zurückzuholen. Blockiert der Browser Pop-up-Fenster, erscheint eine Meldung.
 - Auch das Benutzerhandbuch hat **⧉**. Die Fenster schließen sich mit der Seite; nach einem Neuladen öffnet **Ansicht › Eigene Fenster wieder öffnen** die offenen an ihren Plätzen wieder (ein von Hand geschlossenes Fenster wird nicht wieder geöffnet). Ein Browser, der pro Klick nur ein Fenster öffnet, zeigt die übrigen in einer Leiste, die mit **Nächstes öffnen** je Klick eines öffnet.
 - Die Bereiche unter den Diagrammen (Kennwerte, Anzeigeelemente, Hinweise) wechseln über Reiter; ihre Griffe skalieren oder verbergen sie.
 - Die Anordnung merkt sich der Browser. **Datei › Vergleichen und zurücksetzen › Anordnung zurücksetzen** kehrt zur ersten zurück.
+
+Die Schaltflächen oben rechts am Einstellungsbereich, an seinen Karten, an den Feldern und an den Bereichen unter den Diagrammen (Abbildung 6.1) wirken wie in Tabelle 6.2.
+
+![Die Schaltflächen oben rechts](img/corner.de.webp)
+
+**Abbildung 6.1** Die Schaltflächen oben rechts. Nummern: ① ⇔ des Einstellungsbereichs, ② ⧉ einer Karte, ③ Daten speichern (CSV), ④ MATLAB (daneben Python), ⑤ Regelkreis und Strecke allein, ⑥ ⇤, ⑦ ⧉, ⑧ ×, ⑨ ▴ des Bereichs unter dem Diagramm.
+
+| Schaltfläche | Ort | Wirkung |
+|---|---|---|
+| ① ⇔ | Einstellungsbereich | Verbreitert den Einstellungsbereich auf die halbe Fensterbreite; erneut gedrückt, Standardbreite (**≪** oben links klappt ihn zu) |
+| ② ⧉ / ↩ | Jede Karte des Einstellungsbereichs | Öffnet die Karte in einem eigenen Browserfenster, wo sie das System wie in der Seite ändert; ↩ (im Fenster) oder das Schließen des Fensters legt sie zurück |
+| ③ **Daten speichern (CSV)** | Titel jedes Felds | Speichert die Daten des Diagramms oder der Tabelle als CSV-Datei |
+| ④ **MATLAB**, **Python** | Titel der Felder mit Übertragungsfunktionen | Kopieren die Übertragungsfunktionen als Code zum Einfügen in MATLAB oder Python |
+| ⑤ **Regelkreis**, **Strecke allein** | Titel des Blockschaltbilds | Zeigt den Regelkreis oder die Strecke allein (die Zeitantwort zeigt dann die der Strecke) |
+| ⑥ ⇤ / ⇥ | Titel jedes Felds | Legt das Feld unter den Einstellungsbereich, in dessen Breite; ⇥ (dort angezeigt) legt es in den Diagrammbereich zurück |
+| ⑦ ⧉ / ↩ | Titel jedes Felds | Öffnet das Feld in einem eigenen Fenster, das den Einstellungen folgt; ↩ (im Fenster) oder das Schließen des Fensters legt es zurück |
+| ⑧ × | Rechtes Ende des Titels jedes Felds | Blendet das Feld aus; über **Diagramme** (oder **Analyse & Entwurf**) wird es wieder eingeblendet. Das letzte gezeigte Feld lässt sich nicht ausblenden |
+| ⑨ ▴ / ▾ | Rechts neben den Reitern unter einem Diagramm | Minimiert den Bereich unter dem Diagramm auf seine Reiter; ▾ oder ein Reiter zeigt ihn wieder |
+
+**Tabelle 6.2** Die Schaltflächen oben rechts
 
 ### 6.3 Daten und Bilder speichern
 

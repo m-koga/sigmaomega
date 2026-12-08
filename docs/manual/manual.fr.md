@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.140.9** (2026-12-08)
+**Version 1.140.10** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -471,12 +471,30 @@ Choisissez la disposition dans **Affichage › Disposition** (tableau 6.1).
 **Tableau 6.1** Les choix de disposition
 
 - Faites glisser le bord inférieur d’un panneau ou la limite entre colonnes pour redimensionner ; un double-clic revient à la taille d’origine et <span class="kbd">Esc</span> pendant le glissement annule. Les poignées fonctionnent aussi avec les flèches du clavier.
-- Le bouton **▴** à droite des onglets sous un graphique réduit cette zone à ses onglets ; **▾** ou un onglet la réaffiche (mémorisé par le navigateur).
-- Le bouton **⇤** dans le titre d’un panneau (ou glisser **⠿** sur le panneau des réglages) place le panneau sous le panneau des réglages, à sa largeur ; **⇥** le renvoie dans la zone des graphiques. La zone des graphiques garde toujours un panneau.
 - Le bouton **⧉** dans le titre d’un panneau, ou en haut à droite d’une carte du panneau des réglages, l’ouvre dans une fenêtre séparée du navigateur, où il fonctionne comme dans la page (un panneau suit les réglages ; une carte modifie le système). **↩** ou la fermeture de la fenêtre le ramène. Tant qu’une carte est dans sa fenêtre, la choisir dans le panneau des réglages affiche une remarque avec des boutons pour montrer sa fenêtre ou la ramener. Si le navigateur bloque les fenêtres surgissantes, un message l’indique.
 - Le manuel d’utilisation a aussi **⧉**. Les fenêtres se ferment avec la page ; après un rechargement, **Affichage › Rouvrir les fenêtres séparées** rouvre celles qui étaient ouvertes, à leur place (une fenêtre fermée à la main n’est pas rouverte). Un navigateur qui n’ouvre qu’une fenêtre par clic montre les autres dans une barre, ouvertes une par clic avec **Ouvrir la suivante**.
 - Les zones sous les graphiques (indicateurs, éléments d’affichage, remarques) se changent par onglets ; leurs poignées les agrandissent, les réduisent ou les masquent.
 - La disposition est mémorisée par le navigateur. **Fichier › Comparer et réinitialiser › Réinitialiser la disposition** revient à la disposition initiale.
+
+Les boutons en haut à droite du panneau des réglages, de ses cartes, des panneaux et des zones sous les graphiques (figure 6.1) ont les rôles du tableau 6.2.
+
+![Les boutons en haut à droite](img/corner.fr.webp)
+
+**Figure 6.1** Les boutons en haut à droite. Numéros : ① ⇔ du panneau des réglages, ② ⧉ d’une carte, ③ Enregistrer les données (CSV), ④ MATLAB (et Python à côté), ⑤ Système bouclé et Procédé seul, ⑥ ⇤, ⑦ ⧉, ⑧ ×, ⑨ ▴ de la zone sous le graphique.
+
+| Bouton | Emplacement | Rôle |
+|---|---|---|
+| ① ⇔ | Panneau des réglages | Élargit le panneau des réglages à la moitié de la fenêtre ; de nouveau, largeur par défaut (**≪** en haut à gauche le replie) |
+| ② ⧉ / ↩ | Chaque carte du panneau des réglages | Ouvre la carte dans une fenêtre séparée du navigateur, où elle modifie le système comme dans la page ; ↩ (dans la fenêtre) ou la fermeture de la fenêtre la remet en place |
+| ③ **Enregistrer les données (CSV)** | Titre de chaque panneau | Enregistre les données du graphique ou du tableau dans un fichier CSV |
+| ④ **MATLAB**, **Python** | Titre des panneaux de fonctions de transfert | Copient les fonctions de transfert sous forme de code à coller dans MATLAB ou Python |
+| ⑤ **Système bouclé**, **Procédé seul** | Titre du schéma-bloc | Montre la boucle, ou le procédé seul (la réponse temporelle montre alors celle du procédé) |
+| ⑥ ⇤ / ⇥ | Titre de chaque panneau | Place le panneau sous le panneau des réglages, à sa largeur ; ⇥ (affiché là) le remet dans la zone des graphiques |
+| ⑦ ⧉ / ↩ | Titre de chaque panneau | Ouvre le panneau dans une fenêtre séparée, tenue à jour avec les réglages ; ↩ (dans la fenêtre) ou la fermeture de la fenêtre le remet en place |
+| ⑧ × | Extrémité droite du titre de chaque panneau | Masque le panneau ; on le réaffiche depuis **Graphiques** (ou **Analyse et conception**). Le dernier panneau affiché ne peut pas être masqué |
+| ⑨ ▴ / ▾ | À droite des onglets sous un graphique | Réduit la zone sous le graphique à ses onglets ; ▾ ou un onglet la réaffiche |
+
+**Tableau 6.2** Les boutons en haut à droite
 
 ### 6.3 Enregistrer les données et les images
 

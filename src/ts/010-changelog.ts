@@ -17,6 +17,18 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.10',
+    d: '2026-12-08',
+    en: [
+      'Help: the chapter “Working with the plots” has a table of the buttons at the top right of the settings panel, its cards, the panels and the areas under the plots (⇔, ⧉ and ↩, Save data (CSV), MATLAB and Python, Feedback system and Plant alone, ⇤ and ⇥, ×, ▴ and ▾), in every language.',
+      'Documentation: the user manual (docs/manual) has the same table in section 6.2, with a screenshot that numbers the buttons, in all ten languages.',
+    ],
+    ja: [
+      '使い方：章「図を操作する」に、設定パネル・そのカード・区画・図の下の区画の右上にあるボタン（⇔、⧉ と ↩、データを保存（CSV）、MATLAB と Python、フィードバック系と制御対象単体、⇤ と ⇥、×、▴ と ▾）の表を加えた（すべての言語）。',
+      '文書：利用者マニュアル（docs/manual）の 6.2 節にも同じ表と、ボタンに番号を付けたスクリーンショットを加えた（10 の言語）。',
+    ],
+  },
+  {
     v: '1.140.9',
     d: '2026-12-08',
     en: [

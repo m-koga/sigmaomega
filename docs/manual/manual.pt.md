@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.140.9** (2026-12-08)
+**Versão 1.140.10** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -471,12 +471,30 @@ Escolha a disposição em **Exibição › Disposição** (tabela 6.1).
 **Tabela 6.1** As opções de disposição
 
 - Arraste a borda inferior de um painel ou o limite entre colunas para redimensionar; um clique duplo volta ao tamanho original e <span class="kbd">Esc</span> durante o arraste cancela. As alças também funcionam com as teclas de seta.
-- O botão **▴** à direita das abas sob um gráfico minimiza essa área às suas abas; **▾** ou uma aba a mostra de novo (guardado pelo navegador).
-- O botão **⇤** no título de um painel (ou arrastar **⠿** sobre o painel de configurações) coloca o painel sob o painel de configurações, com a largura dele; **⇥** o devolve à área de gráficos. A área de gráficos sempre mantém um painel.
 - O botão **⧉** no título de um painel, ou no canto superior direito de um cartão do painel de configurações, abre-o numa janela separada do navegador, onde funciona como na página (um painel acompanha as configurações; um cartão altera o sistema). **↩** ou fechar a janela o traz de volta. Enquanto um cartão está em sua janela, escolhê-lo no painel de configurações mostra uma nota com botões para mostrar a janela ou trazê-lo de volta. Se o navegador bloquear janelas pop-up, uma mensagem avisa.
 - O manual do usuário também tem **⧉**. As janelas se fecham com a página; após recarregar, **Exibição › Reabrir as janelas separadas** reabre as que estavam abertas, em seus lugares (uma janela fechada à mão não é reaberta). Um navegador que abre só uma janela por clique mostra as demais numa barra, abertas uma por clique com **Abrir a próxima**.
 - As áreas sob os gráficos (indicadores, itens de exibição, notas) se alternam por abas; suas alças as redimensionam ou ocultam.
 - O navegador guarda a disposição. **Arquivo › Comparar e redefinir › Redefinir o layout** volta à inicial.
+
+Os botões no canto superior direito do painel de configurações, de seus cartões, dos painéis e das áreas sob os gráficos (figura 6.1) fazem o que a tabela 6.2 indica.
+
+![Os botões no canto superior direito](img/corner.pt.webp)
+
+**Figura 6.1** Os botões no canto superior direito. Números: ① ⇔ do painel de configurações, ② ⧉ de um cartão, ③ Salvar dados (CSV), ④ MATLAB (e Python ao lado), ⑤ Sistema realimentado e Planta isolada, ⑥ ⇤, ⑦ ⧉, ⑧ ×, ⑨ ▴ da área sob o gráfico.
+
+| Botão | Onde | O que faz |
+|---|---|---|
+| ① ⇔ | Painel de configurações | Amplia o painel de configurações para metade da janela; de novo, largura padrão (**≪** no canto superior esquerdo o recolhe) |
+| ② ⧉ / ↩ | Cada cartão do painel de configurações | Abre o cartão em uma janela separada do navegador, onde ele muda o sistema como na página; ↩ (na janela) ou fechar a janela o devolve |
+| ③ **Salvar dados (CSV)** | Título de cada painel | Salva os dados do gráfico ou da tabela em um arquivo CSV |
+| ④ **MATLAB**, **Python** | Título dos painéis de funções de transferência | Copiam as funções de transferência como código para colar no MATLAB ou no Python |
+| ⑤ **Sistema realimentado**, **Planta isolada** | Título do diagrama de blocos | Mostra a malha, ou só a planta (a resposta temporal mostra então a da planta) |
+| ⑥ ⇤ / ⇥ | Título de cada painel | Coloca o painel sob o painel de configurações, com a largura dele; ⇥ (mostrado ali) o devolve à área dos gráficos |
+| ⑦ ⧉ / ↩ | Título de cada painel | Abre o painel em uma janela separada, atualizada com as configurações; ↩ (na janela) ou fechar a janela o devolve |
+| ⑧ × | Extremo direito do título de cada painel | Oculta o painel; ele volta a ser mostrado em **Gráficos** (ou **Análise e projeto**). O último painel mostrado não pode ser ocultado |
+| ⑨ ▴ / ▾ | À direita das abas sob um gráfico | Minimiza a área sob o gráfico às suas abas; ▾ ou uma aba a mostra de novo |
+
+**Tabela 6.2** Os botões no canto superior direito
 
 ### 6.3 Salvando dados e imagens
 

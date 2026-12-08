@@ -3,7 +3,7 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.140.9** (2026-12-08)
+**Versión 1.140.10** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -471,12 +471,30 @@ Elija la disposición en **Visualización › Disposición** (tabla 6.1).
 **Tabla 6.1** Las opciones de disposición
 
 - Arrastre el borde inferior de un panel o el límite entre columnas para cambiar el tamaño; el doble clic vuelve al tamaño original y <span class="kbd">Esc</span> durante el arrastre lo cancela. Los tiradores también funcionan con las teclas de flecha.
-- El botón **▴** a la derecha de las pestañas bajo una gráfica minimiza esa área a sus pestañas; **▾** o una pestaña la muestra de nuevo (lo recuerda el navegador).
-- El botón **⇤** en el título de un panel (o arrastrar **⠿** sobre el panel de ajustes) coloca el panel bajo el panel de ajustes, con su ancho; **⇥** lo devuelve al área de gráficas. El área de gráficas siempre conserva un panel.
 - El botón **⧉** en el título de un panel, o arriba a la derecha de una tarjeta del panel de ajustes, lo abre en una ventana aparte del navegador, donde funciona como en la página (un panel sigue los ajustes; una tarjeta cambia el sistema). **↩** o cerrar la ventana lo devuelve. Mientras una tarjeta está en su ventana, elegirla en el panel de ajustes muestra una nota con botones para mostrar su ventana o devolverla. Si el navegador bloquea las ventanas emergentes, un mensaje lo indica.
 - El manual de usuario también tiene **⧉**. Las ventanas se cierran con la página; tras recargarla, **Visualización › Volver a abrir las ventanas aparte** abre las que estaban abiertas, en su lugar (una ventana cerrada a mano no se vuelve a abrir). Un navegador que abre solo una ventana por clic muestra las demás en una barra, que se abren de una en una con **Abrir la siguiente**.
 - Las áreas bajo las gráficas (indicadores, elementos de visualización, notas) se cambian con pestañas; sus tiradores las escalan o las ocultan.
 - El navegador recuerda la disposición. **Archivo › Comparar y restablecer › Restablecer la disposición** vuelve a la inicial.
+
+Los botones de arriba a la derecha del panel de ajustes, de sus tarjetas, de los paneles y de las áreas bajo los gráficos (figura 6.1) hacen lo que indica la tabla 6.2.
+
+![Los botones de arriba a la derecha](img/corner.es.webp)
+
+**Figura 6.1** Los botones de arriba a la derecha. Números: ① ⇔ del panel de ajustes, ② ⧉ de una tarjeta, ③ Guardar datos (CSV), ④ MATLAB (y Python al lado), ⑤ Sistema realimentado y Planta sola, ⑥ ⇤, ⑦ ⧉, ⑧ ×, ⑨ ▴ del área bajo el gráfico.
+
+| Botón | Dónde | Qué hace |
+|---|---|---|
+| ① ⇔ | Panel de ajustes | Ensancha el panel de ajustes a la mitad de la ventana; de nuevo, ancho predeterminado (**≪** arriba a la izquierda lo pliega) |
+| ② ⧉ / ↩ | Cada tarjeta del panel de ajustes | Abre la tarjeta en una ventana aparte del navegador, donde cambia el sistema como en la página; ↩ (en la ventana) o cerrar la ventana la devuelve |
+| ③ **Guardar datos (CSV)** | Título de cada panel | Guarda los datos del gráfico o de la tabla en un archivo CSV |
+| ④ **MATLAB**, **Python** | Título de los paneles de funciones de transferencia | Copian las funciones de transferencia como código para pegar en MATLAB o Python |
+| ⑤ **Sistema realimentado**, **Planta sola** | Título del diagrama de bloques | Muestra el lazo, o la planta sola (la respuesta temporal muestra entonces la de la planta) |
+| ⑥ ⇤ / ⇥ | Título de cada panel | Coloca el panel bajo el panel de ajustes, con su ancho; ⇥ (mostrado allí) lo devuelve al área de gráficos |
+| ⑦ ⧉ / ↩ | Título de cada panel | Abre el panel en una ventana aparte, actualizada con los ajustes; ↩ (en la ventana) o cerrar la ventana lo devuelve |
+| ⑧ × | Extremo derecho del título de cada panel | Oculta el panel; se vuelve a mostrar desde **Gráficas** (o **Análisis y diseño**). El último panel mostrado no se puede ocultar |
+| ⑨ ▴ / ▾ | A la derecha de las pestañas bajo un gráfico | Minimiza el área bajo el gráfico a sus pestañas; ▾ o una pestaña la muestra de nuevo |
+
+**Tabla 6.2** Los botones de arriba a la derecha
 
 ### 6.3 Guardar datos e imágenes
 

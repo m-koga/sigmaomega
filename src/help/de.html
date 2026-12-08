@@ -79,6 +79,20 @@
 <li>Über einem Diagramm zoomt das <b>Mausrad</b> (<kbd>Shift</kbd>: nur waagerecht, <kbd>Alt</kbd>: nur senkrecht), <b>Ziehen</b> verschiebt und ein <b>Doppelklick</b> zeigt das ganze Diagramm. Die Schaltflächen <b>＋</b>, <b>−</b>, <b>Einpassen</b> und <b>PNG</b> erscheinen, solange der Zeiger über dem Diagramm ist. Das Blockschaltbild lässt sich ebenso zoomen.</li>
 <li><b>Daten speichern (CSV)</b> im Titel eines Diagramms speichert seine Daten; <b>PNG</b> speichert das Bild. Wo keine Dateien gespeichert werden können, werden die Daten stattdessen in die Zwischenablage kopiert. In den Bereichen <b>Übertragungsfunktionen P(s), C(s)</b> und <b>Übertragungsfunktionen des Regelkreises</b> speichert es die Koeffizienten der Zähler und Nenner (höchste Potenz von <i>s</i> zuerst) mit der Totzeit. Ihre Schaltflächen <b>MATLAB</b> und <b>Python</b> kopieren die Übertragungsfunktionen als Code zum Einfügen in MATLAB (Control System Toolbox, mit Totzeit) oder Python (python-control, die Totzeit durch eine Padé-Näherung).</li>
 </ul>
+<h4>Die Schaltflächen oben rechts</h4>
+<p>Die Schaltflächen oben rechts am Einstellungsbereich, an seinen Karten, an den Feldern und an den Bereichen unter den Diagrammen fasst <a class="hp-ref" href="#" data-ref="corner"></a> zusammen.</p>
+<table data-id="corner"><caption>Die Schaltflächen oben rechts</caption>
+<tr><th>Schaltfläche</th><th>Ort</th><th>Wirkung</th></tr>
+<tr><td>⇔</td><td>Einstellungsbereich</td><td>Verbreitert den Einstellungsbereich auf die halbe Fensterbreite; erneut gedrückt, Standardbreite (<b>≪</b> oben links klappt ihn zu)</td></tr>
+<tr><td>⧉ / ↩</td><td>Jede Karte des Einstellungsbereichs</td><td>Öffnet die Karte in einem eigenen Browserfenster, wo sie das System wie in der Seite ändert; ↩ (im Fenster) oder das Schließen des Fensters legt sie zurück</td></tr>
+<tr><td><b>Daten speichern (CSV)</b></td><td>Titel jedes Felds</td><td>Speichert die Daten des Diagramms oder der Tabelle als CSV-Datei</td></tr>
+<tr><td><b>MATLAB</b>, <b>Python</b></td><td>Titel der Felder mit Übertragungsfunktionen</td><td>Kopieren die Übertragungsfunktionen als Code zum Einfügen in MATLAB oder Python</td></tr>
+<tr><td><b>Regelkreis</b>, <b>Strecke allein</b></td><td>Titel des Blockschaltbilds</td><td>Zeigt den Regelkreis oder die Strecke allein (die Zeitantwort zeigt dann die der Strecke)</td></tr>
+<tr><td>⇤ / ⇥</td><td>Titel jedes Felds</td><td>Legt das Feld unter den Einstellungsbereich, in dessen Breite; ⇥ (dort angezeigt) legt es in den Diagrammbereich zurück</td></tr>
+<tr><td>⧉ / ↩</td><td>Titel jedes Felds</td><td>Öffnet das Feld in einem eigenen Fenster, das den Einstellungen folgt; ↩ (im Fenster) oder das Schließen des Fensters legt es zurück</td></tr>
+<tr><td>×</td><td>Rechtes Ende des Titels jedes Felds</td><td>Blendet das Feld aus; über <b>Diagramme</b> (oder <b>Analyse &amp; Entwurf</b>) wird es wieder eingeblendet. Das letzte gezeigte Feld lässt sich nicht ausblenden</td></tr>
+<tr><td>▴ / ▾</td><td>Rechts neben den Reitern unter einem Diagramm</td><td>Minimiert den Bereich unter dem Diagramm auf seine Reiter; ▾ oder ein Reiter zeigt ihn wieder</td></tr>
+</table>
 <h4>Anordnung und Größen</h4>
 <p>Im Menü <b>Ansicht</b> bietet <b>Anordnung</b> die Layouts aus <a class="hp-ref" href="#" data-ref="arrange"></a>.</p>
 <table data-id="arrange"><caption>Die Möglichkeiten der Anordnung</caption>
@@ -89,9 +103,6 @@
 </table>
 <ul>
 <li>Der untere Rand eines Felds und die Grenzen zwischen Spalten ändern die Größen; ein Doppelklick stellt die ursprüngliche Größe wieder her, und <kbd>Esc</kbd> bricht das Ziehen ab. Die Pfeiltasten wirken auch auf einen Griff mit Fokus.</li>
-<li>Die Schaltfläche ▴ rechts neben den Reitern unter einem Diagramm minimiert diesen Bereich auf seine Reiter; ▾ oder ein Reiter zeigt ihn wieder.</li>
-<li>Die Schaltfläche ⇤ im Titel eines Felds (oder Ziehen an ⠿ auf den Einstellungsbereich) legt das Feld unter den Einstellungsbereich, in dessen Breite; ⇥ legt es in den Diagrammbereich zurück.</li>
-<li>Die Schaltfläche ⧉ im Titel eines Felds oder oben rechts an einer Karte des Einstellungsbereichs öffnet es in einem eigenen Browserfenster, wo es wie in der Seite funktioniert; ↩ oder das Schließen des Fensters legt es zurück.</li>
 <li>Auch die Bedienungsanleitung hat ⧉. Nach einem Neuladen öffnet Ansicht › Eigene Fenster wieder öffnen die Fenster, die offen waren, an ihrem Platz.</li>
 <li>Der Bereich unter jedem Diagramm (Kennwerte, Optionen, Hinweise) hat Reiter; sein Griff ändert seine Größe oder blendet ihn aus.</li>
 <li>Die Anordnung wird im Browser gespeichert. <b>Datei › Vergleichen und zurücksetzen › Anordnung zurücksetzen</b> stellt die erste wieder her.</li>

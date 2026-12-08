@@ -79,6 +79,20 @@
 <li>Sur un graphique, la <b>molette</b> zoome (<kbd>Shift</kbd> : horizontalement seulement, <kbd>Alt</kbd> : verticalement seulement), un <b>glisser</b> déplace la vue et un <b>double-clic</b> montre tout le graphique. Les boutons <b>＋</b>, <b>−</b>, <b>Ajuster</b> et <b>PNG</b> apparaissent quand le pointeur est sur le graphique. Le schéma-bloc se zoome de la même façon.</li>
 <li><b>Enregistrer les données (CSV)</b> dans le titre d’un graphique enregistre ses données ; <b>PNG</b> enregistre l’image. Là où l’on ne peut pas enregistrer de fichiers, les données sont copiées dans le presse-papiers. Dans les panneaux <b>Fonctions de transfert P(s), C(s)</b> et <b>Fonctions de transfert de la boucle</b>, il enregistre les coefficients des numérateurs et des dénominateurs (puissances de <i>s</i> décroissantes) avec le retard. Leurs boutons <b>MATLAB</b> et <b>Python</b> copient les fonctions de transfert en code à coller dans MATLAB (Control System Toolbox, avec le retard) ou Python (python-control, le retard par une approximation de Padé).</li>
 </ul>
+<h4>Les boutons en haut à droite</h4>
+<p>Les boutons en haut à droite du panneau des réglages, de ses cartes, des panneaux et des zones sous les graphiques sont résumés dans <a class="hp-ref" href="#" data-ref="corner"></a>.</p>
+<table data-id="corner"><caption>Les boutons en haut à droite</caption>
+<tr><th>Bouton</th><th>Emplacement</th><th>Rôle</th></tr>
+<tr><td>⇔</td><td>Panneau des réglages</td><td>Élargit le panneau des réglages à la moitié de la fenêtre ; de nouveau, largeur par défaut (<b>≪</b> en haut à gauche le replie)</td></tr>
+<tr><td>⧉ / ↩</td><td>Chaque carte du panneau des réglages</td><td>Ouvre la carte dans une fenêtre séparée du navigateur, où elle modifie le système comme dans la page ; ↩ (dans la fenêtre) ou la fermeture de la fenêtre la remet en place</td></tr>
+<tr><td><b>Enregistrer les données (CSV)</b></td><td>Titre de chaque panneau</td><td>Enregistre les données du graphique ou du tableau dans un fichier CSV</td></tr>
+<tr><td><b>MATLAB</b>, <b>Python</b></td><td>Titre des panneaux de fonctions de transfert</td><td>Copient les fonctions de transfert sous forme de code à coller dans MATLAB ou Python</td></tr>
+<tr><td><b>Système bouclé</b>, <b>Procédé seul</b></td><td>Titre du schéma-bloc</td><td>Montre la boucle, ou le procédé seul (la réponse temporelle montre alors celle du procédé)</td></tr>
+<tr><td>⇤ / ⇥</td><td>Titre de chaque panneau</td><td>Place le panneau sous le panneau des réglages, à sa largeur ; ⇥ (affiché là) le remet dans la zone des graphiques</td></tr>
+<tr><td>⧉ / ↩</td><td>Titre de chaque panneau</td><td>Ouvre le panneau dans une fenêtre séparée, tenue à jour avec les réglages ; ↩ (dans la fenêtre) ou la fermeture de la fenêtre le remet en place</td></tr>
+<tr><td>×</td><td>Extrémité droite du titre de chaque panneau</td><td>Masque le panneau ; on le réaffiche depuis <b>Graphiques</b> (ou <b>Analyse et conception</b>). Le dernier panneau affiché ne peut pas être masqué</td></tr>
+<tr><td>▴ / ▾</td><td>À droite des onglets sous un graphique</td><td>Réduit la zone sous le graphique à ses onglets ; ▾ ou un onglet la réaffiche</td></tr>
+</table>
 <h4>Disposition et tailles</h4>
 <p>Dans le menu <b>Affichage</b>, <b>Disposition</b> propose les dispositions du <a class="hp-ref" href="#" data-ref="arrange"></a>.</p>
 <table data-id="arrange"><caption>Les choix de Disposition</caption>
@@ -89,9 +103,6 @@
 </table>
 <ul>
 <li>Le bord inférieur d’un panneau et les limites entre colonnes changent les tailles ; un double-clic rétablit la taille d’origine, et <kbd>Esc</kbd> annule un glisser. Les flèches du clavier agissent aussi sur une poignée qui a le focus.</li>
-<li>Le bouton ▴ à droite des onglets sous un graphique réduit cette zone à ses onglets ; ▾ ou un onglet la réaffiche.</li>
-<li>Le bouton ⇤ dans le titre d’un panneau (ou un glisser de ⠿ sur le panneau des réglages) place le panneau sous le panneau des réglages, à sa largeur ; ⇥ le remet dans la zone des graphiques.</li>
-<li>Le bouton ⧉ dans le titre d’un panneau, ou en haut à droite d’une carte du panneau des réglages, l’ouvre dans une fenêtre séparée du navigateur, où il fonctionne comme dans la page ; ↩ ou la fermeture de la fenêtre le remet en place.</li>
 <li>Le mode d’emploi a aussi ⧉. Après un rechargement, Affichage › Rouvrir les fenêtres séparées rouvre les fenêtres qui étaient ouvertes, à leur place.</li>
 <li>La zone sous chaque graphique (indicateurs, options, remarques) a des onglets ; sa poignée change sa taille ou la masque.</li>
 <li>La disposition est mémorisée dans le navigateur. <b>Fichier › Comparer et réinitialiser › Réinitialiser la disposition</b> rétablit la disposition initiale.</li>
