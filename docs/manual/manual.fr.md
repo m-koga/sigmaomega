@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.140.10** (2026-12-08)
+**Version 1.140.11** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -218,17 +218,23 @@ Le tableau 3.1 liste les menus de la barre de menus.
 
 ## 4. Configurer le système
 
+Le plus simple pour ouvrir une carte du menu **Système** est le schéma-bloc : un clic sur un bloc ou un signal, *P*(*s*), *C*(*s*), *r*, *d*, *n*, saturation, ouvre sa carte (figure 4.1). C’est plus clair que de chercher la carte dans le menu, car le schéma montre où chaque élément agit dans la boucle. La perturbation *d*, le bruit de mesure *n* et la saturation ne sont dessinés que lorsqu’ils sont activés ; tant qu’ils ne le sont pas, ouvrez **Système › Perturbation d**, **Système › Bruit de mesure n** ou **Système › Saturation de l’actionneur** depuis le menu et activez-les là. On peut aussi atteindre un bloc avec <span class="kbd">Tab</span> et l’ouvrir avec <span class="kbd">Enter</span>.
+
+![Schéma-bloc](img/diag-links.fr.webp)
+
+**Figure 4.1** Le schéma-bloc avec la perturbation, le bruit et la saturation activés. Un clic sur une partie numérotée ouvre sa carte. Numéros : ① *r* → **Système › Consigne r(t)**, ② *C*(*s*) → **Système › Correcteur C(s)**, ③ saturation → **Système › Saturation de l’actionneur**, ④ *d* → **Système › Perturbation d**, ⑤ *P*(*s*) → **Système › Procédé P(s)**, ⑥ *n* → **Système › Bruit de mesure n**.
+
 ### 4.1 Procédé P(s)
 
 Choisissez le procédé dans **Système › Procédé P(s)**. L’annexe A liste les procédés avec leurs fonctions de transfert et leurs paramètres.
 
 - **Procédés de base** : premier ordre, second ordre, troisième ordre (constantes de temps égales), premier ordre avec retard pur, intégrateur avec premier ordre, premier ordre instable.
-- **Modèles physiques** : le groupe **Modèles physiques** en bas du menu contient la masse–ressort–amortisseur, le circuit RLC, le moteur à courant continu (vitesse), le moteur à courant continu (angle), deux réservoirs d’eau en série, le pendule inversé sur chariot (angle), la lévitation magnétique (hauteur de la bille) et le déphasage non minimal (réponse inverse). Leurs paramètres sont des grandeurs physiques (masse, résistance, moment d’inertie, …) ; la carte montre une figure du modèle (l’entrée *u* et la sortie *y* aux couleurs de leurs courbes), ses équations, la fonction de transfert obtenue par la transformée de Laplace en fonction des paramètres physiques, et ce qu’elle signifie (gain, ω<sub>n</sub> et ζ, ou constantes de temps) (figure 4.1).
+- **Modèles physiques** : le groupe **Modèles physiques** en bas du menu contient la masse–ressort–amortisseur, le circuit RLC, le moteur à courant continu (vitesse), le moteur à courant continu (angle), deux réservoirs d’eau en série, le pendule inversé sur chariot (angle), la lévitation magnétique (hauteur de la bille) et le déphasage non minimal (réponse inverse). Leurs paramètres sont des grandeurs physiques (masse, résistance, moment d’inertie, …) ; la carte montre une figure du modèle (l’entrée *u* et la sortie *y* aux couleurs de leurs courbes), ses équations, la fonction de transfert obtenue par la transformée de Laplace en fonction des paramètres physiques, et ce qu’elle signifie (gain, ω<sub>n</sub> et ζ, ou constantes de temps) (figure 4.2).
 - **Saisir une fonction de transfert** : tapez le numérateur et le dénominateur (section 4.2), avec un retard pur *L* si besoin.
 
 ![La carte du pendule inversé](img/plant-card.fr.webp)
 
-**Figure 4.1** La carte du modèle physique « Pendule inversé sur chariot (angle) » : la figure, les équations et la fonction de transfert, et les curseurs des paramètres physiques. Numéros : ① choix du procédé, ② description du modèle, ③ figure du modèle (entrée u, sortie y), ④ fonction de transfert tirée des équations, ⑤ curseurs des paramètres physiques.
+**Figure 4.2** La carte du modèle physique « Pendule inversé sur chariot (angle) » : la figure, les équations et la fonction de transfert, et les curseurs des paramètres physiques. Numéros : ① choix du procédé, ② description du modèle, ③ figure du modèle (entrée u, sortie y), ④ fonction de transfert tirée des équations, ⑤ curseurs des paramètres physiques.
 
 Le panneau des fonctions de transfert montre *P*(*s*) à la fois en fonction de ses paramètres et avec leurs valeurs.
 
@@ -2310,7 +2316,7 @@ Affiche ou masque les panneaux ; on peut en choisir plusieurs à la suite, et �
 | Fonction | Ce qu’elle fait | Comment l’utiliser | À regarder |
 |---|---|---|---|
 | ① **Procédé P(s)** › systèmes de base | Choisit un premier ordre, un second ordre, un troisième ordre, un premier ordre + retard, un intégrateur + premier ordre ou un premier ordre instable | Choisissez dans le menu ; changez les paramètres avec les curseurs | Formules et plages à l’annexe A |
-| ① **Procédé P(s)** › **Modèles physiques** | Choisit le système masse–ressort–amortisseur, le circuit RLC, les moteurs à courant continu, les réservoirs, le pendule inversé, la lévitation magnétique ou le déphasage non minimal | Choisissez dans le groupe en bas du menu ; changez les grandeurs physiques | La figure, les équations et la fonction de transfert dans la carte (figure 4.1) |
+| ① **Procédé P(s)** › **Modèles physiques** | Choisit le système masse–ressort–amortisseur, le circuit RLC, les moteurs à courant continu, les réservoirs, le pendule inversé, la lévitation magnétique ou le déphasage non minimal | Choisissez dans le groupe en bas du menu ; changez les grandeurs physiques | La figure, les équations et la fonction de transfert dans la carte (figure 4.2) |
 | ① **Saisir une fonction de transfert** | Saisit un numérateur et un dénominateur quelconques | Écrivez-les comme `(s+1)^2` ou `[1 3 2]` ; un retard pur peut être ajouté | Pôles, zéros et stabilité s’affichent pendant la saisie (section 4.2) |
 | ② **Correcteur C(s)** › P, PI, PD, PID | Choisit un correcteur de type PID et ses gains | Curseurs ou champs (<span class="kbd">Entrée</span> accepte aussi des valeurs hors plage) | La dérivée a un coefficient de filtre *N* (tableau 4.2) |
 | ② **Correcteur C(s)** › correcteurs à avance, à retard, avance-retard | Choisit un correcteur et ses *K*<sub>c</sub>, *T*, α, β | La carte de la section 7.3 peut aussi les régler avec **Appliquer au correcteur** | Comment un correcteur ajoute de la phase (section 7.3) |

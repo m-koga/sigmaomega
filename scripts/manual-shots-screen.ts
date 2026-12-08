@@ -40,6 +40,18 @@ export const SHOTS_SCREEN: ManualShot[] = [
       { sel: '#panel-nyq .imin-off', side: 'left', len: 20 },
     ],
   },
+  // the parts of the block diagram that open the cards of System setup (disturbance, noise and saturation on)
+  {
+    name: 'diag-links',
+    code: `S.dOn = true; S.nOn = true; S.noise = 0.02; S.sat = true; emit('settingsReplaced');
+      shownPanels = new Set(['diag']); panelsChanged(); update();`,
+    target: '#panel-diag',
+    marks: (['ref', 'ctrl', 'sat', 'dist', 'plant', 'noise'] as const).map((c, i) => ({
+      sel: `#panel-diag .dg-link[data-card=${c}]`,
+      side: i === 3 ? ('right' as const) : i === 5 ? ('right' as const) : ('bottom' as const),
+      len: 18,
+    })),
+  },
   // a physical model in the plant card
   {
     name: 'plant-card',

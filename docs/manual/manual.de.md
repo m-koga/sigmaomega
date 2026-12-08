@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.140.10** (2026-12-08)
+**Version 1.140.11** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -218,17 +218,23 @@ Tabelle 3.1 listet die Menüs der Menüleiste.
 
 ## 4. Das System einrichten
 
+Am schnellsten öffnet man eine Karte von **Systemaufbau** im Blockschaltbild: Ein Klick auf einen Block oder ein Signal, *P*(*s*), *C*(*s*), *r*, *d*, *n*, Begrenzung, öffnet seine Karte (Abbildung 4.1). Das ist anschaulicher als die Suche im Menü, weil das Bild zeigt, wo jeder Teil im Regelkreis wirkt. Die Störung *d*, das Messrauschen *n* und die Begrenzung werden nur gezeichnet, wenn sie eingeschaltet sind; solange sie fehlen, öffnen Sie **Systemaufbau › Störung d**, **Systemaufbau › Messrauschen n** oder **Systemaufbau › Stellgrößenbegrenzung** im Menü und schalten sie dort ein. Ein Block lässt sich auch mit <span class="kbd">Tab</span> erreichen und mit <span class="kbd">Enter</span> öffnen.
+
+![Blockschaltbild](img/diag-links.de.webp)
+
+**Abbildung 4.1** Das Blockschaltbild mit eingeschalteter Störung, Messrauschen und Begrenzung. Ein Klick auf einen nummerierten Teil öffnet seine Karte. Nummern: ① *r* → **Systemaufbau › Führungsgröße r(t)**, ② *C*(*s*) → **Systemaufbau › Regler C(s)**, ③ Begrenzung → **Systemaufbau › Stellgrößenbegrenzung**, ④ *d* → **Systemaufbau › Störung d**, ⑤ *P*(*s*) → **Systemaufbau › Regelstrecke P(s)**, ⑥ *n* → **Systemaufbau › Messrauschen n**.
+
 ### 4.1 Regelstrecke P(s)
 
 Wählen Sie die Regelstrecke unter **Systemaufbau › Regelstrecke P(s)**. Anhang A listet die Strecken mit ihren Übertragungsfunktionen und Parametern.
 
 - **Grundlegende Strecken**: PT1-Glied, PT2-Glied, PT3-Glied (gleiche Zeitkonstanten), Totzeit + PT1-Glied, Integrator + PT1-Glied, instabiles PT1-Glied.
-- **Physikalische Modelle**: Die Gruppe **Physikalische Modelle** unten im Menü enthält das Feder-Masse-Dämpfer-System, die RLC-Schaltung, den Gleichstrommotor (Drehzahl), den Gleichstrommotor (Winkel), zwei Wasserbehälter in Reihe, das inverse Pendel auf einem Wagen (Winkel), die Magnetschwebe (Kugelhöhe) und das nichtminimalphasige System (inverses Verhalten). Ihre Parameter sind physikalische Größen (Masse, Widerstand, Trägheitsmoment, …); die Karte zeigt eine Abbildung des Modells (Eingang *u* und Ausgang *y* in ihren Farben in den Diagrammen), seine Gleichungen, die durch Laplace-Transformation gewonnene Übertragungsfunktion in den physikalischen Parametern und ihre Bedeutung (Verstärkung, ω<sub>n</sub> und ζ oder Zeitkonstanten) (Abbildung 4.1).
+- **Physikalische Modelle**: Die Gruppe **Physikalische Modelle** unten im Menü enthält das Feder-Masse-Dämpfer-System, die RLC-Schaltung, den Gleichstrommotor (Drehzahl), den Gleichstrommotor (Winkel), zwei Wasserbehälter in Reihe, das inverse Pendel auf einem Wagen (Winkel), die Magnetschwebe (Kugelhöhe) und das nichtminimalphasige System (inverses Verhalten). Ihre Parameter sind physikalische Größen (Masse, Widerstand, Trägheitsmoment, …); die Karte zeigt eine Abbildung des Modells (Eingang *u* und Ausgang *y* in ihren Farben in den Diagrammen), seine Gleichungen, die durch Laplace-Transformation gewonnene Übertragungsfunktion in den physikalischen Parametern und ihre Bedeutung (Verstärkung, ω<sub>n</sub> und ζ oder Zeitkonstanten) (Abbildung 4.2).
 - **Übertragungsfunktion eingeben**: Zähler und Nenner eintippen (Abschnitt 4.2), bei Bedarf mit einer Totzeit *L*.
 
 ![Die Karte des inversen Pendels](img/plant-card.de.webp)
 
-**Abbildung 4.1** Die Karte des physikalischen Modells „Inverses Pendel auf einem Wagen (Winkel)“: Abbildung, Gleichungen und Übertragungsfunktion sowie die Schieberegler der physikalischen Parameter. Nummern: ① Wahl der Strecke, ② Beschreibung des Modells, ③ Abbildung des Modells (Eingang u, Ausgang y), ④ Übertragungsfunktion aus den Gleichungen, ⑤ Schieberegler der physikalischen Parameter.
+**Abbildung 4.2** Die Karte des physikalischen Modells „Inverses Pendel auf einem Wagen (Winkel)“: Abbildung, Gleichungen und Übertragungsfunktion sowie die Schieberegler der physikalischen Parameter. Nummern: ① Wahl der Strecke, ② Beschreibung des Modells, ③ Abbildung des Modells (Eingang u, Ausgang y), ④ Übertragungsfunktion aus den Gleichungen, ⑤ Schieberegler der physikalischen Parameter.
 
 Das Feld der Übertragungsfunktionen zeigt *P*(*s*) sowohl in seinen Parametern als auch mit deren Werten.
 
@@ -2310,7 +2316,7 @@ Zeigt oder verbirgt die Felder; mehrere lassen sich nacheinander wählen, und �
 | Funktion | Was sie tut | Bedienung | Worauf achten |
 |---|---|---|---|
 | ① **Regelstrecke P(s)** › Grundsysteme | Wählt ein PT1-Glied, PT2-Glied, PT3-Glied, PT1-Glied + Totzeit, Integrator + PT1-Glied oder ein instabiles System erster Ordnung | Im Menü wählen; die Parameter mit den Schiebereglern ändern | Formeln und Bereiche in Anhang A |
-| ① **Regelstrecke P(s)** › **Physikalische Modelle** | Wählt Masse–Feder–Dämpfer, RLC-Schaltung, Gleichstrommotoren, Wasserbehälter, inverses Pendel, Magnetschwebe oder Nichtminimalphasigkeit | Aus der Gruppe unten im Menü wählen; die physikalischen Größen ändern | Abbildung, Gleichungen und Übertragungsfunktion in der Karte (Abbildung 4.1) |
+| ① **Regelstrecke P(s)** › **Physikalische Modelle** | Wählt Masse–Feder–Dämpfer, RLC-Schaltung, Gleichstrommotoren, Wasserbehälter, inverses Pendel, Magnetschwebe oder Nichtminimalphasigkeit | Aus der Gruppe unten im Menü wählen; die physikalischen Größen ändern | Abbildung, Gleichungen und Übertragungsfunktion in der Karte (Abbildung 4.2) |
 | ① **Übertragungsfunktion eingeben** | Gibt beliebigen Zähler und Nenner ein | Als `(s+1)^2` oder `[1 3 2]` schreiben; eine Totzeit kann hinzugefügt werden | Pole, Nullstellen und Stabilität werden beim Tippen angezeigt (Abschnitt 4.2) |
 | ② **Regler C(s)** › P, PI, PD, PID | Wählt einen Regler vom PID-Typ und seine Verstärkungen | Schieberegler oder Felder (<span class="kbd">Enter</span> nimmt auch Werte außerhalb des Bereichs an) | Der D-Anteil hat einen Filterkoeffizienten *N* (Tabelle 4.2) |
 | ② **Regler C(s)** › Lead-, Lag-, Lead-Lag-Glieder | Wählt ein Korrekturglied und seine *K*<sub>c</sub>, *T*, α, β | Die Karte von Abschnitt 7.3 kann sie auch mit **Auf den Regler anwenden** setzen | Wie ein Korrekturglied Phase hinzufügt (Abschnitt 7.3) |

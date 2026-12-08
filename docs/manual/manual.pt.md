@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.140.10** (2026-12-08)
+**Versão 1.140.11** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -218,17 +218,23 @@ A tabela 3.1 lista os menus da barra de menus.
 
 ## 4. Configurar o sistema
 
+A forma mais rápida de abrir um cartão de **Sistema** é o diagrama de blocos: um clique num bloco ou num sinal, *P*(*s*), *C*(*s*), *r*, *d*, *n*, saturação, abre o seu cartão (figura 4.1). É mais claro do que procurar o cartão no menu, porque o diagrama mostra onde cada parte atua na malha. A perturbação *d*, o ruído de medição *n* e a saturação só são desenhados quando estão ativados; enquanto não forem desenhados, abra **Sistema › Perturbação d**, **Sistema › Ruído de medição n** ou **Sistema › Saturação do atuador** no menu e ative-os aí. Também se chega a um bloco com <span class="kbd">Tab</span> e se abre com <span class="kbd">Enter</span>.
+
+![Diagrama de blocos](img/diag-links.pt.webp)
+
+**Figura 4.1** O diagrama de blocos com a perturbação, o ruído e a saturação ativados. Um clique numa parte numerada abre o seu cartão. Números: ① *r* → **Sistema › Referência r(t)**, ② *C*(*s*) → **Sistema › Controlador C(s)**, ③ saturação → **Sistema › Saturação do atuador**, ④ *d* → **Sistema › Perturbação d**, ⑤ *P*(*s*) → **Sistema › Planta P(s)**, ⑥ *n* → **Sistema › Ruído de medição n**.
+
 ### 4.1 Planta P(s)
 
 Escolha a planta em **Sistema › Planta P(s)**. O apêndice A lista as plantas com suas funções de transferência e parâmetros.
 
 - **Plantas básicas**: primeira ordem, segunda ordem, terceira ordem (constantes de tempo iguais), tempo morto + primeira ordem, integrador + primeira ordem, primeira ordem instável.
-- **Modelos físicos**: o grupo **Modelos físicos** no fim do menu contém o sistema massa–mola–amortecedor, o circuito RLC, o motor de corrente contínua (velocidade), o motor de corrente contínua (ângulo), dois tanques de água em série, o pêndulo invertido sobre carrinho (ângulo), a levitação magnética (altura da esfera) e o sistema de fase não mínima (resposta inversa). Seus parâmetros são grandezas físicas (massa, resistência, momento de inércia, …); o cartão mostra uma figura do modelo (a entrada *u* e a saída *y* nas cores de suas curvas), suas equações, a função de transferência obtida pela transformada de Laplace em função dos parâmetros físicos, e o que ela significa (ganho, ω<sub>n</sub> e ζ, ou constantes de tempo) (figura 4.1).
+- **Modelos físicos**: o grupo **Modelos físicos** no fim do menu contém o sistema massa–mola–amortecedor, o circuito RLC, o motor de corrente contínua (velocidade), o motor de corrente contínua (ângulo), dois tanques de água em série, o pêndulo invertido sobre carrinho (ângulo), a levitação magnética (altura da esfera) e o sistema de fase não mínima (resposta inversa). Seus parâmetros são grandezas físicas (massa, resistência, momento de inércia, …); o cartão mostra uma figura do modelo (a entrada *u* e a saída *y* nas cores de suas curvas), suas equações, a função de transferência obtida pela transformada de Laplace em função dos parâmetros físicos, e o que ela significa (ganho, ω<sub>n</sub> e ζ, ou constantes de tempo) (figura 4.2).
 - **Inserir função de transferência**: digite o numerador e o denominador (seção 4.2), com um tempo morto *L* se quiser.
 
 ![O cartão do pêndulo invertido](img/plant-card.pt.webp)
 
-**Figura 4.1** O cartão do modelo físico “Pêndulo invertido sobre carrinho (ângulo)”: a figura, as equações e a função de transferência, e os controles deslizantes dos parâmetros físicos. Números: ① escolha da planta, ② descrição do modelo, ③ figura do modelo (entrada u, saída y), ④ função de transferência a partir das equações, ⑤ controles deslizantes dos parâmetros físicos.
+**Figura 4.2** O cartão do modelo físico “Pêndulo invertido sobre carrinho (ângulo)”: a figura, as equações e a função de transferência, e os controles deslizantes dos parâmetros físicos. Números: ① escolha da planta, ② descrição do modelo, ③ figura do modelo (entrada u, saída y), ④ função de transferência a partir das equações, ⑤ controles deslizantes dos parâmetros físicos.
 
 O painel de funções de transferência mostra *P*(*s*) tanto em função de seus parâmetros quanto com os valores deles.
 
@@ -2310,7 +2316,7 @@ Mostra ou oculta os painéis; vários podem ser escolhidos em sequência, e ⑩ 
 | Função | O que faz | Como usar | O que observar |
 |---|---|---|---|
 | ① **Planta P(s)** › sistemas básicos | Escolhe primeira ordem, segunda ordem, terceira ordem, primeira ordem + atraso, integrador + primeira ordem ou primeira ordem instável | Escolha no menu; mude os parâmetros com os controles deslizantes | Fórmulas e faixas no apêndice A |
-| ① **Planta P(s)** › **Modelos físicos** | Escolhe massa–mola–amortecedor, circuito RLC, motores de corrente contínua, tanques de água, pêndulo invertido, levitação magnética ou fase não mínima | Escolha no grupo no fim do menu; mude as grandezas físicas | A figura, as equações e a função de transferência no cartão (figura 4.1) |
+| ① **Planta P(s)** › **Modelos físicos** | Escolhe massa–mola–amortecedor, circuito RLC, motores de corrente contínua, tanques de água, pêndulo invertido, levitação magnética ou fase não mínima | Escolha no grupo no fim do menu; mude as grandezas físicas | A figura, as equações e a função de transferência no cartão (figura 4.2) |
 | ① **Inserir função de transferência** | Insere qualquer numerador e denominador | Escreva como `(s+1)^2` ou `[1 3 2]`; pode-se acrescentar um atraso | Polos, zeros e estabilidade aparecem enquanto você digita (seção 4.2) |
 | ② **Controlador C(s)** › P, PI, PD, PID | Escolhe um controlador tipo PID e seus ganhos | Controles deslizantes ou caixas (<span class="kbd">Enter</span> aceita também valores fora da faixa) | A derivada tem um coeficiente de filtro *N* (tabela 4.2) |
 | ② **Controlador C(s)** › compensadores de avanço, atraso e avanço-atraso | Escolhe um compensador e seus *K*<sub>c</sub>, *T*, α, β | O cartão da seção 7.3 também pode defini-los com **Aplicar ao controlador** | Como um compensador acrescenta fase (seção 7.3) |

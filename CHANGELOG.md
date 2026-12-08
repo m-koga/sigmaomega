@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.11 (2026-12-08)
+- Help and user manual: how to open the cards of System setup from the block diagram (a click on P(s), C(s), r, d, n or the saturation), and that the disturbance, the noise and the saturation are drawn only when they are on, so that they are first turned on from System setup (Help › Setting up the control system; manual chapter 4 with a new Figure 4.1 in the ten languages).
+
 ## v1.140.10 (2026-12-08)
 - Help: the chapter “Working with the plots” has a table of the buttons at the top right of the settings panel, its cards, the panels and the areas under the plots (⇔, ⧉ and ↩, Save data (CSV), MATLAB and Python, Feedback system and Plant alone, ⇤ and ⇥, ×, ▴ and ▾), in every language.
 - Documentation: the user manual (docs/manual) has the same table in section 6.2, with a screenshot that numbers the buttons, in all ten languages.

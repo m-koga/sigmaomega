@@ -3,7 +3,7 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.140.10** (2026-12-08)
+**Versión 1.140.11** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -218,17 +218,23 @@ La tabla 3.1 enumera los menús de la barra de menús.
 
 ## 4. Configurar el sistema
 
+La forma más rápida de abrir una tarjeta de **Sistema** es el diagrama de bloques: un clic en un bloque o una señal, *P*(*s*), *C*(*s*), *r*, *d*, *n*, saturación, abre su tarjeta (figura 4.1). Es más claro que buscar la tarjeta en el menú, porque el diagrama muestra dónde actúa cada parte en el lazo. La perturbación *d*, el ruido de medida *n* y la saturación solo se dibujan cuando están activados; mientras no se dibujen, abra **Sistema › Perturbación d**, **Sistema › Ruido de medida n** o **Sistema › Saturación del actuador** desde el menú y actívelos allí. También se puede llegar a un bloque con <span class="kbd">Tab</span> y abrirlo con <span class="kbd">Enter</span>.
+
+![Diagrama de bloques](img/diag-links.es.webp)
+
+**Figura 4.1** El diagrama de bloques con la perturbación, el ruido y la saturación activados. Un clic en una parte numerada abre su tarjeta. Números: ① *r* → **Sistema › Referencia r(t)**, ② *C*(*s*) → **Sistema › Controlador C(s)**, ③ saturación → **Sistema › Saturación del actuador**, ④ *d* → **Sistema › Perturbación d**, ⑤ *P*(*s*) → **Sistema › Planta P(s)**, ⑥ *n* → **Sistema › Ruido de medida n**.
+
 ### 4.1 Planta P(s)
 
 Elija la planta en **Sistema › Planta P(s)**. El apéndice A enumera las plantas con sus funciones de transferencia y parámetros.
 
 - **Plantas básicas**: primer orden, segundo orden, tercer orden (constantes de tiempo iguales), tiempo muerto + primer orden, integrador + primer orden, primer orden inestable.
-- **Modelos físicos**: el grupo **Modelos físicos** al final del menú contiene el sistema masa–resorte–amortiguador, el circuito RLC, el motor de corriente continua (velocidad), el motor de corriente continua (ángulo), dos tanques de agua en serie, el péndulo invertido sobre carro (ángulo), la levitación magnética (altura de la bola) y el sistema de fase no mínima (respuesta inversa). Sus parámetros son magnitudes físicas (masa, resistencia, momento de inercia, …); la tarjeta muestra una figura del modelo (la entrada *u* y la salida *y* con los colores de sus curvas), sus ecuaciones, la función de transferencia obtenida por la transformada de Laplace en función de los parámetros físicos, y lo que significa (ganancia, ω<sub>n</sub> y ζ, o constantes de tiempo) (figura 4.1).
+- **Modelos físicos**: el grupo **Modelos físicos** al final del menú contiene el sistema masa–resorte–amortiguador, el circuito RLC, el motor de corriente continua (velocidad), el motor de corriente continua (ángulo), dos tanques de agua en serie, el péndulo invertido sobre carro (ángulo), la levitación magnética (altura de la bola) y el sistema de fase no mínima (respuesta inversa). Sus parámetros son magnitudes físicas (masa, resistencia, momento de inercia, …); la tarjeta muestra una figura del modelo (la entrada *u* y la salida *y* con los colores de sus curvas), sus ecuaciones, la función de transferencia obtenida por la transformada de Laplace en función de los parámetros físicos, y lo que significa (ganancia, ω<sub>n</sub> y ζ, o constantes de tiempo) (figura 4.2).
 - **Introducir función de transferencia**: escriba el numerador y el denominador (sección 4.2), con un tiempo muerto *L* si se desea.
 
 ![La tarjeta del péndulo invertido](img/plant-card.es.webp)
 
-**Figura 4.1** La tarjeta del modelo físico «Péndulo invertido sobre carro (ángulo)»: la figura, las ecuaciones y la función de transferencia, y los deslizadores de los parámetros físicos. Números: ① elección de la planta, ② descripción del modelo, ③ figura del modelo (entrada u, salida y), ④ función de transferencia a partir de las ecuaciones, ⑤ deslizadores de los parámetros físicos.
+**Figura 4.2** La tarjeta del modelo físico «Péndulo invertido sobre carro (ángulo)»: la figura, las ecuaciones y la función de transferencia, y los deslizadores de los parámetros físicos. Números: ① elección de la planta, ② descripción del modelo, ③ figura del modelo (entrada u, salida y), ④ función de transferencia a partir de las ecuaciones, ⑤ deslizadores de los parámetros físicos.
 
 El panel de funciones de transferencia muestra *P*(*s*) tanto en función de sus parámetros como con sus valores.
 
@@ -2310,7 +2316,7 @@ Muestra u oculta los paneles; pueden elegirse varios seguidos, y ⑩ **Todas** m
 | Función | Qué hace | Cómo usarla | Qué observar |
 |---|---|---|---|
 | ① **Planta P(s)** › sistemas básicos | Elige un primer orden, segundo orden, tercer orden, primer orden + retardo, integrador + primer orden o primer orden inestable | Elija en el menú; cambie los parámetros con los deslizadores | Fórmulas y rangos en el apéndice A |
-| ① **Planta P(s)** › **Modelos físicos** | Elige masa–resorte–amortiguador, circuito RLC, motores de corriente continua, tanques de agua, péndulo invertido, levitación magnética o fase no mínima | Elija en el grupo al final del menú; cambie las magnitudes físicas | La figura, las ecuaciones y la función de transferencia en la tarjeta (figura 4.1) |
+| ① **Planta P(s)** › **Modelos físicos** | Elige masa–resorte–amortiguador, circuito RLC, motores de corriente continua, tanques de agua, péndulo invertido, levitación magnética o fase no mínima | Elija en el grupo al final del menú; cambie las magnitudes físicas | La figura, las ecuaciones y la función de transferencia en la tarjeta (figura 4.2) |
 | ① **Introducir función de transferencia** | Introduce cualquier numerador y denominador | Escríbalos como `(s+1)^2` o `[1 3 2]`; puede añadirse un retardo | Polos, ceros y estabilidad se muestran al escribir (sección 4.2) |
 | ② **Controlador C(s)** › P, PI, PD, PID | Elige un controlador tipo PID y sus ganancias | Deslizadores o cuadros (<span class="kbd">Intro</span> acepta también valores fuera del rango) | La derivada tiene un coeficiente de filtro *N* (tabla 4.2) |
 | ② **Controlador C(s)** › compensadores de adelanto, atraso y adelanto-atraso | Elige un compensador y sus *K*<sub>c</sub>, *T*, α, β | La tarjeta de la sección 7.3 también puede fijarlos con **Aplicar al controlador** | Cómo añade fase un compensador (sección 7.3) |

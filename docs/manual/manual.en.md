@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.10** (2026-12-08)
+**Version 1.140.11** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -218,17 +218,23 @@ Table 3.1 lists the menus of the menu bar.
 
 ## 4. Setting up the system
 
+The quickest way to a card of **System setup** is the block diagram: a click on a block or a signal, *P*(*s*), *C*(*s*), *r*, *d*, *n*, saturation, opens its card (Figure 4.1). This is easier than looking for the card in the menu, since the diagram shows where each part acts in the loop. The disturbance *d*, the measurement noise *n* and the saturation are drawn only when they are on; while they are not drawn, open **System setup › Disturbance d**, **System setup › Measurement noise n** or **System setup › Actuator saturation** from the menu and turn them on there. A block can also be reached with <span class="kbd">Tab</span> and opened with <span class="kbd">Enter</span>.
+
+![Block diagram](img/diag-links.en.webp)
+
+**Figure 4.1** The block diagram with the disturbance, the noise and the saturation on. A click on a numbered part opens its card. Numbers: ① *r* → **System setup › Reference r(t)**, ② *C*(*s*) → **System setup › Controller C(s)**, ③ saturation → **System setup › Actuator saturation**, ④ *d* → **System setup › Disturbance d**, ⑤ *P*(*s*) → **System setup › Plant P(s)**, ⑥ *n* → **System setup › Measurement noise n**.
+
 ### 4.1 Plant P(s)
 
 Choose the plant in **System setup › Plant P(s)**. Appendix A lists the plants with their transfer functions and parameters.
 
 - **Basic plants**: first-order lag, second-order lag, third-order lag (equal time constants), dead time + first-order lag, integrator + first-order lag, unstable first-order.
-- **Physical models**: the group **Physical models** at the bottom of the menu holds the mass–spring–damper, RLC circuit, DC motor (speed), DC motor (angle), two water tanks in series, inverted pendulum on a cart (angle), magnetic levitation (ball height) and non-minimum phase (inverse response). Their parameters are physical quantities (mass, resistance, moment of inertia, …); the card shows a figure of the model (the input *u* and the output *y* in their colors in the plots), its equations, the transfer function obtained by the Laplace transform in the physical parameters, and what it means (gain, ω<sub>n</sub> and ζ, or time constants) (Figure 4.1).
+- **Physical models**: the group **Physical models** at the bottom of the menu holds the mass–spring–damper, RLC circuit, DC motor (speed), DC motor (angle), two water tanks in series, inverted pendulum on a cart (angle), magnetic levitation (ball height) and non-minimum phase (inverse response). Their parameters are physical quantities (mass, resistance, moment of inertia, …); the card shows a figure of the model (the input *u* and the output *y* in their colors in the plots), its equations, the transfer function obtained by the Laplace transform in the physical parameters, and what it means (gain, ω<sub>n</sub> and ζ, or time constants) (Figure 4.2).
 - **Enter transfer function**: type the numerator and denominator (section 4.2), with a dead time *L* if wanted.
 
 ![The card of the inverted pendulum](img/plant-card.en.webp)
 
-**Figure 4.1** The card of the physical model "Inverted pendulum on a cart (angle)": the figure, the equations and transfer function, and the sliders of the physical parameters. Numbers: ① choice of the plant, ② description of the model, ③ figure of the model (input u, output y), ④ transfer function from the equations, ⑤ sliders of the physical parameters.
+**Figure 4.2** The card of the physical model "Inverted pendulum on a cart (angle)": the figure, the equations and transfer function, and the sliders of the physical parameters. Numbers: ① choice of the plant, ② description of the model, ③ figure of the model (input u, output y), ④ transfer function from the equations, ⑤ sliders of the physical parameters.
 
 The panel of transfer functions shows *P*(*s*) both in its parameters and with their values.
 
@@ -2311,7 +2317,7 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 | Feature | What it does | How to use it | What to look at |
 |---|---|---|---|
 | ① **Plant P(s)** › basic systems | Chooses a first-order lag, second-order system, third-order lag, first-order lag + dead time, integrator + first-order lag or unstable first-order | Choose in the menu; change the parameters with the sliders | Formulas and ranges in Appendix A |
-| ① **Plant P(s)** › **Physical models** | Chooses the mass–spring–damper, RLC circuit, DC motors, water tanks, inverted pendulum, magnetic levitation or non-minimum phase | Choose from the group at the bottom of the menu; change the physical quantities | The figure, equations and transfer function in the card (Figure 4.1) |
+| ① **Plant P(s)** › **Physical models** | Chooses the mass–spring–damper, RLC circuit, DC motors, water tanks, inverted pendulum, magnetic levitation or non-minimum phase | Choose from the group at the bottom of the menu; change the physical quantities | The figure, equations and transfer function in the card (Figure 4.2) |
 | ① **Enter transfer function** | Enters any numerator and denominator | Write them as `(s+1)^2` or `[1 3 2]`; a dead time can be added | Poles, zeros and stability are shown as you type (section 4.2) |
 | ② **Controller C(s)** › P, PI, PD, PID | Chooses a PID-type controller and its gains | Sliders or the boxes (<span class="kbd">Enter</span> also accepts values outside the range) | The derivative has a filter coefficient *N* (Table 4.2) |
 | ② **Controller C(s)** › lead, lag, lead-lag compensators | Chooses a compensator and its *K*<sub>c</sub>, *T*, α, β | The card of section 7.3 can also set them with **Apply to the controller** | How a compensator adds phase (section 7.3) |

@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.11',
+    d: '2026-12-08',
+    en: [
+      'Help and user manual: how to open the cards of System setup from the block diagram (a click on P(s), C(s), r, d, n or the saturation), and that the disturbance, the noise and the saturation are drawn only when they are on, so that they are first turned on from System setup (Help › Setting up the control system; manual chapter 4 with a new Figure 4.1 in the ten languages).',
+    ],
+    ja: [
+      '使い方と利用者マニュアル：ブロック線図から系の設定のカードを開く方法（P(s)、C(s)、r、d、n、飽和をクリック）と、外乱・観測ノイズ・飽和は使っているときだけ描かれるので、まず系の設定から使うように設定することを説明（使い方の「制御系の設定」、マニュアル 4 章に新しい図 4.1。10 言語）。',
+    ],
+  },
+  {
     v: '1.140.10',
     d: '2026-12-08',
     en: [
