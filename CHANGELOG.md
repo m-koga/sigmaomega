@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.8 (2026-12-08)
+- Documentation: the Markdown and PDF user manual (docs/manual) is now in all ten languages of the page (French, German, Spanish, Portuguese, Russian, Chinese, Korean and Thai added), with its screenshots, figures and generated lists in each language, a line of links to the other languages at the top, and fonts for Chinese, Korean and Thai in the PDF.
+- Documentation: the manual now uses the current cards of System setup (Reference r(t), Disturbance d, Measurement noise n; anti-windup in Actuator saturation), and its figure of the menu System setup marks all six items.
+
 ## v1.140.7 (2026-12-07)
 - Portuguese: the interface and the user manual are now consistently in Brazilian Portuguese: “controle” (not “controlo”), “senoide/senoidal”, “sobressinal”, “tempo de acomodação”, “defasagem”, “pressione”, “digite”, “arquivo”, “configurações”, “usuário”, curly quotes, and the instructions of the exercises in the imperative. The cascade-control card is now “Pré-alimentação e controle em cascata”, and the Bode tab “Entrada senoidal”.
 

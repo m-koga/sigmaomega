@@ -288,7 +288,11 @@ export const SHOTS_EXAMPLES: ManualShot[] = [
     code: `document.getElementById('smenuBtn-sys').click();`,
     target: '#smenuList-sys',
     pad: 50,
-    marks: [0, 1, 2, 3].map(i => ({ sel: `#smenuList-sys .vb-opt >> nth=${i}`, side: 'right' as const, len: 14 })),
+    marks: [0, 1, 2, 3, 4, 5].map(i => ({
+      sel: `#smenuList-sys .vb-opt >> nth=${i}`,
+      side: 'right' as const,
+      len: 14,
+    })),
   },
   {
     name: 'ref-ana',

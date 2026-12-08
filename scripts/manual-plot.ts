@@ -3,7 +3,8 @@
 // A small SVG plotter for the explanatory figures of the user manual (scripts/manual-figures.ts): axes, frames,
 // legends, and the responses the figures compute from their formulas.
 
-export type Lang = 'ja' | 'en';
+import type { TextLang } from './manual-text.ts';
+export type Lang = TextLang;
 export type Pt = [number, number];
 export const FONT = "'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Segoe UI', sans-serif";
 export const C = {

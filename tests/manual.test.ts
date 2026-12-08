@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // The user manual in Markdown (docs/manual/manual.<lang>.md, scripts/manual.ts): its generated blocks are up to date,
-// its pictures exist, the Japanese and English manuals have the same chapters, sections, figures and tables, every
+// its pictures exist, the manuals in every language have the same chapters, sections, figures and tables, every
 // controller and tuning rule is described, and the Markdown converter of the PDF handles the forms the manual uses
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ test('every picture of the manuals exists, and every screenshot of the manual is
   }
 });
 
-test('the Japanese and English manuals have the same chapters, sections, figures, tables and formulas', () => {
+test('the manuals in every language have the same chapters, sections, figures, tables and formulas', () => {
   const shape = (s: string) => ({
     headings: s.match(/^#{1,4} /gm)!.join(''),
     sections: [...s.matchAll(/^#{2,3} (\d+(?:\.\d+)?)/gm)].map(m => m[1]),
@@ -37,7 +37,7 @@ test('the Japanese and English manuals have the same chapters, sections, figures
     display: (s.match(/^\$\$$/gm) ?? []).length,
     lists: (s.match(/^\s*(\d+\.|-) /gm) ?? []).length,
   });
-  assert.deepEqual(shape(md.en), shape(md.ja));
+  for (const l of MANUAL_LANGS) assert.deepEqual(shape(md[l]), shape(md.en), l);
 });
 
 test('the table of contents links to every chapter and section', () => {
@@ -187,7 +187,7 @@ test('the numbers of exercises 6 to 9 (physical models) are what the simulator c
       assert.ok(md[l].includes(v), `${l}: ${v}`);
 });
 
-test('the explanatory figures are up to date and every one is used in both manuals', () => {
+test('the explanatory figures are up to date and every one is used in every manual', () => {
   for (const name of Object.keys(MANUAL_FIGURES))
     for (const l of MANUAL_LANGS) {
       const file = path.join(dir, 'fig', `${name}.${l}.svg`);
@@ -224,11 +224,21 @@ test('the numbers of the examples solved by hand (section 11.9) and of the figur
   near(f.pm, 32.6, 0.05, 'PM of figure 11.5');
   near(f.wpc, Math.SQRT2, 1e-3, 'ωpc of figure 11.5');
   for (const l of MANUAL_LANGS)
-    for (const v of ['51.8°', '0.786', '59.3°', '7.82', '3.05', '32.6°', '9.5 dB', '−1 < *K* < 8'])
+    // the Russian manual writes decibels as дБ
+    for (const v of [
+      '51.8°',
+      '0.786',
+      '59.3°',
+      '7.82',
+      '3.05',
+      '32.6°',
+      l === 'ru' ? '9.5 дБ' : '9.5 dB',
+      '−1 < *K* < 8',
+    ])
       assert.ok(md[l].includes(v), `${l}: ${v}`);
 });
 
-test('the caption of every screenshot with numbered marks explains each number, in both manuals', () => {
+test('the caption of every screenshot with numbered marks explains each number, in every manual', () => {
   const circled = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
   for (const s of MANUAL_SHOTS.filter(s => s.marks))
     for (const l of MANUAL_LANGS) {

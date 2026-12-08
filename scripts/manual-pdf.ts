@@ -14,6 +14,10 @@ const CSS = `
 @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
 body { font-family: 'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif; font-size: 10pt;
   line-height: 1.6; color: #1b1d22; }
+/* the Chinese and Korean forms of the CJK glyphs, and a Thai typeface */
+:lang(zh) body { font-family: 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+:lang(ko) body { font-family: 'Noto Sans CJK KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+:lang(th) body { font-family: 'Noto Sans Thai', 'Noto Sans CJK JP', 'Leelawadee UI', 'Thonburi', sans-serif; line-height: 1.75; }
 h1 { font-size: 22pt; margin: 30mm 0 6mm; color: #1f5fbf; }
 h2 { font-size: 15pt; border-bottom: 2px solid #1f5fbf; padding-bottom: 2pt; margin-top: 0; break-before: page; }
 h3 { font-size: 12pt; margin: 14pt 0 4pt; break-after: avoid; }

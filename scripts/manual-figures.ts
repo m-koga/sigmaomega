@@ -27,10 +27,9 @@ import {
   loopAt,
   solve,
 } from './manual-plot.ts';
+import { figText } from './manual-text.ts';
 
 /* ---------------- The figures ---------------- */
-
-const L10N = <T>(l: Lang, ja: T, en: T) => (l === 'ja' ? ja : en);
 
 /** The feedback loop with its signals */
 function figLoop(l: Lang) {
@@ -74,15 +73,16 @@ function figLoop(l: Lang) {
   s.line([348, 180], [110, 180]);
   s.arrow([110, 180], [110, y0 + 12]);
   const lab = (x: number, y: number, t: string) => s.text([x, y], t, { size: 11.5, color: '#555', anchor: 'middle' });
-  lab(40, y0 + 22, L10N(l, '目標値', 'reference'));
-  lab(156, y0 + 22, L10N(l, '偏差', 'error'));
-  lab(230, y0 + 44, L10N(l, '制御器', 'controller'));
-  lab(306, y0 + 22, L10N(l, '操作量', 'control input'));
-  lab(400, 22, L10N(l, '外乱', 'disturbance'));
-  lab(460, y0 + 44, L10N(l, '制御対象', 'plant'));
-  lab(612, y0 + 22, L10N(l, '出力', 'output'));
-  lab(410, 236, L10N(l, '測定ノイズ', 'noise'));
-  lab(230, 172, L10N(l, '測定値をフィードバック', 'measured output fed back'));
+  lab(40, y0 + 22, figText(l, 'reference'));
+  lab(156, y0 + 22, figText(l, 'error'));
+  lab(230, y0 + 44, figText(l, 'controller'));
+  lab(306, y0 + 22, figText(l, 'control input'));
+  // the disturbance and the noise to the right of their arrows, as long as their names are
+  s.text([382, 24], figText(l, 'disturbance'), { size: 11.5, color: '#555' });
+  lab(460, y0 + 44, figText(l, 'plant'));
+  lab(612, y0 + 22, figText(l, 'output'));
+  s.text([382, 238], figText(l, 'noise'), { size: 11.5, color: '#555' });
+  lab(230, 172, figText(l, 'measured output fed back'));
   return s;
 }
 
@@ -94,7 +94,7 @@ function figStepMetrics(l: Lang) {
     Y = T.map(t => step2(z, wn, t));
   const s = new Svg(660, 330),
     a: Axes = { x: 60, y: 20, w: 570, h: 250, xmin: 0, xmax: 16, ymin: 0, ymax: 1.4 };
-  frame(s, a, range(0, 16, 9), [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4], L10N(l, '時間 t [s]', 'time t [s]'), 'y(t)');
+  frame(s, a, range(0, 16, 9), [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4], figText(l, 'time t [s]'), 'y(t)');
   s.rect(a.x, py(a, 1.02), a.w, py(a, 0.98) - py(a, 1.02), C.band);
   s.line(P(a, 0, 1), P(a, 16, 1), C.gray, 1, '5 4');
   s.poly(
@@ -117,13 +117,13 @@ function figStepMetrics(l: Lang) {
   s.line(P(a, t10, 0), P(a, t10, 0.1), C.orange, 1, '3 3');
   s.line(P(a, t90, 0), P(a, t90, 0.9), C.orange, 1, '3 3');
   s.arrow(P(a, t10, 0.05), P(a, t90, 0.05), C.orange, 1.4, true);
-  s.text([px(a, t90) + 6, py(a, 0.05) + 4], L10N(l, '立ち上がり時間 t', 'rise time t') + sub('r'), {
+  s.text([px(a, t90) + 6, py(a, 0.05) + 4], figText(l, 'rise time t') + sub('r'), {
     size: 11.5,
     color: C.orange,
   });
   // overshoot and peak time
   s.arrow(P(a, tp, 1), P(a, tp, mp), C.red, 1.4, true);
-  s.text([px(a, tp) + 6, py(a, (1 + mp) / 2) + 4], L10N(l, 'オーバーシュート M', 'overshoot M') + sub('p'), {
+  s.text([px(a, tp) + 6, py(a, (1 + mp) / 2) + 4], figText(l, 'overshoot M') + sub('p'), {
     size: 11.5,
     color: C.red,
   });
@@ -131,23 +131,26 @@ function figStepMetrics(l: Lang) {
   s.text([px(a, tp), py(a, mp) - 8], 't' + sub('p'), { size: 11.5, color: C.red, anchor: 'middle' });
   // settling time
   s.line(P(a, ts, 0), P(a, ts, 1.02), C.green, 1.2, '3 3');
-  s.text([px(a, ts) + 4, py(a, 0.25)], L10N(l, '整定時間 t', 'settling time t') + sub('s'), {
+  s.text([px(a, ts) + 4, py(a, 0.25)], figText(l, 'settling time t') + sub('s'), {
     size: 11.5,
     color: C.green,
   });
-  s.text([px(a, 13.2), py(a, 1.02) - 5], L10N(l, '最終値の ±2 %', '±2 % of the final value'), {
+  s.text([px(a, 13.2), py(a, 1.02) - 5], figText(l, '±2 % of the final value'), {
     size: 11,
     color: C.green,
     anchor: 'middle',
   });
-  s.text([px(a, 15.8), py(a, 1) + 14], L10N(l, '最終値', 'final value'), { size: 11, color: '#555', anchor: 'end' });
+  s.text([px(a, 15.8), py(a, 1) + 14], figText(l, 'final value'), { size: 11, color: '#555', anchor: 'end' });
   s.text(
     [a.x, 318],
-    L10N(
-      l,
-      `ζ = 0.4、ω${sub('n')} = 1 rad/s の 2 次系（M${sub('p')} ≈ ${(100 * (mp - 1)).toFixed(1)} %、t${sub('p')} ≈ ${tp.toFixed(2)} s、t${sub('s')} ≈ ${ts.toFixed(1)} s）`,
-      `Second-order system, ζ = 0.4, ω${sub('n')} = 1 rad/s (M${sub('p')} ≈ ${(100 * (mp - 1)).toFixed(1)} %, t${sub('p')} ≈ ${tp.toFixed(2)} s, t${sub('s')} ≈ ${ts.toFixed(1)} s)`,
-    ),
+    figText(l, 'Second-order system, ζ = 0.4, ω{n} = 1 rad/s (M{p} ≈ {mp} %, t{p} ≈ {tp} s, t{s} ≈ {ts} s)', {
+      mp: (100 * (mp - 1)).toFixed(1),
+      tp: tp.toFixed(2),
+      ts: ts.toFixed(1),
+      n: sub('n'),
+      p: sub('p'),
+      s: sub('s'),
+    }),
     { size: 11.5, color: '#444' },
   );
   return s;
@@ -159,7 +162,7 @@ function figZeta(l: Lang) {
     T = range(0, 20, 600);
   const s = new Svg(660, 300),
     a: Axes = { x: 60, y: 15, w: 570, h: 240, xmin: 0, xmax: 20, ymin: 0, ymax: 1.8 };
-  frame(s, a, range(0, 20, 11), [0, 0.4, 0.8, 1.2, 1.6], L10N(l, '時間 ω', 'time ω') + sub('n') + 't', 'y(t)');
+  frame(s, a, range(0, 20, 11), [0, 0.4, 0.8, 1.2, 1.6], figText(l, 'time ω') + sub('n') + 't', 'y(t)');
   s.line(P(a, 0, 1), P(a, 20, 1), C.gray, 1, '5 4');
   zs.forEach((z, k) =>
     s.poly(
@@ -179,12 +182,12 @@ function figZeta(l: Lang) {
 /** Where the poles are and the responses they give */
 function figPoles(l: Lang) {
   const cases: { p: Pt; label: string }[] = [
-    { p: [-2, 0], label: L10N(l, '速く減衰', 'fast decay') },
-    { p: [-0.5, 0], label: L10N(l, 'ゆっくり減衰', 'slow decay') },
-    { p: [0.3, 0], label: L10N(l, '発散', 'grows') },
-    { p: [-0.4, 2], label: L10N(l, '減衰振動', 'decaying oscillation') },
-    { p: [0, 2], label: L10N(l, '持続振動', 'sustained oscillation') },
-    { p: [0.25, 1.3], label: L10N(l, '発散振動', 'growing oscillation') },
+    { p: [-2, 0], label: figText(l, 'fast decay') },
+    { p: [-0.5, 0], label: figText(l, 'slow decay') },
+    { p: [0.3, 0], label: figText(l, 'grows') },
+    { p: [-0.4, 2], label: figText(l, 'decaying oscillation') },
+    { p: [0, 2], label: figText(l, 'sustained oscillation') },
+    { p: [0.25, 1.3], label: figText(l, 'growing oscillation') },
   ];
   const s = new Svg(660, 330),
     a: Axes = { x: 40, y: 20, w: 250, h: 270, xmin: -2.5, xmax: 1, ymin: -3, ymax: 3 };
@@ -194,8 +197,8 @@ function figPoles(l: Lang) {
   s.line(P(a, 0, -3), P(a, 0, 3), C.axis, 1);
   s.text([a.x + a.w - 4, py(a, 0) - 6], 'Re', { size: 11, anchor: 'end', color: '#555' });
   s.text([px(a, 0) + 5, a.y + 14], 'Im', { size: 11, color: '#555' });
-  s.text([px(a, 0.5), a.y + a.h - 8], L10N(l, '不安定', 'unstable'), { size: 11, color: C.red, anchor: 'middle' });
-  s.text([px(a, -1.25), a.y + a.h - 8], L10N(l, '安定（左半平面）', 'stable (left half-plane)'), {
+  s.text([px(a, 0.5), a.y + a.h - 8], figText(l, 'unstable'), { size: 11, color: C.red, anchor: 'middle' });
+  s.text([px(a, -1.25), a.y + a.h - 8], figText(l, 'stable (left half-plane)'), {
     size: 11,
     color: C.green,
     anchor: 'middle',
@@ -228,9 +231,8 @@ function figPoles(l: Lang) {
   });
   s.text(
     [40, 322],
-    L10N(
+    figText(
       l,
-      '× は極（複素数の極は共役の対）。右の図は各極によるインパルス応答の形（大きさは揃えてある）。',
       '× marks the poles (complex poles in conjugate pairs). Right: the shape of the impulse response of each (scaled).',
     ),
     { size: 11, color: '#444' },
@@ -253,14 +255,14 @@ function figBodeMargins(l: Lang) {
   const s = new Svg(660, 470),
     g: Axes = { x: 70, y: 15, w: 560, h: 190, xmin: 0.05, xmax: 20, ymin: -60, ymax: 40, xlog: true },
     p: Axes = { x: 70, y: 245, w: 560, h: 180, xmin: 0.05, xmax: 20, ymin: -270, ymax: -90, xlog: true };
-  frame(s, g, [0.1, 1, 10], [-60, -40, -20, 0, 20, 40], '', L10N(l, 'ゲイン [dB]', 'gain [dB]'));
+  frame(s, g, [0.1, 1, 10], [-60, -40, -20, 0, 20, 40], '', figText(l, 'gain [dB]'));
   frame(
     s,
     p,
     [0.1, 1, 10],
     [-270, -225, -180, -135, -90],
-    L10N(l, '角周波数 ω [rad/s]', 'angular frequency ω [rad/s]'),
-    L10N(l, '位相 [deg]', 'phase [deg]'),
+    figText(l, 'angular frequency ω [rad/s]'),
+    figText(l, 'phase [deg]'),
   );
   s.line(P(g, 0.05, 0), P(g, 20, 0), C.gray, 1.2, '5 4');
   s.line(P(p, 0.05, -180), P(p, 20, -180), C.gray, 1.2, '5 4');
@@ -285,15 +287,14 @@ function figBodeMargins(l: Lang) {
     '3 3',
   );
   s.arrow(P(g, m.wpc, -m.gm), P(g, m.wpc, 0), C.green, 1.8, true);
-  s.text(
-    [px(g, m.wpc) + 8, py(g, -m.gm / 2) + 4],
-    L10N(l, `ゲイン余裕 GM = ${m.gm.toFixed(1)} dB`, `gain margin GM = ${m.gm.toFixed(1)} dB`),
-    { size: 12, color: C.green },
-  );
+  s.text([px(g, m.wpc) + 8, py(g, -m.gm / 2) + 4], figText(l, 'gain margin GM = {gm} dB', { gm: m.gm.toFixed(1) }), {
+    size: 12,
+    color: C.green,
+  });
   s.arrow(P(p, m.wgc, -180), P(p, m.wgc, -180 + m.pm), C.red, 1.8, true);
   s.text(
     [px(p, m.wgc) - 8, py(p, -180 + m.pm / 2) + 4],
-    L10N(l, `位相余裕 PM = ${m.pm.toFixed(1)}°`, `phase margin PM = ${m.pm.toFixed(1)}°`),
+    figText(l, 'phase margin PM = {pm}°', { pm: m.pm.toFixed(1) }),
     { size: 12, color: C.red, anchor: 'end' },
   );
   s.text([px(g, m.wgc) - 4, g.y + 14], `ω${sub('gc')} = ${m.wgc.toFixed(2)}`, {
@@ -312,14 +313,14 @@ function figFirstOrder(l: Lang) {
   const s = new Svg(660, 450),
     g: Axes = { x: 70, y: 15, w: 560, h: 180, xmin: 0.01, xmax: 100, ymin: -40, ymax: 5, xlog: true },
     p: Axes = { x: 70, y: 235, w: 560, h: 170, xmin: 0.01, xmax: 100, ymin: -100, ymax: 5, xlog: true };
-  frame(s, g, [0.01, 0.1, 1, 10, 100], [-40, -30, -20, -10, 0], '', L10N(l, 'ゲイン [dB]', 'gain [dB]'));
+  frame(s, g, [0.01, 0.1, 1, 10, 100], [-40, -30, -20, -10, 0], '', figText(l, 'gain [dB]'));
   frame(
     s,
     p,
     [0.01, 0.1, 1, 10, 100],
     [-90, -45, 0],
-    L10N(l, 'ωT（角周波数 × 時定数）', 'ωT (angular frequency × time constant)'),
-    L10N(l, '位相 [deg]', 'phase [deg]'),
+    figText(l, 'ωT (angular frequency × time constant)'),
+    figText(l, 'phase [deg]'),
   );
   s.poly(
     W.map(w => P(g, w, -10 * Math.log10(1 + w * w))),
@@ -334,22 +335,22 @@ function figFirstOrder(l: Lang) {
   );
   s.poly([P(p, 0.01, 0), P(p, 0.1, 0), P(p, 10, -90), P(p, 100, -90)], C.orange, 2, '6 4');
   s.circle(P(g, 1, -3.01), 4, C.red);
-  s.text([px(g, 1) - 8, py(g, -3) + 20], L10N(l, '折れ点 ω = 1/T で −3 dB', '−3 dB at the break ω = 1/T'), {
+  s.text([px(g, 1) - 8, py(g, -3) + 20], figText(l, '−3 dB at the break ω = 1/T'), {
     size: 12,
     color: C.red,
     anchor: 'end',
   });
   s.text([px(g, 10) + 6, py(g, -20) - 8], '−20 dB/dec', { size: 12, color: C.orange });
   s.circle(P(p, 1, -45), 4, C.red);
-  s.text([px(p, 1) + 8, py(p, -45) - 6], L10N(l, '折れ点で −45°', '−45° at the break'), { size: 12, color: C.red });
+  s.text([px(p, 1) + 8, py(p, -45) - 6], figText(l, '−45° at the break'), { size: 12, color: C.red });
   s.text([px(p, 0.1), py(p, 0) + 16], '0.1/T', { size: 11, color: C.orange, anchor: 'middle' });
   s.text([px(p, 10), py(p, -90) - 8], '10/T', { size: 11, color: C.orange, anchor: 'middle' });
   legend(
     s,
     [g.x + 8, g.y + g.h - 52],
     [
-      { name: L10N(l, '実際の値', 'exact'), color: C.blue },
-      { name: L10N(l, '折れ線近似', 'asymptote'), color: C.orange, dash: '6 4' },
+      { name: figText(l, 'exact'), color: C.blue },
+      { name: figText(l, 'asymptote'), color: C.orange, dash: '6 4' },
     ],
   );
   s.text([70, 442], `G(s) = 1/(Ts + 1)`, { size: 11.5, color: '#444' });
@@ -415,10 +416,10 @@ function figNyquist(l: Lang) {
     s,
     [a.x + a.w - 262, a.y + a.h - 66],
     [
-      { name: L10N(l, 'L(jω)（ω > 0）', 'L(jω) (ω > 0)'), color: C.blue },
-      { name: L10N(l, '単位円', 'unit circle'), color: C.gray, dash: '4 4' },
+      { name: figText(l, 'L(jω) (ω > 0)'), color: C.blue },
+      { name: figText(l, 'unit circle'), color: C.gray, dash: '4 4' },
       {
-        name: L10N(l, '−1 を中心とする半径 1/Ms の円', 'circle of radius 1/Ms about −1'),
+        name: figText(l, 'circle of radius 1/Ms about −1'),
         color: C.purple,
         dash: '6 4',
       },
@@ -438,14 +439,14 @@ function figGainPhase(l: Lang) {
   const s = new Svg(660, 460),
     g: Axes = { x: 70, y: 15, w: 560, h: 180, xmin: 0.001, xmax: 1000, ymin: -120, ymax: 60, xlog: true },
     p: Axes = { x: 70, y: 235, w: 560, h: 170, xmin: 0.001, xmax: 1000, ymin: -200, ymax: -60, xlog: true };
-  frame(s, g, logTicks(0.001, 1000), [-120, -80, -40, 0, 40], '', L10N(l, 'ゲイン [dB]', 'gain [dB]'));
+  frame(s, g, logTicks(0.001, 1000), [-120, -80, -40, 0, 40], '', figText(l, 'gain [dB]'));
   frame(
     s,
     p,
     logTicks(0.001, 1000),
     [-180, -135, -90],
-    L10N(l, '角周波数 ω [rad/s]', 'angular frequency ω [rad/s]'),
-    L10N(l, '位相 [deg]', 'phase [deg]'),
+    figText(l, 'angular frequency ω [rad/s]'),
+    figText(l, 'phase [deg]'),
   );
   s.poly(
     W.map(w => P(g, w, gain(w))),
@@ -474,8 +475,8 @@ function figGainPhase(l: Lang) {
     s,
     [p.x + p.w - 270, p.y + 8],
     [
-      { name: L10N(l, '位相（最小位相系）', 'phase (minimum-phase)'), color: C.blue },
-      { name: L10N(l, '90° × 傾き /（20 dB/dec）', '90° × slope / (20 dB/dec)'), color: C.red, dash: '6 4' },
+      { name: figText(l, 'phase (minimum-phase)'), color: C.blue },
+      { name: figText(l, '90° × slope / (20 dB/dec)'), color: C.red, dash: '6 4' },
     ],
   );
   s.text([70, 452], 'G(s) = (s + 1)/(s(10s + 1)(0.1s + 1))', { size: 11.5, color: '#444' });
@@ -509,7 +510,7 @@ function figRamp(l: Lang) {
   }
   const s = new Svg(660, 330),
     a: Axes = { x: 60, y: 15, w: 570, h: 260, xmin: 0, xmax: 10, ymin: 0, ymax: 10 };
-  frame(s, a, range(0, 10, 11), [0, 2, 4, 6, 8, 10], L10N(l, '時間 t [s]', 'time t [s]'), 'r, y');
+  frame(s, a, range(0, 10, 11), [0, 2, 4, 6, 8, 10], figText(l, 'time t [s]'), 'r, y');
   s.poly([P(a, 0, 0), P(a, 10, 10)], C.gray, 1.6, '6 4');
   s.poly(
     T.map((t, i) => P(a, t, Y[i])),
@@ -517,24 +518,23 @@ function figRamp(l: Lang) {
     2.2,
   );
   s.arrow(P(a, 8, 8 - 0.5 + 0.02), P(a, 8, 8), C.red, 1.6, true);
-  s.text(
-    [px(a, 9.9), py(a, 3)],
-    L10N(l, '定常偏差 e(∞) = 1/K', 'steady-state error e(∞) = 1/K') + sub('v') + ' = 0.5',
-    { size: 12, color: C.red, anchor: 'end' },
-  );
+  s.text([px(a, 9.9), py(a, 3)], figText(l, 'steady-state error e(∞) = 1/K') + sub('v') + ' = 0.5', {
+    size: 12,
+    color: C.red,
+    anchor: 'end',
+  });
   legend(
     s,
     [a.x + 10, a.y + 10],
     [
-      { name: L10N(l, '目標値 r = t', 'reference r = t'), color: C.gray, dash: '6 4' },
-      { name: L10N(l, '出力 y', 'output y'), color: C.blue },
+      { name: figText(l, 'reference r = t'), color: C.gray, dash: '6 4' },
+      { name: figText(l, 'output y'), color: C.blue },
     ],
   );
-  s.text(
-    [60, 322],
-    L10N(l, `L(s) = 2/(s(s + 1))（1 型、K${sub('v')} = 2）`, `L(s) = 2/(s(s + 1)) (type 1, K${sub('v')} = 2)`),
-    { size: 11.5, color: '#444' },
-  );
+  s.text([60, 322], figText(l, 'L(s) = 2/(s(s + 1)) (type 1, K{v} = 2)', { v: sub('v') }), {
+    size: 11.5,
+    color: '#444',
+  });
   return s;
 }
 

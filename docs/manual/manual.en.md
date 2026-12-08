@@ -3,12 +3,14 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.7** (2026-12-07)
+**Version 1.140.8** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
-English | [日本語](manual.ja.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmega-manual.en.pdf)
+<!-- BEGIN:langs -->
+[日本語](manual.ja.md) | English | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmega-manual.en.pdf)
+<!-- END:langs -->
 
 > This manual extends the user manual that the menu **Help** of the simulator opens: it adds step-by-step procedures, how to read the plots, the essentials of control engineering, how to use the simulator in class, and reference tables. The names of the screen are those of the English display. The PDF is made from this Markdown with `npm run manual`.
 
@@ -194,7 +196,7 @@ Table 3.1 lists the menus of the menu bar.
 |---|---|
 | File | Cards **Save and load** and **Compare & reset** |
 | Plots to show | Shows or hides the panels (several at once; **All** shows every panel of the list) |
-| System setup | Cards for the plant, the controller, the reference, disturbance and noise, and the actuator saturation |
+| System setup | Cards for the plant, the controller, the reference, the disturbance, the measurement noise and the actuator saturation |
 | Analysis & design | Cards **Design specifications**, **Auto-tuning**, **Lead and lag compensator design**, **Feedforward and cascade control**, **Parameter sweep**; below them, the panels **Routh–Hurwitz test** and **Steady-state error** are shown or hidden |
 | Exercises | Every kind of the **Estimation exercise** (two kinds), the **Self-check exercises** (13 kinds) and the **Design tasks** (seven kinds), grouped by six topics in the order of learning (1. Transfer functions and block diagrams to 6. Controller design); choosing one shows its card |
 | View settings | **Plot arrangement**: how the panels are arranged (chapter 6); **Metrics display**: metrics as cards or as a table |
@@ -1328,7 +1330,7 @@ the closed loop is unstable (all fail)
 #### Saturation and anti-windup
 
 - **Task**: the input is limited to \|*u*\| ≤ *u*<sub>max</sub> (1.2 times its steady value 1/*K*), with limits on the maximum overshoot and the settling time. **Set up the task** turns the anti-windup off.
-- **How**: while the input is saturated the integral keeps growing (windup), and the response overshoots and settles late. The anti-windup of the card **Reference, disturbance & noise** stops the integration while the input is saturated. A lower gain also lessens the overshoot, but makes the response slower. The plot of the control input *u* shows how long it is saturated (Figure 8.23).
+- **How**: while the input is saturated the integral keeps growing (windup), and the response overshoots and settles late. The anti-windup of the card **Actuator saturation** stops the integration while the input is saturated. A lower gain also lessens the overshoot, but makes the response slower. The plot of the control input *u* shows how long it is saturated (Figure 8.23).
 - **Example design**: PI by the IMC rule with the anti-windup; the same PI does not pass without it.
 
 <!-- BEGIN:ext_sat -->
@@ -1668,7 +1670,7 @@ With *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2 and *N* = 20, *C*(*s*) = (45*s* + 
 
 **Table 10.3** Exercise 6: the response for other moments of inertia *J* (PI-D, *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2)
 
-6. Set *J* back to 0.1 and choose the reference **Ramp (constant velocity)** in **System setup › Reference, disturbance & noise**. The steady-state velocity error is 0.54. In a type 1 loop the velocity error is 1/*K*<sub>v</sub> (*K*<sub>v</sub> = 5 × 0.5/0.35 ≈ 7.14, hence 0.14), but the PI-D does not differentiate the reference, which adds *K*<sub>D</sub>/*K*<sub>P</sub> = 0.4. Without the PI-D it is 0.14 again: a trade-off between the overshoot to a step and following a ramp. Holding the response of the PD before choosing the PI-D shows the difference (Figure 10.24).
+6. Set *J* back to 0.1 and choose the reference **Ramp (constant velocity)** in **System setup › Reference r(t)**. The steady-state velocity error is 0.54. In a type 1 loop the velocity error is 1/*K*<sub>v</sub> (*K*<sub>v</sub> = 5 × 0.5/0.35 ≈ 7.14, hence 0.14), but the PI-D does not differentiate the reference, which adds *K*<sub>D</sub>/*K*<sub>P</sub> = 0.4. Without the PI-D it is 0.14 again: a trade-off between the overshoot to a step and following a ramp. Holding the response of the PD before choosing the PI-D shows the difference (Figure 10.24).
 
 ![A figure of exercise 6](img/ex6-ramp.en.webp)
 
@@ -1677,7 +1679,7 @@ With *K*<sub>P</sub> = 5, *K*<sub>D</sub> = 2 and *N* = 20, *C*(*s*) = (45*s* + 
 
 ### 10.7 Exercise 7: stabilizing a magnetic levitation
 
-Plant **Physical models › Magnetic levitation (ball height)** (defaults *y*<sub>0</sub> = 0.02 m, *i*<sub>0</sub> = 1 A). The input is the change of the current *u* [A] and the output the height *y* of the ball above the operating point [m]. The transfer function is $P(s)=(2g/i_0)/(s^2-2g/y_0)=19.62/(s^2-981)$, with poles at ±31.3 rad/s. The right half-plane pole +31.3 is the instability of a ball that is pulled harder the closer it gets to the magnet. In **System setup › Reference, disturbance & noise**, set the size of the reference to 0.001 (lift the ball by 1 mm), and set the simulation time to 0.5 s.
+Plant **Physical models › Magnetic levitation (ball height)** (defaults *y*<sub>0</sub> = 0.02 m, *i*<sub>0</sub> = 1 A). The input is the change of the current *u* [A] and the output the height *y* of the ball above the operating point [m]. The transfer function is $P(s)=(2g/i_0)/(s^2-2g/y_0)=19.62/(s^2-981)$, with poles at ±31.3 rad/s. The right half-plane pole +31.3 is the instability of a ball that is pulled harder the closer it gets to the magnet. In **System setup › Reference r(t)**, set the size of the reference to 0.001 (lift the ball by 1 mm), and set the simulation time to 0.5 s.
 
 ![The figure of the physical model](img/model-maglev.en.webp)
 
@@ -1741,7 +1743,7 @@ Here *K*<sub>P</sub> = 180, *K*<sub>I</sub> = 1000, *K*<sub>D</sub> = 3.6 and *N
 
 ### 10.8 Exercise 8: stabilizing an inverted pendulum
 
-Plant **Physical models › Inverted pendulum on a cart (angle)** (defaults *M* = 1 kg, *m* = 0.1 kg, *l* = 0.5 m). The input is the force *u* [N] pushing the cart and the output the angle *y* [rad] of the pendulum from upright (the cart position is not controlled). The transfer function is $P(s)=1/(Mls^2-(M+m)g)=1/(0.5s^2-10.79)$, with poles at $\pm\sqrt{(M+m)g/(Ml)}=\pm 4.65$ rad/s. The aim is to keep the pendulum upright, so in **System setup › Reference, disturbance & noise** set the size of the reference to 0, choose **Add step disturbance (at plant input)** with the disturbance magnitude *d* = 0.5 and the disturbance time 1 s (a push of 0.5 N from *t* = 1 s on). The simulation time is 5 s.
+Plant **Physical models › Inverted pendulum on a cart (angle)** (defaults *M* = 1 kg, *m* = 0.1 kg, *l* = 0.5 m). The input is the force *u* [N] pushing the cart and the output the angle *y* [rad] of the pendulum from upright (the cart position is not controlled). The transfer function is $P(s)=1/(Mls^2-(M+m)g)=1/(0.5s^2-10.79)$, with poles at $\pm\sqrt{(M+m)g/(Ml)}=\pm 4.65$ rad/s. The aim is to keep the pendulum upright, so in **System setup › Reference r(t)** set the size of the reference to 0, and in **System setup › Disturbance d** choose **Add step disturbance (at plant input)** with the disturbance magnitude *d* = 0.5 and the disturbance time 1 s (a push of 0.5 N from *t* = 1 s on). The simulation time is 5 s.
 
 ![The figure of the physical model](img/model-pendulum.en.webp)
 
@@ -2286,7 +2288,7 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 
 ![Menu "System setup"](img/ref-system.en.webp)
 
-**Figure 17.4** The menu **System setup** opened; choosing an item shows its card in the settings panel. Numbers: ① plant, ② controller, ③ reference, disturbance and noise, ④ actuator saturation.
+**Figure 17.4** The menu **System setup** opened; choosing an item shows its card in the settings panel. Numbers: ① plant, ② controller, ③ reference, ④ disturbance, ⑤ measurement noise, ⑥ actuator saturation.
 
 | Feature | What it does | How to use it | What to look at |
 |---|---|---|---|
@@ -2298,11 +2300,11 @@ Shows or hides the panels; several can be chosen in turn, and ⑩ **All** shows 
 | ② **Controller C(s)** › Enter transfer function | Makes the controller any transfer function | Enter the numerator and denominator; it can be converted from the current PID settings | It only needs to be proper |
 | ② **PI-D** | Makes the D term act on the output *y* only | Check it (for PID-type controllers) | A step of the reference no longer kicks the control input |
 | ② **2-DOF PID** | Changes only the response to the reference with the weights *b*, *c* | Check it and change *b*, *c* | Stability margins and disturbance response do not change (section 10.3) |
-| ③ **Reference, disturbance & noise** › reference | Chooses a step, ramp, parabola, trapezoid, pulse, square wave, sine or impulse | Choose the kind and set its size, start time, period and so on | Formulas in Appendix B |
-| ③ **Add step disturbance** | Adds a step disturbance *d* at the plant input from a given time | Check it and set its size and time | Largest deviation and recovery time (Table 5.1) |
-| ③ Measurement noise | Adds white noise of standard deviation σ<sub>n</sub> to the measured output | Set σ<sub>n</sub> above 0 | The same settings give the same noise every time |
-| ④ **Actuator saturation** | Limits the control input to \|*u*\| ≤ *u*<sub>max</sub> | Check **Enable saturation** and change *u*<sub>max</sub> | *u* levels off even with a large gain |
-| ④ **Anti-windup** | Stops the integrator while saturated | Compare the response with and without it | With saturation, an integrator that winds up overshoots far |
+| ③ **Reference r(t)** | Chooses a step, ramp, parabola, trapezoid, pulse, square wave, sine or impulse | Choose the kind and set its size, start time, period and so on | Formulas in Appendix B |
+| ④ **Disturbance d** › **Add step disturbance (at plant input)** | Adds a step disturbance *d* at the plant input from a given time | Check it and set its size and time | Largest deviation and recovery time (Table 5.1) |
+| ⑤ **Measurement noise n** | Adds white noise of standard deviation σ<sub>n</sub> to the measured output | Check **Add measurement noise (on the measured output)** and set σ<sub>n</sub> | The same settings give the same noise every time |
+| ⑥ **Actuator saturation** | Limits the control input to \|*u*\| ≤ *u*<sub>max</sub> | Check **Enable saturation** and change *u*<sub>max</sub> | *u* levels off even with a large gain |
+| ⑥ **Anti-windup** | Stops the integrator while saturated | Compare the response with and without it | With saturation, an integrator that winds up overshoots far |
 
 **Table 17.4** Features of the menu "System setup"
 

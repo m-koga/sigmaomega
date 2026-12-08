@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 250" width="660" height="250" font-family="'Noto Sans CJK JP', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Segoe UI', sans-serif">
+<rect width="660" height="250" fill="#fff"/>
+<text x="20" y="80" font-size="16" fill="#1b1d22" text-anchor="start"><tspan font-style="italic">r</tspan></text>
+<line x1="20" y1="90" x2="98" y2="90" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M98 90L90.63 93.12L90.63 86.88Z" fill="#1b1d22"/>
+<circle cx="110" cy="90" r="12" fill="#fff" stroke="#1b1d22" stroke-width="1.4"/>
+<text x="92" y="76" font-size="13" fill="#1b1d22" text-anchor="start">+</text>
+<text x="114" y="120" font-size="15" fill="#1b1d22" text-anchor="start">−</text>
+<line x1="122" y1="90" x2="190" y2="90" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M190 90L182.63 93.12L182.63 86.88Z" fill="#1b1d22"/>
+<text x="150" y="80" font-size="16" fill="#1b1d22" text-anchor="start"><tspan font-style="italic">e</tspan></text>
+<rect x="190" y="67" width="80" height="46" fill="#f4f7fc" stroke="#1f5fbf" rx="4"/>
+<text x="230" y="96" font-size="16" fill="#1b1d22" text-anchor="middle"><tspan font-style="italic">C</tspan>(<tspan font-style="italic">s</tspan>)</text>
+<line x1="270" y1="90" x2="348" y2="90" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M348 90L340.63 93.12L340.63 86.88Z" fill="#1b1d22"/>
+<text x="300" y="80" font-size="16" fill="#1b1d22" text-anchor="start"><tspan font-style="italic">u</tspan></text>
+<circle cx="360" cy="90" r="12" fill="#fff" stroke="#1b1d22" stroke-width="1.4"/>
+<text x="342" y="76" font-size="13" fill="#1b1d22" text-anchor="start">+</text>
+<text x="366" y="70" font-size="13" fill="#1b1d22" text-anchor="start">+</text>
+<line x1="360" y1="20" x2="360" y2="78" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M360 78L356.88 70.63L363.12 70.63Z" fill="#1b1d22"/>
+<text x="368" y="32" font-size="16" fill="#1b1d22" text-anchor="start"><tspan font-style="italic">d</tspan></text>
+<line x1="372" y1="90" x2="420" y2="90" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M420 90L412.63 93.12L412.63 86.88Z" fill="#1b1d22"/>
+<rect x="420" y="67" width="80" height="46" fill="#f4f7fc" stroke="#1f5fbf" rx="4"/>
+<text x="460" y="96" font-size="16" fill="#1b1d22" text-anchor="middle"><tspan font-style="italic">P</tspan>(<tspan font-style="italic">s</tspan>)</text>
+<line x1="500" y1="90" x2="630" y2="90" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M630 90L622.63 93.12L622.63 86.88Z" fill="#1b1d22"/>
+<text x="632" y="95" font-size="16" fill="#1b1d22" text-anchor="start"><tspan font-style="italic">y</tspan></text>
+<line x1="560" y1="90" x2="560" y2="180" stroke="#1b1d22" stroke-width="1.2"/>
+<circle cx="560" cy="90" r="3" fill="#1b1d22" stroke="none" stroke-width="1.2"/>
+<line x1="560" y1="180" x2="372" y2="180" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M372 180L379.37 176.88L379.37 183.12Z" fill="#1b1d22"/>
+<circle cx="360" cy="180" r="12" fill="#fff" stroke="#1b1d22" stroke-width="1.4"/>
+<text x="366" y="170" font-size="13" fill="#1b1d22" text-anchor="start">+</text>
+<text x="372" y="205" font-size="13" fill="#1b1d22" text-anchor="start">+</text>
+<line x1="360" y1="240" x2="360" y2="192" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M360 192L363.12 199.37L356.88 199.37Z" fill="#1b1d22"/>
+<text x="368" y="236" font-size="16" fill="#1b1d22" text-anchor="start"><tspan font-style="italic">n</tspan></text>
+<line x1="348" y1="180" x2="110" y2="180" stroke="#1b1d22" stroke-width="1.2"/>
+<line x1="110" y1="180" x2="110" y2="102" stroke="#1b1d22" stroke-width="1.4"/>
+<path d="M110 102L113.12 109.37L106.88 109.37Z" fill="#1b1d22"/>
+<text x="40" y="112" font-size="11.5" fill="#555" text-anchor="middle">referencia</text>
+<text x="156" y="112" font-size="11.5" fill="#555" text-anchor="middle">error</text>
+<text x="230" y="134" font-size="11.5" fill="#555" text-anchor="middle">controlador</text>
+<text x="306" y="112" font-size="11.5" fill="#555" text-anchor="middle">control</text>
+<text x="382" y="24" font-size="11.5" fill="#555" text-anchor="start">perturbación</text>
+<text x="460" y="134" font-size="11.5" fill="#555" text-anchor="middle">planta</text>
+<text x="612" y="112" font-size="11.5" fill="#555" text-anchor="middle">salida</text>
+<text x="382" y="238" font-size="11.5" fill="#555" text-anchor="start">ruido</text>
+<text x="230" y="172" font-size="11.5" fill="#555" text-anchor="middle">salida medida realimentada</text>
+</svg>

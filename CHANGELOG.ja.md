@@ -6,6 +6,10 @@
 
 > このファイルは `npm run docs` で `src/ts/010-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.140.8（2026-12-08）
+- 文書：Markdown と PDF の利用者マニュアル（docs/manual）をページの 10 の言語すべてで用意した（フランス語・ドイツ語・スペイン語・ポルトガル語・ロシア語・中国語・韓国語・タイ語を追加）。スクリーンショット・説明の図・生成する一覧も各言語で作り、先頭に他の言語へのリンクの行を置き、PDF では中国語・韓国語・タイ語の字形の書体を使う。
+- 文書：マニュアルの系の設定のカード名を現在のもの（目標値 r(t)、外乱 d、観測ノイズ n。アンチワインドアップは操作量の飽和）に直し、メニュー「系の設定」の図で 6 つの項目すべてに番号を付けた。
+
 ## v1.140.7（2026-12-07）
 - ポルトガル語：画面と利用者マニュアルをブラジル・ポルトガル語に統一した（「controlo」→「controle」、「sinusoide」→「senoide」、「sobre-elevação」→「sobressinal」、「tempo de estabelecimento」→「tempo de acomodação」、「desfasamento」→「defasagem」、「prima」→「pressione」、「introduza」→「digite」、「ficheiro」→「arquivo」、「definições」→「configurações」、「utilizador」→「usuário」、引用符、演習の指示を命令形に）。カスケード制御のカードは「Pré-alimentação e controle em cascata」、ボード線図のタブは「Entrada senoidal」になった。
 

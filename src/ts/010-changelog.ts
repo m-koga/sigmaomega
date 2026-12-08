@@ -17,6 +17,18 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.8',
+    d: '2026-12-08',
+    en: [
+      'Documentation: the Markdown and PDF user manual (docs/manual) is now in all ten languages of the page (French, German, Spanish, Portuguese, Russian, Chinese, Korean and Thai added), with its screenshots, figures and generated lists in each language, a line of links to the other languages at the top, and fonts for Chinese, Korean and Thai in the PDF.',
+      'Documentation: the manual now uses the current cards of System setup (Reference r(t), Disturbance d, Measurement noise n; anti-windup in Actuator saturation), and its figure of the menu System setup marks all six items.',
+    ],
+    ja: [
+      '文書：Markdown と PDF の利用者マニュアル（docs/manual）をページの 10 の言語すべてで用意した（フランス語・ドイツ語・スペイン語・ポルトガル語・ロシア語・中国語・韓国語・タイ語を追加）。スクリーンショット・説明の図・生成する一覧も各言語で作り、先頭に他の言語へのリンクの行を置き、PDF では中国語・韓国語・タイ語の字形の書体を使う。',
+      '文書：マニュアルの系の設定のカード名を現在のもの（目標値 r(t)、外乱 d、観測ノイズ n。アンチワインドアップは操作量の飽和）に直し、メニュー「系の設定」の図で 6 つの項目すべてに番号を付けた。',
+    ],
+  },
+  {
     v: '1.140.7',
     d: '2026-12-07',
     en: [
