@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.12** (2026-12-09)
+**Version 1.140.13** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -166,6 +166,8 @@ Figure 2.1 shows the screen as it opens: the settings panel on the left and the 
 ![The screen as it opens](img/overview.en.webp)
 
 **Figure 2.1** The screen as it opens: the plant card in the settings panel on the left; the block diagram, time response and transfer functions on the right. Numbers: ① menu bar, ② settings panel (the chosen card), ③ block diagram, ④ time response, ⑤ transfer functions, ⑥ version (opens the change log), ⑦ language.
+
+Start from the screen as it opens, with the panels **Block diagram**, **Time response** and **Transfer functions P(s), C(s)** (chapter 3). If other plots are shown or these are hidden, press **File › Compare & reset › Reset the layout** (the settings are kept); to start from the first settings too, press **Reset to defaults** in the same card.
 
 Follow these steps to see what PID control does.
 

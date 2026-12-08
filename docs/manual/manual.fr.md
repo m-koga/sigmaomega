@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.140.12** (2026-12-09)
+**Version 1.140.13** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -166,6 +166,8 @@ La figure 2.1 montre l’écran à l’ouverture : le panneau des réglages à g
 ![L’écran à l’ouverture](img/overview.fr.webp)
 
 **Figure 2.1** L’écran à l’ouverture : la carte du procédé dans le panneau des réglages à gauche ; le schéma-bloc, la réponse temporelle et les fonctions de transfert à droite. Numéros : ① barre de menus, ② panneau des réglages (la carte choisie), ③ schéma-bloc, ④ réponse temporelle, ⑤ fonctions de transfert, ⑥ version (ouvre l’historique des versions), ⑦ langue.
+
+Partez de l’écran tel qu’il s’ouvre, avec les panneaux **Schéma-bloc**, **Réponse temporelle** et **Fonctions de transfert P(s), C(s)** (chapitre 3). Si d’autres graphiques sont affichés ou si ceux-ci sont masqués, appuyez sur **Fichier › Comparer et réinitialiser › Réinitialiser la disposition** (les réglages sont conservés) ; pour repartir aussi des réglages initiaux, appuyez sur **Valeurs par défaut** dans la même carte.
 
 Suivez ces étapes pour voir ce que fait un correcteur PID.
 

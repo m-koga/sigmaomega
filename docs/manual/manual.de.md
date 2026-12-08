@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.140.12** (2026-12-09)
+**Version 1.140.13** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -166,6 +166,8 @@ Abbildung 2.1 zeigt den Bildschirm beim Öffnen: links den Einstellungsbereich, 
 ![Der Bildschirm beim Öffnen](img/overview.de.webp)
 
 **Abbildung 2.1** Der Bildschirm beim Öffnen: links die Karte der Regelstrecke im Einstellungsbereich; rechts Blockschaltbild, Zeitantwort und Übertragungsfunktionen. Nummern: ① Menüleiste, ② Einstellungsbereich (die gewählte Karte), ③ Blockschaltbild, ④ Zeitantwort, ⑤ Übertragungsfunktionen, ⑥ Version (öffnet den Änderungsverlauf), ⑦ Sprache.
+
+Beginnen Sie mit dem Bildschirm, wie er sich öffnet, mit den Bereichen **Blockschaltbild**, **Zeitantwort** und **Übertragungsfunktionen P(s), C(s)** (Kapitel 3). Sind andere Diagramme angezeigt oder diese ausgeblendet, drücken Sie **Datei › Vergleichen und zurücksetzen › Anordnung zurücksetzen** (die Einstellungen bleiben erhalten); um auch mit den ursprünglichen Einstellungen zu beginnen, drücken Sie **Auf Standardwerte zurücksetzen** in derselben Karte.
 
 Mit diesen Schritten sehen Sie, was ein PID-Regler bewirkt.
 

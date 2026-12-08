@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.13',
+    d: '2026-12-09',
+    en: [
+      'Help and user manual: Quick start begins from the screen as it opens (the panels Block diagram, Time response and Transfer functions P(s), C(s)) and says how to get back to it (File › Compare & reset › Reset the layout, or Reset to defaults for the settings too), in the ten languages.',
+    ],
+    ja: [
+      '使い方と利用者マニュアル：クイックスタートを、最初に開いた画面（ブロック線図・時間応答・伝達関数 P(s)・C(s) の区画）から始めるようにし、その状態に戻す方法（ファイル › 比較・リセット › レイアウトを既定に戻す。設定も戻すには初期値に戻す）を書いた（10 言語）。',
+    ],
+  },
+  {
     v: '1.140.12',
     d: '2026-12-09',
     en: [

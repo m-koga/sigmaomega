@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.140.12** (2026-12-09)
+**Versão 1.140.13** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -166,6 +166,8 @@ A figura 2.1 mostra a tela ao abrir: o painel de configurações à esquerda e o
 ![A tela ao abrir](img/overview.pt.webp)
 
 **Figura 2.1** A tela ao abrir: o cartão da planta no painel de configurações à esquerda; o diagrama de blocos, a resposta temporal e as funções de transferência à direita. Números: ① barra de menus, ② painel de configurações (o cartão escolhido), ③ diagrama de blocos, ④ resposta temporal, ⑤ funções de transferência, ⑥ versão (abre o histórico de alterações), ⑦ idioma.
+
+Comece pela tela como ela se abre, com os painéis **Diagrama de blocos**, **Resposta temporal** e **Funções de transferência P(s), C(s)** (capítulo 3). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione **Arquivo › Comparar e redefinir › Redefinir o layout** (as configurações são mantidas); para começar também com as configurações iniciais, pressione **Restaurar padrões** no mesmo cartão.
 
 Siga estes passos para ver o que o controle PID faz.
 
