@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// The user manual as Markdown and PDF, in Japanese and English: docs/manual/manual.<lang>.md (written by hand) and
-// docs/manual/SigmaOmega-manual.<lang>.pdf (made from it). The Markdown has generated blocks
+// The user manual as Markdown and PDF, in the ten languages of the page: docs/manual/manual.<lang>.md (written by hand)
+// and docs/manual/SigmaOmega-manual.<lang>.pdf (made from it; not committed: the Release workflow attaches the PDFs
+// to the GitHub release of each version tag, and the Markdown links to those of the latest release). The Markdown
+// has generated blocks
 //   <!-- BEGIN:name --> … <!-- END:name -->
 // that this script fills from the built page: the version, the table of contents, and the appendices of the plants,
 // the reference signals and the design specifications. Math is TeX between $ … $ (inline) or $$ … $$ (own lines),
 // as GitHub shows it; the PDF typesets it with MathJax.
-//   npm run manual                 fill the blocks and write the PDFs (Chrome)
+//   npm run manual                 fill the blocks and write the explanatory figures
+//   npm run manual -- --pdf        also write the PDFs (Chrome; fonts for Japanese, Chinese, Korean and Thai)
 //   npm run manual -- --shots      take the screenshots of docs/manual/img first (needs Python 3 with Pillow)
 //   node scripts/manual.ts --check exit 1 when a block is out of date (tests/manual.test.ts does the same)
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium.
@@ -76,11 +79,13 @@ function tocBlock(md: string): string {
     .filter(s => s !== null)
     .join('\n');
 }
+/** Where the Release workflow puts the PDFs: the files of the latest GitHub release */
+export const PDF_URL = 'https://github.com/m-koga/sigmaomega/releases/latest/download/';
 /** Links to the manual in the other languages and to the PDF of this one */
 function langsBlock(a: App, l: MLang): string {
   const links = MANUAL_LANGS.map(k => (k === l ? a.LANGUAGES[k].name : `[${a.LANGUAGES[k].name}](manual.${k}.md)`));
   const pdf = `SigmaOmega-manual.${l}.pdf`;
-  return `${links.join(' | ')} · PDF: [${pdf}](${pdf})`;
+  return `${links.join(' | ')} · PDF: [${pdf}](${PDF_URL}${pdf})`;
 }
 /** The Markdown with its generated blocks filled in */
 export function fillBlocks(md: string, l: MLang, a: App): string {
@@ -137,5 +142,5 @@ if (process.argv[1] === import.meta.filename) {
     } else fs.writeFileSync(manualPath(l), filled);
   }
   if (check) process.exit(stale ? 1 : 0);
-  await writePdfs();
+  if (process.argv.includes('--pdf')) await writePdfs();
 }

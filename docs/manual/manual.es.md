@@ -3,13 +3,13 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.140.8** (2026-12-08)
+**Versión 1.140.9** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | Español | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.es.pdf](SigmaOmega-manual.es.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | Español | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.es.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.es.pdf)
 <!-- END:langs -->
 
 > Este manual amplía el manual de usuario que abre el menú **Ayuda** del simulador: añade procedimientos paso a paso, cómo leer las gráficas, los fundamentos de la ingeniería de control, cómo usar el simulador en clase y tablas de referencia. Los nombres de la pantalla son los de la interfaz en español. El PDF se genera a partir de este Markdown con `npm run manual`.

@@ -3,13 +3,13 @@
 ซิมูเลเตอร์ระบบควบคุมแบบป้อนกลับ
 
 <!-- BEGIN:version -->
-**รุ่น 1.140.8** (2026-12-08)
+**รุ่น 1.140.9** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | ไทย · PDF: [SigmaOmega-manual.th.pdf](SigmaOmega-manual.th.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | ไทย · PDF: [SigmaOmega-manual.th.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.th.pdf)
 <!-- END:langs -->
 
 > คู่มือนี้ขยายความจากคู่มือผู้ใช้ที่เปิดได้จากเมนู **วิธีใช้** ของซิมูเลเตอร์ โดยเพิ่มขั้นตอนทีละขั้น วิธีอ่านกราฟ หลักสำคัญของวิศวกรรมควบคุม การใช้ซิมูเลเตอร์ในชั้นเรียน และตารางอ้างอิง ชื่อบนหน้าจอเป็นไปตามการแสดงผลภาษาไทย ไฟล์ PDF สร้างจาก Markdown นี้ด้วย `npm run manual`

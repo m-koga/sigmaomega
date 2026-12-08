@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.9',
+    d: '2026-12-08',
+    en: [
+      'Development: the PDFs of the user manual are no longer kept in the repository. The Release workflow writes them in all ten languages and attaches them to the GitHub release of each version tag; the README and the manuals link to those of the latest release. npm run manual now writes the PDFs only with -- --pdf.',
+    ],
+    ja: [
+      '開発：利用者マニュアルの PDF をリポジトリに置かないようにした。Release のワークフローが 10 の言語の PDF を作り、版のタグごとの GitHub のリリースに付ける。README とマニュアルは最新のリリースの PDF にリンクする。npm run manual は -- --pdf を付けたときだけ PDF を書き出す。',
+    ],
+  },
+  {
     v: '1.140.8',
     d: '2026-12-08',
     en: [

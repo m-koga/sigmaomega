@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.140.9 (2026-12-08)
+- Development: the PDFs of the user manual are no longer kept in the repository. The Release workflow writes them in all ten languages and attaches them to the GitHub release of each version tag; the README and the manuals link to those of the latest release. npm run manual now writes the PDFs only with -- --pdf.
+
 ## v1.140.8 (2026-12-08)
 - Documentation: the Markdown and PDF user manual (docs/manual) is now in all ten languages of the page (French, German, Spanish, Portuguese, Russian, Chinese, Korean and Thai added), with its screenshots, figures and generated lists in each language, a line of links to the other languages at the top, and fonts for Chinese, Korean and Thai in the PDF.
 - Documentation: the manual now uses the current cards of System setup (Reference r(t), Disturbance d, Measurement noise n; anti-windup in Actuator saturation), and its figure of the menu System setup marks all six items.

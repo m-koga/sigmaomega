@@ -3,13 +3,13 @@
 反馈控制仿真器
 
 <!-- BEGIN:version -->
-**版本 1.140.8**（2026-12-08）
+**版本 1.140.9**（2026-12-08）
 <!-- END:version -->
 
 古贺雅伸（Masanobu Koga），九州工业大学（Kyushu Institute of Technology）
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | 中文（简体） | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.zh.pdf](SigmaOmega-manual.zh.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | 中文（简体） | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.zh.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.zh.pdf)
 <!-- END:langs -->
 
 > 本手册是对仿真器菜单 **帮助** 所打开的用户手册的扩充：补充了分步操作、图的读法、控制工程的要点、课堂上的用法以及参考表。画面上的名称采用中文界面的显示。PDF 由本 Markdown 通过 `npm run manual` 生成。

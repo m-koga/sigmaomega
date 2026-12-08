@@ -3,13 +3,13 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.8** (2026-12-08)
+**Version 1.140.9** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | English | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.en.pdf](SigmaOmega-manual.en.pdf)
+[日本語](manual.ja.md) | English | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.en.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.en.pdf)
 <!-- END:langs -->
 
 > This manual extends the user manual that the menu **Help** of the simulator opens: it adds step-by-step procedures, how to read the plots, the essentials of control engineering, how to use the simulator in class, and reference tables. The names of the screen are those of the English display. The PDF is made from this Markdown with `npm run manual`.

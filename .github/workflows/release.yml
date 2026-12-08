@@ -2,8 +2,11 @@
 # Copyright 2026 Masanobu Koga
 # Release, when the developer pushes a version tag (git tag vX.Y.Z && git push origin vX.Y.Z):
 #   build:   check that the tag is the newest version of the change log, run the unit tests, write the GitHub Pages
-#            site (npm run pages) and the release notes (from the change log)
-#   release: publish a GitHub release with index.html and the site as a zip file, then start this workflow again on
+#            site (npm run pages), the PDFs of the user manual in every language (npm run manual -- --pdf; they are
+#            not committed) and the release notes (from the change log)
+#   release: publish a GitHub release with index.html, the site as a zip file and the PDFs of the user manual
+#            (SigmaOmega-manual.<lang>.pdf, linked from docs/manual as the files of the latest release), then start
+#            this workflow again on
 #            main for the tag (the github-pages environment lets only main deploy, not tags)
 #   pages:   deploy the site to GitHub Pages, in a run on main, only when Pages is set to deploy from GitHub Actions
 #            (Settings › Pages › Build and deployment › Source: GitHub Actions); otherwise this job is skipped
@@ -59,12 +62,19 @@ jobs:
           fi
       - run: npm run check
       - run: npm test
+      - name: Fonts and pypdf for the PDFs of the user manual
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fonts-noto-cjk fonts-noto-core
+          sudo apt-get install -y -q python3-pypdf
+      - name: PDFs of the user manual
+        run: npm run manual -- --pdf
       - name: Site, release notes and files
         run: |
           npm run pages
           node scripts/gen-docs.ts --notes "${{ steps.version.outputs.version }}" > release-notes.md
           mkdir dist
-          cp index.html dist/
+          cp index.html docs/manual/SigmaOmega-manual.*.pdf dist/
           (cd site && zip -qr "../dist/sigmaomega-site-v${{ steps.version.outputs.version }}.zip" .)
       - uses: actions/upload-artifact@v7
         with:

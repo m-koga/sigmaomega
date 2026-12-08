@@ -3,13 +3,13 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.140.8** (2026-12-08)
+**Version 1.140.9** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | Français | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.fr.pdf](SigmaOmega-manual.fr.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | Français | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.fr.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.fr.pdf)
 <!-- END:langs -->
 
 > Ce manuel complète le manuel d’utilisation qu’ouvre le menu **Aide** du simulateur : il ajoute des procédures pas à pas, la lecture des graphiques, l’essentiel de l’automatique, l’emploi du simulateur en cours et des tableaux de référence. Les noms de l’écran sont ceux de l’affichage en français. Le PDF est produit à partir de ce Markdown par `npm run manual`.

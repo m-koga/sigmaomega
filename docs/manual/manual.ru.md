@@ -3,13 +3,13 @@
 Симулятор систем управления с обратной связью
 
 <!-- BEGIN:version -->
-**Версия 1.140.8** (2026-12-08)
+**Версия 1.140.9** (2026-12-08)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | Русский | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.ru.pdf](SigmaOmega-manual.ru.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | Русский | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.ru.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.ru.pdf)
 <!-- END:langs -->
 
 > Это руководство дополняет руководство пользователя, которое открывает меню **Справка** симулятора: в нём есть пошаговые инструкции, объяснение графиков, основы теории управления, использование симулятора на занятиях и справочные таблицы. Названия на экране даны так, как они показаны в русском интерфейсе. PDF создаётся из этого Markdown командой `npm run manual`.
