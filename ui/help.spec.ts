@@ -123,20 +123,20 @@ test('the chapter on the exercises shows its screenshots in the language of the 
 test('figures and tables are numbered by section, and a reference scrolls to its figure or table', async ({ page }) => {
   await page.setViewportSize({ width: 1300, height: 860 });
   for (const [lang, fig, tab] of [
-    ['en', 'Fig. 8.1', 'Table 2.1'],
-    ['ja', '図 8.1', '表 2.1'],
-    ['de', 'Abb. 8.1', 'Tab. 2.1'],
-    ['ru', 'Рис. 8.1', 'Таблица 2.1'],
+    ['en', 'Fig. 9.1', 'Table 3.1'],
+    ['ja', '図 9.1', '表 3.1'],
+    ['de', 'Abb. 9.1', 'Tab. 3.1'],
+    ['ru', 'Рис. 9.1', 'Таблица 3.1'],
   ]) {
     await page.selectOption('#langSel', lang);
     await page.click('#helpBtn');
     // the captions begin with the numbers, counted in each section
     await expect(page.locator('#help-fig-menus caption .hp-num')).toHaveText(tab);
     await expect(page.locator('#help-fig-ex1-time figcaption .hp-num')).toHaveText(fig);
-    await expect(page.locator('#help-fig-ex4-time figcaption .hp-num')).toHaveText(fig.replace('8.1', '8.6'));
-    await expect(page.locator('#help-fig-rules caption .hp-num')).toHaveText(tab.replace('2.1', '8.1'));
+    await expect(page.locator('#help-fig-ex4-time figcaption .hp-num')).toHaveText(fig.replace('9.1', '9.6'));
+    await expect(page.locator('#help-fig-rules caption .hp-num')).toHaveText(tab.replace('3.1', '9.1'));
     // the references show the same numbers
-    await expect(page.locator('a.hp-ref[data-ref=ex2-nyq]').first()).toHaveText(fig.replace('8.1', '8.3'));
+    await expect(page.locator('a.hp-ref[data-ref=ex2-nyq]').first()).toHaveText(fig.replace('9.1', '9.3'));
     expect(await page.locator('a.hp-ref', { hasText: '?' }).count()).toBe(0);
     // a click on a reference scrolls the figure into view and marks it
     const ref = page.locator('a.hp-ref[data-ref=ex4-time]');

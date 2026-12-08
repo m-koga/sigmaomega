@@ -2,18 +2,28 @@
 <!-- Copyright 2026 Masanobu Koga -->
 <!-- User manual in French: one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/840-help.ts shows it) -->
 <section id="start" title="Premiers pas">
-<p><b>SigmaOmega</b> (simulateur de commande en boucle fermée) permet d’essayer l’analyse et la conception d’un système asservi dans le navigateur. Choisissez un procédé et un correcteur et changez leurs valeurs : la réponse temporelle, les diagrammes de Bode et de Nyquist et la carte des pôles et zéros sont redessinés aussitôt. Tout est calculé dans votre navigateur, et le simulateur n’envoie ni vos réglages ni les résultats nulle part (le chapitre 9 indique ce que la page charge depuis Internet).</p>
+<p><b>SigmaOmega</b> (simulateur de commande en boucle fermée) permet d’essayer l’analyse et la conception d’un système asservi dans le navigateur. Choisissez un procédé et un correcteur et changez leurs valeurs : la réponse temporelle, les diagrammes de Bode et de Nyquist et la carte des pôles et zéros sont redessinés aussitôt. Tout est calculé dans votre navigateur, et le simulateur n’envoie ni vos réglages ni les résultats nulle part (le chapitre 10 indique ce que la page charge depuis Internet).</p>
 <p>Le nom vient de la variable complexe <i>s</i> = σ + <i>j</i>ω de la transformée de Laplace : la partie réelle σ d’un pôle fixe la vitesse à laquelle la réponse s’amortit (ou diverge), et la réponse fréquentielle correspond à <i>s</i> sur l’axe imaginaire, <i>s</i> = <i>j</i>ω. Le simulateur montre ensemble tout le plan <i>s</i> et ces deux points de vue.</p>
 <p>Le système est une boucle unique : la consigne <i>r</i> entre dans le correcteur <i>C</i>(<i>s</i>), dont la sortie <i>u</i> commande le procédé <i>P</i>(<i>s</i>) de sortie <i>y</i>. On peut ajouter une perturbation <i>d</i> à l’entrée du procédé et un bruit de mesure <i>n</i> à la sortie.</p>
-<h4>Un premier essai</h4>
-<ol>
-<li>Dans <b>Système › Procédé P(s)</b>, choisissez un procédé, par exemple <b>Troisième ordre (constantes de temps égales)</b>.</li>
-<li>Dans <b>Système › Correcteur C(s)</b>, choisissez <b>PID</b> et déplacez les curseurs de <i>K</i><sub>P</sub>, <i>K</i><sub>I</sub> et <i>K</i><sub>D</sub>.</li>
-<li>Observez la réponse indicielle et ses indicateurs (dépassement, temps de réponse, …) sous le graphique.</li>
-<li>Ouvrez <b>Graphiques</b> et ajoutez le <b>Diagramme de Bode</b> ou la <b>Carte des pôles et zéros</b> pour voir le même changement dans le domaine fréquentiel et sur les pôles.</li>
-</ol>
-<p>Pour des exemples pas à pas, voir le chapitre 8, <b>Faire les exercices</b>.</p>
+<p>Pour commencer, suivez les étapes du chapitre 2, <b>Prise en main rapide</b>. Pour des exemples pas à pas, voir le chapitre 9, <b>Faire les exercices</b>.</p>
 <p>Termes employés : <i>L</i> = <i>CP</i> est la fonction de transfert en boucle ouverte, <i>S</i> = 1/(1+<i>L</i>) la sensibilité et <i>T</i> = <i>L</i>/(1+<i>L</i>) la sensibilité complémentaire. Un <b>panneau</b> est un cadre contenant un graphique, une <b>carte</b> un groupe de champs du panneau des réglages, et un <b>scénario</b> une copie nommée de tous les réglages.</p>
+</section>
+<section id="quick" title="Prise en main rapide">
+<p>Suivez ces étapes pour voir ce que fait un correcteur PID.</p>
+<ol>
+<li>Dans <b>Système › Procédé P(s)</b>, choisissez <b>Troisième ordre (constantes de temps égales)</b> : <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
+<li>Dans <b>Système › Correcteur C(s)</b>, choisissez <b>Correcteur PID</b>.</li>
+<li>Déplacez le curseur de <i>K</i><sub>P</sub>. La réponse indicielle et les indicateurs sous le graphique (temps de montée, dépassement, temps de réponse, erreur statique) suivent pendant que vous faites glisser.</li>
+<li>Mettez <i>K</i><sub>I</sub> à 0 : une erreur statique subsiste ; tout <i>K</i><sub>I</sub> > 0 la supprime.</li>
+<li>Choisissez <b>Graphiques › Diagramme de Bode</b>. L’onglet <b>Marges de stabilité</b> en dessous affiche les marges de gain et de phase. Augmentez <i>K</i><sub>P</sub> : la marge de phase diminue et le dépassement augmente.</li>
+<li>Choisissez <b>Graphiques › Carte des pôles et zéros</b>. Les pôles en boucle fermée (●) et le lieu des racines (violet) sont tracés. Cliquer sur un point du lieu applique son gain au correcteur.</li>
+<li>Dans <b>Analyse et conception › Cahier des charges</b>, entrez des limites pour le dépassement et le temps de réponse et choisissez <b>Afficher le cahier des charges sur les graphiques</b>. Les indicateurs reçoivent ✓ ou ✗.</li>
+<li>Appuyez sur <b>Fichier › Comparer et réinitialiser › Garder la réponse actuelle</b> avant de changer une valeur : la réponse précédente reste en gris pour comparer.</li>
+<li>Dans <b>Analyse et conception › Réglage automatique</b>, choisissez une règle et appuyez sur <b>Appliquer au correcteur</b> pour voir la réponse avec les gains de la règle.</li>
+<li>Enregistrez un réglage qui vous plaît comme scénario avec <b>Fichier › Enregistrer et charger</b> (chapitre 8).</li>
+</ol>
+<p>Les étapes 1 et 2 peuvent aussi se faire dans le schéma-bloc : un clic sur <i>P</i>(<i>s</i>) ou <i>C</i>(<i>s</i>) ouvre sa carte (chapitre 4).</p>
+<p>Des exemples détaillés sont au chapitre 9, <b>Faire les exercices</b>.</p>
 </section>
 <section id="screen" title="L’écran">
 <p>De haut en bas : l’<b>en-tête</b> (titre, langue, numéro de version), la <b>barre de menus</b> (ses menus sont listés dans le <a class="hp-ref" href="#" data-ref="menus"></a>), et en dessous le <b>panneau des réglages</b> (à gauche) à côté des <b>panneaux des graphiques</b> (à droite).</p>
@@ -24,7 +34,7 @@
 <tr><td>Système</td><td>Cartes du procédé, du correcteur, de la consigne, de la perturbation, du bruit de mesure et de la saturation de l’actionneur</td></tr>
 <tr><td>Analyse et conception</td><td>Cartes <b>Cahier des charges</b>, <b>Réglage automatique</b>, <b>Conception de correcteurs à avance et retard de phase</b>, <b>Anticipation et commande en cascade</b> et <b>Balayage de paramètre</b> ; en dessous, les panneaux <b>Critère de Routh–Hurwitz</b> et <b>Erreur statique</b> sont affichés ou masqués</td></tr>
 <tr><td>Exercices</td><td>Tous les exercices, regroupés par thème dans l’ordre d’apprentissage : <b>1. Fonctions de transfert et schémas fonctionnels</b> : Fonction de transfert d’un modèle physique, Réduction de schéma-bloc ; <b>2. Réponse transitoire</b> : Estimer le procédé à partir de sa réponse indicielle, Réponse transitoire d’un système du second ordre, Pôles et réponses indicielles, Décomposition en éléments simples et réponse indicielle ; <b>3. Stabilité et erreur statique</b> : Tableau de Routh, Erreur statique ; <b>4. Réponse fréquentielle</b> : Réponse permanente à une entrée sinusoïdale, Asymptotes du diagramme de Bode, Estimer le procédé à partir de son diagramme de Bode, Critère de stabilité de Nyquist, Marges de stabilité sur le diagramme de Bode ; <b>5. Lieu des racines</b> : Règles de construction du lieu des racines, Gain sur le lieu des racines ; <b>6. Conception du correcteur</b> : Exercice de conception : cahier des charges de la réponse indicielle, Exercice de conception : marges de stabilité et temps de réponse, Exercice de conception : correcteur à avance et retard de phase, Exercice de conception : rejet de perturbation, Exercice de conception : commande à deux degrés de liberté, Exercice de conception : stabilisation d’un procédé instable, Exercice de conception : saturation et anti-emballement ; le choisir affiche sa carte (<b>Exercice d’estimation</b>, <b>Exercices autocorrigés</b> ou <b>Exercices de conception</b>)</td></tr>
-<tr><td>Affichage</td><td><b>Disposition</b> : disposition des panneaux (chapitre 5) ; <b>Indicateurs</b> : indicateurs sous forme de cartes ou de tableau</td></tr>
+<tr><td>Affichage</td><td><b>Disposition</b> : disposition des panneaux (chapitre 6) ; <b>Indicateurs</b> : indicateurs sous forme de cartes ou de tableau</td></tr>
 <tr><td>Aide</td><td>Ce manuel</td></tr>
 </table>
 <ul>

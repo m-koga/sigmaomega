@@ -3,7 +3,7 @@
 Симулятор систем управления с обратной связью
 
 <!-- BEGIN:version -->
-**Версия 1.140.11** (2026-12-08)
+**Версия 1.140.12** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

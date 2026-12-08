@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.140.12',
+    d: '2026-12-09',
+    en: [
+      'Help: a new section 2, Quick start, in the ten languages: ten steps that try PID control on a third-order lag (choosing the plant and the controller, the sliders and metrics, the Bode plot and pole-zero map, design specifications, holding a response, auto-tuning, saving a scenario); the later sections are renumbered.',
+    ],
+    ja: [
+      '使い方：2 章「クイックスタート」を追加（10 言語）。3次遅れ系の PID 制御で、制御対象と制御器の選択、スライダーと応答指標、ボード線図と極・零点配置、設計仕様、応答の保持、自動調整、例題の保存までを 10 の手順で試す。以降の章の番号を 1 つずつ繰り下げた。',
+    ],
+  },
+  {
     v: '1.140.11',
     d: '2026-12-08',
     en: [

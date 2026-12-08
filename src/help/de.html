@@ -2,18 +2,28 @@
 <!-- Copyright 2026 Masanobu Koga -->
 <!-- User manual in German: one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/840-help.ts shows it) -->
 <section id="start" title="Erste Schritte">
-<p><b>SigmaOmega</b> (Regelkreis-Simulator) lässt Sie Analyse und Entwurf eines Regelkreises im Browser ausprobieren. Wählen Sie eine Regelstrecke und einen Regler und ändern Sie ihre Werte: Zeitantwort, Bode- und Nyquist-Diagramm und das Pol-Nullstellen-Diagramm werden sofort neu gezeichnet. Alles wird in Ihrem Browser berechnet, und der Simulator sendet weder Ihre Einstellungen noch die Ergebnisse irgendwohin (Kapitel 9 nennt, was die Seite aus dem Internet lädt).</p>
+<p><b>SigmaOmega</b> (Regelkreis-Simulator) lässt Sie Analyse und Entwurf eines Regelkreises im Browser ausprobieren. Wählen Sie eine Regelstrecke und einen Regler und ändern Sie ihre Werte: Zeitantwort, Bode- und Nyquist-Diagramm und das Pol-Nullstellen-Diagramm werden sofort neu gezeichnet. Alles wird in Ihrem Browser berechnet, und der Simulator sendet weder Ihre Einstellungen noch die Ergebnisse irgendwohin (Kapitel 10 nennt, was die Seite aus dem Internet lädt).</p>
 <p>Der Name kommt von der komplexen Variablen <i>s</i> = σ + <i>j</i>ω der Laplace-Transformation: Der Realteil σ eines Pols bestimmt, wie schnell die Antwort abklingt (oder anwächst), und der Frequenzgang ist <i>s</i> auf der imaginären Achse, <i>s</i> = <i>j</i>ω. Der Simulator zeigt die ganze <i>s</i>-Ebene und diese beiden Sichtweisen zusammen.</p>
 <p>Das System ist ein einschleifiger Regelkreis: Die Führungsgröße <i>r</i> geht in den Regler <i>C</i>(<i>s</i>), dessen Ausgang <i>u</i> die Strecke <i>P</i>(<i>s</i>) mit dem Ausgang <i>y</i> ansteuert. Am Streckeneingang kann eine Störung <i>d</i> und am Ausgang ein Messrauschen <i>n</i> hinzukommen.</p>
-<h4>Ein erster Versuch</h4>
-<ol>
-<li>Wählen Sie unter <b>Systemaufbau › Regelstrecke P(s)</b> eine Strecke, zum Beispiel <b>PT3-Glied (gleiche Zeitkonstanten)</b>.</li>
-<li>Wählen Sie unter <b>Systemaufbau › Regler C(s)</b> den <b>PID</b> und bewegen Sie die Schieberegler von <i>K</i><sub>P</sub>, <i>K</i><sub>I</sub> und <i>K</i><sub>D</sub>.</li>
-<li>Beobachten Sie die Sprungantwort und ihre Kennwerte (Überschwingen, Ausregelzeit, …) unter dem Diagramm.</li>
-<li>Öffnen Sie <b>Diagramme</b> und fügen Sie das <b>Bode-Diagramm</b> oder das <b>Pol-Nullstellen-Diagramm</b> hinzu, um dieselbe Änderung im Frequenzbereich und an den Polen zu sehen.</li>
-</ol>
-<p>Beispiele Schritt für Schritt finden Sie in Kapitel 8, <b>Die Übungen ausprobieren</b>.</p>
+<p>Für den Einstieg folgen Sie den Schritten in Kapitel 2, <b>Schnellstart</b>. Beispiele Schritt für Schritt finden Sie in Kapitel 9, <b>Die Übungen ausprobieren</b>.</p>
 <p>Verwendete Begriffe: <i>L</i> = <i>CP</i> ist die Übertragungsfunktion des offenen Kreises, <i>S</i> = 1/(1+<i>L</i>) die Empfindlichkeit und <i>T</i> = <i>L</i>/(1+<i>L</i>) die komplementäre Empfindlichkeit. Ein <b>Feld</b> ist ein Rahmen mit einem Diagramm, eine <b>Karte</b> eine Gruppe von Eingaben im Einstellungsbereich und ein <b>Szenario</b> eine benannte Kopie aller Einstellungen.</p>
+</section>
+<section id="quick" title="Schnellstart">
+<p>Mit diesen Schritten sehen Sie, was ein PID-Regler bewirkt.</p>
+<ol>
+<li>Wählen Sie in <b>Systemaufbau › Regelstrecke P(s)</b> das <b>PT3-Glied (gleiche Zeitkonstanten)</b>: <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
+<li>Wählen Sie in <b>Systemaufbau › Regler C(s)</b> den <b>PID-Regler</b>.</li>
+<li>Bewegen Sie den Schieberegler von <i>K</i><sub>P</sub>. Die Sprungantwort und die Kennwerte unter dem Diagramm (Anstiegszeit, Überschwingen, Ausregelzeit, bleibende Regelabweichung) folgen beim Ziehen.</li>
+<li>Setzen Sie <i>K</i><sub>I</sub> auf 0: Eine bleibende Regelabweichung bleibt; jedes <i>K</i><sub>I</sub> > 0 beseitigt sie.</li>
+<li>Wählen Sie <b>Diagramme › Bode-Diagramm</b>. Der Reiter <b>Stabilitätsreserven</b> darunter zeigt Amplituden- und Phasenreserve. Erhöhen Sie <i>K</i><sub>P</sub>: Die Phasenreserve sinkt, das Überschwingen wächst.</li>
+<li>Wählen Sie <b>Diagramme › Pol-Nullstellen-Diagramm</b>. Die Pole des geschlossenen Kreises (●) und die Wurzelortskurve (violett) werden gezeichnet. Ein Klick auf einen Punkt der Kurve überträgt dessen Verstärkung auf den Regler.</li>
+<li>Geben Sie in <b>Analyse & Entwurf › Entwurfsvorgaben</b> Grenzen für Überschwingen und Ausregelzeit ein und wählen Sie <b>Vorgaben in den Diagrammen anzeigen</b>. Die Kennwerte erhalten ✓ oder ✗.</li>
+<li>Drücken Sie <b>Datei › Vergleichen und zurücksetzen › Aktuelle Antwort festhalten</b>, bevor Sie einen Wert ändern: Die vorige Antwort bleibt als graue Linie zum Vergleich stehen.</li>
+<li>Wählen Sie in <b>Analyse & Entwurf › Automatische Einstellung</b> eine Regel und drücken Sie <b>Auf den Regler anwenden</b>, um die Antwort mit den Parametern der Regel zu sehen.</li>
+<li>Speichern Sie eine Einstellung, die Ihnen gefällt, mit <b>Datei › Speichern und laden</b> als Szenario (Kapitel 8).</li>
+</ol>
+<p>Die Schritte 1 und 2 gehen auch im Blockschaltbild: Ein Klick auf <i>P</i>(<i>s</i>) oder <i>C</i>(<i>s</i>) öffnet seine Karte (Kapitel 4).</p>
+<p>Ausführliche Beispiele stehen in Kapitel 9, <b>Die Übungen ausprobieren</b>.</p>
 </section>
 <section id="screen" title="Der Bildschirm">
 <p>Von oben nach unten: die <b>Kopfzeile</b> (Titel, Sprache, Versionsnummer), die <b>Menüleiste</b> (ihre Menüs stehen in <a class="hp-ref" href="#" data-ref="menus"></a>) und darunter der <b>Einstellungsbereich</b> (links) neben den <b>Diagrammfeldern</b> (rechts).</p>
@@ -24,7 +34,7 @@
 <tr><td>Systemaufbau</td><td>Karten für Strecke, Regler, Führungsgröße, Störung, Messrauschen und Stellgrößenbegrenzung</td></tr>
 <tr><td>Analyse &amp; Entwurf</td><td>Karten <b>Entwurfsvorgaben</b>, <b>Automatische Einstellung</b>, <b>Entwurf von Lead- und Lag-Gliedern</b>, <b>Vorsteuerung und Kaskadenregelung</b> und <b>Parametervariation</b>; darunter werden die Felder <b>Routh–Hurwitz-Kriterium</b> und <b>Bleibende Regelabweichung</b> ein- oder ausgeblendet</td></tr>
 <tr><td>Übungen</td><td>Alle Übungen, nach Themen in der Reihenfolge des Lernens geordnet: <b>1. Übertragungsfunktionen und Blockschaltbilder</b>: Übertragungsfunktion eines physikalischen Modells, Blockschaltbild-Umformung; <b>2. Einschwingverhalten</b>: Strecke aus der Sprungantwort schätzen, Einschwingverhalten eines Systems zweiter Ordnung, Pole und Sprungantworten, Partialbruchzerlegung und Sprungantwort; <b>3. Stabilität und bleibende Regelabweichung</b>: Routh-Schema, Bleibende Regelabweichung; <b>4. Frequenzgang</b>: Eingeschwungene Antwort auf einen Sinuseingang, Asymptoten des Bode-Diagramms, Strecke aus dem Bode-Diagramm schätzen, Nyquist-Stabilitätskriterium, Stabilitätsreserven aus dem Bode-Diagramm; <b>5. Wurzelortskurve</b>: Konstruktionsregeln der Wurzelortskurve, Verstärkung auf der Wurzelortskurve; <b>6. Reglerentwurf</b>: Entwurfsaufgabe: Vorgaben an die Sprungantwort, Entwurfsaufgabe: Stabilitätsreserven und Ausregelzeit, Entwurfsaufgabe: Lead- und Lag-Glied, Entwurfsaufgabe: Störunterdrückung, Entwurfsaufgabe: Regelung mit zwei Freiheitsgraden, Entwurfsaufgabe: Stabilisierung einer instabilen Strecke, Entwurfsaufgabe: Sättigung und Anti-Windup; die Wahl zeigt die Karte (<b>Schätzübung</b>, <b>Übungen zur Selbstkontrolle</b> oder <b>Entwurfsaufgaben</b>)</td></tr>
-<tr><td>Ansicht</td><td><b>Anordnung</b>: wie die Felder angeordnet sind (Kapitel 5); <b>Kennwerte</b>: Kennwerte als Karten oder als Tabelle</td></tr>
+<tr><td>Ansicht</td><td><b>Anordnung</b>: wie die Felder angeordnet sind (Kapitel 6); <b>Kennwerte</b>: Kennwerte als Karten oder als Tabelle</td></tr>
 <tr><td>Hilfe</td><td>Dieses Handbuch</td></tr>
 </table>
 <ul>

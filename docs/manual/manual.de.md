@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.140.11** (2026-12-08)
+**Version 1.140.12** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

@@ -2,18 +2,28 @@
 <!-- Copyright 2026 Masanobu Koga -->
 <!-- User manual in English: one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/840-help.ts shows it) -->
 <section id="start" title="Getting started">
-<p><b>SigmaOmega</b> (Feedback Control Simulator) lets you try the analysis and design of a feedback control system in the browser. Choose a plant and a controller and change their values: the time response, the Bode and Nyquist plots and the pole-zero map are drawn again at once. Everything is computed in your browser, and the simulator sends neither your settings nor the results anywhere (section 9 says what the page loads from the internet).</p>
+<p><b>SigmaOmega</b> (Feedback Control Simulator) lets you try the analysis and design of a feedback control system in the browser. Choose a plant and a controller and change their values: the time response, the Bode and Nyquist plots and the pole-zero map are drawn again at once. Everything is computed in your browser, and the simulator sends neither your settings nor the results anywhere (section 10 says what the page loads from the internet).</p>
 <p>The name comes from the complex variable <i>s</i> = σ + <i>j</i>ω of the Laplace transform: the real part σ of a pole sets how fast the response dies out (or grows), and the frequency response is <i>s</i> on the imaginary axis, <i>s</i> = <i>j</i>ω. The simulator shows the whole <i>s</i>-plane and these two views of it together.</p>
 <p>The system is a single loop: the reference <i>r</i> goes to the controller <i>C</i>(<i>s</i>), whose output <i>u</i> drives the plant <i>P</i>(<i>s</i>) with output <i>y</i>. A disturbance <i>d</i> can be added at the plant input and measurement noise <i>n</i> at the output.</p>
-<h4>A first try</h4>
-<ol>
-<li>In <b>System setup › Plant P(s)</b>, choose a plant, for example <b>Third-order lag</b>.</li>
-<li>In <b>System setup › Controller C(s)</b>, choose <b>PID</b> and move the sliders of <i>K</i><sub>P</sub>, <i>K</i><sub>I</sub> and <i>K</i><sub>D</sub>.</li>
-<li>Watch the step response and its metrics (overshoot, settling time, …) under the plot.</li>
-<li>Open <b>Plots to show</b> and add the <b>Bode plot</b> or the <b>Pole-zero map</b> to see the same change in the frequency domain and in the poles.</li>
-</ol>
-<p>For step-by-step examples, see section 8, <b>Trying the exercises</b>.</p>
+<p>To get started, follow the steps of section 2, <b>Quick start</b>. For step-by-step examples, see section 9, <b>Trying the exercises</b>.</p>
 <p>Terms used here: <i>L</i> = <i>CP</i> is the open-loop transfer function, <i>S</i> = 1/(1+<i>L</i>) the sensitivity and <i>T</i> = <i>L</i>/(1+<i>L</i>) the complementary sensitivity. A <b>panel</b> is a frame with one plot, a <b>card</b> a group of inputs in the settings panel, and a <b>scenario</b> a named copy of all the settings.</p>
+</section>
+<section id="quick" title="Quick start">
+<p>Follow these steps to see what PID control does.</p>
+<ol>
+<li>In <b>System setup › Plant P(s)</b>, choose <b>Third-order lag (equal time constants)</b>: <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
+<li>In <b>System setup › Controller C(s)</b>, choose <b>PID control</b>.</li>
+<li>Move the slider of <i>K</i><sub>P</sub>. The step response and the metrics under the plot (rise time, overshoot, settling time, steady-state error) follow as you drag.</li>
+<li>Set <i>K</i><sub>I</sub> to 0: a steady-state error remains; any <i>K</i><sub>I</sub> > 0 removes it.</li>
+<li>Choose <b>Plots to show › Bode plot</b>. The tab <b>Stability margins</b> under it shows the gain and phase margins. Raise <i>K</i><sub>P</sub>: the phase margin falls and the overshoot grows.</li>
+<li>Choose <b>Plots to show › Pole-zero map</b>. The closed-loop poles (●) and the root locus (purple) are drawn. Clicking a point of the locus applies its gain to the controller.</li>
+<li>In <b>Analysis & design › Design specifications</b>, enter limits for the overshoot and settling time and choose <b>Show the specifications on the plots</b>. The metrics get ✓ or ✗.</li>
+<li>Press <b>File › Compare & reset › Hold current response</b> before changing a value: the earlier response stays as a gray line to compare with.</li>
+<li>In <b>Analysis & design › Auto-tuning</b>, choose a rule and press <b>Apply to the controller</b> to see the response with the gains of the rule.</li>
+<li>Save a setting you like as a scenario with <b>File › Save and load</b> (section 8).</li>
+</ol>
+<p>Steps 1 and 2 can also be done in the block diagram: a click on <i>P</i>(<i>s</i>) or <i>C</i>(<i>s</i>) opens its card (section 4).</p>
+<p>Worked examples are in section 9, <b>Trying the exercises</b>.</p>
 </section>
 <section id="screen" title="The screen">
 <p>From top to bottom: the <b>header</b> (title, language, version number), the <b>menu bar</b> (its menus are listed in <a class="hp-ref" href="#" data-ref="menus"></a>), and below it the <b>settings panel</b> (left) beside the <b>plot panels</b> (right).</p>
@@ -24,7 +34,7 @@
 <tr><td>System setup</td><td>Cards for the plant, the controller, the reference, the disturbance, the measurement noise and the actuator saturation</td></tr>
 <tr><td>Analysis &amp; design</td><td>Cards <b>Design specifications</b>, <b>Auto-tuning</b>, <b>Lead and lag compensator design</b>, <b>Feedforward and cascade control</b>, <b>Parameter sweep</b>; below them, the panels <b>Routh–Hurwitz test</b> and <b>Steady-state error</b> are shown or hidden</td></tr>
 <tr><td>Exercises</td><td>Every kind of exercise, grouped by topic in the order of learning: <b>1. Transfer functions and block diagrams</b>: Transfer function of a physical model, Block diagram reduction; <b>2. Transient response</b>: Estimating the plant from its step response, Transient response of a second-order system, Poles and step responses, Partial fractions and the step response; <b>3. Stability and steady-state error</b>: Routh table, Steady-state error; <b>4. Frequency response</b>: Steady-state response to a sine input, Asymptotes of the Bode plot, Estimating the plant from its Bode plot, Nyquist stability criterion, Stability margins from the Bode plot; <b>5. Root locus</b>: Construction rules of the root locus, Gain on the root locus; <b>6. Controller design</b>: Design task: specifications of the step response, Design task: stability margins and settling time, Design task: lead and lag compensator, Design task: disturbance rejection, Design task: two-degree-of-freedom control, Design task: stabilizing an unstable plant, Design task: saturation and anti-windup; choosing one shows its card (<b>Estimation exercise</b>, <b>Self-check exercises</b> or <b>Design tasks</b>)</td></tr>
-<tr><td>View settings</td><td><b>Plot arrangement</b>: how the panels are arranged (section 5); <b>Metrics display</b>: metrics as cards or as a table</td></tr>
+<tr><td>View settings</td><td><b>Plot arrangement</b>: how the panels are arranged (section 6); <b>Metrics display</b>: metrics as cards or as a table</td></tr>
 <tr><td>Help</td><td>This manual</td></tr>
 </table>
 <ul>
