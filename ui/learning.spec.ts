@@ -471,8 +471,11 @@ test('feedforward and cascade control: each structure with its diagram, applied 
   await expect(page.locator('#ffMetrics')).toBeHidden();
   await expect(page.locator('#metrics')).toBeVisible();
   await expect(page.locator('.side > .card[data-card=ff] canvas')).toHaveCount(0);
+  await expect(page.locator('.ff-apply')).toHaveText(await T_('Apply'));
+  expect(await page.evaluate(() => S.dOn)).toBe(false);
   await page.check('#ffApply');
-  expect(await page.evaluate(() => S.ffc.on)).toBe(true);
+  // applying adds the disturbance of System setup
+  expect(await page.evaluate(() => [S.ffc.on, S.dOn])).toEqual([true, true]);
   await expect(page.locator('#ffMetrics')).toBeVisible();
   await expect(page.locator('#metrics')).toBeHidden();
   // reference feedforward: K_ff empty means 1/P(0), shown as the placeholder
@@ -489,19 +492,15 @@ test('feedforward and cascade control: each structure with its diagram, applied 
   await expect(page.locator('#diagBox svg marker#arr-ffp')).toHaveCount(1);
   // disturbance feedforward: its parameters and the disturbance metrics; the disturbance is that of System setup
   await page.selectOption('#ffKind', 'dist');
-  await expect(page.locator('#ffDistState')).toHaveText(
-    await T_('No disturbance: turn it on in System setup › Disturbance d.'),
-  );
-  // the d of the block diagram (or the button of the card) opens the card of the disturbance
+  // the d of the block diagram opens the card of the disturbance, where it is already on
   await page.locator('#diagBox .dg-link[data-card=dist]').click();
   await expect(page.locator('.side > .card[data-card=dist]')).toBeVisible();
-  await page.check('#dOn');
+  await expect(page.locator('#dOn')).toBeChecked();
   await page.locator('#diagBox .dg-link[data-card=ctrl]').click();
   await expect(page.locator('.side > .card[data-card=ctrl]')).toBeVisible();
   // a block of the structure itself (K_d/(T_m s + 1)) opens the card of the structure
   await page.locator('#diagBox .dg-link[data-card=ff]').click();
   await expect(page.locator('.side > .card[data-card=ff]')).toBeVisible();
-  await expect(page.locator('#ffDistState')).toContainText('d = 0.5');
   await expect(page.locator('#ffParams input')).toHaveCount(2);
   await expect(page.locator('#ffMetrics')).toContainText(await T_('Largest deviation by the disturbance'));
   await page.fill('#ff-tm', '0.4');

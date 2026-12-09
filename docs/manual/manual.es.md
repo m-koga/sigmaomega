@@ -3,7 +3,7 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.142.1** (2026-12-09)
+**Versión 1.142.2** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Allí la ganancia se multiplica por 1/√α (−10 log<sub>10</sub>α dB), así 
 
 ### 7.4 Prealimentación y control en cascada
 
-En **Análisis y diseño › Prealimentación y control en cascada**: Elija **Prealimentación de la referencia**, **Prealimentación de la perturbación** o **Control en cascada**; la tarjeta muestra la estructura como diagrama de bloques con sus parámetros. Con **Aplicar** marcado, el panel **Respuesta temporal** dibuja la estructura simulada con la planta y el controlador actuales junto a solo realimentación (a trazos), en lugar de la salida de los ajustes, y debajo una tabla en lugar de las tarjetas de indicadores (sobreimpulso, tiempo de establecimiento y de subida, o la mayor desviación por la perturbación escalón y el tiempo de recuperación, e IAE). Un cambio en la tarjeta se refleja al instante. Mientras se aplica, el panel **Diagrama de bloques** muestra la estructura (un clic en r, C(s), P(s) o d abre su tarjeta; un clic en un bloque de la propia estructura, K_ff, K_d/(T_m s + 1), C1(s) o P1(s), abre esta tarjeta). La perturbación escalón de la prealimentación de la perturbación y de la cascada es la de **Sistema › Perturbación d** (magnitud e instante): actívela allí.
+En **Análisis y diseño › Prealimentación y control en cascada**: Elija **Prealimentación de la referencia**, **Prealimentación de la perturbación** o **Control en cascada**; la tarjeta muestra la estructura como diagrama de bloques con sus parámetros. Con **Aplicar** marcado, el panel **Respuesta temporal** dibuja la estructura simulada con la planta y el controlador actuales junto a solo realimentación (a trazos), en lugar de la salida de los ajustes, y debajo una tabla en lugar de las tarjetas de indicadores (sobreimpulso, tiempo de establecimiento y de subida, o la mayor desviación por la perturbación escalón y el tiempo de recuperación, e IAE). Un cambio en la tarjeta se refleja al instante. Mientras se aplica, el panel **Diagrama de bloques** muestra la estructura (un clic en r, C(s), P(s) o d abre su tarjeta; un clic en un bloque de la propia estructura, K_ff, K_d/(T_m s + 1), C1(s) o P1(s), abre esta tarjeta). La perturbación escalón de la prealimentación de la perturbación y de la cascada es la de **Sistema › Perturbación d** (magnitud e instante); aplicar la activa.
 
 - Un *K*<sub>ff</sub> vacío significa 1/*P*(0).
 - La prealimentación de la perturbación resta *K*<sub>d</sub>*d* medida a través de una constante de tiempo *T*<sub>m</sub>.

@@ -144,14 +144,13 @@ window.MathJax = {
     <!-- Feedforward and cascade control (910-structures-card.ts): the response with the structure beside feedback alone -->
     <div class="card">
       <h2 data-i18n>Feedforward and cascade control</h2>
-      <label class="chk ff-apply"><input type="checkbox" id="ffApply"><span data-i18n>Apply: draw feedback alone and with the structure in the time response, with their metrics under it</span></label>
+      <label class="chk ff-apply"><input type="checkbox" id="ffApply"><span data-i18n title="Draw feedback alone and the structure in the time response, their metrics under it, and the structure in the block diagram" data-i18n-title>Apply</span></label>
       <div class="tune-grid">
         <label for="ffKind" data-i18n>Structure</label><select id="ffKind"><option value="ref" data-i18n>Reference feedforward</option><option value="dist" data-i18n>Disturbance feedforward</option><option value="cascade" data-i18n>Cascade control</option></select>
       </div>
       <p class="hint" id="ffHint"></p>
       <div class="ff-diag" id="ffDiag"></div>
       <div class="tune-grid" id="ffParams"></div>
-      <p class="hint ff-dist" id="ffDist"><span id="ffDistState"></span> <button class="chip" id="ffDistOpen" data-i18n>Disturbance d</button></p>
     </div>
 
     <div class="card">

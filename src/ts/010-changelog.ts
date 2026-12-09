@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.142.2',
+    d: '2026-12-10',
+    en: [
+      'Feedforward and cascade control: the check box is labelled just Apply (its tooltip says what it does); checking it turns on the disturbance of System setup › Disturbance d; the line about the disturbance at the bottom of the card is removed.',
+    ],
+    ja: [
+      'フィードフォワード制御とカスケード制御：チェックボックスの名前を「適用する」だけにした（働きはツールチップに表示）。チェックを入れると 系の設定 › 外乱 d の外乱を加える設定にする。カードの下部の外乱に関する説明を削除した。',
+    ],
+  },
+  {
     v: '1.142.1',
     d: '2026-12-09',
     en: [

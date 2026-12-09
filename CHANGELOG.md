@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.142.2 (2026-12-10)
+- Feedforward and cascade control: the check box is labelled just Apply (its tooltip says what it does); checking it turns on the disturbance of System setup › Disturbance d; the line about the disturbance at the bottom of the card is removed.
+
 ## v1.142.1 (2026-12-09)
 - Feedforward and cascade control applied: in the block diagram, a click on a block of the structure itself (K_ff, K_d/(T_m s + 1), C1(s), P1(s)) opens the card Feedforward and cascade control.
 

@@ -12,7 +12,6 @@ import { $ } from './400-dom.ts';
 import { cardShown } from './420-layout.ts';
 import { diagramLink, setStructDiagram } from './530-block-diagram.ts';
 import { update } from './620-update.ts';
-import { openSideCard } from './790-layout.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './660-block-svg.ts';
 
 const FF_HINT: Record<StructKind, string> = {
@@ -192,23 +191,17 @@ function renderFF() {
     $('ffDiag').innerHTML = ffDiagram(kind);
     buildFFParams();
   }
-  // the disturbance of disturbance feedforward and of the cascade: that of System setup
-  $('ffDist').hidden = kind === 'ref';
-  $('ffDistState').textContent = S.dOn
-    ? T('Disturbance d = {d} from t = {t} s (System setup › Disturbance d).', { d: numStr(S.d), t: numStr(S.td) })
-    : T('No disturbance: turn it on in System setup › Disturbance d.');
 }
 /** After a change in the card: the time response follows when the structure is applied, else only the card */
 function ffChanged() {
   if (S.ffc.on) update();
   else renderFF();
 }
-$('ffDistOpen').onclick = () => openSideCard('dist');
 $('ffKind').onchange = () => {
   setStructKind($('ffKind').value);
   ffChanged();
 };
-// applied: both responses in the time response, and the table of their metrics under it
+// applied: both responses in the time response, the table of their metrics under it, the disturbance added
 $('ffApply').onchange = () => {
   setStructApplied($('ffApply').checked);
   update();

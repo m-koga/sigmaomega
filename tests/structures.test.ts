@@ -82,8 +82,10 @@ test('cascade: the inner loop reduces the deviation by the disturbance at the ac
 test('applying the structure is a setting of its own: off at first, set by its function, kept only when true', () => {
   const a = fresh();
   assert.equal(a.S.ffc.on, false);
+  assert.equal(a.S.dOn, false);
   a.setStructApplied(true);
-  assert.equal(a.S.ffc.on, true);
+  // applying adds the disturbance of the settings
+  assert.deepEqual([a.S.ffc.on, a.S.dOn], [true, true]);
   // a scenario with anything but true leaves it off
   const st = structuredClone(a.S) as typeof a.S;
   (st.ffc as { on: unknown }).on = 'yes';

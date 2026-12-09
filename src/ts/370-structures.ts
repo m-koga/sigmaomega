@@ -31,9 +31,11 @@ export function setStructValue(k: Exclude<keyof State['ffc'], 'kind' | 'on'>, x:
   else if (x !== null && isFinite(x))
     st.ffc[k] = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti'].includes(k) ? Math.max(0, x) : x;
 }
-/** Applied: both responses drawn in the time response, with their metrics under it */
+/** Applied: both responses drawn in the time response, with their metrics under it; applying adds the step
+ *  disturbance of the settings (System setup › Disturbance d), which the structures are about */
 export function setStructApplied(on: boolean, st: State = S) {
   st.ffc.on = on;
+  if (on) st.dOn = true;
 }
 export type StructKind = (typeof STRUCT_KINDS)[number];
 /** K_ff that makes the steady-state output follow a step without error by itself: 1/P(0) (null when P(0) is 0 or
