@@ -246,9 +246,16 @@ export const SHOTS_SCREEN: ManualShot[] = [
   },
   {
     name: 'ff-card',
-    code: `S.plant = 'third'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.4; S.ffc.kind = 'dist'; emit('settingsReplaced'); setSideCard('ff');
-      update(); emit('cardShown', 'ff');`,
-    target: '.side .card:visible',
+    code: `S.plant = 'third'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.4; S.ffc.kind = 'dist'; S.ffc.on = true; emit('settingsReplaced');
+      shownPanels = new Set(['time']); panelsChanged(); setSideCard('ff'); update(); emit('cardShown', 'ff');`,
+    height: 1100,
+    marks: [
+      { sel: '.ff-apply', side: 'right', len: 14 },
+      { sel: '#ffKind', side: 'right', len: 16 },
+      { sel: '#ffDiag', side: 'right', len: 16 },
+      { sel: '#cvY', at: [0.6, 0.12], side: 'bottom', len: 40 },
+      { sel: '#ffMetrics', side: 'top', len: 16 },
+    ],
   },
   // the cards of the exercises: estimation (step response) and the design task
   {

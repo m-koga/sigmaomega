@@ -61,8 +61,6 @@ interface ElementById {
   "ctrl-tune": HTMLDivElement;
   "cvEx": HTMLCanvasElement;
   "cvEx2": HTMLCanvasElement;
-  "cvFF": HTMLCanvasElement;
-  "cvFF2": HTMLCanvasElement;
   "cvFT": HTMLCanvasElement;
   "cvG": HTMLCanvasElement;
   "cvGPm": HTMLCanvasElement;
@@ -114,7 +112,6 @@ interface ElementById {
   "ffHint": HTMLParagraphElement;
   "ffKind": HTMLSelectElement;
   "ffMetrics": HTMLDivElement;
-  "ffOut": HTMLDivElement;
   "ffParams": HTMLDivElement;
   "ftTable": HTMLDivElement;
   "ftWrap": HTMLDivElement;

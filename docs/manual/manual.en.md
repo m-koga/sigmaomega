@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.141.0** (2026-12-09)
+**Version 1.141.1** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ The gain there is 1/√α times (−10 log<sub>10</sub>α dB), so choosing as th
 
 ### 7.4 Feedforward and cascade control
 
-In **Analysis & design › Feedforward and cascade control**, choose **Reference feedforward**, **Disturbance feedforward** or **Cascade control**. The card shows the structure as a block diagram and simulates it beside feedback alone with the current plant and controller: both outputs and control inputs, and a table (overshoot, settling time, rise time; or the largest deviation and recovery time for a step disturbance; IAE).
+In **Analysis & design › Feedforward and cascade control**: Choose **Reference feedforward**, **Disturbance feedforward** or **Cascade control**; the card shows the structure as a block diagram with its parameters. With **Apply** checked, the panel **Time response** draws the structure simulated with the current plant and controller beside feedback alone (dashed), in place of the output of the settings, and under it a table in place of the metric cards (overshoot, settling time and rise time, or the largest deviation by the step disturbance and the recovery time, and IAE). A change in the card follows at once.
 
 - An empty *K*<sub>ff</sub> means 1/*P*(0).
 - Disturbance feedforward subtracts *K*<sub>d</sub>*d* measured through a time constant *T*<sub>m</sub>.
@@ -579,9 +579,7 @@ The other plots keep the single loop.
 
 ![The card of feedforward control](img/ff-card.en.webp)
 
-**Figure 7.3** Disturbance feedforward (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) added to PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) of the third-order lag. The largest deviation caused by the disturbance *d* = 0.5 at *t* = 10 s falls from 0.2547 to 0, and the IAE from 3.65 to 2.60. The disturbance is measured and cancelled at the plant input, so it acts before the feedback notices any error.
-
-With **Apply** checked, the panel **Time response** draws both responses (feedback alone dashed) in place of the output of the settings, and the table of their metrics under it in place of the metric cards; a change in the card follows at once.
+**Figure 7.3** Disturbance feedforward (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) added to PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) of the third-order lag. The largest deviation caused by the disturbance *d* = 0.5 at *t* = 10 s falls from 0.2547 to 0, and the IAE from 3.65 to 2.60. The disturbance is measured and cancelled at the plant input, so it acts before the feedback notices any error. Numbers: ① Apply, ② Structure, ③ Block diagram, ④ the two responses, ⑤ the table of their metrics.
 
 ### 7.5 Parameter sweep
 

@@ -58,7 +58,7 @@ SigmaOmega is a browser-based simulator for feedback control systems. Its name c
 - **PID auto-tuning** by tuning rules (Ziegler–Nichols step response and ultimate sensitivity, CHR, IMC, SIMC): shows the identified model and the gains, applied with one click
 - **Lead, lag and lead-lag compensator design** from a target phase margin by the classical frequency-response steps (each step with its values, the margin reached, applied with one click)
 - **Lead compensator design on the root locus**: from the damping ratio ζ and the natural frequency ωn of the dominant poles to place, the angle condition, the bisector method and the magnitude condition step by step, with the closed-loop poles reached (a warning when they are not dominant)
-- **Feedforward and cascade control**: reference feedforward (K_ff, by default 1/P(0)), disturbance feedforward (K_d with a sensor lag) or a cascade with an actuator and an inner loop, shown as a block diagram and simulated beside feedback alone (y, u, and a table of the step response or the disturbance rejection); with Apply checked, both responses are drawn in the time response panel with the table under it
+- **Feedforward and cascade control**: reference feedforward (K_ff, by default 1/P(0)), disturbance feedforward (K_d with a sensor lag) or a cascade with an actuator and an inner loop, shown as a block diagram; with Apply checked, the time response panel draws it beside feedback alone (y, u) with a table of the step response or the disturbance rejection under it
 - **Parameter sweep**: responses for up to 8 values of a plant or controller parameter overlaid on all plots, with a table of overshoot, settling time, margins, stability and specification checks
 
 ### Exercises

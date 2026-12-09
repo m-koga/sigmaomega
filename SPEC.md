@@ -249,7 +249,7 @@ Four more kinds set conditions besides the plant (the plants of the first kinds 
 
 ### 5.8 Feedforward and cascade control
 
-The card simulates one of three structures with the plant, the controller C(s), the reference, the noise, the saturation (on the actuator input, with the anti-windup of C) and the simulation time of the settings, and beside it the same without the structure ("Feedback alone"). The other panels stay those of the single loop.
+When applied, one of three structures is simulated with the plant, the controller C(s), the reference, the noise, the saturation (on the actuator input, with the anti-windup of C) and the simulation time of the settings, and beside it the same without the structure ("Feedback alone"). The other panels stay those of the single loop.
 
 | Structure | With the structure | Feedback alone |
 | --- | --- | --- |
@@ -257,7 +257,7 @@ The card simulates one of three structures with the plant, the controller C(s), 
 | Disturbance feedforward | u = C(s)(r − y) − K_d d_m, d_m = d/(T_m s + 1) (T_m = 0: d itself); the step disturbance d from t_d of the card added at the plant input after the dead time, as in 4.1 | u = C(s)(r − y) |
 | Cascade control | actuator y1 = K1/(T1 s + 1)(u + d) before the plant (its input to P(s) through the dead time); u = C1(s)(r1 − y1) with C1(s) = K_c(1 + 1/(T_i s)) (P control when T_i = 0; its integral held while the actuator saturates) and r1 = C(s)(r − y) | u = C(s)(r − y) into the same actuator, with the same disturbance |
 
-The card shows the block diagram of the structure (SVG), its parameters, y and r, u of both, and a table: with reference feedforward and a step reference, the overshoot, settling time and rise time (as in 3.1); otherwise the largest deviation of y caused by the disturbance (from the response of the same structure without it) and the recovery time from t_d after which that deviation stays within 2 % of |r| (10 % of the largest deviation when r = 0); and IAE = ∫|r − y| dt. The structure and its parameters are kept with the scenario.
+The card shows the check box Apply, the block diagram of the structure (SVG) and its parameters; the responses and the table are shown in the time response when applied (below). The table: with reference feedforward and a step reference, the overshoot, settling time and rise time (as in 3.1); otherwise the largest deviation of y caused by the disturbance (from the response of the same structure without it) and the recovery time from t_d after which that deviation stays within 2 % of |r| (10 % of the largest deviation when r = 0); and IAE = ∫|r − y| dt. The structure and its parameters are kept with the scenario.
 
 With "Apply" checked (S.ffc.on, kept with the scenario), the panel Time response draws these two responses (feedback alone dashed) in place of the output y and the input u of the settings, with a vertical line at t_d for disturbance feedforward and the cascade, and shows this table under it in place of the metric cards; a change in the card redraws the time response.
 

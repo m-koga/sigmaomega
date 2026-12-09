@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.141.0** (2026-12-09)
+**Version 1.141.1** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Le gain y est multiplié par 1/√α (−10 log<sub>10</sub>α dB), donc choisir
 
 ### 7.4 Anticipation et commande en cascade
 
-Dans **Analyse et conception › Anticipation et commande en cascade**, choisissez **Anticipation sur la consigne**, **Anticipation sur la perturbation** ou **Commande en cascade**. La carte montre la structure sous forme de schéma-bloc et la simule à côté de la rétroaction seule avec le procédé et le correcteur actuels : les deux sorties et les deux commandes, et un tableau (dépassement, temps de réponse, temps de montée ; ou l’écart maximal et le temps de rétablissement pour une perturbation en échelon ; IAE).
+Dans **Analyse et conception › Anticipation et commande en cascade**: Choisissez **Anticipation sur la consigne**, **Anticipation sur la perturbation** ou **Commande en cascade** ; la carte montre la structure en schéma-bloc avec ses paramètres. Lorsque **Appliquer** est coché, le panneau **Réponse temporelle** trace la structure simulée avec le procédé et le correcteur actuels à côté de la rétroaction seule (en tirets), à la place de la sortie des réglages, et en dessous un tableau à la place des cartes d’indicateurs (dépassement, temps de réponse et temps de montée, ou plus grand écart dû à la perturbation en échelon et temps de rétablissement, et IAE). Un changement dans la carte est suivi aussitôt.
 
 - Un *K*<sub>ff</sub> vide signifie 1/*P*(0).
 - L’anticipation sur la perturbation soustrait *K*<sub>d</sub>*d* mesurée à travers une constante de temps *T*<sub>m</sub>.
@@ -579,9 +579,7 @@ Les autres graphiques gardent la boucle unique.
 
 ![La carte de l’anticipation](img/ff-card.fr.webp)
 
-**Figure 7.3** Anticipation sur la perturbation (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) ajoutée au correcteur PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) du troisième ordre. L’écart maximal causé par la perturbation *d* = 0.5 à *t* = 10 s passe de 0.2547 à 0, et l’IAE de 3.65 à 2.60. La perturbation est mesurée et compensée à l’entrée du procédé, elle est donc traitée avant que la rétroaction ne voie un écart.
-
-Lorsque **Appliquer** est coché, le panneau **Réponse temporelle** trace les deux réponses (la rétroaction seule en tirets) à la place de la sortie des réglages, et le tableau de leurs indicateurs en dessous à la place des cartes d’indicateurs ; un changement dans la carte est suivi aussitôt.
+**Figure 7.3** Anticipation sur la perturbation (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) ajoutée au correcteur PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) du troisième ordre. L’écart maximal causé par la perturbation *d* = 0.5 à *t* = 10 s passe de 0.2547 à 0, et l’IAE de 3.65 à 2.60. La perturbation est mesurée et compensée à l’entrée du procédé, elle est donc traitée avant que la rétroaction ne voie un écart. Numéros : ① Appliquer, ② Structure, ③ Schéma-bloc, ④ les deux réponses, ⑤ le tableau de leurs indicateurs.
 
 ### 7.5 Balayage de paramètre
 

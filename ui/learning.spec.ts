@@ -461,15 +461,25 @@ test('design tasks: set up, graded, an example design passes, and a changed plan
   expect(await page.evaluate(() => S.task)).toEqual({ n: 1, kind: 'margins' });
 });
 
-test('feedforward and cascade control: each structure with its diagram, responses and table', async ({ page }) => {
+test('feedforward and cascade control: each structure with its diagram, applied in the time response with its table', async ({
+  page,
+}) => {
   await openCard(page, 'ff');
   await expect(page.locator('.side > .card[data-card=ff]')).toBeVisible();
   const T_ = (k: string) => page.evaluate(k => T(k), k);
+  // not applied at first: the metric cards under the time response, no table, no responses in the card
+  await expect(page.locator('#ffMetrics')).toBeHidden();
+  await expect(page.locator('#metrics')).toBeVisible();
+  await expect(page.locator('.side > .card[data-card=ff] canvas')).toHaveCount(0);
+  await page.check('#ffApply');
+  expect(await page.evaluate(() => S.ffc.on)).toBe(true);
+  await expect(page.locator('#ffMetrics')).toBeVisible();
+  await expect(page.locator('#metrics')).toBeHidden();
   // reference feedforward: K_ff empty means 1/P(0), shown as the placeholder
   await expect(page.locator('#ffDiag svg')).toBeVisible();
   await expect(page.locator('#ff-kff')).toHaveAttribute('placeholder', /1\/P\(0\)/);
-  await expect(page.locator('#ffOut tbody tr')).toHaveCount(4);
-  await expect(page.locator('#ffOut thead')).toContainText(await T_('With feedforward'));
+  await expect(page.locator('#ffMetrics tbody tr')).toHaveCount(4);
+  await expect(page.locator('#ffMetrics thead')).toContainText(await T_('With feedforward'));
   await page.fill('#ff-kff', '0.25');
   await page.press('#ff-kff', 'Enter');
   expect(await page.evaluate(() => S.ffc.kff)).toBe(0.25);
@@ -478,7 +488,7 @@ test('feedforward and cascade control: each structure with its diagram, response
   // disturbance feedforward: its parameters and the disturbance metrics
   await page.selectOption('#ffKind', 'dist');
   await expect(page.locator('#ffParams input')).toHaveCount(4);
-  await expect(page.locator('#ffOut')).toContainText(await T_('Largest deviation by the disturbance'));
+  await expect(page.locator('#ffMetrics')).toContainText(await T_('Largest deviation by the disturbance'));
   await page.fill('#ff-tm', '0.4');
   await page.press('#ff-tm', 'Enter');
   expect(await page.evaluate(() => S.ffc.tm)).toBe(0.4);
@@ -486,17 +496,10 @@ test('feedforward and cascade control: each structure with its diagram, response
   await page.selectOption('#ffKind', 'cascade');
   await expect(page.locator('#ffParams input')).toHaveCount(6);
   await expect(page.locator('#ffDiag')).toContainText(await T_('inner loop'));
-  await expect(page.locator('#ffOut thead')).toContainText(await T_('Cascade control'));
-  const cells = await page.locator('#ffOut tbody tr').first().locator('td').allTextContents();
+  await expect(page.locator('#ffMetrics thead')).toContainText(await T_('Cascade control'));
+  const cells = await page.locator('#ffMetrics tbody tr').first().locator('td').allTextContents();
   expect(+cells[2]).toBeLessThan(+cells[1]); // the inner loop reduces the deviation
   expect(await page.evaluate(() => S.ffc.kind)).toBe('cascade');
-  // applied: both responses in the time response, the table of their metrics under it in place of the metric cards
-  await expect(page.locator('#ffMetrics')).toBeHidden();
-  await page.check('#ffApply');
-  expect(await page.evaluate(() => S.ffc.on)).toBe(true);
-  await expect(page.locator('#ffMetrics')).toBeVisible();
-  await expect(page.locator('#metrics')).toBeHidden();
-  await expect(page.locator('#ffMetrics thead')).toContainText(await T_('Cascade control'));
   expect(await page.locator('#ffMetrics tbody tr').count()).toBe(3);
   // a change in the card follows in the table under the time response
   const before = await page.locator('#ffMetrics tbody tr').first().locator('td').nth(2).textContent();

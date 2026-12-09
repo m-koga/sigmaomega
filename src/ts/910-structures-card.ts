@@ -1,18 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Feedforward and cascade card: the structure, its parameters, and its response beside feedback alone ================= */
+/* ================= Feedforward and cascade card: the structure and its parameters, applied in the time response ================= */
 import { on } from './050-hooks.ts';
 import { T } from './020-i18n.ts';
 import { numStr } from './030-math.ts';
 import { svgDot } from './070-svg-parts.ts';
-import { S, refValue } from './130-state.ts';
+import { S } from './130-state.ts';
 import { ffGainAuto, setStructApplied, setStructKind, setStructValue } from './370-structures.ts';
 import type { StructKind } from './370-structures.ts';
 import { $ } from './400-dom.ts';
-import { COLORS } from './410-view.ts';
 import { cardShown } from './420-layout.ts';
-import { plot } from './450-plot.ts';
-import { structName, structResponses, structTable } from './455-structure-table.ts';
 import { update } from './620-update.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './660-block-svg.ts';
 
@@ -155,7 +152,8 @@ function buildFFParams() {
     box.append(document.createElement('span'), b);
   }
 }
-/** The card: the hint, the diagram, the two responses (y and u) and a table of their metrics */
+/** The card: the check box Apply, the structure, the hint, the diagram and the parameters (the responses and their
+ *  metrics are drawn in the time response when applied) */
 function renderFF() {
   if (!cardShown('ff')) return;
   const kind = S.ffc.kind;
@@ -167,24 +165,6 @@ function renderFF() {
     $('ffDiag').innerHTML = ffDiagram(kind);
     buildFFParams();
   }
-  const { base, withS } = structResponses(),
-    name = structName(kind),
-    series = (k: 'Y' | 'U') => [
-      { x: base.T, y: base[k], color: COLORS.plant, width: 1.8, dash: [6, 4], name: T('Feedback alone') },
-      { x: withS.T, y: withS[k], color: COLORS.output, width: 2.2, name },
-    ];
-  plot($('cvFF'), {
-    series: [
-      { x: base.T, y: base.T.map(t => refValue(t)), color: COLORS.reference, width: 1.2, dash: [3, 3] },
-      ...series('Y'),
-    ],
-    xmin: 0,
-    xmax: S.Tsim,
-    xlabel: T('Time t [s]'),
-    ylabel: 'y',
-  });
-  plot($('cvFF2'), { series: series('U'), xmin: 0, xmax: S.Tsim, xlabel: T('Time t [s]'), ylabel: 'u' });
-  $('ffOut').innerHTML = structTable(base, withS, kind);
 }
 /** After a change in the card: the time response follows when the structure is applied, else only the card */
 function ffChanged() {

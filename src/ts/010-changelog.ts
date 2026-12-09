@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.141.1',
+    d: '2026-12-09',
+    en: [
+      'Feedforward and cascade control: the card no longer draws its own time responses and table; it holds Apply, the structure, its diagram and parameters, and the responses with their metrics are shown in the panel Time response when applied. Help, the user manual (Figure 7.3 retaken with the time response) and the specification follow, in the ten languages.',
+    ],
+    ja: [
+      'フィードフォワード制御とカスケード制御：カードの中の時間応答と表を削除。カードには「適用する」、構成、ブロック線図、パラメータを置き、応答と指標は適用したときに時間応答の区画に表示する。使い方・利用者マニュアル（図 7.3 を時間応答込みで撮り直し）・仕様書も 10 言語で直した。',
+    ],
+  },
+  {
     v: '1.141.0',
     d: '2026-12-09',
     en: [

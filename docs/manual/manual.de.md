@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.141.0** (2026-12-09)
+**Version 1.141.1** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Der Betrag ist dort das 1/√α-Fache (−10 log<sub>10</sub>α dB); wählt man 
 
 ### 7.4 Vorsteuerung und Kaskadenregelung
 
-Wählen Sie unter **Analyse & Entwurf › Vorsteuerung und Kaskadenregelung** die **Führungsgrößenvorsteuerung**, die **Störgrößenaufschaltung** oder die **Kaskadenregelung**. Die Karte zeigt die Struktur als Blockschaltbild und simuliert sie neben der reinen Rückführung mit der aktuellen Strecke und dem aktuellen Regler: beide Ausgänge und Stellgrößen und eine Tabelle (Überschwingen, Ausregelzeit, Anstiegszeit; bzw. größte Abweichung und Erholzeit für eine sprungförmige Störung; IAE).
+Wählen Sie unter **Analyse & Entwurf › Vorsteuerung und Kaskadenregelung**: Wählen Sie **Führungsgrößenvorsteuerung**, **Störgrößenaufschaltung** oder **Kaskadenregelung**; die Karte zeigt die Struktur als Blockschaltbild mit ihren Parametern. Ist **Anwenden** angekreuzt, zeichnet der Bereich **Zeitantwort** die mit der aktuellen Regelstrecke und dem Regler simulierte Struktur neben der reinen Rückführung (gestrichelt) anstelle des Ausgangs der Einstellungen und darunter eine Tabelle anstelle der Kennwertkarten (Überschwingen, Ausregel- und Anstiegszeit oder größte Abweichung durch die Sprungstörung und Erholzeit sowie IAE). Eine Änderung in der Karte folgt sofort.
 
 - Ein leeres *K*<sub>ff</sub> bedeutet 1/*P*(0).
 - Die Störgrößenaufschaltung zieht *K*<sub>d</sub>*d* ab, gemessen über eine Zeitkonstante *T*<sub>m</sub>.
@@ -579,9 +579,7 @@ Die anderen Diagramme behalten den einschleifigen Kreis.
 
 ![Die Karte der Vorsteuerung](img/ff-card.de.webp)
 
-**Abbildung 7.3** Störgrößenaufschaltung (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) zusätzlich zum PI-Regler (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) am PT3-Glied. Die größte Abweichung durch die Störung *d* = 0.5 bei *t* = 10 s sinkt von 0.2547 auf 0, der IAE von 3.65 auf 2.60. Die Störung wird gemessen und am Streckeneingang kompensiert, sie wird also behandelt, bevor die Rückführung eine Abweichung bemerkt.
-
-Ist **Anwenden** angekreuzt, zeichnet der Bereich **Zeitantwort** beide Antworten (nur Rückführung gestrichelt) anstelle des Ausgangs der Einstellungen und darunter die Tabelle ihrer Kennwerte anstelle der Kennwertkarten; eine Änderung in der Karte folgt sofort.
+**Abbildung 7.3** Störgrößenaufschaltung (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) zusätzlich zum PI-Regler (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) am PT3-Glied. Die größte Abweichung durch die Störung *d* = 0.5 bei *t* = 10 s sinkt von 0.2547 auf 0, der IAE von 3.65 auf 2.60. Die Störung wird gemessen und am Streckeneingang kompensiert, sie wird also behandelt, bevor die Rückführung eine Abweichung bemerkt. Nummern: ① Anwenden, ② Struktur, ③ Blockschaltbild, ④ die beiden Antworten, ⑤ die Tabelle ihrer Kennwerte.
 
 ### 7.5 Parametervariation
 

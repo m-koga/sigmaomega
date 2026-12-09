@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.141.0** (2026-12-09)
+**Versão 1.141.1** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Ali o ganho é multiplicado por 1/√α (−10 log<sub>10</sub>α dB), então es
 
 ### 7.4 Pré-alimentação e controle em cascata
 
-Em **Análise e projeto › Pré-alimentação e controle em cascata**, escolha **Pré-alimentação da referência**, **Pré-alimentação da perturbação** ou **Controle em cascata**. O cartão mostra a estrutura como diagrama de blocos e a simula ao lado da realimentação sozinha com a planta e o controlador atuais: ambas as saídas e os sinais de controle, e uma tabela (sobressinal, tempo de acomodação, tempo de subida; ou o maior desvio e o tempo de recuperação para uma perturbação em degrau; IAE).
+Em **Análise e projeto › Pré-alimentação e controle em cascata**: Escolha **Pré-alimentação da referência**, **Pré-alimentação da perturbação** ou **Controle em cascata**; o cartão mostra a estrutura como diagrama de blocos com seus parâmetros. Com **Aplicar** marcado, o painel **Resposta temporal** desenha a estrutura simulada com a planta e o controlador atuais ao lado de somente realimentação (tracejada), no lugar da saída das configurações, e abaixo uma tabela no lugar dos cartões de indicadores (sobressinal, tempo de acomodação e de subida, ou o maior desvio pela perturbação em degrau e o tempo de recuperação, e IAE). Uma mudança no cartão é refletida de imediato.
 
 - Um *K*<sub>ff</sub> vazio significa 1/*P*(0).
 - A pré-alimentação da perturbação subtrai *K*<sub>d</sub>*d* medida através de uma constante de tempo *T*<sub>m</sub>.
@@ -579,9 +579,7 @@ Os outros gráficos mantêm a malha única.
 
 ![O cartão de pré-alimentação](img/ff-card.pt.webp)
 
-**Figura 7.3** Pré-alimentação da perturbação (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) acrescentada ao controle PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) da terceira ordem. O maior desvio causado pela perturbação *d* = 0.5 em *t* = 10 s cai de 0.2547 para 0, e o IAE de 3.65 para 2.60. A perturbação é medida e cancelada na entrada da planta, então atua antes que a realimentação perceba qualquer erro.
-
-Com **Aplicar** marcado, o painel **Resposta temporal** desenha as duas respostas (somente realimentação tracejada) no lugar da saída das configurações e, abaixo, a tabela de seus indicadores no lugar dos cartões de indicadores; uma mudança no cartão é refletida de imediato.
+**Figura 7.3** Pré-alimentação da perturbação (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) acrescentada ao controle PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) da terceira ordem. O maior desvio causado pela perturbação *d* = 0.5 em *t* = 10 s cai de 0.2547 para 0, e o IAE de 3.65 para 2.60. A perturbação é medida e cancelada na entrada da planta, então atua antes que a realimentação perceba qualquer erro. Números: ① Aplicar, ② Estrutura, ③ Diagrama de blocos, ④ as duas respostas, ⑤ a tabela de seus indicadores.
 
 ### 7.5 Varredura de parâmetro
 
