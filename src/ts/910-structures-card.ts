@@ -108,24 +108,30 @@ const FF_DIAGRAMS: Record<StructKind, () => string[]> = {
     svgText(300, 130, T('outer loop')),
   ],
 };
-// the parts that open a card of System setup: [x, y, w, h, card, name] in each drawing
+// the parts that open a card: [x, y, w, h, card, name] in each drawing; those of the structure itself (K_ff,
+// K_d/(T_m s + 1), C1(s) and P1(s)) open the card of the structure
+const FF_CARD = 'Feedforward and cascade control';
 const FF_LINKS: Record<StructKind, [number, number, number, number, string, string][]> = {
   ref: [
     [4, 72, 22, 26, 'ref', 'Reference r(t)'],
     [150, 76, 70, 28, 'ctrl', 'Controller C(s)'],
     [340, 76, 70, 28, 'plant', 'Plant P(s)'],
+    [150, 20, 70, 28, 'ff', FF_CARD],
   ],
   dist: [
     [4, 82, 22, 26, 'ref', 'Reference r(t)'],
     [115, 86, 64, 28, 'ctrl', 'Controller C(s)'],
     [370, 86, 64, 28, 'plant', 'Plant P(s)'],
     [318, 0, 24, 22, 'dist', 'Disturbance d'],
+    [245, 31, 60, 28, 'ff', FF_CARD],
   ],
   cascade: [
     [0, 52, 22, 26, 'ref', 'Reference r(t)'],
     [80, 56, 52, 28, 'ctrl', 'Controller C(s)'],
     [404, 56, 54, 28, 'plant', 'Plant P(s)'],
     [271, 8, 24, 22, 'dist', 'Disturbance d'],
+    [196, 56, 54, 28, 'ff', FF_CARD],
+    [312, 56, 54, 28, 'ff', FF_CARD],
   ],
 };
 /** The drawing of the structure, with the parts that open the cards of System setup (in the block diagram panel) */

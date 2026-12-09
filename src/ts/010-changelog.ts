@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.142.1',
+    d: '2026-12-09',
+    en: [
+      'Feedforward and cascade control applied: in the block diagram, a click on a block of the structure itself (K_ff, K_d/(T_m s + 1), C1(s), P1(s)) opens the card Feedforward and cascade control.',
+    ],
+    ja: [
+      'フィードフォワード制御とカスケード制御を適用しているとき：ブロック線図で構成そのもののブロック（K_ff、K_d/(T_m s + 1)、C1(s)、P1(s)）をクリックすると、フィードフォワード制御とカスケード制御のカードが開くようにした。',
+    ],
+  },
+  {
     v: '1.142.0',
     d: '2026-12-09',
     en: [

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.142.1 (2026-12-09)
+- Feedforward and cascade control applied: in the block diagram, a click on a block of the structure itself (K_ff, K_d/(T_m s + 1), C1(s), P1(s)) opens the card Feedforward and cascade control.
+
 ## v1.142.0 (2026-12-09)
 - Feedforward and cascade control: while Apply is checked, the panel Block diagram shows the structure, and a click on its r, C(s), P(s) or d opens that card.
 - The step disturbance of disturbance feedforward and of the cascade is now that of System setup › Disturbance d (on or off, d, t_d) instead of fields of the card; the card says whether it is on and has a button to that card. Scenarios of earlier versions lose the d and t_d of the card. Help, the user manual and the textbook follow.

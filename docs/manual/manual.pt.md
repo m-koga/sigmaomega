@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.142.0** (2026-12-09)
+**Versão 1.142.1** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Ali o ganho é multiplicado por 1/√α (−10 log<sub>10</sub>α dB), então es
 
 ### 7.4 Pré-alimentação e controle em cascata
 
-Em **Análise e projeto › Pré-alimentação e controle em cascata**: Escolha **Pré-alimentação da referência**, **Pré-alimentação da perturbação** ou **Controle em cascata**; o cartão mostra a estrutura como diagrama de blocos com seus parâmetros. Com **Aplicar** marcado, o painel **Resposta temporal** desenha a estrutura simulada com a planta e o controlador atuais ao lado de somente realimentação (tracejada), no lugar da saída das configurações, e abaixo uma tabela no lugar dos cartões de indicadores (sobressinal, tempo de acomodação e de subida, ou o maior desvio pela perturbação em degrau e o tempo de recuperação, e IAE). Uma mudança no cartão é refletida de imediato. Enquanto é aplicada, o painel **Diagrama de blocos** mostra a estrutura (um clique em r, C(s), P(s) ou d abre o seu cartão). A perturbação em degrau da pré-alimentação da perturbação e da cascata é a de **Sistema › Perturbação d** (amplitude e instante): ative-a lá.
+Em **Análise e projeto › Pré-alimentação e controle em cascata**: Escolha **Pré-alimentação da referência**, **Pré-alimentação da perturbação** ou **Controle em cascata**; o cartão mostra a estrutura como diagrama de blocos com seus parâmetros. Com **Aplicar** marcado, o painel **Resposta temporal** desenha a estrutura simulada com a planta e o controlador atuais ao lado de somente realimentação (tracejada), no lugar da saída das configurações, e abaixo uma tabela no lugar dos cartões de indicadores (sobressinal, tempo de acomodação e de subida, ou o maior desvio pela perturbação em degrau e o tempo de recuperação, e IAE). Uma mudança no cartão é refletida de imediato. Enquanto é aplicada, o painel **Diagrama de blocos** mostra a estrutura (um clique em r, C(s), P(s) ou d abre o seu cartão; um clique num bloco da própria estrutura, K_ff, K_d/(T_m s + 1), C1(s) ou P1(s), abre este cartão). A perturbação em degrau da pré-alimentação da perturbação e da cascata é a de **Sistema › Perturbação d** (amplitude e instante): ative-a lá.
 
 - Um *K*<sub>ff</sub> vazio significa 1/*P*(0).
 - A pré-alimentação da perturbação subtrai *K*<sub>d</sub>*d* medida através de uma constante de tempo *T*<sub>m</sub>.

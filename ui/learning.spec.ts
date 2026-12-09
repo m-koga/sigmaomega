@@ -498,7 +498,9 @@ test('feedforward and cascade control: each structure with its diagram, applied 
   await page.check('#dOn');
   await page.locator('#diagBox .dg-link[data-card=ctrl]').click();
   await expect(page.locator('.side > .card[data-card=ctrl]')).toBeVisible();
-  await openCard(page, 'ff');
+  // a block of the structure itself (K_d/(T_m s + 1)) opens the card of the structure
+  await page.locator('#diagBox .dg-link[data-card=ff]').click();
+  await expect(page.locator('.side > .card[data-card=ff]')).toBeVisible();
   await expect(page.locator('#ffDistState')).toContainText('d = 0.5');
   await expect(page.locator('#ffParams input')).toHaveCount(2);
   await expect(page.locator('#ffMetrics')).toContainText(await T_('Largest deviation by the disturbance'));
@@ -509,6 +511,8 @@ test('feedforward and cascade control: each structure with its diagram, applied 
   await page.selectOption('#ffKind', 'cascade');
   await expect(page.locator('#ffParams input')).toHaveCount(4);
   await expect(page.locator('#ffDiag')).toContainText(await T_('inner loop'));
+  // C1(s) and P1(s) open the card of the structure
+  await expect(page.locator('#diagBox .dg-link[data-card=ff]')).toHaveCount(2);
   await expect(page.locator('#ffMetrics thead')).toContainText(await T_('Cascade control'));
   const cells = await page.locator('#ffMetrics tbody tr').first().locator('td').allTextContents();
   expect(+cells[2]).toBeLessThan(+cells[1]); // the inner loop reduces the deviation
