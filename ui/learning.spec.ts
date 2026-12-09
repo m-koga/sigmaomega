@@ -485,16 +485,29 @@ test('feedforward and cascade control: each structure with its diagram, applied 
   expect(await page.evaluate(() => S.ffc.kff)).toBe(0.25);
   await page.click('#ffAuto');
   expect(await page.evaluate(() => S.ffc.kff)).toBeNull();
-  // disturbance feedforward: its parameters and the disturbance metrics
+  // the block diagram shows the structure while it is applied
+  await expect(page.locator('#diagBox svg marker#arr-ffp')).toHaveCount(1);
+  // disturbance feedforward: its parameters and the disturbance metrics; the disturbance is that of System setup
   await page.selectOption('#ffKind', 'dist');
-  await expect(page.locator('#ffParams input')).toHaveCount(4);
+  await expect(page.locator('#ffDistState')).toHaveText(
+    await T_('No disturbance: turn it on in System setup › Disturbance d.'),
+  );
+  // the d of the block diagram (or the button of the card) opens the card of the disturbance
+  await page.locator('#diagBox .dg-link[data-card=dist]').click();
+  await expect(page.locator('.side > .card[data-card=dist]')).toBeVisible();
+  await page.check('#dOn');
+  await page.locator('#diagBox .dg-link[data-card=ctrl]').click();
+  await expect(page.locator('.side > .card[data-card=ctrl]')).toBeVisible();
+  await openCard(page, 'ff');
+  await expect(page.locator('#ffDistState')).toContainText('d = 0.5');
+  await expect(page.locator('#ffParams input')).toHaveCount(2);
   await expect(page.locator('#ffMetrics')).toContainText(await T_('Largest deviation by the disturbance'));
   await page.fill('#ff-tm', '0.4');
   await page.press('#ff-tm', 'Enter');
   expect(await page.evaluate(() => S.ffc.tm)).toBe(0.4);
   // cascade: six parameters, the inner loop in the diagram
   await page.selectOption('#ffKind', 'cascade');
-  await expect(page.locator('#ffParams input')).toHaveCount(6);
+  await expect(page.locator('#ffParams input')).toHaveCount(4);
   await expect(page.locator('#ffDiag')).toContainText(await T_('inner loop'));
   await expect(page.locator('#ffMetrics thead')).toContainText(await T_('Cascade control'));
   const cells = await page.locator('#ffMetrics tbody tr').first().locator('td').allTextContents();

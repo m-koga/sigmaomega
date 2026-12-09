@@ -17,6 +17,18 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.142.0',
+    d: '2026-12-09',
+    en: [
+      'Feedforward and cascade control: while Apply is checked, the panel Block diagram shows the structure, and a click on its r, C(s), P(s) or d opens that card.',
+      'The step disturbance of disturbance feedforward and of the cascade is now that of System setup › Disturbance d (on or off, d, t_d) instead of fields of the card; the card says whether it is on and has a button to that card. Scenarios of earlier versions lose the d and t_d of the card. Help, the user manual and the textbook follow.',
+    ],
+    ja: [
+      'フィードフォワード制御とカスケード制御：「適用する」にチェックを入れている間、ブロック線図の区画にその構成を表示し、r、C(s)、P(s)、d をクリックするとそのカードが開くようにした。',
+      '外乱フィードフォワードとカスケード制御のステップ外乱を、カードの入力欄から、系の設定 › 外乱 d の外乱（有無、d、t_d）に変更。カードには外乱の有無と、そのカードを開くボタンを表示する。以前の版の例題にあったカードの d と t_d は捨てる。使い方・利用者マニュアル・教科書も直した。',
+    ],
+  },
+  {
     v: '1.141.1',
     d: '2026-12-09',
     en: [

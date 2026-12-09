@@ -34,7 +34,7 @@ export function defaults() {
   S.spec = specDefaults();
   S.tune = { method: 'zn-step', type: 'PID', lam: null };
   S.comp = { method: 'lead', pm: 50, kc: 2, theta: 5, wc: null, zeta: 0.5, wn: 2 };
-  S.ffc = { on: false, kind: 'ref', kff: null, kd: 1, tm: 0, k1: 1, t1: 0.3, kc: 5, ti: 0, d: 0.5, td: 10 };
+  S.ffc = { on: false, kind: 'ref', kff: null, kd: 1, tm: 0, k1: 1, t1: 0.3, kc: 5, ti: 0 };
   S.ex = { n: 1, kind: 'step' };
   S.quiz = { n: 1, kind: 'margins' };
   S.task = { n: 1, kind: 'time' };

@@ -51,12 +51,8 @@ function diagramPen() {
     text: (x: number, y: number, t: string, attrs = '') => X.push(`<text x="${x}" y="${y}"${attrs}>${t}</text>`),
     // a block that opens the card of the settings panel `card`, named `name` (the heading of the card); transparent
     // also without the style sheet (the PNG of the diagram)
-    link: (x: number, y: number, w: number, h: number, card: string, name: string) => {
-      const t = T('Show the settings of {c}', { c: T(name) });
-      K.push(
-        `<rect class="dg-link" data-card="${card}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="transparent" stroke="none" tabindex="0" role="button" aria-label="${t}"><title>${t}</title></rect>`,
-      );
-    },
+    link: (x: number, y: number, w: number, h: number, card: string, name: string) =>
+      K.push(diagramLink(x, y, w, h, card, name)),
     // the whole drawing, w wide; dots: filled dots (branch points) drawn over the lines
     svg: (w: number, dots = '') =>
       `<svg viewBox="0 0 ${w} ${DIAG_H}" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans JP, sans-serif">` +
@@ -187,13 +183,37 @@ export function diagramSVG(p: DiagramParts): { svg: string; w: number } {
   const w = po + 115;
   return { w, svg: d.svg(w, `<circle cx="${br}" cy="${DIAG_Y}" r="3" fill="#1b1d22"/>`) };
 }
+/** A transparent rectangle over a part of a block diagram that opens the card `card` of the settings panel, named
+ *  `name` (the heading of the card) */
+export function diagramLink(x: number, y: number, w: number, h: number, card: string, name: string): string {
+  const t = T('Show the settings of {c}', { c: T(name) });
+  return `<rect class="dg-link" data-card="${card}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="transparent" stroke="none" tabindex="0" role="button" aria-label="${t}"><title>${t}</title></rect>`;
+}
+// the drawing of the feedforward or cascade structure (910-structures-card.ts), shown while it is applied
+let structDiagram: ((st: State) => string) | null = null;
+/** Sets the drawing of the applied structure (an SVG 520 wide with text 13 high) */
+export function setStructDiagram(f: (st: State) => string) {
+  structDiagram = f;
+}
 let diagKey = '';
 // Draws the block diagram again when its parts or the language changed, then its labels
 export function syncBlockDiagram() {
   const plant = viewOn('diagPlant'),
-    p: DiagramParts = plant ? { sat: false, d: false, n: false, two: false, plant } : diagramParts(),
-    key = JSON.stringify(p) + LANG,
     box = $('diagBox');
+  // feedforward or cascade control applied: its own drawing, the text as large as in the usual one
+  if (S.ffc.on && !plant && structDiagram) {
+    const key = `ff:${S.ffc.kind}:${LANG}`;
+    if (key !== diagKey) {
+      diagKey = key;
+      box.innerHTML = structDiagram(S);
+      box.style.setProperty('--dgw', String((13 / 520) * (DIAG_W_FULL / 15)));
+      window.diagViewReset?.();
+    }
+    box.classList.remove('two');
+    return;
+  }
+  const p: DiagramParts = plant ? { sat: false, d: false, n: false, two: false, plant } : diagramParts(),
+    key = JSON.stringify(p) + LANG;
   if (key !== diagKey) {
     diagKey = key;
     const d = diagramSVG(p);

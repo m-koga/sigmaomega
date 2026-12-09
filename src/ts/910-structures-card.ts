@@ -10,7 +10,9 @@ import { ffGainAuto, setStructApplied, setStructKind, setStructValue } from './3
 import type { StructKind } from './370-structures.ts';
 import { $ } from './400-dom.ts';
 import { cardShown } from './420-layout.ts';
+import { diagramLink, setStructDiagram } from './530-block-diagram.ts';
 import { update } from './620-update.ts';
+import { openSideCard } from './790-layout.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './660-block-svg.ts';
 
 const FF_HINT: Record<StructKind, string> = {
@@ -25,16 +27,12 @@ const FF_PARAMS: Record<StructKind, [Exclude<keyof State['ffc'], 'kind' | 'on'>,
   dist: [
     ['kd', 'Feedforward gain K_d'],
     ['tm', 'Sensor lag T_m [s]'],
-    ['d', 'Disturbance d'],
-    ['td', 'Disturbance time t_d [s]'],
   ],
   cascade: [
     ['k1', 'Actuator gain K1'],
     ['t1', 'Actuator time constant T1 [s]'],
     ['kc', 'Inner gain K_c'],
     ['ti', 'Inner integral time T_i [s] (0: P)'],
-    ['d', 'Disturbance d'],
-    ['td', 'Disturbance time t_d [s]'],
   ],
 };
 /* ---- The block diagram of the structure (SVG) ---- */
@@ -110,9 +108,32 @@ const FF_DIAGRAMS: Record<StructKind, () => string[]> = {
     svgText(300, 130, T('outer loop')),
   ],
 };
-function ffDiagram(kind: StructKind): string {
-  return svgDiagram('ff', kind === 'cascade' ? 150 : 140, FF_DIAGRAMS[kind]());
+// the parts that open a card of System setup: [x, y, w, h, card, name] in each drawing
+const FF_LINKS: Record<StructKind, [number, number, number, number, string, string][]> = {
+  ref: [
+    [4, 72, 22, 26, 'ref', 'Reference r(t)'],
+    [150, 76, 70, 28, 'ctrl', 'Controller C(s)'],
+    [340, 76, 70, 28, 'plant', 'Plant P(s)'],
+  ],
+  dist: [
+    [4, 82, 22, 26, 'ref', 'Reference r(t)'],
+    [115, 86, 64, 28, 'ctrl', 'Controller C(s)'],
+    [370, 86, 64, 28, 'plant', 'Plant P(s)'],
+    [318, 0, 24, 22, 'dist', 'Disturbance d'],
+  ],
+  cascade: [
+    [0, 52, 22, 26, 'ref', 'Reference r(t)'],
+    [80, 56, 52, 28, 'ctrl', 'Controller C(s)'],
+    [404, 56, 54, 28, 'plant', 'Plant P(s)'],
+    [271, 8, 24, 22, 'dist', 'Disturbance d'],
+  ],
+};
+/** The drawing of the structure, with the parts that open the cards of System setup (in the block diagram panel) */
+function ffDiagram(kind: StructKind, id = 'ff'): string {
+  const links = FF_LINKS[kind].map(l => diagramLink(...l)).join('');
+  return svgDiagram(id, kind === 'cascade' ? 150 : 140, [...FF_DIAGRAMS[kind](), links]);
 }
+setStructDiagram(st => ffDiagram(st.ffc.kind, 'ffp'));
 /* ---- Contents ---- */
 let ffOn = '';
 // The parameter inputs of the structure
@@ -165,12 +186,18 @@ function renderFF() {
     $('ffDiag').innerHTML = ffDiagram(kind);
     buildFFParams();
   }
+  // the disturbance of disturbance feedforward and of the cascade: that of System setup
+  $('ffDist').hidden = kind === 'ref';
+  $('ffDistState').textContent = S.dOn
+    ? T('Disturbance d = {d} from t = {t} s (System setup › Disturbance d).', { d: numStr(S.d), t: numStr(S.td) })
+    : T('No disturbance: turn it on in System setup › Disturbance d.');
 }
 /** After a change in the card: the time response follows when the structure is applied, else only the card */
 function ffChanged() {
   if (S.ffc.on) update();
   else renderFF();
 }
+$('ffDistOpen').onclick = () => openSideCard('dist');
 $('ffKind').onchange = () => {
   setStructKind($('ffKind').value);
   ffChanged();

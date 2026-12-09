@@ -109,6 +109,9 @@ interface ElementById {
   "exUse": HTMLButtonElement;
   "ffApply": HTMLInputElement;
   "ffDiag": HTMLDivElement;
+  "ffDist": HTMLParagraphElement;
+  "ffDistOpen": HTMLButtonElement;
+  "ffDistState": HTMLSpanElement;
   "ffHint": HTMLParagraphElement;
   "ffKind": HTMLSelectElement;
   "ffMetrics": HTMLDivElement;

@@ -29,7 +29,7 @@ export function setStructKind(k: string, st: State = S) {
 export function setStructValue(k: Exclude<keyof State['ffc'], 'kind' | 'on'>, x: number | null, st: State = S) {
   if (k === 'kff') st.ffc.kff = x !== null && isFinite(x) ? x : null;
   else if (x !== null && isFinite(x))
-    st.ffc[k] = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti', 'td'].includes(k) ? Math.max(0, x) : x;
+    st.ffc[k] = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti'].includes(k) ? Math.max(0, x) : x;
 }
 /** Applied: both responses drawn in the time response, with their metrics under it */
 export function setStructApplied(on: boolean, st: State = S) {
@@ -44,9 +44,8 @@ export function ffGainAuto(st: State = S): number | null {
     d0 = tf.den[tf.den.length - 1];
   return Math.abs(n0) > 1e-12 && Math.abs(d0) > 1e-12 ? d0 / n0 : null;
 }
-/** The step disturbance of the card (dist and cascade): d from t_d; reference feedforward uses that of the settings */
-const distAt = (t: number, st: State) =>
-  st.ffc.kind === 'ref' ? (st.dOn && t >= st.td ? st.d : 0) : t >= st.ffc.td ? st.ffc.d : 0;
+/** The step disturbance of the settings (System setup › Disturbance d): d from t_d, when it is on */
+const distAt = (t: number, st: State) => (st.dOn && t >= st.td ? st.d : 0);
 /** One response: with the structure (on) or feedback alone (off: no feedforward; the same actuator, disturbance and
  *  outer controller without the inner loop); noDist: without the disturbance of the card (to see its effect alone) */
 export function simulateStructure(on: boolean, st: State = S, noDist = false) {
@@ -72,7 +71,7 @@ export function simulateStructure(on: boolean, st: State = S, noDist = false) {
   const T: number[] = [],
     Y: number[] = [],
     U: number[] = [],
-    lim = 1e3 * (Math.abs(st.R) + Math.abs(c.d) + Math.abs(st.d) + 1);
+    lim = 1e3 * (Math.abs(st.R) + Math.abs(st.d) + 1);
   const clamp = (u: number) => (st.sat ? Math.max(-st.umax, Math.min(st.umax, u)) : u);
   outer: for (let i = 0; i <= NS; i++) {
     const nz = noise();
@@ -152,5 +151,7 @@ on('settingsLoaded', st => {
   if (!(f.t1 > 0)) f.t1 = 0.3;
   f.tm = Math.max(0, f.tm);
   f.ti = Math.max(0, f.ti);
-  f.td = Math.max(0, f.td);
+  // the disturbance of the card in earlier versions: the disturbance is now that of the settings
+  delete (f as Partial<Record<'d' | 'td', number>>).d;
+  delete (f as Partial<Record<'d' | 'td', number>>).td;
 });

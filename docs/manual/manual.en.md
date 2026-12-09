@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.141.1** (2026-12-09)
+**Version 1.142.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ The gain there is 1/√α times (−10 log<sub>10</sub>α dB), so choosing as th
 
 ### 7.4 Feedforward and cascade control
 
-In **Analysis & design › Feedforward and cascade control**: Choose **Reference feedforward**, **Disturbance feedforward** or **Cascade control**; the card shows the structure as a block diagram with its parameters. With **Apply** checked, the panel **Time response** draws the structure simulated with the current plant and controller beside feedback alone (dashed), in place of the output of the settings, and under it a table in place of the metric cards (overshoot, settling time and rise time, or the largest deviation by the step disturbance and the recovery time, and IAE). A change in the card follows at once.
+In **Analysis & design › Feedforward and cascade control**: Choose **Reference feedforward**, **Disturbance feedforward** or **Cascade control**; the card shows the structure as a block diagram with its parameters. With **Apply** checked, the panel **Time response** draws the structure simulated with the current plant and controller beside feedback alone (dashed), in place of the output of the settings, and under it a table in place of the metric cards (overshoot, settling time and rise time, or the largest deviation by the step disturbance and the recovery time, and IAE). A change in the card follows at once. While it is applied, the panel **Block diagram** shows the structure (a click on r, C(s), P(s) or d opens its card). The step disturbance of disturbance feedforward and of the cascade is that of **System setup › Disturbance d** (its magnitude and time): turn it on there.
 
 - An empty *K*<sub>ff</sub> means 1/*P*(0).
 - Disturbance feedforward subtracts *K*<sub>d</sub>*d* measured through a time constant *T*<sub>m</sub>.

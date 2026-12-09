@@ -91,8 +91,9 @@ interface State extends ParamValues {
   /** lead/lag compensator design: kind, target phase margin [deg], gain Kc, allowance θ [deg] */
   comp: { method: string; pm: number; kc: number; theta: number; wc: number | null; zeta: number; wn: number };
   /** feedforward and cascade control (370-structures.ts): the structure, K_ff (null: 1/P(0)), K_d and T_m of the
-   *  disturbance feedforward, the actuator K1/(T1 s + 1) and the inner PI K_c, T_i of the cascade, and the step
-   *  disturbance d from t_d of the card; on: both responses drawn in the time response, their metrics under it */
+   *  disturbance feedforward, the actuator K1/(T1 s + 1) and the inner PI K_c, T_i of the cascade (the step
+   *  disturbance is that of the settings, dOn, d, td); on: both responses drawn in the time response, their metrics
+   *  under it, and the structure in the block diagram */
   ffc: {
     on: boolean;
     kind: 'ref' | 'dist' | 'cascade';
@@ -103,8 +104,6 @@ interface State extends ParamValues {
     t1: number;
     kc: number;
     ti: number;
-    d: number;
-    td: number;
   };
   /** estimation exercise: its number, and the response read (the step response or the Bode plot) */
   ex: { n: number; kind: 'step' | 'bode' };

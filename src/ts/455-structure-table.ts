@@ -40,8 +40,8 @@ export function structTable(a: StructResponse, b: StructResponse, kind: StructKi
     rows.push([T('Settling time (2 %) [s]'), pair(ma?.ts, mb?.ts, 3)]);
     rows.push([T('Rise time (10–90 %) [s]'), pair(ma?.rise, mb?.rise, 3)]);
   } else {
-    const da = structDistMetrics(a, simulateStructure(false, S, true), S.ffc.td, S.R),
-      db = structDistMetrics(b, simulateStructure(true, S, true), S.ffc.td, S.R);
+    const da = structDistMetrics(a, simulateStructure(false, S, true), S.td, S.R),
+      db = structDistMetrics(b, simulateStructure(true, S, true), S.td, S.R);
     rows.push([T('Largest deviation by the disturbance'), pair(da?.dev, db?.dev, 4)]);
     rows.push([T('Recovery time [s]'), pair(da?.rec, db?.rec, 3)]);
   }
@@ -53,8 +53,10 @@ export function structTable(a: StructResponse, b: StructResponse, kind: StructKi
       rows.map(([l, v]) => `<tr><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join(''),
       { thead: true },
     ) +
-    (kind !== 'ref' && S.ffc.td >= S.Tsim
-      ? `<p class="note">${T('The disturbance time is after the simulation time.')}</p>`
-      : '')
+    (kind !== 'ref' && !S.dOn
+      ? `<p class="note">${T('No disturbance: turn it on in System setup › Disturbance d.')}</p>`
+      : kind !== 'ref' && S.td >= S.Tsim
+        ? `<p class="note">${T('The disturbance time is after the simulation time.')}</p>`
+        : '')
   );
 }

@@ -73,11 +73,6 @@ function structSeries(k: 'Y' | 'U'): PlotSeries[] {
     { x: withS.T, y: withS[k], color: k === 'Y' ? COLORS.output : COLORS.input, width: 2.4, name: structName() },
   ];
 }
-// the time of the disturbance of the card (disturbance feedforward and cascade control), when applied
-function structLines(tmax: number): PlotLine[] {
-  const f = S.ffc;
-  return f.on && f.kind !== 'ref' && f.td < tmax ? [{ v: f.td, color: COLORS.alert, label: T('Disturbance') }] : [];
-}
 // the table of the metrics of both responses under the metrics, when feedforward or cascade control is applied
 function drawStructMetrics(show: boolean) {
   const box = $('ffMetrics');
@@ -104,7 +99,6 @@ export function drawTime(r: Readonly<Results>) {
   $('plantBanner').style.display = 'none';
   const tmax = S.Tsim;
   const vl: PlotLine[] = S.dOn && S.td < tmax ? [{ v: S.td, color: COLORS.alert, label: T('Disturbance') }] : [];
-  vl.push(...structLines(tmax));
   const sy = structSeries('Y'),
     su = structSeries('U');
   if (refKind(S).metrics === 'impulse' && S.rT0 < tmax)

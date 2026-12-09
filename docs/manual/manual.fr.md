@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.141.1** (2026-12-09)
+**Version 1.142.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Le gain y est multiplié par 1/√α (−10 log<sub>10</sub>α dB), donc choisir
 
 ### 7.4 Anticipation et commande en cascade
 
-Dans **Analyse et conception › Anticipation et commande en cascade**: Choisissez **Anticipation sur la consigne**, **Anticipation sur la perturbation** ou **Commande en cascade** ; la carte montre la structure en schéma-bloc avec ses paramètres. Lorsque **Appliquer** est coché, le panneau **Réponse temporelle** trace la structure simulée avec le procédé et le correcteur actuels à côté de la rétroaction seule (en tirets), à la place de la sortie des réglages, et en dessous un tableau à la place des cartes d’indicateurs (dépassement, temps de réponse et temps de montée, ou plus grand écart dû à la perturbation en échelon et temps de rétablissement, et IAE). Un changement dans la carte est suivi aussitôt.
+Dans **Analyse et conception › Anticipation et commande en cascade**: Choisissez **Anticipation sur la consigne**, **Anticipation sur la perturbation** ou **Commande en cascade** ; la carte montre la structure en schéma-bloc avec ses paramètres. Lorsque **Appliquer** est coché, le panneau **Réponse temporelle** trace la structure simulée avec le procédé et le correcteur actuels à côté de la rétroaction seule (en tirets), à la place de la sortie des réglages, et en dessous un tableau à la place des cartes d’indicateurs (dépassement, temps de réponse et temps de montée, ou plus grand écart dû à la perturbation en échelon et temps de rétablissement, et IAE). Un changement dans la carte est suivi aussitôt. Tant qu’elle est appliquée, le panneau **Schéma-bloc** montre la structure (un clic sur r, C(s), P(s) ou d ouvre sa carte). La perturbation en échelon de l’anticipation de la perturbation et de la cascade est celle de **Système › Perturbation d** (amplitude et instant) : activez-la là.
 
 - Un *K*<sub>ff</sub> vide signifie 1/*P*(0).
 - L’anticipation sur la perturbation soustrait *K*<sub>d</sub>*d* mesurée à travers une constante de temps *T*<sub>m</sub>.

@@ -246,7 +246,8 @@ export const SHOTS_SCREEN: ManualShot[] = [
   },
   {
     name: 'ff-card',
-    code: `S.plant = 'third'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.4; S.ffc.kind = 'dist'; S.ffc.on = true; emit('settingsReplaced');
+    code: `S.plant = 'third'; S.mode = 'PI'; S.Kp = 1; S.Ki = 0.4; S.ffc.kind = 'dist'; S.ffc.on = true; S.dOn = true; S.d = 0.5; S.td = 10;
+      emit('settingsReplaced');
       shownPanels = new Set(['time']); panelsChanged(); setSideCard('ff'); update(); emit('cardShown', 'ff');`,
     height: 1100,
     marks: [

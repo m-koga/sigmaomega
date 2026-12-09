@@ -176,9 +176,9 @@ test('the structures and the compensator card keep only values they can use', ()
   a.setStructKind('nothing');
   assert.equal(a.S.ffc.kind, 'ref');
   a.setStructValue('t1', 0);
-  a.setStructValue('td', -2);
+  a.setStructValue('tm', -2);
   a.setStructValue('kff', NaN);
-  assert.deepEqual([a.S.ffc.t1, a.S.ffc.td, a.S.ffc.kff], [1e-3, 0, null]);
+  assert.deepEqual([a.S.ffc.t1, a.S.ffc.tm, a.S.ffc.kff], [1e-3, 0, null]);
   const z = a.S.comp.zeta;
   a.setCompValue('zeta', 1.2);
   assert.equal(a.S.comp.zeta, z);

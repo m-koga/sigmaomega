@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.142.0 (2026-12-09)
+- Feedforward and cascade control: while Apply is checked, the panel Block diagram shows the structure, and a click on its r, C(s), P(s) or d opens that card.
+- The step disturbance of disturbance feedforward and of the cascade is now that of System setup › Disturbance d (on or off, d, t_d) instead of fields of the card; the card says whether it is on and has a button to that card. Scenarios of earlier versions lose the d and t_d of the card. Help, the user manual and the textbook follow.
+
 ## v1.141.1 (2026-12-09)
 - Feedforward and cascade control: the card no longer draws its own time responses and table; it holds Apply, the structure, its diagram and parameters, and the responses with their metrics are shown in the panel Time response when applied. Help, the user manual (Figure 7.3 retaken with the time response) and the specification follow, in the ten languages.
 

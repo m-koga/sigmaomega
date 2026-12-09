@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.141.1** (2026-12-09)
+**Version 1.142.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -569,7 +569,7 @@ Der Betrag ist dort das 1/√α-Fache (−10 log<sub>10</sub>α dB); wählt man 
 
 ### 7.4 Vorsteuerung und Kaskadenregelung
 
-Wählen Sie unter **Analyse & Entwurf › Vorsteuerung und Kaskadenregelung**: Wählen Sie **Führungsgrößenvorsteuerung**, **Störgrößenaufschaltung** oder **Kaskadenregelung**; die Karte zeigt die Struktur als Blockschaltbild mit ihren Parametern. Ist **Anwenden** angekreuzt, zeichnet der Bereich **Zeitantwort** die mit der aktuellen Regelstrecke und dem Regler simulierte Struktur neben der reinen Rückführung (gestrichelt) anstelle des Ausgangs der Einstellungen und darunter eine Tabelle anstelle der Kennwertkarten (Überschwingen, Ausregel- und Anstiegszeit oder größte Abweichung durch die Sprungstörung und Erholzeit sowie IAE). Eine Änderung in der Karte folgt sofort.
+Wählen Sie unter **Analyse & Entwurf › Vorsteuerung und Kaskadenregelung**: Wählen Sie **Führungsgrößenvorsteuerung**, **Störgrößenaufschaltung** oder **Kaskadenregelung**; die Karte zeigt die Struktur als Blockschaltbild mit ihren Parametern. Ist **Anwenden** angekreuzt, zeichnet der Bereich **Zeitantwort** die mit der aktuellen Regelstrecke und dem Regler simulierte Struktur neben der reinen Rückführung (gestrichelt) anstelle des Ausgangs der Einstellungen und darunter eine Tabelle anstelle der Kennwertkarten (Überschwingen, Ausregel- und Anstiegszeit oder größte Abweichung durch die Sprungstörung und Erholzeit sowie IAE). Eine Änderung in der Karte folgt sofort. Solange sie angewendet ist, zeigt der Bereich **Blockschaltbild** die Struktur (ein Klick auf r, C(s), P(s) oder d öffnet seine Karte). Die Sprungstörung der Störgrößenaufschaltung und der Kaskade ist die von **Systemaufbau › Störung d** (Höhe und Zeitpunkt): schalten Sie sie dort ein.
 
 - Ein leeres *K*<sub>ff</sub> bedeutet 1/*P*(0).
 - Die Störgrößenaufschaltung zieht *K*<sub>d</sub>*d* ab, gemessen über eine Zeitkonstante *T*<sub>m</sub>.

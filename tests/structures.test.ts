@@ -38,7 +38,9 @@ test('disturbance feedforward: K_d = 1 cancels the disturbance without dead time
     rT0: 0,
     Tsim: 20,
   });
-  Object.assign(a.S.ffc, { kind: 'dist', kd: 1, tm: 0, d: 0.5, td: 10 });
+  // the disturbance is that of the settings
+  Object.assign(a.S, { dOn: true, d: 0.5, td: 10 });
+  Object.assign(a.S.ffc, { kind: 'dist', kd: 1, tm: 0 });
   const dev = (on: boolean) =>
     a.structDistMetrics(a.simulateStructure(on), a.simulateStructure(on, a.S, true), 10, 1)!.dev;
   assert.ok(dev(false) > 0.05);
@@ -66,7 +68,8 @@ test('cascade: the inner loop reduces the deviation by the disturbance at the ac
     rT0: 0,
     Tsim: 30,
   });
-  Object.assign(a.S.ffc, { kind: 'cascade', k1: 1, t1: 0.3, kc: 5, ti: 0, d: 0.5, td: 15 });
+  Object.assign(a.S, { dOn: true, d: 0.5, td: 15 });
+  Object.assign(a.S.ffc, { kind: 'cascade', k1: 1, t1: 0.3, kc: 5, ti: 0 });
   const off = a.simulateStructure(false),
     on = a.simulateStructure(true),
     m = (s: typeof on, o: boolean) => a.structDistMetrics(s, a.simulateStructure(o, a.S, true), 15, 1)!;
@@ -90,4 +93,20 @@ test('applying the structure is a setting of its own: off at first, set by its f
   a.setStructApplied(false);
   const { base, withS } = a.structResponses();
   assert.match(a.structTable(base, withS), /IAE/);
+});
+
+test('the structure takes the disturbance of the settings: none while it is off; old scenarios lose that of the card', () => {
+  const a = fresh();
+  Object.assign(a.S, { dOn: false, d: 0.5, td: 5, Tsim: 20 });
+  a.S.ffc.kind = 'dist';
+  const y = a.simulateStructure(false).Y;
+  assert.ok(Math.abs(y[y.length - 1] - a.S.R) < 0.02);
+  a.S.dOn = true;
+  const off = a.simulateStructure(false),
+    k = off.T.findIndex(t => t >= 6);
+  assert.ok(Math.abs(off.Y[k] - y[k]) > 1e-3);
+  const st = structuredClone(a.S) as typeof a.S;
+  Object.assign(st.ffc, { d: 1, td: 3 });
+  a.emit('settingsLoaded', st);
+  assert.ok(!('d' in st.ffc) && !('td' in st.ffc));
 });
