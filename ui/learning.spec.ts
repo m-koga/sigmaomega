@@ -490,6 +490,22 @@ test('feedforward and cascade control: each structure with its diagram, response
   const cells = await page.locator('#ffOut tbody tr').first().locator('td').allTextContents();
   expect(+cells[2]).toBeLessThan(+cells[1]); // the inner loop reduces the deviation
   expect(await page.evaluate(() => S.ffc.kind)).toBe('cascade');
+  // applied: both responses in the time response, the table of their metrics under it in place of the metric cards
+  await expect(page.locator('#ffMetrics')).toBeHidden();
+  await page.check('#ffApply');
+  expect(await page.evaluate(() => S.ffc.on)).toBe(true);
+  await expect(page.locator('#ffMetrics')).toBeVisible();
+  await expect(page.locator('#metrics')).toBeHidden();
+  await expect(page.locator('#ffMetrics thead')).toContainText(await T_('Cascade control'));
+  expect(await page.locator('#ffMetrics tbody tr').count()).toBe(3);
+  // a change in the card follows in the table under the time response
+  const before = await page.locator('#ffMetrics tbody tr').first().locator('td').nth(2).textContent();
+  await page.fill('#ff-kc', '1');
+  await page.press('#ff-kc', 'Enter');
+  await expect(page.locator('#ffMetrics tbody tr').first().locator('td').nth(2)).not.toHaveText(before!);
+  await page.uncheck('#ffApply');
+  await expect(page.locator('#ffMetrics')).toBeHidden();
+  await expect(page.locator('#metrics')).toBeVisible();
 });
 
 test('following the Nyquist contour round a pole at the origin: half circles on the imaginary axis', async ({

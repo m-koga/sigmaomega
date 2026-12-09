@@ -384,6 +384,10 @@ canvas{width:100%;display:block}
 .cv-ex{width:100%;height:200px;display:block;margin-top:8px}
 .ex-read{font:12px "JetBrains Mono",monospace;color:var(--muted);min-height:1.4em}
 .cv-main{height:290px}.cv-u{height:170px}.cv-bode{height:220px}.cv-nyq{height:440px}
+.metrics[hidden],.ff-metrics[hidden]{display:none}
+.ff-metrics{margin-top:14px}
+.ff-metrics h4{margin:0 0 6px;font-size:13px}
+.ff-apply{font-weight:600}
 .metrics{--ms:1;display:grid;grid-template-columns:repeat(var(--mcols,3),minmax(0,1fr));gap:calc(8px*var(--ms));margin-top:12px}
 /* The number of columns comes from the number of cards (--mcols, set by drawTime), so the rows stay the same
    when the width changes; two columns only in a very narrow panel */

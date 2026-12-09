@@ -26,10 +26,14 @@ export function setStructKind(k: string, st: State = S) {
 }
 /** A value of the structure typed in: the feedforward gain (none: 1/P(0), also when it is not a number), or a number
  *  kept when it is one (a time constant at least 0.001 s, a time or a dead time at least 0) */
-export function setStructValue(k: Exclude<keyof State['ffc'], 'kind'>, x: number | null, st: State = S) {
+export function setStructValue(k: Exclude<keyof State['ffc'], 'kind' | 'on'>, x: number | null, st: State = S) {
   if (k === 'kff') st.ffc.kff = x !== null && isFinite(x) ? x : null;
   else if (x !== null && isFinite(x))
     st.ffc[k] = k === 't1' ? Math.max(1e-3, x) : ['tm', 'ti', 'td'].includes(k) ? Math.max(0, x) : x;
+}
+/** Applied: both responses drawn in the time response, with their metrics under it */
+export function setStructApplied(on: boolean, st: State = S) {
+  st.ffc.on = on;
 }
 export type StructKind = (typeof STRUCT_KINDS)[number];
 /** K_ff that makes the steady-state output follow a step without error by itself: 1/P(0) (null when P(0) is 0 or
@@ -142,6 +146,7 @@ export function structDistMetrics(s: StructResponse, s0: StructResponse, td: num
 // a scenario holds a known structure, positive time constants of the actuator and no negative times
 on('settingsLoaded', st => {
   const f = st.ffc;
+  f.on = f.on === true;
   if (!(STRUCT_KINDS as readonly string[]).includes(f.kind)) f.kind = 'ref';
   if (f.kff !== null && !isFinite(f.kff)) f.kff = null;
   if (!(f.t1 > 0)) f.t1 = 0.3;

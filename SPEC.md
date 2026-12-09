@@ -259,6 +259,8 @@ The card simulates one of three structures with the plant, the controller C(s), 
 
 The card shows the block diagram of the structure (SVG), its parameters, y and r, u of both, and a table: with reference feedforward and a step reference, the overshoot, settling time and rise time (as in 3.1); otherwise the largest deviation of y caused by the disturbance (from the response of the same structure without it) and the recovery time from t_d after which that deviation stays within 2 % of |r| (10 % of the largest deviation when r = 0); and IAE = ∫|r − y| dt. The structure and its parameters are kept with the scenario.
 
+With "Apply" checked (S.ffc.on, kept with the scenario), the panel Time response draws these two responses (feedback alone dashed) in place of the output y and the input u of the settings, with a vertical line at t_d for disturbance feedforward and the cascade, and shows this table under it in place of the metric cards; a change in the card redraws the time response.
+
 ## 6. Files
 
 Scenarios are handled in the "Save and load" card of the "File" menu, and each plot's buttons export its data and image. "Compare & reset" holds responses (4.3) and resets to defaults.

@@ -109,9 +109,11 @@ interface ElementById {
   "exTitle": HTMLHeadingElement;
   "exTL": HTMLLabelElement;
   "exUse": HTMLButtonElement;
+  "ffApply": HTMLInputElement;
   "ffDiag": HTMLDivElement;
   "ffHint": HTMLParagraphElement;
   "ffKind": HTMLSelectElement;
+  "ffMetrics": HTMLDivElement;
   "ffOut": HTMLDivElement;
   "ffParams": HTMLDivElement;
   "ftTable": HTMLDivElement;

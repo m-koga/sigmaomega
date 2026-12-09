@@ -6,13 +6,14 @@ import { T } from './020-i18n.ts';
 import { numStr } from './030-math.ts';
 import { svgDot } from './070-svg-parts.ts';
 import { S, refValue } from './130-state.ts';
-import { stepMetrics } from './160-simulation.ts';
-import { ffGainAuto, setStructKind, setStructValue, simulateStructure, structDistMetrics } from './370-structures.ts';
-import type { StructKind, StructResponse } from './370-structures.ts';
-import { $, tableHTML } from './400-dom.ts';
+import { ffGainAuto, setStructApplied, setStructKind, setStructValue } from './370-structures.ts';
+import type { StructKind } from './370-structures.ts';
+import { $ } from './400-dom.ts';
 import { COLORS } from './410-view.ts';
 import { cardShown } from './420-layout.ts';
-import { fmtNum, plot } from './450-plot.ts';
+import { plot } from './450-plot.ts';
+import { structName, structResponses, structTable } from './455-structure-table.ts';
+import { update } from './620-update.ts';
 import { svgArrow, svgBox, svgDiagram, svgSum, svgText } from './660-block-svg.ts';
 
 const FF_HINT: Record<StructKind, string> = {
@@ -22,7 +23,7 @@ const FF_HINT: Record<StructKind, string> = {
     'Cascade control: an actuator P1(s) = K1/(T1 s + 1) before the plant, the disturbance entering at its input. An inner loop with C1(s) = K_c(1 + 1/(T_i s)) (P control with T_i = 0) controls its output y1, and the controller C(s) gives the reference of the inner loop. The inner loop removes the disturbance before it reaches the plant.',
 };
 // the parameters of each structure: [key of S.ffc, label]
-const FF_PARAMS: Record<StructKind, [Exclude<keyof State['ffc'], 'kind'>, string][]> = {
+const FF_PARAMS: Record<StructKind, [Exclude<keyof State['ffc'], 'kind' | 'on'>, string][]> = {
   ref: [['kff', 'Feedforward gain K_ff']],
   dist: [
     ['kd', 'Feedforward gain K_d'],
@@ -137,7 +138,7 @@ function buildFFParams() {
     inp.onchange = () => {
       const x = parseFloat(inp.value);
       setStructValue(k, x);
-      renderFF();
+      ffChanged();
     };
     box.append(lab, inp);
   });
@@ -149,28 +150,25 @@ function buildFFParams() {
     b.onclick = () => {
       setStructValue('kff', null);
       buildFFParams();
-      renderFF();
+      ffChanged();
     };
     box.append(document.createElement('span'), b);
   }
 }
-// a metric of both responses with the better one marked
-const pair = (a: number | null | undefined, b: number | null | undefined, d: number, u = '') =>
-  [a, b].map(v => (v === null || v === undefined || !isFinite(v) ? '—' : fmtNum(v, d, u)));
 /** The card: the hint, the diagram, the two responses (y and u) and a table of their metrics */
 function renderFF() {
   if (!cardShown('ff')) return;
   const kind = S.ffc.kind;
   $('ffKind').value = kind;
+  $('ffApply').checked = S.ffc.on;
   if (ffOn !== `${kind}:${T('Structure')}`) {
     ffOn = `${kind}:${T('Structure')}`;
     $('ffHint').textContent = T(FF_HINT[kind]);
     $('ffDiag').innerHTML = ffDiagram(kind);
     buildFFParams();
   }
-  const base = simulateStructure(false),
-    withS = simulateStructure(true),
-    name = T(kind === 'cascade' ? 'Cascade control' : 'With feedforward'),
+  const { base, withS } = structResponses(),
+    name = structName(kind),
     series = (k: 'Y' | 'U') => [
       { x: base.T, y: base[k], color: COLORS.plant, width: 1.8, dash: [6, 4], name: T('Feedback alone') },
       { x: withS.T, y: withS[k], color: COLORS.output, width: 2.2, name },
@@ -186,43 +184,21 @@ function renderFF() {
     ylabel: 'y',
   });
   plot($('cvFF2'), { series: series('U'), xmin: 0, xmax: S.Tsim, xlabel: T('Time t [s]'), ylabel: 'u' });
-  $('ffOut').innerHTML = ffTable(kind, base, withS, name);
+  $('ffOut').innerHTML = structTable(base, withS, kind);
 }
-function ffTable(kind: StructKind, a: StructResponse, b: StructResponse, name: string): string {
-  const rows: [string, string[]][] = [];
-  if (a.diverged || b.diverged) return `<p class="note">${T('A response diverged.')}</p>`;
-  if (kind === 'ref') {
-    const m = (s: StructResponse) =>
-      S.refType === 'step'
-        ? stepMetrics({ T: s.T, R: s.T.map(() => S.R), Y: s.Y, U: s.U, iae: s.iae, diverged: false, substeps: 1 })
-        : null;
-    const ma = m(a),
-      mb = m(b);
-    rows.push([T('Overshoot [%]'), pair(ma?.os, mb?.os, 1)]);
-    rows.push([T('Settling time (2 %) [s]'), pair(ma?.ts, mb?.ts, 3)]);
-    rows.push([T('Rise time (10–90 %) [s]'), pair(ma?.rise, mb?.rise, 3)]);
-  } else {
-    const da = structDistMetrics(a, simulateStructure(false, S, true), S.ffc.td, S.R),
-      db = structDistMetrics(b, simulateStructure(true, S, true), S.ffc.td, S.R);
-    rows.push([T('Largest deviation by the disturbance'), pair(da?.dev, db?.dev, 4)]);
-    rows.push([T('Recovery time [s]'), pair(da?.rec, db?.rec, 3)]);
-  }
-  rows.push(['IAE ∫|r − y| dt', pair(a.iae, b.iae, 4)]);
-  return (
-    tableHTML(
-      'ft-table',
-      ['', T('Feedback alone'), name],
-      rows.map(([l, v]) => `<tr><td>${l}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join(''),
-      { thead: true },
-    ) +
-    (kind !== 'ref' && S.ffc.td >= S.Tsim
-      ? `<p class="note">${T('The disturbance time is after the simulation time.')}</p>`
-      : '')
-  );
+/** After a change in the card: the time response follows when the structure is applied, else only the card */
+function ffChanged() {
+  if (S.ffc.on) update();
+  else renderFF();
 }
 $('ffKind').onchange = () => {
   setStructKind($('ffKind').value);
-  renderFF();
+  ffChanged();
+};
+// applied: both responses in the time response, and the table of their metrics under it
+$('ffApply').onchange = () => {
+  setStructApplied($('ffApply').checked);
+  update();
 };
 on('cardShown', card => {
   if (card !== 'ff') return;

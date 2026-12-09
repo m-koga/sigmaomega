@@ -18,6 +18,7 @@ import { sineResponse } from './350-sine-response.ts';
 import { $ } from './400-dom.ts';
 import { COLORS, viewOn } from './410-view.ts';
 import { GHOST_COLORS, fmtNum, metricCols, metricsHTML, plot, stretch } from './450-plot.ts';
+import { structName, structResponses, structTable } from './455-structure-table.ts';
 // The response of the plant alone to r(t) (open loop), when chosen; computed again only when the settings change
 let plantRun: { key: string; run: ReturnType<typeof simulatePlant> } | null = null;
 /** The response of the plant alone to r(t) with the current settings (also for the sine input tab) */
@@ -62,12 +63,40 @@ export function modeSeries(sim: SimResult): PlotSeries[] {
       name: m.kind === 'input' ? T('Forced response ({p})', { p: pole(m.p) }) : T('Term of {p}', { p: pole(m.p) }),
     }));
 }
+/** Feedforward and cascade control applied: the responses of feedback alone (dashed) and with the structure, for y
+ *  or u, in place of the output of the settings */
+function structSeries(k: 'Y' | 'U'): PlotSeries[] {
+  if (!S.ffc.on) return [];
+  const { base, withS } = structResponses();
+  return [
+    { x: base.T, y: base[k], color: COLORS.plant, width: 1.8, dash: [6, 4], name: T('Feedback alone') },
+    { x: withS.T, y: withS[k], color: k === 'Y' ? COLORS.output : COLORS.input, width: 2.4, name: structName() },
+  ];
+}
+// the time of the disturbance of the card (disturbance feedforward and cascade control), when applied
+function structLines(tmax: number): PlotLine[] {
+  const f = S.ffc;
+  return f.on && f.kind !== 'ref' && f.td < tmax ? [{ v: f.td, color: COLORS.alert, label: T('Disturbance') }] : [];
+}
+// the table of the metrics of both responses under the metrics, when feedforward or cascade control is applied
+function drawStructMetrics(show: boolean) {
+  const box = $('ffMetrics');
+  box.hidden = !show;
+  // the metric cards are those of the output of the settings, which is not drawn while the structure is applied
+  $('metrics').hidden = show;
+  if (!show) return;
+  const { base, withS } = structResponses(),
+    k = S.ffc.kind;
+  const kind = T(k === 'ref' ? 'Reference feedforward' : k === 'dist' ? 'Disturbance feedforward' : 'Cascade control');
+  box.innerHTML = `<h4>${T('Feedforward and cascade control')}: ${kind}</h4>${structTable(base, withS)}`;
+}
 // Time response: output y(t) and control input u(t) with their metrics, from the results (with a simulation)
 export function drawTime(r: Readonly<Results>) {
   const sim = r.sim!;
   const only = viewOn('diagPlant');
   (['tTitleCL', 'uTitleCL'] as const).forEach(id => ($(id).hidden = only));
   (['tTitleP', 'uTitleP'] as const).forEach(id => ($(id).hidden = !only));
+  drawStructMetrics(S.ffc.on && !only);
   if (only) {
     drawPlantOnly();
     return;
@@ -75,6 +104,9 @@ export function drawTime(r: Readonly<Results>) {
   $('plantBanner').style.display = 'none';
   const tmax = S.Tsim;
   const vl: PlotLine[] = S.dOn && S.td < tmax ? [{ v: S.td, color: COLORS.alert, label: T('Disturbance') }] : [];
+  vl.push(...structLines(tmax));
+  const sy = structSeries('Y'),
+    su = structSeries('U');
   if (refKind(S).metrics === 'impulse' && S.rT0 < tmax)
     vl.push({ v: S.rT0, color: COLORS.reference, label: T('Impulse') });
   const approx = [...so2Series(sim, r.pz), ...modeSeries(sim)];
@@ -90,7 +122,7 @@ export function drawTime(r: Readonly<Results>) {
       { x: sim.T, y: sim.R, color: COLORS.reference, width: 1.4, dash: [6, 4], name: T('Reference r') },
       ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.Y })),
       ...plantAlone(),
-      { x: sim.T, y: sim.Y, color: COLORS.output, width: 2.4, name: T('Output y') },
+      ...(sy.length ? sy : [{ x: sim.T, y: sim.Y, color: COLORS.output, width: 2.4, name: T('Output y') }]),
       ...approx,
     ],
     xmin: 0,
@@ -98,7 +130,7 @@ export function drawTime(r: Readonly<Results>) {
     ...outputRange(
       sim,
       r.sweep,
-      approx.map(a => a.y),
+      [...approx, ...sy].map(a => a.y),
     ),
     xlabel: T('Time t [s]'),
     ylabel: 'y',
@@ -108,11 +140,11 @@ export function drawTime(r: Readonly<Results>) {
   plot($('cvU'), {
     series: [
       ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.U })),
-      { x: sim.T, y: sim.U, color: COLORS.input, width: 2, name: T('Control input u') },
+      ...(su.length ? su : [{ x: sim.T, y: sim.U, color: COLORS.input, width: 2, name: T('Control input u') }]),
     ],
     xmin: 0,
     xmax: tmax,
-    ...inputRange(sim, r.sweep),
+    ...(su.length ? {} : inputRange(sim, r.sweep)),
     xlabel: T('Time t [s]'),
     ylabel: 'u',
     hlines: S.sat

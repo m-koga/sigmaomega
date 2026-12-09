@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.141.0',
+    d: '2026-12-09',
+    en: [
+      'Feedforward and cascade control: a check box Apply. When checked, the panel Time response draws feedback alone (dashed) and the response with the structure, in y and in u, in place of the output of the settings, with a line at the time of the disturbance of the card, and shows the table of their metrics (overshoot, settling and rise time, or the largest deviation by the disturbance and the recovery time, and IAE) under it in place of the metric cards. A change in the card follows at once; the choice is kept with the scenario.',
+    ],
+    ja: [
+      'フィードフォワード制御とカスケード制御：チェックボックス「適用する」を追加。チェックを入れると、時間応答の区画に、設定の出力の代わりにフィードバックのみ（破線）とこの構造ありの応答を y と u で描き、カードの外乱の時刻に線を引く。その下には、応答指標のカードの代わりに両者の指標の表（行き過ぎ量・整定時間・立ち上がり時間、または外乱による最大の変動と回復時間、IAE）を表示する。カードの変更はすぐに反映され、例題と一緒に保存される。',
+    ],
+  },
+  {
     v: '1.140.14',
     d: '2026-12-09',
     en: [

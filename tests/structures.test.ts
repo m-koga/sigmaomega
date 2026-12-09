@@ -75,3 +75,19 @@ test('cascade: the inner loop reduces the deviation by the disturbance at the ac
   // both reach the reference (the outer PI removes the error of the inner P loop)
   assert.ok(Math.abs(on.Y.at(-1)! - 1) < 0.01 && Math.abs(off.Y.at(-1)! - 1) < 0.01);
 });
+
+test('applying the structure is a setting of its own: off at first, set by its function, kept only when true', () => {
+  const a = fresh();
+  assert.equal(a.S.ffc.on, false);
+  a.setStructApplied(true);
+  assert.equal(a.S.ffc.on, true);
+  // a scenario with anything but true leaves it off
+  const st = structuredClone(a.S) as typeof a.S;
+  (st.ffc as { on: unknown }).on = 'yes';
+  a.emit('settingsLoaded', st);
+  assert.equal(st.ffc.on, false);
+  // the table of the metrics of both responses: feedback alone and with feedforward
+  a.setStructApplied(false);
+  const { base, withS } = a.structResponses();
+  assert.match(a.structTable(base, withS), /IAE/);
+});

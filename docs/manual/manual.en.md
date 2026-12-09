@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.140.14** (2026-12-09)
+**Version 1.141.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -581,6 +581,7 @@ The other plots keep the single loop.
 
 **Figure 7.3** Disturbance feedforward (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) added to PI control (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) of the third-order lag. The largest deviation caused by the disturbance *d* = 0.5 at *t* = 10 s falls from 0.2547 to 0, and the IAE from 3.65 to 2.60. The disturbance is measured and cancelled at the plant input, so it acts before the feedback notices any error.
 
+With **Apply** checked, the panel **Time response** draws both responses (feedback alone dashed) in place of the output of the settings, and the table of their metrics under it in place of the metric cards; a change in the card follows at once.
 
 ### 7.5 Parameter sweep
 

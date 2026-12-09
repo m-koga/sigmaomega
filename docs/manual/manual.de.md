@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.140.14** (2026-12-09)
+**Version 1.141.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -581,6 +581,7 @@ Die anderen Diagramme behalten den einschleifigen Kreis.
 
 **Abbildung 7.3** Störgrößenaufschaltung (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) zusätzlich zum PI-Regler (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) am PT3-Glied. Die größte Abweichung durch die Störung *d* = 0.5 bei *t* = 10 s sinkt von 0.2547 auf 0, der IAE von 3.65 auf 2.60. Die Störung wird gemessen und am Streckeneingang kompensiert, sie wird also behandelt, bevor die Rückführung eine Abweichung bemerkt.
 
+Ist **Anwenden** angekreuzt, zeichnet der Bereich **Zeitantwort** beide Antworten (nur Rückführung gestrichelt) anstelle des Ausgangs der Einstellungen und darunter die Tabelle ihrer Kennwerte anstelle der Kennwertkarten; eine Änderung in der Karte folgt sofort.
 
 ### 7.5 Parametervariation
 

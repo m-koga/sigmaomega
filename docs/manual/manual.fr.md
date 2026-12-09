@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.140.14** (2026-12-09)
+**Version 1.141.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -581,6 +581,7 @@ Les autres graphiques gardent la boucle unique.
 
 **Figure 7.3** Anticipation sur la perturbation (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) ajoutée au correcteur PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) du troisième ordre. L’écart maximal causé par la perturbation *d* = 0.5 à *t* = 10 s passe de 0.2547 à 0, et l’IAE de 3.65 à 2.60. La perturbation est mesurée et compensée à l’entrée du procédé, elle est donc traitée avant que la rétroaction ne voie un écart.
 
+Lorsque **Appliquer** est coché, le panneau **Réponse temporelle** trace les deux réponses (la rétroaction seule en tirets) à la place de la sortie des réglages, et le tableau de leurs indicateurs en dessous à la place des cartes d’indicateurs ; un changement dans la carte est suivi aussitôt.
 
 ### 7.5 Balayage de paramètre
 

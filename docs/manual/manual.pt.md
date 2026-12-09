@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.140.14** (2026-12-09)
+**Versão 1.141.0** (2026-12-09)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -581,6 +581,7 @@ Os outros gráficos mantêm a malha única.
 
 **Figura 7.3** Pré-alimentação da perturbação (*K*<sub>d</sub> = 1, *T*<sub>m</sub> = 0) acrescentada ao controle PI (*K*<sub>P</sub> = 1, *K*<sub>I</sub> = 0.4) da terceira ordem. O maior desvio causado pela perturbação *d* = 0.5 em *t* = 10 s cai de 0.2547 para 0, e o IAE de 3.65 para 2.60. A perturbação é medida e cancelada na entrada da planta, então atua antes que a realimentação perceba qualquer erro.
 
+Com **Aplicar** marcado, o painel **Resposta temporal** desenha as duas respostas (somente realimentação tracejada) no lugar da saída das configurações e, abaixo, a tabela de seus indicadores no lugar dos cartões de indicadores; uma mudança no cartão é refletida de imediato.
 
 ### 7.5 Varredura de parâmetro
 

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.141.0 (2026-12-09)
+- Feedforward and cascade control: a check box Apply. When checked, the panel Time response draws feedback alone (dashed) and the response with the structure, in y and in u, in place of the output of the settings, with a line at the time of the disturbance of the card, and shows the table of their metrics (overshoot, settling and rise time, or the largest deviation by the disturbance and the recovery time, and IAE) under it in place of the metric cards. A change in the card follows at once; the choice is kept with the scenario.
+
 ## v1.140.14 (2026-12-09)
 - Reset the layout moved from File › Compare & reset to the end of the menu View settings, beside Reopen the separate windows; Help, the user manual (with the screenshots of the menu) and the specification follow, in the ten languages.
 
