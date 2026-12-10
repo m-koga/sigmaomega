@@ -17,6 +17,18 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.144.2',
+    d: '2026-12-10',
+    en: [
+      'Development: the panels of the plot area are made by the build from their tables (PANEL_DEFS and INFO_AREAS in 125-panels.ts, the canvases of PLOTS; scripts/panels.ts): a new plot, panel or tab is one entry, and only what a table cannot say is written in src/index.html as a part (<template data-part>).',
+      'Development: the languages of the page are one list (LANGUAGES in 015-languages.ts) that the dictionary, the manuals, the scripts and the tests take theirs from; npm run language -- add <code> <tag> <name> adds a language with copies of the English manuals to translate, npm run i18n -- translate <lang> <file> puts in the translations of the dictionary, and npm run language lists what each language still lacks.',
+    ],
+    ja: [
+      '開発：図の区画のパネルをビルドが表から作るようにした（125-panels.ts の PANEL_DEFS と INFO_AREAS、PLOTS の canvas。scripts/panels.ts）。図・パネル・タブは表に 1 項目足せばよく、表で書けない部分だけを src/index.html に部品（<template data-part>）として書く。',
+      '開発：ページの言語を 1 つの一覧（015-languages.ts の LANGUAGES）にし、辞書・マニュアル・スクリプト・テストはそこから言語を得るようにした。npm run language -- add <コード> <tag> <名前> が英語のマニュアルを訳すための写しとともに言語を足し、npm run i18n -- translate <言語> <file> が辞書の訳を入れ、npm run language が各言語に残っているものを一覧にする。',
+    ],
+  },
+  {
     v: '1.144.1',
     d: '2026-12-10',
     en: [

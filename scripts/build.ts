@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import * as esbuild from 'esbuild';
 import * as ids from './gen-element-ids.ts'; // element type of every id, for $(id) (src/ts/element-ids.d.ts)
 import path from 'node:path';
+import { expandPanels } from './panels.ts'; // the panels of the plot area, from their tables
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -236,7 +237,7 @@ export function copyright(js: string) {
 // The page
 function build() {
   const { js, files, version } = buildScript();
-  let html = read('index.html');
+  let html = expandPanels(read('index.html'));
   for (const ph of [
     '@@VERSION@@',
     '/*@@CSS@@*/\n',

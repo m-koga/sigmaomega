@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 // Languages: the default follows the browser, and no untranslated text appears in any language
 import { test as base, expect, PAGE, setup } from './fixtures.ts';
+import { LANGUAGES } from '../src/ts/015-languages.ts';
 const test = base;
 
 const JP = /[぀-ヿ一-鿿]/,
@@ -113,7 +114,7 @@ test('the default language follows the browser (English if not supported)', asyn
   }
 });
 
-for (const lang of ['en', 'ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru']) {
+for (const lang of Object.keys(LANGUAGES)) {
   test(`no untranslated text in ${lang}`, async ({ page }) => {
     await page.selectOption('#langSel', lang);
     const bad = new Set();

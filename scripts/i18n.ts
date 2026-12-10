@@ -5,26 +5,27 @@
 //   npm run i18n -- format            rewrite the dictionary in this form
 //   npm run i18n -- add <file.json>   add the entries of a file ({"key": {"ja": …, …}, …}); a key already there is an error
 //   npm run i18n -- set <file.json>   add or replace the entries of a file
+//   npm run i18n -- translate <lang> <file.json>   set the translations of one language ({"English": "…", …})
 //   npm run i18n -- remove <key> …    remove entries
 //   npm run i18n -- unused            list the keys no source file uses (to review before removing them)
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANGUAGES } from '../src/ts/015-languages.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const DICT = join(ROOT, 'src', 'i18n.json');
-/** The languages of the dictionary, in the order of each entry (English is the key) */
-export const LANG_ORDER = ['ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru'] as const;
+/** The languages of the dictionary, in the order of each entry: those of the page but English, the key */
+export const LANG_ORDER = (Object.keys(LANGUAGES) as (keyof typeof LANGUAGES)[]).filter(l => l !== 'en');
 export type Dict = Record<string, Record<string, string>>;
 
 /** The dictionary as text in its one form: each entry on its own line, its languages in LANG_ORDER */
 export function formatDict(d: Dict): string {
   const lines = Object.entries(d).map(([k, tr]) => {
-    const missing = LANG_ORDER.filter(l => typeof tr[l] !== 'string'),
-      extra = Object.keys(tr).filter(l => !(LANG_ORDER as readonly string[]).includes(l));
-    if (missing.length || extra.length)
-      throw new Error(`"${k}": ${missing.length ? `missing ${missing.join(', ')}` : `unknown ${extra.join(', ')}`}`);
-    const ordered = Object.fromEntries(LANG_ORDER.map(l => [l, tr[l]]));
+    // a language being added may still lack translations (npm run language lists them; the tests ask for all)
+    const extra = Object.keys(tr).filter(l => !(LANG_ORDER as readonly string[]).includes(l));
+    if (extra.length) throw new Error(`"${k}": unknown ${extra.join(', ')}`);
+    const ordered = Object.fromEntries(LANG_ORDER.filter(l => typeof tr[l] === 'string').map(l => [l, tr[l]]));
     return `${JSON.stringify(k)}: ${JSON.stringify(ordered)}`;
   });
   return `{\n${lines.join(',\n')}\n}\n`;
@@ -58,6 +59,17 @@ function main(argv: string[]) {
     }
     writeDict(d);
     console.log(`${Object.keys(add).length} entries ${cmd === 'add' ? 'added' : 'set'}`);
+  } else if (cmd === 'translate') {
+    // the translations of one language for entries already there: {"English": "translation", …}
+    const [lang, file] = args,
+      tr = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
+    if (!(LANG_ORDER as readonly string[]).includes(lang)) throw new Error(`${lang} is not a language of the page`);
+    for (const [k, t] of Object.entries(tr)) {
+      if (!(k in d)) throw new Error(`"${k}" is not in the dictionary`);
+      d[k][lang] = t;
+    }
+    writeDict(d);
+    console.log(`${Object.keys(tr).length} translations into ${lang} set`);
   } else if (cmd === 'remove') {
     for (const k of args) {
       if (!(k in d)) throw new Error(`"${k}" is not in the dictionary`);
@@ -67,7 +79,9 @@ function main(argv: string[]) {
     console.log(`${args.length} entries removed`);
   } else if (cmd === 'unused') console.log(unused(d).join('\n'));
   else {
-    console.error('usage: npm run i18n -- format | add <file.json> | set <file.json> | remove <key> … | unused');
+    console.error(
+      'usage: npm run i18n -- format | add <file.json> | set <file.json> | translate <lang> <file.json> | remove <key> … | unused',
+    );
     process.exitCode = 2;
   }
 }

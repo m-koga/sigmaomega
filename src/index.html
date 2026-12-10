@@ -267,66 +267,57 @@ window.MathJax = {
     <div class="task-banner" id="taskBanner"><div><b id="taskName"></b><div id="taskNote"></div></div><button class="tool" id="taskClose" title="Close" data-i18n-title>×</button></div>
     <div class="panels" id="panels">
     <div class="pdrop" id="panelDrop"></div>
-    <!-- Block diagram: a panel like the plots; on top across the whole width in the preset layouts -->
-    <div class="card tabpanel diagram" id="panel-diag">
-      <div class="h2row"><h2 data-i18n>Block diagram</h2>
+    <!--@@PANELS@@-->
+
+    <!-- The parts of the panels that their tables cannot say (PANEL_DEFS and INFO_AREAS, 125-panels.ts): the build puts
+         each in its place and makes the rest (scripts/panels.ts). The comment plot:ID in a part is a canvas of PLOTS
+         with the handle of its height. -->
+    <template data-part="panel:diag:head">
       <!-- the system simulated and shown in the time response: the feedback system or the plant alone -->
-      <div class="dg-sys" role="radiogroup"><label title="The feedback system: the controller and the plant in the loop" data-i18n-title><input type="radio" name="dgSys" id="diagLoop" checked><span data-i18n>Feedback system</span></label><label title="Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)" data-i18n-title><input type="radio" name="dgSys" id="diagPlant"><span data-i18n>Plant alone</span></label></div></div>
+      <div class="dg-sys" role="radiogroup"><label title="The feedback system: the controller and the plant in the loop" data-i18n-title><input type="radio" name="dgSys" id="diagLoop" checked><span data-i18n>Feedback system</span></label><label title="Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)" data-i18n-title><input type="radio" name="dgSys" id="diagPlant"><span data-i18n>Plant alone</span></label></div>
+    </template>
+    <template data-part="panel:diag:body">
       <div class="dg-left">
       <div id="diagBox"></div>
       <div class="hgrip" data-target="diagBox" data-min="50" data-max="900"></div>
       </div>
-    </div>
-
-    <div class="card tabpanel" id="panel-time">
-      <div class="h2row"><h2 id="tTitleCL" data-i18n>Output y(t) and reference r(t)</h2><h2 id="tTitleP" hidden data-i18n>Output y(t) of the plant alone</h2><button class="tool" data-csv="time" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvY" class="cv-main"></canvas></div>
-      <div class="hgrip" data-target="cvY" data-min="120" data-max="1200"></div>
+    </template>
+    <template data-part="panel:time:title">
+<h2 id="tTitleCL" data-i18n>Output y(t) and reference r(t)</h2><h2 id="tTitleP" hidden data-i18n>Output y(t) of the plant alone</h2>
+    </template>
+    <template data-part="panel:time:body">
+      <!--plot:cvY-->
       <h2 style="margin-top:12px" id="uTitleCL" data-i18n>Control input u(t)</h2><h2 style="margin-top:12px" id="uTitleP" hidden data-i18n>Input u(t) to the plant</h2>
-      <div class="plot-wrap"><canvas id="cvU" class="cv-u"></canvas></div>
-      <div class="hgrip" data-target="cvU" data-min="80" data-max="900"></div>
+      <!--plot:cvU-->
       <div class="banner" id="divBanner" data-i18n>The closed-loop system is unstable (the response diverged, so the simulation was stopped).</div>
       <div class="banner" id="plantBanner" data-i18n>The plant alone is unstable (its response diverged, so the simulation was stopped).</div>
-      <div class="tinfo" id="tinfo" data-area="tinfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="metrics">
+    </template>
+    <template data-part="sec:metrics">
       <div class="metrics" id="metrics"></div>
       <div class="ff-metrics" id="ffMetrics" hidden></div>
-      </div>
-      <div class="tsec" data-sec="tdisp">
+    </template>
+    <template data-part="sec:tdisp">
       <div class="pz-opts zoomable" id="timeOpts"><label class="chk"><input type="checkbox" id="timePlant"><span data-i18n>Response of the plant alone to r(t) (open loop: P(s) driven by the reference, without the controller and the feedback)</span></label></div>
-      </div>
-      <div class="tsec tall" data-sec="so2">
+    </template>
+    <template data-part="sec:so2">
       <div class="zoomable so2-box" id="so2Wrap"><label class="chk"><input type="checkbox" id="timeSO2"><span data-i18n>Draw the step response of the approximation (dashed, with the same final value)</span></label><div id="so2Box"></div></div>
-      </div>
-      <div class="tsec tall" data-sec="modes">
+    </template>
+    <template data-part="sec:modes">
       <div class="zoomable modes-box" id="modesWrap"><label class="chk"><input type="checkbox" id="timeModes"><span data-i18n>Draw the term of each pole on the plot (thin lines; the forced response dashed)</span></label><div id="modesBox"></div></div>
-      </div>
-      <div class="tsec" data-sec="tsim">
+    </template>
+    <template data-part="sec:tsim">
       <div class="row tsim-row" id="tsimRow"><div class="top"><span data-i18n>Simulation time (log scale: 0.01–10000 s)</span>
           <span class="tsim-num"><input type="number" id="TsimNum" min="0.01" max="10000" step="any"> s</span></div>
         <input type="range" id="Tsim" min="-2" max="4" step="0.005">
         <div class="tsim-ticks"><span>0.01</span><span>0.1</span><span>1</span><span>10</span><span>100</span><span>1000</span><span>10000</span></div></div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="tinfo"></div>
-    </div>
-
-    <!-- Transfer functions C(s) and P(s): a panel like the plots (shown, hidden and moved the same way) -->
-    <div class="card tabpanel" id="panel-tf">
-      <div class="h2row"><h2 data-i18n>Transfer functions P(s), C(s)</h2><button class="tool" data-code="tf:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="tf:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="tf" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+    </template>
+    <template data-part="panel:tf:body">
       <div id="tf-wrap">
         <div class="tex" id="tex-P"></div>
         <div class="tex" id="tex-C"></div>
       </div>
-    </div>
-
-    <!-- Transfer functions of the loop: the ones chosen with the buttons, each as its definition and as a rational
-         function with the numbers substituted -->
-    <div class="card tabpanel" id="panel-loop">
-      <div class="h2row"><h2 data-i18n>Loop transfer functions</h2><button class="tool" data-code="loop:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="loop:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="loop" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+    </template>
+    <template data-part="panel:loop:body">
       <div class="ctg-row loop-opts" id="loopOpts">
         <label class="ctg" title="Open loop L(s) = C(s)P(s)" data-i18n-title><input type="checkbox" id="loopL" checked><span>L(s)</span></label>
         <label class="ctg" title="Sensitivity S(s) = 1/(1 + L(s))" data-i18n-title><input type="checkbox" id="loopS"><span>S(s)</span></label>
@@ -338,12 +329,8 @@ window.MathJax = {
         <div class="tex" id="tex-loop"></div>
         <div class="note" id="loopNote"></div>
       </div>
-    </div>
-
-    <!-- Poles and zeros of P(s), C(s) and of the transfer functions of the loop: the ones chosen with the buttons, in
-         a table -->
-    <div class="card tabpanel" id="panel-poles">
-      <div class="h2row"><h2 data-i18n>Poles and zeros</h2></div>
+    </template>
+    <template data-part="panel:poles:body">
       <div class="ctg-row loop-opts" id="polesOpts">
         <label class="ctg" title="Plant P(s)" data-i18n-title><input type="checkbox" id="polesP" checked><span>P(s)</span></label>
         <label class="ctg" title="Controller C(s)" data-i18n-title><input type="checkbox" id="polesC" checked><span>C(s)</span></label>
@@ -356,34 +343,8 @@ window.MathJax = {
       <div class="poles-box" id="polesBox"></div>
       <div class="hgrip" data-target="polesBox" data-min="80" data-max="1400"></div>
       <div class="note" id="polesNote"></div>
-    </div>
-
-    <!-- Routh–Hurwitz stability test: the characteristic equation, the Routh table at the current setting, and the
-         first column with the gain factor k left as a letter -->
-    <div class="card tabpanel" id="panel-routh">
-      <div class="h2row"><h2 data-i18n>Routh–Hurwitz stability test</h2></div>
-      <div class="routh-box" id="routhBox"></div>
-      <div class="hgrip" data-target="routhBox" data-min="120" data-max="2000"></div>
-    </div>
-
-    <!-- System type and steady-state error: the error constants of L(s), the errors to a step, ramp and parabola of the
-         reference and to a step disturbance, beside the simulation -->
-    <div class="card tabpanel" id="panel-sse">
-      <div class="h2row"><h2 data-i18n>System type and steady-state error</h2></div>
-      <div class="routh-box" id="sseBox"></div>
-      <div class="hgrip" data-target="sseBox" data-min="120" data-max="2000"></div>
-    </div>
-
-    <div class="card tabpanel" id="panel-bode">
-      <div class="h2row"><h2 data-i18n>Bode plot</h2><button class="tool" data-csv="bode" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvG" class="cv-bode"></canvas></div>
-      <div class="hgrip" data-target="cvG" data-min="100" data-max="900"></div>
-      <div class="plot-wrap"><canvas id="cvPh" class="cv-bode"></canvas></div>
-      <div class="hgrip" data-target="cvPh" data-min="100" data-max="900"></div>
-      <div class="tinfo" id="binfo" data-area="binfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="bodeopts">
+    </template>
+    <template data-part="sec:bodeopts">
       <div class="pz-opts zoomable" id="bodeOpts">
         <div class="ctg-row">
         <label class="ctg" title="Open loop L(jω) = C(jω)P(jω)" data-i18n-title style="--c:#1f5fbf"><input type="checkbox" id="bodeL" checked><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="#1f5fbf" stroke-width="2.2"/></svg><span>L(jω)</span></label>
@@ -407,11 +368,8 @@ window.MathJax = {
           <span class="wr-state" id="wrState"></span>
         </div>
       </div>
-      </div>
-      <div class="tsec" data-sec="margins">
-      <div class="metrics" id="margins"></div>
-      </div>
-      <div class="tsec" data-sec="sinein">
+    </template>
+    <template data-part="sec:sinein">
       <!-- a sine input to the plant alone against P(jω) (890-sine-input.ts) -->
       <div class="zoomable" id="sineWrap">
       <div class="sine-row"><label for="sineW" id="sineWLbl" data-i18n>Angular frequency ω [rad/s]</label><button class="tool sine-step" id="sineDown" title="Smaller ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>−</button><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="tool sine-step" id="sineUp" title="Larger ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>+</button><button class="chip" id="sineUse" data-i18n>Input a sine at this ω</button></div>
@@ -419,15 +377,15 @@ window.MathJax = {
       <div class="sine-row"><span class="sine-lim" id="sineLo"></span><input type="range" id="sineSl" min="0" max="1000" step="1" aria-labelledby="sineWLbl"><span class="sine-lim" id="sineHi"></span></div>
       <div id="bodeSine"></div>
       </div>
-      </div>
-      <div class="tsec tall" data-sec="freqtime">
+    </template>
+    <template data-part="sec:freqtime">
       <!-- the relations of the frequency response and the transient response (900-freq-time-tab.ts) -->
       <div class="zoomable" id="ftWrap">
       <canvas id="cvFT" class="cv-ft"></canvas>
       <div id="ftTable"></div>
       </div>
-      </div>
-      <div class="tsec tall" data-sec="gainphase">
+    </template>
+    <template data-part="sec:gainphase">
       <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (930-gain-phase-tab.ts) -->
       <div class="zoomable" id="gpWrap">
       <div class="sine-row"><span data-i18n>System</span><label><input type="radio" name="gpSys" value="P" checked> <span data-i18n>Plant P(s)</span></label><label><input type="radio" name="gpSys" value="L"> <span data-i18n>Open loop L(s)</span></label></div>
@@ -435,66 +393,32 @@ window.MathJax = {
       <canvas id="cvGPp" class="cv-ft"></canvas>
       <div id="gpInfo" class="gp-info"></div>
       </div>
-      </div>
-      <div class="tsec tall" data-sec="bodeasym">
-      <div class="zoomable" id="bodeAsym"></div>
-      </div>
-      <div class="tsec tall" data-sec="bodenote">
-      <div class="note zoomable" id="bodeNote"></div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="binfo"></div>
-    </div>
-
-    <div class="card tabpanel" id="panel-nyq">
-      <div class="h2row"><h2 data-i18n>Nyquist plot of the open-loop L(jω)</h2><button class="tool" data-csv="nyq" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvN" class="cv-nyq"></canvas></div>
-      <div class="hgrip" data-target="cvN" data-min="200" data-max="1400"></div>
-      <div class="tinfo" id="ninfo" data-area="ninfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="nyqopts">
+    </template>
+    <template data-part="sec:nyqopts">
       <div class="pz-opts zoomable" id="nyqOpts"><label class="chk nyq-opt"><input type="checkbox" id="nyqMs" checked><span data-i18n>Circle of radius 1/Ms around −1 (purple; the closest approach of L(jω) to −1)</span></label><label class="chk nyq-opt"><input type="checkbox" id="nyqCount"><span data-i18n>Crossings of the real axis to the left of −1 (▲ clockwise +1, ▼ counterclockwise −1: their sum is N)</span></label></div>
-      </div>
-      <div class="tsec tall" data-sec="nyqcrit">
-      <div class="zoomable" id="nyqCrit"></div>
-      </div>
-      <div class="tsec tall" data-sec="nyqmap">
+    </template>
+    <template data-part="sec:nyqmap">
       <div class="zoomable nyqmap" id="nyqMapWrap">
         <div class="nyqmap-row"><button class="tool" id="nyqMapPlay" data-i18n>▶ Play</button><input type="range" id="nyqMapPos" min="0" max="1000" step="1" value="0" title="Position on the Nyquist contour" data-i18n-title></div>
         <div class="nyqmap-body"><canvas id="cvNS" class="cv-ns"></canvas><div class="nyqmap-read" id="nyqMapRead"></div></div>
         <div class="note" data-i18n>Left: the Nyquist contour in the s-plane, followed clockwise: up the imaginary axis (to the right of its poles by small half circles), then back along a half circle at infinity. Its point (magenta) and its image L(s) on the plot above move together; the arrow from −1 to L(s) turns N times clockwise along the whole contour, and Z = N + P.</div>
       </div>
-      </div>
-      <div class="tsec" data-sec="nyqnote">
+    </template>
+    <template data-part="sec:nyqnote">
       <div class="note zoomable" id="nyqNote" data-i18n>Solid: ω &gt; 0, dashed: ω &lt; 0 (conjugate). The red × marks (−1, 0). Parts with large |L| fall outside the view so that the region near the origin stays readable.</div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="ninfo"></div>
-    </div>
-
-    <!-- Nichols chart: the gain of L(jω) against its phase, over the M contours of the closed loop -->
-    <div class="card tabpanel" id="panel-nich">
-      <div class="h2row"><h2 data-i18n>Nichols chart of the open-loop L(jω)</h2><button class="tool" data-csv="nich" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvNi" class="cv-nyq"></canvas></div>
-      <div class="hgrip" data-target="cvNi" data-min="200" data-max="1400"></div>
+    </template>
+    <template data-part="panel:nich:after">
       <div class="note" id="nichNote" data-i18n>Horizontal: phase of L(jω), vertical: its gain. Gray: M contours, where the closed loop |T(jω)| is constant (labels in dB); the largest M the curve touches is the resonance peak Mt. The red × marks the critical point (−180°, 0 dB): for a stable minimum-phase loop the curve passes below it; its gain at −180° is minus the gain margin, and its phase at 0 dB is −180° plus the phase margin.</div>
-    </div>
-
-    <div class="card tabpanel" id="panel-pz">
-      <div class="h2row"><h2 data-i18n>Poles and zeros in the complex plane</h2><button class="tool" data-csv="pz" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+    </template>
+    <template data-part="panel:pz:body">
       <div class="pz-wrap">
         <canvas id="cvPZ" class="cv-pz"></canvas>
         <div class="pz-tools" id="pzTools"><button id="pzIn" title="Zoom in" data-i18n-title>＋</button><button id="pzOut" title="Zoom out" data-i18n-title>−</button><button id="pzFit" title="Fit all poles and zeros" data-i18n-title data-i18n>Fit</button><button id="pzPng" title="Save as a PNG image" data-i18n-title>PNG</button></div>
         <div class="pz-tip" id="pzTip"></div>
       </div>
       <div class="hgrip" data-target="cvPZ" data-min="200" data-max="1400"></div>
-      <div class="tinfo" id="pinfo" data-area="pinfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="pzopts">
+    </template>
+    <template data-part="sec:pzopts">
       <div class="pz-opts zoomable" id="pzOpts">
         <label class="chk"><input type="checkbox" id="pzPlant" checked><span data-i18n>Plant poles (×) and zeros (○)</span></label>
         <label class="chk"><input type="checkbox" id="pzCtrl"><span data-i18n>Controller poles (×) and zeros (○)</span></label>
@@ -505,30 +429,10 @@ window.MathJax = {
         <label class="chk"><input type="checkbox" id="pzRules"><span data-i18n>Construction rules of the root locus (asymptotes, breakaway points, imaginary-axis crossings, departure and arrival angles)</span></label>
         <label class="chk"><input type="checkbox" id="pzGrid"><span data-i18n>ζ and ωn grid</span></label>
       </div>
-      </div>
-      <div class="tsec" data-sec="pzhelp">
+    </template>
+    <template data-part="sec:pzhelp">
       <div class="note zoomable" id="pzHelp" data-i18n>Scroll to zoom, drag to pan, double-click to fit. Hover over a point to see its value; drag a pole or zero of the plant to move it (the plant becomes a transfer function you can edit). The light red area is the right half-plane (unstable region). The root locus shows how the closed-loop poles move when the loop gain is multiplied by k (k = 1 is the current setting); click a point on it to apply that gain to the controller.</div>
-      </div>
-      <div class="tsec" data-sec="pzbanner">
-      <div class="banner zoomable" id="pzBanner"></div>
-      </div>
-      <div class="tsec" data-sec="pzrange">
-      <div class="note zoomable" id="pzRange"></div>
-      </div>
-      <div class="tsec tall" data-sec="pzrules">
-      <div class="zoomable" id="pzRulesBox"></div>
-      </div>
-      <div class="tsec" data-sec="pztable">
-      <div class="zoomable" id="pzTable"></div>
-      </div>
-      <div class="tsec" data-sec="pznote">
-      <div class="note zoomable" id="pzNote"></div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="pinfo"></div>
-    </div>
-
+    </template>
     </div>
 
     <div class="card" style="margin-top:12px">

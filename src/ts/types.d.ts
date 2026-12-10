@@ -177,7 +177,10 @@ interface Layout {
 }
 
 /** Translation dictionary: English text → language code → translation */
-type I18nDict = Record<string, Partial<Record<'ja' | 'zh' | 'ko' | 'th' | 'fr' | 'de' | 'es' | 'pt' | 'ru', string>>>;
+type I18nDict = Record<
+  string,
+  Partial<Record<Exclude<keyof typeof import('./015-languages.ts').LANGUAGES, 'en'>, string>>
+>;
 /** Values inserted into a translated string ({name} placeholders) */
 type TVars = Record<string, string | number>;
 
@@ -357,6 +360,20 @@ interface PanelDef {
   menu: 'plots' | 'ana';
   /** a panel without a plot */
   text: boolean;
+  /** its heading, when it is not the label (English; translated) */
+  title?: string;
+  /** a button that saves its data as CSV (CSV_EXPORTS): true for the data of a plot, or the tooltip */
+  csv?: true | string;
+  /** the buttons that copy its transfer functions as MATLAB and Python code */
+  code?: true;
+  /** its canvases (keys of PLOTS), each with the handle of its height */
+  plots?: readonly string[];
+  /** its box of text: id, class, and the least and greatest height of its handle */
+  box?: readonly [id: string, cls: string, min: number, max: number];
+  /** its area of tabs (a key of INFO_AREAS) */
+  info?: string;
+  /** a class of its card */
+  cls?: string;
 }
 /** A point marked on a plot */
 interface PlotPoint {

@@ -3,13 +3,13 @@
 피드백 제어 시뮬레이터
 
 <!-- BEGIN:version -->
-**버전 1.144.1** (2026-12-10)
+**버전 1.144.2** (2026-12-10)
 <!-- END:version -->
 
 고가 마사노부(Masanobu Koga), 규슈공업대학(Kyushu Institute of Technology)
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | 한국어 | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.ko.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.ko.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | [中文（简体）](manual.zh.md) | 한국어 | [ไทย](manual.th.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) · PDF: [SigmaOmega-manual.ko.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.ko.pdf)
 <!-- END:langs -->
 
 > 이 매뉴얼은 시뮬레이터의 **도움말** 메뉴가 여는 사용자 매뉴얼을 확장한 것으로, 단계별 절차, 그래프 읽는 법, 제어공학의 요점, 수업에서의 활용법, 참고 표를 더했습니다. 화면의 이름은 한국어 표시를 따릅니다. PDF는 이 Markdown에서 `npm run manual`로 만듭니다.

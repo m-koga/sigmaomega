@@ -2,6 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= View basics: colours, the panels of the plot area, the views of the plots and their options ================= */
 import { PLOTS } from './120-cards.ts';
+import { PANEL_DEFS } from './125-panels.ts';
+import type { PanelKey } from './125-panels.ts';
 
 /* Colours of the plots, by role (the colours of the page itself are in style.css) */
 export const COLORS = {
@@ -49,32 +51,6 @@ export const COLORS = {
   rightHalfPlane: 'rgba(198,40,40,0.06)', // unstable half of the pole-zero map
   outsideRegion: 'rgba(60,60,60,.07)', // outside the design region of the pole specifications
 };
-/* ---- Panels of the plot area ----
-   In their order. To add a panel: an entry here; its <div class="card tabpanel" id="panel-KEY"> with a
-   <div class="h2row"><h2>…</h2></div> in src/index.html (where its × is added); what is drawn in it registered by
-   the file that draws it (onPanel or on('computed'), 050-hooks.ts); and, for a plot, its canvases in PLOTS (120-cards.ts) and its CSV in CSV_EXPORTS
-   (760-export.ts, with a button data-csv="KEY"). Its item in the menu is made from the entry.
-     label: the item in the menu (English, translated through the dictionary); menu: 'plots' ("Plots to show")
-     or 'ana' ("Analysis & design"); text: a panel without a plot (when hidden panels are gathered in rows, the
-     plots come first, so that they come back side by side) */
-export const PANEL_DEFS = {
-  diag: { label: 'Block diagram', menu: 'plots', text: false },
-  time: { label: 'Time response', menu: 'plots', text: false },
-  // the transfer functions C(s), P(s)
-  tf: { label: 'Transfer functions', menu: 'plots', text: true },
-  // the transfer functions of the loop L(s), S(s), T(s), Gyr(s), Gyd(s)
-  loop: { label: 'Loop transfer functions', menu: 'plots', text: true },
-  // the poles of P(s), C(s) and of the transfer functions of the loop (a table)
-  poles: { label: 'Poles and zeros', menu: 'plots', text: true },
-  routh: { label: 'Routh–Hurwitz test', menu: 'ana', text: true },
-  // the system type and the steady-state errors
-  sse: { label: 'Steady-state error', menu: 'ana', text: true },
-  bode: { label: 'Bode plot', menu: 'plots', text: false },
-  nyq: { label: 'Nyquist plot', menu: 'plots', text: false },
-  nich: { label: 'Nichols chart', menu: 'plots', text: false },
-  pz: { label: 'Pole-zero map', menu: 'plots', text: false },
-} as const satisfies Record<string, PanelDef>;
-export type PanelKey = keyof typeof PANEL_DEFS;
 export const PANELS = Object.keys(PANEL_DEFS) as PanelKey[];
 // Panels shown when nothing is stored
 export const DEFAULT_PANELS = ['diag', 'time', 'tf'];

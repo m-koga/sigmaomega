@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 // User manual: the Help button of the menu bar, the dialog, its sections and languages
 import { test, expect } from './fixtures.ts';
+import { LANGUAGES } from '../src/ts/015-languages.ts';
 
 test('Help opens the user manual: sections, contents list, closing, languages', async ({ page }) => {
   await page.setViewportSize({ width: 1300, height: 860 });
@@ -107,7 +108,7 @@ test('the chapter on the exercises shows its screenshots in the language of the 
   expect(ja[0].alt).toMatch(/保持/);
   await page.keyboard.press('Escape');
   // every other language: its own pictures too
-  for (const lang of ['zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru']) {
+  for (const lang of Object.keys(LANGUAGES).filter(l => l !== 'en' && l !== 'ja')) {
     await page.selectOption('#langSel', lang);
     await page.click('#helpBtn');
     await page.click('.hp-link[data-sec=examples]');

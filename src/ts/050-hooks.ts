@@ -6,7 +6,7 @@
 // here with on(), and the earlier file runs them with emit(). Handlers run in the order they were registered, which
 // is the order of the files.
 
-type PanelKey = import('./410-view.ts').PanelKey;
+type PanelKey = import('./125-panels.ts').PanelKey;
 type Results = import('./130-state.ts').Results;
 type PZFrame = import('./500-pole-zero-map.ts').PZFrame;
 type LocusRules = import('./210-root-locus-rules.ts').LocusRules;

@@ -3,8 +3,8 @@
 /* ================= Definitions: the plots and the cards of the settings panel ================= */
 
 /* ---- Plots ----
-   To add a plot, put its canvas in a <div class="plot-wrap"> of index.html (with a <div class="hgrip"> below it for
-   its height), add an entry to PLOTS (and its label's translations in i18n.json) and draw it in update().
+   To add a plot, add an entry to PLOTS (and its label's translations in i18n.json), put it in the plots of its panel
+   (PANEL_DEFS, 125-panels.ts; the build makes its canvas and the handle of its height) and draw it in update().
    Zoomable plots get the wheel and drag zoom and the ＋ − Fit PNG buttons; PNG saving, hiding the area and
    the hidden-area handle follow from the entry. */
 interface PlotDef {
@@ -18,15 +18,25 @@ interface PlotDef {
   linkX?: string;
   /** both axes zoom together (equal scales) */
   keepAspect?: boolean;
+  /** the class of its canvas, and the least and greatest height of the handle below it */
+  cls: string;
+  h: [min: number, max: number];
 }
 export const PLOTS: Record<string, PlotDef> = {
-  cvY: { label: 'Output y(t) plot', file: 'output_y', zoom: true, linkX: 'cvU' },
-  cvU: { label: 'Control input u(t) plot', file: 'control_input_u', zoom: true, linkX: 'cvY' },
-  cvG: { label: 'Gain plot', file: 'bode_gain', zoom: true, linkX: 'cvPh' },
-  cvPh: { label: 'Phase plot', file: 'bode_phase', zoom: true, linkX: 'cvG' },
-  cvN: { label: 'Nyquist plot', file: 'nyquist', zoom: true, keepAspect: true },
-  cvNi: { label: 'Nichols chart', file: 'nichols', zoom: true },
-  cvPZ: { label: 'Pole-zero map plot', file: 'pole_zero_map', zoom: false },
+  cvY: { label: 'Output y(t) plot', file: 'output_y', zoom: true, linkX: 'cvU', cls: 'cv-main', h: [120, 1200] },
+  cvU: {
+    label: 'Control input u(t) plot',
+    file: 'control_input_u',
+    zoom: true,
+    linkX: 'cvY',
+    cls: 'cv-u',
+    h: [80, 900],
+  },
+  cvG: { label: 'Gain plot', file: 'bode_gain', zoom: true, linkX: 'cvPh', cls: 'cv-bode', h: [100, 900] },
+  cvPh: { label: 'Phase plot', file: 'bode_phase', zoom: true, linkX: 'cvG', cls: 'cv-bode', h: [100, 900] },
+  cvN: { label: 'Nyquist plot', file: 'nyquist', zoom: true, keepAspect: true, cls: 'cv-nyq', h: [200, 1400] },
+  cvNi: { label: 'Nichols chart', file: 'nichols', zoom: true, cls: 'cv-nyq', h: [200, 1400] },
+  cvPZ: { label: 'Pole-zero map plot', file: 'pole_zero_map', zoom: false, cls: 'cv-pz', h: [200, 1400] },
 };
 
 /* ---- Cards of the settings panel ----

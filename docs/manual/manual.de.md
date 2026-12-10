@@ -3,13 +3,13 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.144.1** (2026-12-10)
+**Version 1.144.2** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | [English](manual.en.md) | [Français](manual.fr.md) | Deutsch | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.de.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.de.pdf)
+[日本語](manual.ja.md) | [English](manual.en.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) | [Français](manual.fr.md) | Deutsch | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) · PDF: [SigmaOmega-manual.de.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.de.pdf)
 <!-- END:langs -->
 
 > Dieses Handbuch erweitert das Benutzerhandbuch, das das Menü **Hilfe** des Simulators öffnet: Es ergänzt Schritt-für-Schritt-Anleitungen, das Lesen der Diagramme, die Grundlagen der Regelungstechnik, den Einsatz im Unterricht und Referenztabellen. Die Namen auf dem Bildschirm sind die der deutschen Anzeige. Das PDF wird mit `npm run manual` aus diesem Markdown erzeugt.

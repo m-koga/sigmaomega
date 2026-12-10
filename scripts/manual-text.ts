@@ -14,6 +14,8 @@ import { TEXT_RU } from './manual-text-ru.ts';
 import { TEXT_TH } from './manual-text-th.ts';
 import { TEXT_ZH } from './manual-text-zh.ts';
 
+import type { MLang } from './manual-paths.ts';
+
 type S = string;
 export interface ManualText {
   /** the heading of the table of contents (left out of the contents themselves) */
@@ -79,7 +81,7 @@ export const MANUAL_TEXT = {
   zh: TEXT_ZH,
   ko: TEXT_KO,
   th: TEXT_TH,
-} satisfies Record<string, ManualText>;
+} satisfies Record<MLang, ManualText>;
 export type TextLang = keyof typeof MANUAL_TEXT;
 
 /** A label of a figure in a language, with its values put in: fig(l, 'gain margin GM = {gm} dB', { gm: '6.0' }) */

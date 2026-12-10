@@ -10,9 +10,7 @@ import { DICT, LANG_ORDER, formatDict, readDict } from '../scripts/i18n.ts';
 
 const { api, html } = load();
 // the translated languages: every language of the page but English (src/ts/020-i18n.ts, LANGUAGES)
-const LANGS = Object.keys(api.LANGUAGES).filter(l => l !== 'en') as (
-  'ja' | 'zh' | 'ko' | 'th' | 'fr' | 'de' | 'es' | 'pt' | 'ru'
-)[];
+const LANGS = Object.keys(api.LANGUAGES).filter(l => l !== 'en') as Exclude<keyof typeof api.LANGUAGES, 'en'>[];
 const JP = /[぀-ヿ一-鿿]/;
 const placeholders = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join(',');
 const count = (s: string, sub: string) => s.split(sub).length - 1;
@@ -66,7 +64,8 @@ test('no Japanese is written directly in the UI strings of index.html', () => {
     src = src.slice(0, a) + src.slice(b);
   };
   // (the bundle declares the top-level constants of the modules with var)
-  cut('var I18N =', 'var isLang'); // dictionary, and the language table (names of the languages in their scripts)
+  cut('var LANGUAGES =', '\n  };'); // the languages (their names in their scripts, 015-languages.ts)
+  cut('var I18N =', 'var isLang'); // dictionary
   cut('var CHANGELOG_OLD =', '\n];'); // the old versions of the change log (src/changelog-old.json; ja items)
   cut('var CHANGELOG = [', '\n  ];'); // change log (ja items)
   cut('var HELP =', 'var helpChapters'); // user manual (src/help/<lang>.html)

@@ -3,13 +3,13 @@
 フィードバック制御シミュレーター
 
 <!-- BEGIN:version -->
-**版 1.144.1**（2026-12-10）
+**版 1.144.2**（2026-12-10）
 <!-- END:version -->
 
 古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）
 
 <!-- BEGIN:langs -->
-日本語 | [English](manual.en.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) · PDF: [SigmaOmega-manual.ja.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.ja.pdf)
+日本語 | [English](manual.en.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md) · PDF: [SigmaOmega-manual.ja.pdf](https://github.com/m-koga/sigmaomega/releases/latest/download/SigmaOmega-manual.ja.pdf)
 <!-- END:langs -->
 
 > このマニュアルは、シミュレーターのメニュー **使い方** で開く利用者マニュアルをもとに、操作の手順、図の読み方、制御工学の要点、授業での使い方、一覧表を加えたものです。画面の名前は日本語表示のときのものです。PDF 版はこの Markdown から `npm run manual` で作ります。

@@ -5,9 +5,9 @@ import { emit, on } from './050-hooks.ts';
 import { T, TXT_COLLAPSED, TXT_TIP } from './020-i18n.ts';
 import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './120-cards.ts';
 import { $, byId, i18nText, iconButton, qs, qsAll } from './400-dom.ts';
-import { DEFAULT_PANELS, PANELS, PANEL_DEFS } from './410-view.ts';
+import { INFO_AREAS, PANEL_DEFS } from './125-panels.ts';
+import { DEFAULT_PANELS, PANELS } from './410-view.ts';
 import {
-  INFO_AREAS,
   defaultLayout,
   isHidden,
   layout,

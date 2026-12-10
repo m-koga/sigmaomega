@@ -3,7 +3,8 @@
 /* ================= Layout: the arrangements of the panels, the shown panels, the areas under the plots, the stored layout ================= */
 import { CARD_GROUP, sideCardOf } from './120-cards.ts';
 import { LAYOUT_FORMAT, upgradeLayout } from './145-saved-formats.ts';
-import { PANEL_DEFS, PANELS, storedPanels, presetCols, MAX_COLS } from './410-view.ts';
+import { PANEL_DEFS, INFO_AREAS } from './125-panels.ts';
+import { PANELS, storedPanels, presetCols, MAX_COLS } from './410-view.ts';
 
 // A valid arrangement in rows from stored data: every panel exactly once (the block diagram, when missing, in a row
 // of its own on top; other missing panels together in a new row at the bottom), positive widths; null when nothing
@@ -155,61 +156,6 @@ export function mainShown(): Set<string> {
 export function setLayout(l: Layout) {
   layout = l;
 }
-/* Areas under the plots: their sections are shown one at a time with tabs, and one handle below the area
-   scales the shown section and hides the whole area with its tabs. tabs: [section, tab name]
-   (defined before the layout is read: infoTabs checks the stored tabs against it) */
-/** A tab of an area under a plot: its key (data-sec of its section in index.html), its name (English; translated),
- *  and the element its handle scales with CSS zoom (none: the metrics, the stability margins and the simulation
- *  time, scaled by their own setting in secScale, 790-layout.ts) */
-type InfoTab = [key: string, label: string, zoom?: string];
-/* ---- The areas under the plots and their tabs ----
-   To add a tab, add it here and its section <div class="tsec" data-sec="key"> to the area in index.html (class
-   "tsec tall" for one that needs height); its button, its handle, hiding and the saved choice follow. */
-export const INFO_AREAS: Record<string, { label: string; tabs: InfoTab[] }> = {
-  tinfo: {
-    label: 'Response metrics and simulation time',
-    tabs: [
-      ['metrics', 'Response metrics'],
-      ['so2', 'Second-order approximation', 'so2Wrap'],
-      ['modes', 'Modes', 'modesWrap'],
-      ['tsim', 'Simulation time'],
-      ['tdisp', 'Display', 'timeOpts'],
-    ],
-  },
-  binfo: {
-    label: 'Bode plot details',
-    tabs: [
-      ['bodeopts', 'Curves', 'bodeOpts'],
-      ['margins', 'Stability margins'],
-      ['sinein', 'Sine input', 'sineWrap'],
-      ['freqtime', 'Frequency and time response', 'ftWrap'],
-      ['gainphase', 'Gain and phase', 'gpWrap'],
-      ['bodeasym', 'Break frequencies', 'bodeAsym'],
-      ['bodenote', 'Note', 'bodeNote'],
-    ],
-  },
-  ninfo: {
-    label: 'Nyquist plot details',
-    tabs: [
-      ['nyqopts', 'Options', 'nyqOpts'],
-      ['nyqcrit', 'Nyquist criterion', 'nyqCrit'],
-      ['nyqmap', 'Contour mapping', 'nyqMapWrap'],
-      ['nyqnote', 'Note', 'nyqNote'],
-    ],
-  },
-  pinfo: {
-    label: 'Pole-zero map details',
-    tabs: [
-      ['pzopts', 'Display', 'pzOpts'],
-      ['pzbanner', 'Stability', 'pzBanner'],
-      ['pzrange', 'Gain ranges', 'pzRange'],
-      ['pzrules', 'Locus rules', 'pzRulesBox'],
-      ['pztable', 'Pole list', 'pzTable'],
-      ['pznote', 'Note', 'pzNote'],
-      ['pzhelp', 'How to use', 'pzHelp'],
-    ],
-  },
-};
 // The layout of a first visit: the one place that lists every item of the layout with its default (used at start,
 // by resetLayout and for scenarios without a layout, 800-scenarios.ts). A new item is added here, to the Layout type
 // and, if it is stored, to readLayout (and, if older layouts need it, a step in 145-saved-formats.ts)

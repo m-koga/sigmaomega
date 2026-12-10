@@ -3,6 +3,7 @@
 // The menu bar: its menus, their order and design, the drop-down lists of the settings panel, the plots, the
 // exercises and the view settings, and the short names on phones
 import { test, expect, boxOf } from './fixtures.ts';
+import { LANGUAGES } from '../src/ts/015-languages.ts';
 
 test('settings panel: four drop-down lists choose the one card shown, which is remembered', async ({ page }) => {
   const shown = () =>
@@ -443,7 +444,7 @@ test('menu bar design: a dark bar, an icon on each menu on wide screens, the cur
   await page.waitForTimeout(250);
   expect(await underlined('panelBtn')).toBe(false);
   // one row from 770 px in every language (without the icons below 960 px)
-  for (const lang of ['en', 'ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru']) {
+  for (const lang of Object.keys(LANGUAGES)) {
     await page.selectOption('#langSel', lang);
     for (const width of [770, 1300]) {
       await page.setViewportSize({ width, height: 800 });
@@ -461,7 +462,7 @@ test('menu bar design: a dark bar, an icon on each menu on wide screens, the cur
 test('phones: the menus show short names, so that they fit in at most two rows in every language', async ({ page }) => {
   const ids = ['#smenuBtn-file', '#panelBtn', '#smenuBtn-sys', '#smenuBtn-ana', '#smenuBtn-exer', '#viewBtn'];
   const short = ['File', 'Plots', 'System', 'Design', 'Practice', 'View'];
-  for (const lang of ['en', 'ja', 'zh', 'ko', 'th', 'fr', 'de', 'es', 'pt', 'ru']) {
+  for (const lang of Object.keys(LANGUAGES)) {
     await page.setViewportSize({ width: 1300, height: 800 });
     await page.selectOption('#langSel', lang);
     // wide: the full names

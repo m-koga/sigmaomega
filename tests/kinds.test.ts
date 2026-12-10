@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { expandPanels } from '../scripts/panels.ts';
 import path from 'node:path';
 import { fresh, load, near, plain } from './harness.ts';
 
@@ -219,12 +220,13 @@ test('languages: the menu lists every language of the table; each has its font a
   }
 });
 
-const pageHTML = fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'index.html'), 'utf8');
+// the page with its panels made from their tables (scripts/panels.ts)
+const pageHTML = expandPanels(fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'index.html'), 'utf8'));
 
 test('panels: each has its card with a title row in the page, and the CSV buttons match the CSV exports', () => {
   for (const k of a.PANELS) {
     const at = pageHTML.indexOf(`id="panel-${k}"`);
-    assert.ok(at > 0, `${k}: <div id="panel-${k}"> in src/index.html`);
+    assert.ok(at > 0, `${k}: <div id="panel-${k}"> in the page`);
     const next = pageHTML.indexOf('id="panel-', at + 1);
     assert.ok(pageHTML.slice(at, next < 0 ? undefined : next).includes('class="h2row"'), `${k}: its title row`);
     assert.ok(['plots', 'ana'].includes(a.PANEL_DEFS[k].menu), `${k}: its menu`);
@@ -234,6 +236,25 @@ test('panels: each has its card with a title row in the page, and the CSV button
   for (const k of buttons) assert.ok((a.PANELS as string[]).includes(k), `CSV ${k} belongs to a panel`);
   // the items of the menus are made from the table, not written in the page
   assert.ok(!/data-tab=/.test(pageHTML));
+});
+
+test('panels and plots are made from their tables: every canvas of PLOTS is once in the page, with its handle', () => {
+  const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'index.html'), 'utf8');
+  for (const [id, p] of Object.entries(a.PLOTS)) {
+    assert.equal(pageHTML.split(`<canvas id="${id}" class="${p.cls}"`).length, 2, `${id}: its canvas once`);
+    assert.ok(pageHTML.includes(`data-target="${id}" data-min="${p.h[0]}" data-max="${p.h[1]}"`), `${id}: its handle`);
+  }
+  // the cards of the panels are not written by hand
+  assert.ok(!/class="card tabpanel/.test(src.replace(/<!--[\s\S]*?-->/g, '')));
+  // a new panel needs only its entry: a panel with two plots and a tab with its box
+  const page = expandPanels(src);
+  for (const [k, d] of Object.entries(a.PANEL_DEFS) as [string, PanelDef][]) {
+    for (const c of d.plots ?? []) assert.ok(page.includes(`<canvas id="${c}"`), `${k}: ${c}`);
+    if (d.box) assert.ok(page.includes(`id="${d.box[0]}"`), `${k}: its box`);
+    if (d.info) assert.ok(page.includes(`data-area="${d.info}"`), `${k}: its area`);
+  }
+  assert.throws(() => expandPanels(src.replace('<!--@@PANELS@@-->', '')), /must appear once/);
+  assert.throws(() => expandPanels(src + '<template data-part="sec:nothing">x</template>\n'), /no place: sec:nothing/);
 });
 
 test('compensator designs: each sets its kind of controller, with parameters it has', () => {

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.144.1">
+<meta name="version" content="1.144.2">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -905,66 +905,61 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     <div class="task-banner" id="taskBanner"><div><b id="taskName"></b><div id="taskNote"></div></div><button class="tool" id="taskClose" title="Close" data-i18n-title>×</button></div>
     <div class="panels" id="panels">
     <div class="pdrop" id="panelDrop"></div>
-    <!-- Block diagram: a panel like the plots; on top across the whole width in the preset layouts -->
     <div class="card tabpanel diagram" id="panel-diag">
-      <div class="h2row"><h2 data-i18n>Block diagram</h2>
-      <!-- the system simulated and shown in the time response: the feedback system or the plant alone -->
+<div class="h2row"><h2 data-i18n>Block diagram</h2>      <!-- the system simulated and shown in the time response: the feedback system or the plant alone -->
       <div class="dg-sys" role="radiogroup"><label title="The feedback system: the controller and the plant in the loop" data-i18n-title><input type="radio" name="dgSys" id="diagLoop" checked><span data-i18n>Feedback system</span></label><label title="Only the plant alone: no reference and no feedback loop; the input set as the reference drives P(s) directly (the metrics are those of the plant)" data-i18n-title><input type="radio" name="dgSys" id="diagPlant"><span data-i18n>Plant alone</span></label></div></div>
       <div class="dg-left">
       <div id="diagBox"></div>
       <div class="hgrip" data-target="diagBox" data-min="50" data-max="900"></div>
       </div>
-    </div>
+</div>
 
-    <div class="card tabpanel" id="panel-time">
-      <div class="h2row"><h2 id="tTitleCL" data-i18n>Output y(t) and reference r(t)</h2><h2 id="tTitleP" hidden data-i18n>Output y(t) of the plant alone</h2><button class="tool" data-csv="time" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="card tabpanel" id="panel-time">
+<div class="h2row"><h2 id="tTitleCL" data-i18n>Output y(t) and reference r(t)</h2><h2 id="tTitleP" hidden data-i18n>Output y(t) of the plant alone</h2><button class="tool" data-csv="time" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
       <div class="plot-wrap"><canvas id="cvY" class="cv-main"></canvas></div>
-      <div class="hgrip" data-target="cvY" data-min="120" data-max="1200"></div>
+<div class="hgrip" data-target="cvY" data-min="120" data-max="1200"></div>
       <h2 style="margin-top:12px" id="uTitleCL" data-i18n>Control input u(t)</h2><h2 style="margin-top:12px" id="uTitleP" hidden data-i18n>Input u(t) to the plant</h2>
       <div class="plot-wrap"><canvas id="cvU" class="cv-u"></canvas></div>
-      <div class="hgrip" data-target="cvU" data-min="80" data-max="900"></div>
+<div class="hgrip" data-target="cvU" data-min="80" data-max="900"></div>
       <div class="banner" id="divBanner" data-i18n>The closed-loop system is unstable (the response diverged, so the simulation was stopped).</div>
       <div class="banner" id="plantBanner" data-i18n>The plant alone is unstable (its response diverged, so the simulation was stopped).</div>
-      <div class="tinfo" id="tinfo" data-area="tinfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="metrics">
+<div class="tinfo" id="tinfo" data-area="tinfo">
+<div class="stabs ptabs" role="tablist"></div>
+<div class="tsecs">
+<div class="tsec" data-sec="metrics">
       <div class="metrics" id="metrics"></div>
       <div class="ff-metrics" id="ffMetrics" hidden></div>
-      </div>
-      <div class="tsec" data-sec="tdisp">
-      <div class="pz-opts zoomable" id="timeOpts"><label class="chk"><input type="checkbox" id="timePlant"><span data-i18n>Response of the plant alone to r(t) (open loop: P(s) driven by the reference, without the controller and the feedback)</span></label></div>
-      </div>
-      <div class="tsec tall" data-sec="so2">
+</div>
+<div class="tsec tall" data-sec="so2">
       <div class="zoomable so2-box" id="so2Wrap"><label class="chk"><input type="checkbox" id="timeSO2"><span data-i18n>Draw the step response of the approximation (dashed, with the same final value)</span></label><div id="so2Box"></div></div>
-      </div>
-      <div class="tsec tall" data-sec="modes">
+</div>
+<div class="tsec tall" data-sec="modes">
       <div class="zoomable modes-box" id="modesWrap"><label class="chk"><input type="checkbox" id="timeModes"><span data-i18n>Draw the term of each pole on the plot (thin lines; the forced response dashed)</span></label><div id="modesBox"></div></div>
-      </div>
-      <div class="tsec" data-sec="tsim">
+</div>
+<div class="tsec" data-sec="tsim">
       <div class="row tsim-row" id="tsimRow"><div class="top"><span data-i18n>Simulation time (log scale: 0.01–10000 s)</span>
           <span class="tsim-num"><input type="number" id="TsimNum" min="0.01" max="10000" step="any"> s</span></div>
         <input type="range" id="Tsim" min="-2" max="4" step="0.005">
         <div class="tsim-ticks"><span>0.01</span><span>0.1</span><span>1</span><span>10</span><span>100</span><span>1000</span><span>10000</span></div></div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="tinfo"></div>
-    </div>
+</div>
+<div class="tsec" data-sec="tdisp">
+      <div class="pz-opts zoomable" id="timeOpts"><label class="chk"><input type="checkbox" id="timePlant"><span data-i18n>Response of the plant alone to r(t) (open loop: P(s) driven by the reference, without the controller and the feedback)</span></label></div>
+</div>
+</div>
+</div>
+<div class="hgrip" data-scale="tinfo"></div>
+</div>
 
-    <!-- Transfer functions C(s) and P(s): a panel like the plots (shown, hidden and moved the same way) -->
-    <div class="card tabpanel" id="panel-tf">
-      <div class="h2row"><h2 data-i18n>Transfer functions P(s), C(s)</h2><button class="tool" data-code="tf:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="tf:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="tf" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="card tabpanel" id="panel-tf">
+<div class="h2row"><h2 data-i18n>Transfer functions P(s), C(s)</h2><button class="tool" data-code="tf:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="tf:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="tf" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
       <div id="tf-wrap">
         <div class="tex" id="tex-P"></div>
         <div class="tex" id="tex-C"></div>
       </div>
-    </div>
+</div>
 
-    <!-- Transfer functions of the loop: the ones chosen with the buttons, each as its definition and as a rational
-         function with the numbers substituted -->
-    <div class="card tabpanel" id="panel-loop">
-      <div class="h2row"><h2 data-i18n>Loop transfer functions</h2><button class="tool" data-code="loop:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="loop:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="loop" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="card tabpanel" id="panel-loop">
+<div class="h2row"><h2 data-i18n>Loop transfer functions</h2><button class="tool" data-code="loop:matlab" title="Copy these transfer functions as MATLAB code (Control System Toolbox)" data-i18n-title>MATLAB</button><button class="tool" data-code="loop:python" title="Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)" data-i18n-title>Python</button><button class="tool" data-csv="loop" title="Save the coefficients of these transfer functions as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
       <div class="ctg-row loop-opts" id="loopOpts">
         <label class="ctg" title="Open loop L(s) = C(s)P(s)" data-i18n-title><input type="checkbox" id="loopL" checked><span>L(s)</span></label>
         <label class="ctg" title="Sensitivity S(s) = 1/(1 + L(s))" data-i18n-title><input type="checkbox" id="loopS"><span>S(s)</span></label>
@@ -976,12 +971,10 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
         <div class="tex" id="tex-loop"></div>
         <div class="note" id="loopNote"></div>
       </div>
-    </div>
+</div>
 
-    <!-- Poles and zeros of P(s), C(s) and of the transfer functions of the loop: the ones chosen with the buttons, in
-         a table -->
-    <div class="card tabpanel" id="panel-poles">
-      <div class="h2row"><h2 data-i18n>Poles and zeros</h2></div>
+<div class="card tabpanel" id="panel-poles">
+<div class="h2row"><h2 data-i18n>Poles and zeros</h2></div>
       <div class="ctg-row loop-opts" id="polesOpts">
         <label class="ctg" title="Plant P(s)" data-i18n-title><input type="checkbox" id="polesP" checked><span>P(s)</span></label>
         <label class="ctg" title="Controller C(s)" data-i18n-title><input type="checkbox" id="polesC" checked><span>C(s)</span></label>
@@ -994,34 +987,30 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div class="poles-box" id="polesBox"></div>
       <div class="hgrip" data-target="polesBox" data-min="80" data-max="1400"></div>
       <div class="note" id="polesNote"></div>
-    </div>
+</div>
 
-    <!-- Routh–Hurwitz stability test: the characteristic equation, the Routh table at the current setting, and the
-         first column with the gain factor k left as a letter -->
-    <div class="card tabpanel" id="panel-routh">
-      <div class="h2row"><h2 data-i18n>Routh–Hurwitz stability test</h2></div>
-      <div class="routh-box" id="routhBox"></div>
-      <div class="hgrip" data-target="routhBox" data-min="120" data-max="2000"></div>
-    </div>
+<div class="card tabpanel" id="panel-routh">
+<div class="h2row"><h2 data-i18n>Routh–Hurwitz stability test</h2></div>
+<div class="routh-box" id="routhBox"></div>
+<div class="hgrip" data-target="routhBox" data-min="120" data-max="2000"></div>
+</div>
 
-    <!-- System type and steady-state error: the error constants of L(s), the errors to a step, ramp and parabola of the
-         reference and to a step disturbance, beside the simulation -->
-    <div class="card tabpanel" id="panel-sse">
-      <div class="h2row"><h2 data-i18n>System type and steady-state error</h2></div>
-      <div class="routh-box" id="sseBox"></div>
-      <div class="hgrip" data-target="sseBox" data-min="120" data-max="2000"></div>
-    </div>
+<div class="card tabpanel" id="panel-sse">
+<div class="h2row"><h2 data-i18n>System type and steady-state error</h2></div>
+<div class="routh-box" id="sseBox"></div>
+<div class="hgrip" data-target="sseBox" data-min="120" data-max="2000"></div>
+</div>
 
-    <div class="card tabpanel" id="panel-bode">
-      <div class="h2row"><h2 data-i18n>Bode plot</h2><button class="tool" data-csv="bode" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvG" class="cv-bode"></canvas></div>
-      <div class="hgrip" data-target="cvG" data-min="100" data-max="900"></div>
-      <div class="plot-wrap"><canvas id="cvPh" class="cv-bode"></canvas></div>
-      <div class="hgrip" data-target="cvPh" data-min="100" data-max="900"></div>
-      <div class="tinfo" id="binfo" data-area="binfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="bodeopts">
+<div class="card tabpanel" id="panel-bode">
+<div class="h2row"><h2 data-i18n>Bode plot</h2><button class="tool" data-csv="bode" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="plot-wrap"><canvas id="cvG" class="cv-bode"></canvas></div>
+<div class="hgrip" data-target="cvG" data-min="100" data-max="900"></div>
+<div class="plot-wrap"><canvas id="cvPh" class="cv-bode"></canvas></div>
+<div class="hgrip" data-target="cvPh" data-min="100" data-max="900"></div>
+<div class="tinfo" id="binfo" data-area="binfo">
+<div class="stabs ptabs" role="tablist"></div>
+<div class="tsecs">
+<div class="tsec" data-sec="bodeopts">
       <div class="pz-opts zoomable" id="bodeOpts">
         <div class="ctg-row">
         <label class="ctg" title="Open loop L(jω) = C(jω)P(jω)" data-i18n-title style="--c:#1f5fbf"><input type="checkbox" id="bodeL" checked><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="#1f5fbf" stroke-width="2.2"/></svg><span>L(jω)</span></label>
@@ -1045,11 +1034,11 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
           <span class="wr-state" id="wrState"></span>
         </div>
       </div>
-      </div>
-      <div class="tsec" data-sec="margins">
-      <div class="metrics" id="margins"></div>
-      </div>
-      <div class="tsec" data-sec="sinein">
+</div>
+<div class="tsec" data-sec="margins">
+<div class="metrics" id="margins"></div>
+</div>
+<div class="tsec" data-sec="sinein">
       <!-- a sine input to the plant alone against P(jω) (890-sine-input.ts) -->
       <div class="zoomable" id="sineWrap">
       <div class="sine-row"><label for="sineW" id="sineWLbl" data-i18n>Angular frequency ω [rad/s]</label><button class="tool sine-step" id="sineDown" title="Smaller ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>−</button><input type="number" id="sineW" min="1e-4" max="1e4" step="any"><button class="tool sine-step" id="sineUp" title="Larger ω (0.1 steps below 1, 0.01 steps below 0.1, …)" data-i18n-title>+</button><button class="chip" id="sineUse" data-i18n>Input a sine at this ω</button></div>
@@ -1057,15 +1046,15 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <div class="sine-row"><span class="sine-lim" id="sineLo"></span><input type="range" id="sineSl" min="0" max="1000" step="1" aria-labelledby="sineWLbl"><span class="sine-lim" id="sineHi"></span></div>
       <div id="bodeSine"></div>
       </div>
-      </div>
-      <div class="tsec tall" data-sec="freqtime">
+</div>
+<div class="tsec tall" data-sec="freqtime">
       <!-- the relations of the frequency response and the transient response (900-freq-time-tab.ts) -->
       <div class="zoomable" id="ftWrap">
       <canvas id="cvFT" class="cv-ft"></canvas>
       <div id="ftTable"></div>
       </div>
-      </div>
-      <div class="tsec tall" data-sec="gainphase">
+</div>
+<div class="tsec tall" data-sec="gainphase">
       <!-- the minimum-phase system with the same gain and Bode's gain-phase relation (930-gain-phase-tab.ts) -->
       <div class="zoomable" id="gpWrap">
       <div class="sine-row"><span data-i18n>System</span><label><input type="radio" name="gpSys" value="P" checked> <span data-i18n>Plant P(s)</span></label><label><input type="radio" name="gpSys" value="L"> <span data-i18n>Open loop L(s)</span></label></div>
@@ -1073,66 +1062,65 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       <canvas id="cvGPp" class="cv-ft"></canvas>
       <div id="gpInfo" class="gp-info"></div>
       </div>
-      </div>
-      <div class="tsec tall" data-sec="bodeasym">
-      <div class="zoomable" id="bodeAsym"></div>
-      </div>
-      <div class="tsec tall" data-sec="bodenote">
-      <div class="note zoomable" id="bodeNote"></div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="binfo"></div>
-    </div>
+</div>
+<div class="tsec tall" data-sec="bodeasym">
+<div class="zoomable" id="bodeAsym"></div>
+</div>
+<div class="tsec tall" data-sec="bodenote">
+<div class="note zoomable" id="bodeNote"></div>
+</div>
+</div>
+</div>
+<div class="hgrip" data-scale="binfo"></div>
+</div>
 
-    <div class="card tabpanel" id="panel-nyq">
-      <div class="h2row"><h2 data-i18n>Nyquist plot of the open-loop L(jω)</h2><button class="tool" data-csv="nyq" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvN" class="cv-nyq"></canvas></div>
-      <div class="hgrip" data-target="cvN" data-min="200" data-max="1400"></div>
-      <div class="tinfo" id="ninfo" data-area="ninfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="nyqopts">
+<div class="card tabpanel" id="panel-nyq">
+<div class="h2row"><h2 data-i18n>Nyquist plot of the open-loop L(jω)</h2><button class="tool" data-csv="nyq" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="plot-wrap"><canvas id="cvN" class="cv-nyq"></canvas></div>
+<div class="hgrip" data-target="cvN" data-min="200" data-max="1400"></div>
+<div class="tinfo" id="ninfo" data-area="ninfo">
+<div class="stabs ptabs" role="tablist"></div>
+<div class="tsecs">
+<div class="tsec" data-sec="nyqopts">
       <div class="pz-opts zoomable" id="nyqOpts"><label class="chk nyq-opt"><input type="checkbox" id="nyqMs" checked><span data-i18n>Circle of radius 1/Ms around −1 (purple; the closest approach of L(jω) to −1)</span></label><label class="chk nyq-opt"><input type="checkbox" id="nyqCount"><span data-i18n>Crossings of the real axis to the left of −1 (▲ clockwise +1, ▼ counterclockwise −1: their sum is N)</span></label></div>
-      </div>
-      <div class="tsec tall" data-sec="nyqcrit">
-      <div class="zoomable" id="nyqCrit"></div>
-      </div>
-      <div class="tsec tall" data-sec="nyqmap">
+</div>
+<div class="tsec tall" data-sec="nyqcrit">
+<div class="zoomable" id="nyqCrit"></div>
+</div>
+<div class="tsec tall" data-sec="nyqmap">
       <div class="zoomable nyqmap" id="nyqMapWrap">
         <div class="nyqmap-row"><button class="tool" id="nyqMapPlay" data-i18n>▶ Play</button><input type="range" id="nyqMapPos" min="0" max="1000" step="1" value="0" title="Position on the Nyquist contour" data-i18n-title></div>
         <div class="nyqmap-body"><canvas id="cvNS" class="cv-ns"></canvas><div class="nyqmap-read" id="nyqMapRead"></div></div>
         <div class="note" data-i18n>Left: the Nyquist contour in the s-plane, followed clockwise: up the imaginary axis (to the right of its poles by small half circles), then back along a half circle at infinity. Its point (magenta) and its image L(s) on the plot above move together; the arrow from −1 to L(s) turns N times clockwise along the whole contour, and Z = N + P.</div>
       </div>
-      </div>
-      <div class="tsec" data-sec="nyqnote">
+</div>
+<div class="tsec" data-sec="nyqnote">
       <div class="note zoomable" id="nyqNote" data-i18n>Solid: ω &gt; 0, dashed: ω &lt; 0 (conjugate). The red × marks (−1, 0). Parts with large |L| fall outside the view so that the region near the origin stays readable.</div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="ninfo"></div>
-    </div>
+</div>
+</div>
+</div>
+<div class="hgrip" data-scale="ninfo"></div>
+</div>
 
-    <!-- Nichols chart: the gain of L(jω) against its phase, over the M contours of the closed loop -->
-    <div class="card tabpanel" id="panel-nich">
-      <div class="h2row"><h2 data-i18n>Nichols chart of the open-loop L(jω)</h2><button class="tool" data-csv="nich" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
-      <div class="plot-wrap"><canvas id="cvNi" class="cv-nyq"></canvas></div>
-      <div class="hgrip" data-target="cvNi" data-min="200" data-max="1400"></div>
+<div class="card tabpanel" id="panel-nich">
+<div class="h2row"><h2 data-i18n>Nichols chart of the open-loop L(jω)</h2><button class="tool" data-csv="nich" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="plot-wrap"><canvas id="cvNi" class="cv-nyq"></canvas></div>
+<div class="hgrip" data-target="cvNi" data-min="200" data-max="1400"></div>
       <div class="note" id="nichNote" data-i18n>Horizontal: phase of L(jω), vertical: its gain. Gray: M contours, where the closed loop |T(jω)| is constant (labels in dB); the largest M the curve touches is the resonance peak Mt. The red × marks the critical point (−180°, 0 dB): for a stable minimum-phase loop the curve passes below it; its gain at −180° is minus the gain margin, and its phase at 0 dB is −180° plus the phase margin.</div>
-    </div>
+</div>
 
-    <div class="card tabpanel" id="panel-pz">
-      <div class="h2row"><h2 data-i18n>Poles and zeros in the complex plane</h2><button class="tool" data-csv="pz" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
+<div class="card tabpanel" id="panel-pz">
+<div class="h2row"><h2 data-i18n>Poles and zeros in the complex plane</h2><button class="tool" data-csv="pz" title="Save the data of this plot as a CSV file" data-i18n-title data-i18n>Save data (CSV)</button></div>
       <div class="pz-wrap">
         <canvas id="cvPZ" class="cv-pz"></canvas>
         <div class="pz-tools" id="pzTools"><button id="pzIn" title="Zoom in" data-i18n-title>＋</button><button id="pzOut" title="Zoom out" data-i18n-title>−</button><button id="pzFit" title="Fit all poles and zeros" data-i18n-title data-i18n>Fit</button><button id="pzPng" title="Save as a PNG image" data-i18n-title>PNG</button></div>
         <div class="pz-tip" id="pzTip"></div>
       </div>
       <div class="hgrip" data-target="cvPZ" data-min="200" data-max="1400"></div>
-      <div class="tinfo" id="pinfo" data-area="pinfo">
-      <div class="stabs ptabs" role="tablist"></div>
-      <div class="tsecs">
-      <div class="tsec" data-sec="pzopts">
+<div class="tinfo" id="pinfo" data-area="pinfo">
+<div class="stabs ptabs" role="tablist"></div>
+<div class="tsecs">
+<div class="tsec" data-sec="pzopts">
       <div class="pz-opts zoomable" id="pzOpts">
         <label class="chk"><input type="checkbox" id="pzPlant" checked><span data-i18n>Plant poles (×) and zeros (○)</span></label>
         <label class="chk"><input type="checkbox" id="pzCtrl"><span data-i18n>Controller poles (×) and zeros (○)</span></label>
@@ -1143,30 +1131,33 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
         <label class="chk"><input type="checkbox" id="pzRules"><span data-i18n>Construction rules of the root locus (asymptotes, breakaway points, imaginary-axis crossings, departure and arrival angles)</span></label>
         <label class="chk"><input type="checkbox" id="pzGrid"><span data-i18n>ζ and ωn grid</span></label>
       </div>
-      </div>
-      <div class="tsec" data-sec="pzhelp">
+</div>
+<div class="tsec" data-sec="pzbanner">
+<div class="banner zoomable" id="pzBanner"></div>
+</div>
+<div class="tsec" data-sec="pzrange">
+<div class="note zoomable" id="pzRange"></div>
+</div>
+<div class="tsec tall" data-sec="pzrules">
+<div class="zoomable" id="pzRulesBox"></div>
+</div>
+<div class="tsec" data-sec="pztable">
+<div class="zoomable" id="pzTable"></div>
+</div>
+<div class="tsec" data-sec="pznote">
+<div class="note zoomable" id="pzNote"></div>
+</div>
+<div class="tsec" data-sec="pzhelp">
       <div class="note zoomable" id="pzHelp" data-i18n>Scroll to zoom, drag to pan, double-click to fit. Hover over a point to see its value; drag a pole or zero of the plant to move it (the plant becomes a transfer function you can edit). The light red area is the right half-plane (unstable region). The root locus shows how the closed-loop poles move when the loop gain is multiplied by k (k = 1 is the current setting); click a point on it to apply that gain to the controller.</div>
-      </div>
-      <div class="tsec" data-sec="pzbanner">
-      <div class="banner zoomable" id="pzBanner"></div>
-      </div>
-      <div class="tsec" data-sec="pzrange">
-      <div class="note zoomable" id="pzRange"></div>
-      </div>
-      <div class="tsec tall" data-sec="pzrules">
-      <div class="zoomable" id="pzRulesBox"></div>
-      </div>
-      <div class="tsec" data-sec="pztable">
-      <div class="zoomable" id="pzTable"></div>
-      </div>
-      <div class="tsec" data-sec="pznote">
-      <div class="note zoomable" id="pzNote"></div>
-      </div>
-      </div>
-      </div>
-      <div class="hgrip" data-scale="pinfo"></div>
-    </div>
+</div>
+</div>
+</div>
+<div class="hgrip" data-scale="pinfo"></div>
+</div>
 
+    <!-- The parts of the panels that their tables cannot say (PANEL_DEFS and INFO_AREAS, 125-panels.ts): the build puts
+         each in its place and makes the rest (scripts/panels.ts). The comment plot:ID in a part is a canvas of PLOTS
+         with the handle of its height. -->
     </div>
 
     <div class="card" style="margin-top:12px">
@@ -3403,6 +3394,18 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   var CHANGELOG = [
     // en: English, ja: Japanese (same number of items, in the same order)
     {
+      v: "1.144.2",
+      d: "2026-12-10",
+      en: [
+        "Development: the panels of the plot area are made by the build from their tables (PANEL_DEFS and INFO_AREAS in 125-panels.ts, the canvases of PLOTS; scripts/panels.ts): a new plot, panel or tab is one entry, and only what a table cannot say is written in src/index.html as a part (<template data-part>).",
+        "Development: the languages of the page are one list (LANGUAGES in 015-languages.ts) that the dictionary, the manuals, the scripts and the tests take theirs from; npm run language -- add <code> <tag> <name> adds a language with copies of the English manuals to translate, npm run i18n -- translate <lang> <file> puts in the translations of the dictionary, and npm run language lists what each language still lacks."
+      ],
+      ja: [
+        "開発：図の区画のパネルをビルドが表から作るようにした（125-panels.ts の PANEL_DEFS と INFO_AREAS、PLOTS の canvas。scripts/panels.ts）。図・パネル・タブは表に 1 項目足せばよく、表で書けない部分だけを src/index.html に部品（<template data-part>）として書く。",
+        "開発：ページの言語を 1 つの一覧（015-languages.ts の LANGUAGES）にし、辞書・マニュアル・スクリプト・テストはそこから言語を得るようにした。npm run language -- add <コード> <tag> <名前> が英語のマニュアルを訳すための写しとともに言語を足し、npm run i18n -- translate <言語> <file> が辞書の訳を入れ、npm run language が各言語に残っているものを一覧にする。"
+      ]
+    },
+    {
       v: "1.144.1",
       d: "2026-12-10",
       en: [
@@ -4661,13 +4664,30 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   ];
   var APP_VERSION = CHANGELOG[0].v;
 
+  // src/ts/015-languages.ts
+  var languages_exports = {};
+  __export(languages_exports, {
+    LANGUAGES: () => LANGUAGES
+  });
+  var LANGUAGES = {
+    ja: { tag: "ja", name: "日本語", font: '"Noto Sans JP",sans-serif', docs: "ja" },
+    en: { tag: "en", name: "English", font: '"Noto Sans JP",sans-serif', docs: "en" },
+    zh: { tag: "zh-Hans", name: "中文（简体）", font: '"Noto Sans SC","Noto Sans JP",sans-serif', docs: "en" },
+    ko: { tag: "ko", name: "한국어", font: '"Noto Sans KR","Noto Sans JP",sans-serif', docs: "en" },
+    th: { tag: "th", name: "ไทย", font: '"Noto Sans Thai","Noto Sans JP",sans-serif', docs: "en" },
+    fr: { tag: "fr", name: "Français", font: '"Noto Sans JP",sans-serif', docs: "en" },
+    de: { tag: "de", name: "Deutsch", font: '"Noto Sans JP",sans-serif', docs: "en" },
+    es: { tag: "es", name: "Español", font: '"Noto Sans JP",sans-serif', docs: "en" },
+    pt: { tag: "pt", name: "Português", font: '"Noto Sans JP",sans-serif', docs: "en" },
+    ru: { tag: "ru", name: "Русский", font: '"Noto Sans JP",sans-serif', docs: "en" }
+  };
+
   // src/ts/020-i18n.ts
   var i18n_exports = {};
   __export(i18n_exports, {
     CTRL_FMT: () => CTRL_FMT,
     I18N: () => I18N,
     LANG: () => LANG,
-    LANGUAGES: () => LANGUAGES,
     PLANT_FMT: () => PLANT_FMT,
     T: () => T,
     TXT_BODE_RANGE: () => TXT_BODE_RANGE,
@@ -5718,18 +5738,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 "{n} matches": {"ja":"{n} 件","zh":"{n} 处","ko":"{n}건","th":"{n} รายการ","fr":"{n} résultats","de":"{n} Treffer","es":"{n} resultados","pt":"{n} resultados","ru":"Найдено: {n}"},
 "No matches": {"ja":"見つかりません","zh":"未找到","ko":"찾을 수 없습니다","th":"ไม่พบ","fr":"Aucun résultat","de":"Keine Treffer","es":"Sin resultados","pt":"Nenhum resultado","ru":"Ничего не найдено"}
 };
-  var LANGUAGES = {
-    ja: { tag: "ja", name: "日本語", font: '"Noto Sans JP",sans-serif', docs: "ja" },
-    en: { tag: "en", name: "English", font: '"Noto Sans JP",sans-serif', docs: "en" },
-    zh: { tag: "zh-Hans", name: "中文（简体）", font: '"Noto Sans SC","Noto Sans JP",sans-serif', docs: "en" },
-    ko: { tag: "ko", name: "한국어", font: '"Noto Sans KR","Noto Sans JP",sans-serif', docs: "en" },
-    th: { tag: "th", name: "ไทย", font: '"Noto Sans Thai","Noto Sans JP",sans-serif', docs: "en" },
-    fr: { tag: "fr", name: "Français", font: '"Noto Sans JP",sans-serif', docs: "en" },
-    de: { tag: "de", name: "Deutsch", font: '"Noto Sans JP",sans-serif', docs: "en" },
-    es: { tag: "es", name: "Español", font: '"Noto Sans JP",sans-serif', docs: "en" },
-    pt: { tag: "pt", name: "Português", font: '"Noto Sans JP",sans-serif', docs: "en" },
-    ru: { tag: "ru", name: "Русский", font: '"Noto Sans JP",sans-serif', docs: "en" }
-  };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
   var docsLang = () => LANGUAGES[LANG].docs;
   var docsTranslated = () => LANGUAGES[LANG].docs === LANG;
@@ -6939,13 +6947,20 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     sideCardOf: () => sideCardOf
   });
   var PLOTS = {
-    cvY: { label: "Output y(t) plot", file: "output_y", zoom: true, linkX: "cvU" },
-    cvU: { label: "Control input u(t) plot", file: "control_input_u", zoom: true, linkX: "cvY" },
-    cvG: { label: "Gain plot", file: "bode_gain", zoom: true, linkX: "cvPh" },
-    cvPh: { label: "Phase plot", file: "bode_phase", zoom: true, linkX: "cvG" },
-    cvN: { label: "Nyquist plot", file: "nyquist", zoom: true, keepAspect: true },
-    cvNi: { label: "Nichols chart", file: "nichols", zoom: true },
-    cvPZ: { label: "Pole-zero map plot", file: "pole_zero_map", zoom: false }
+    cvY: { label: "Output y(t) plot", file: "output_y", zoom: true, linkX: "cvU", cls: "cv-main", h: [120, 1200] },
+    cvU: {
+      label: "Control input u(t) plot",
+      file: "control_input_u",
+      zoom: true,
+      linkX: "cvY",
+      cls: "cv-u",
+      h: [80, 900]
+    },
+    cvG: { label: "Gain plot", file: "bode_gain", zoom: true, linkX: "cvPh", cls: "cv-bode", h: [100, 900] },
+    cvPh: { label: "Phase plot", file: "bode_phase", zoom: true, linkX: "cvG", cls: "cv-bode", h: [100, 900] },
+    cvN: { label: "Nyquist plot", file: "nyquist", zoom: true, keepAspect: true, cls: "cv-nyq", h: [200, 1400] },
+    cvNi: { label: "Nichols chart", file: "nichols", zoom: true, cls: "cv-nyq", h: [200, 1400] },
+    cvPZ: { label: "Pole-zero map plot", file: "pole_zero_map", zoom: false, cls: "cv-pz", h: [200, 1400] }
   };
   var CARD_KEYS = [
     "plant",
@@ -6990,6 +7005,131 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (typeof scard === "string" && CARD_KEYS.includes(scard)) return scard;
     return CARD_KEYS.find((k) => CARD_GROUP[k] === stab) ?? "plant";
   }
+
+  // src/ts/125-panels.ts
+  var panels_exports = {};
+  __export(panels_exports, {
+    INFO_AREAS: () => INFO_AREAS,
+    PANEL_DEFS: () => PANEL_DEFS,
+    PANEL_TOOLS: () => PANEL_TOOLS
+  });
+  var PANEL_DEFS = {
+    diag: { label: "Block diagram", menu: "plots", text: false, cls: "diagram" },
+    time: { label: "Time response", menu: "plots", text: false, csv: true, info: "tinfo" },
+    // the transfer functions C(s), P(s)
+    tf: {
+      label: "Transfer functions",
+      menu: "plots",
+      text: true,
+      title: "Transfer functions P(s), C(s)",
+      code: true,
+      csv: "Save the coefficients of these transfer functions as a CSV file"
+    },
+    // the transfer functions of the loop L(s), S(s), T(s), Gyr(s), Gyd(s)
+    loop: {
+      label: "Loop transfer functions",
+      menu: "plots",
+      text: true,
+      code: true,
+      csv: "Save the coefficients of these transfer functions as a CSV file"
+    },
+    // the poles of P(s), C(s) and of the transfer functions of the loop (a table)
+    poles: { label: "Poles and zeros", menu: "plots", text: true },
+    // the characteristic equation, the Routh table at the current setting, and the first column with k as a letter
+    routh: {
+      label: "Routh–Hurwitz test",
+      menu: "ana",
+      text: true,
+      title: "Routh–Hurwitz stability test",
+      box: ["routhBox", "routh-box", 120, 2e3]
+    },
+    // the system type, the error constants of L(s) and the steady-state errors
+    sse: {
+      label: "Steady-state error",
+      menu: "ana",
+      text: true,
+      title: "System type and steady-state error",
+      box: ["sseBox", "routh-box", 120, 2e3]
+    },
+    bode: { label: "Bode plot", menu: "plots", text: false, csv: true, plots: ["cvG", "cvPh"], info: "binfo" },
+    nyq: {
+      label: "Nyquist plot",
+      menu: "plots",
+      text: false,
+      title: "Nyquist plot of the open-loop L(jω)",
+      csv: true,
+      plots: ["cvN"],
+      info: "ninfo"
+    },
+    // the gain of L(jω) against its phase, over the M contours of the closed loop
+    nich: {
+      label: "Nichols chart",
+      menu: "plots",
+      text: false,
+      title: "Nichols chart of the open-loop L(jω)",
+      csv: true,
+      plots: ["cvNi"]
+    },
+    pz: {
+      label: "Pole-zero map",
+      menu: "plots",
+      text: false,
+      title: "Poles and zeros in the complex plane",
+      csv: true,
+      info: "pinfo"
+    }
+  };
+  var PANEL_TOOLS = {
+    csv: "Save the data of this plot as a CSV file",
+    csvLabel: "Save data (CSV)",
+    matlab: "Copy these transfer functions as MATLAB code (Control System Toolbox)",
+    python: "Copy these transfer functions as Python code (python-control; the dead time by a Padé approximation)"
+  };
+  var INFO_AREAS = {
+    tinfo: {
+      label: "Response metrics and simulation time",
+      tabs: [
+        ["metrics", "Response metrics"],
+        ["so2", "Second-order approximation", "so2Wrap", { tall: true }],
+        ["modes", "Modes", "modesWrap", { tall: true }],
+        ["tsim", "Simulation time"],
+        ["tdisp", "Display", "timeOpts"]
+      ]
+    },
+    binfo: {
+      label: "Bode plot details",
+      tabs: [
+        ["bodeopts", "Curves", "bodeOpts"],
+        ["margins", "Stability margins", void 0, { box: "metrics", id: "margins" }],
+        ["sinein", "Sine input", "sineWrap"],
+        ["freqtime", "Frequency and time response", "ftWrap", { tall: true }],
+        ["gainphase", "Gain and phase", "gpWrap", { tall: true }],
+        ["bodeasym", "Break frequencies", "bodeAsym", { tall: true }],
+        ["bodenote", "Note", "bodeNote", { tall: true, box: "note zoomable" }]
+      ]
+    },
+    ninfo: {
+      label: "Nyquist plot details",
+      tabs: [
+        ["nyqopts", "Options", "nyqOpts"],
+        ["nyqcrit", "Nyquist criterion", "nyqCrit", { tall: true }],
+        ["nyqmap", "Contour mapping", "nyqMapWrap", { tall: true }],
+        ["nyqnote", "Note", "nyqNote"]
+      ]
+    },
+    pinfo: {
+      label: "Pole-zero map details",
+      tabs: [
+        ["pzopts", "Display", "pzOpts"],
+        ["pzbanner", "Stability", "pzBanner", { box: "banner zoomable" }],
+        ["pzrange", "Gain ranges", "pzRange", { box: "note zoomable" }],
+        ["pzrules", "Locus rules", "pzRulesBox", { tall: true }],
+        ["pztable", "Pole list", "pzTable"],
+        ["pznote", "Note", "pzNote", { box: "note zoomable" }],
+        ["pzhelp", "How to use", "pzHelp"]
+      ]
+    }
+  };
 
   // src/ts/130-state.ts
   var state_exports = {};
@@ -11156,7 +11296,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     KEEP_ASPECT: () => KEEP_ASPECT,
     MAX_COLS: () => MAX_COLS,
     PANELS: () => PANELS,
-    PANEL_DEFS: () => PANEL_DEFS,
     PLOT_IDS: () => PLOT_IDS,
     PLOT_VIEWS: () => PLOT_VIEWS,
     VIEW_KEYS: () => VIEW_KEYS,
@@ -11249,23 +11388,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     // unstable half of the pole-zero map
     outsideRegion: "rgba(60,60,60,.07)"
     // outside the design region of the pole specifications
-  };
-  var PANEL_DEFS = {
-    diag: { label: "Block diagram", menu: "plots", text: false },
-    time: { label: "Time response", menu: "plots", text: false },
-    // the transfer functions C(s), P(s)
-    tf: { label: "Transfer functions", menu: "plots", text: true },
-    // the transfer functions of the loop L(s), S(s), T(s), Gyr(s), Gyd(s)
-    loop: { label: "Loop transfer functions", menu: "plots", text: true },
-    // the poles of P(s), C(s) and of the transfer functions of the loop (a table)
-    poles: { label: "Poles and zeros", menu: "plots", text: true },
-    routh: { label: "Routh–Hurwitz test", menu: "ana", text: true },
-    // the system type and the steady-state errors
-    sse: { label: "Steady-state error", menu: "ana", text: true },
-    bode: { label: "Bode plot", menu: "plots", text: false },
-    nyq: { label: "Nyquist plot", menu: "plots", text: false },
-    nich: { label: "Nichols chart", menu: "plots", text: false },
-    pz: { label: "Pole-zero map", menu: "plots", text: false }
   };
   var PANELS = Object.keys(PANEL_DEFS);
   var DEFAULT_PANELS = ["diag", "time", "tf"];
@@ -11365,7 +11487,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/420-layout.ts
   var layout_exports = {};
   __export(layout_exports, {
-    INFO_AREAS: () => INFO_AREAS,
     LAYOUT_KEY: () => LAYOUT_KEY,
     MIN_COL_W: () => MIN_COL_W,
     cardShown: () => cardShown,
@@ -11503,51 +11624,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   function setLayout(l) {
     layout = l;
   }
-  var INFO_AREAS = {
-    tinfo: {
-      label: "Response metrics and simulation time",
-      tabs: [
-        ["metrics", "Response metrics"],
-        ["so2", "Second-order approximation", "so2Wrap"],
-        ["modes", "Modes", "modesWrap"],
-        ["tsim", "Simulation time"],
-        ["tdisp", "Display", "timeOpts"]
-      ]
-    },
-    binfo: {
-      label: "Bode plot details",
-      tabs: [
-        ["bodeopts", "Curves", "bodeOpts"],
-        ["margins", "Stability margins"],
-        ["sinein", "Sine input", "sineWrap"],
-        ["freqtime", "Frequency and time response", "ftWrap"],
-        ["gainphase", "Gain and phase", "gpWrap"],
-        ["bodeasym", "Break frequencies", "bodeAsym"],
-        ["bodenote", "Note", "bodeNote"]
-      ]
-    },
-    ninfo: {
-      label: "Nyquist plot details",
-      tabs: [
-        ["nyqopts", "Options", "nyqOpts"],
-        ["nyqcrit", "Nyquist criterion", "nyqCrit"],
-        ["nyqmap", "Contour mapping", "nyqMapWrap"],
-        ["nyqnote", "Note", "nyqNote"]
-      ]
-    },
-    pinfo: {
-      label: "Pole-zero map details",
-      tabs: [
-        ["pzopts", "Display", "pzOpts"],
-        ["pzbanner", "Stability", "pzBanner"],
-        ["pzrange", "Gain ranges", "pzRange"],
-        ["pzrules", "Locus rules", "pzRulesBox"],
-        ["pztable", "Pole list", "pzTable"],
-        ["pznote", "Note", "pzNote"],
-        ["pzhelp", "How to use", "pzHelp"]
-      ]
-    }
-  };
   function defaultLayout() {
     return {
       sideW: null,
@@ -20042,7 +20118,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   loadScenarioFromURL();
 
   // src/ts/page-entry.js
-  var mods = [["010-changelog.ts", changelog_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
+  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
   var setters = { shownPanels: layout_exports?.setShownPanels, LANG: i18n_exports?.setLangCode, scDownloads: dom_exports?.setDownloads };
   var seen = {};
   for (const [file, m] of mods)

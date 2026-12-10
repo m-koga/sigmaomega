@@ -5,26 +5,10 @@
    Portuguese and Russian
    through the dictionary I18N (keys are the English strings).
    T(english, {vars}) returns the string in the current language; strings missing from the dictionary stay in English. */
+import { LANGUAGES } from './015-languages.ts';
+
 // prettier-ignore
 export const I18N = '@@I18N@@' as unknown as I18nDict; // the build puts the dictionary (src/i18n.json) here
-/** The display languages, in the order of the language menu. To add a language: an entry here, its translations in
- * src/i18n.json (the key of the entry; tests/i18n.test.ts asks for every string), its type in I18nDict
- * (types.d.ts), and its font in the Google Fonts link of src/index.html.
- *   tag: lang attribute of the page; name: its name in the menu, in that language; font: font of the plots;
- *   docs: language of the change log ('en' shows a note that it is in English; the user manual is in every
- *   language: src/help/<lang>.html) */
-export const LANGUAGES = {
-  ja: { tag: 'ja', name: '日本語', font: '"Noto Sans JP",sans-serif', docs: 'ja' },
-  en: { tag: 'en', name: 'English', font: '"Noto Sans JP",sans-serif', docs: 'en' },
-  zh: { tag: 'zh-Hans', name: '中文（简体）', font: '"Noto Sans SC","Noto Sans JP",sans-serif', docs: 'en' },
-  ko: { tag: 'ko', name: '한국어', font: '"Noto Sans KR","Noto Sans JP",sans-serif', docs: 'en' },
-  th: { tag: 'th', name: 'ไทย', font: '"Noto Sans Thai","Noto Sans JP",sans-serif', docs: 'en' },
-  fr: { tag: 'fr', name: 'Français', font: '"Noto Sans JP",sans-serif', docs: 'en' },
-  de: { tag: 'de', name: 'Deutsch', font: '"Noto Sans JP",sans-serif', docs: 'en' },
-  es: { tag: 'es', name: 'Español', font: '"Noto Sans JP",sans-serif', docs: 'en' },
-  pt: { tag: 'pt', name: 'Português', font: '"Noto Sans JP",sans-serif', docs: 'en' },
-  ru: { tag: 'ru', name: 'Русский', font: '"Noto Sans JP",sans-serif', docs: 'en' },
-} as const satisfies Record<string, { tag: string; name: string; font: string; docs: 'ja' | 'en' }>;
 /** Display language */
 export type Lang = keyof typeof LANGUAGES;
 export const isLang = (x: unknown): x is Lang =>

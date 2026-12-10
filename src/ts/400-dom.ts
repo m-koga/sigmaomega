@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Page elements, numbers in inputs, files and messages ================= */
-import { LANG, LANGUAGES, T } from './020-i18n.ts';
+import { LANGUAGES } from './015-languages.ts';
+import { LANG, T } from './020-i18n.ts';
 
 // Element by id. Only ids of the page are accepted, and the element has its type (an <input> is an
 // HTMLInputElement, a <canvas> an HTMLCanvasElement, ...): see src/ts/element-ids.d.ts, generated from the HTML.

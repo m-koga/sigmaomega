@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.144.2 (2026-12-10)
+- Development: the panels of the plot area are made by the build from their tables (PANEL_DEFS and INFO_AREAS in 125-panels.ts, the canvases of PLOTS; scripts/panels.ts): a new plot, panel or tab is one entry, and only what a table cannot say is written in src/index.html as a part (<template data-part>).
+- Development: the languages of the page are one list (LANGUAGES in 015-languages.ts) that the dictionary, the manuals, the scripts and the tests take theirs from; npm run language -- add <code> <tag> <name> adds a language with copies of the English manuals to translate, npm run i18n -- translate <lang> <file> puts in the translations of the dictionary, and npm run language lists what each language still lacks.
+
 ## v1.144.1 (2026-12-10)
 - Fix: the menu paths of the user manual and the Markdown manual name the card "Auto-tuning (tuning rules)" as the menu shows it (they had "Auto-tuning").
 - Development: the references to chapters in the user manual (Help) get their numbers from the order of the chapters (<a class="hp-sec">), so adding a chapter needs no renumbering.
