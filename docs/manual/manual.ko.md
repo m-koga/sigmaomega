@@ -3,7 +3,7 @@
 피드백 제어 시뮬레이터
 
 <!-- BEGIN:version -->
-**버전 1.144.3** (2026-12-10)
+**버전 1.144.4** (2026-12-10)
 <!-- END:version -->
 
 고가 마사노부(Masanobu Koga), 규슈공업대학(Kyushu Institute of Technology)

@@ -14,7 +14,7 @@ import { fitTex, FORMULA_PANELS, texFsForHeight, texWidthRatio } from './545-for
 import type { FormulaPanel } from './545-formula-size.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
 import { applyLayout, applySideW, METRIC_SCALE, setHidden, SIDE_ROOM, ZOOM_AREAS } from './790-layout.ts';
-import { setInfoMin } from './785-info-tabs.ts';
+import { setInfoMin, applyTsimScale } from './785-info-tabs.ts';
 
 const TIP = T(TXT_TIP);
 
@@ -229,7 +229,7 @@ function secScale(key: string): { get: () => number | null; set: (v: number | nu
       get: () => layout.ts,
       set: v => {
         layout.ts = v;
-        css($('tsimRow'), '--ts', v);
+        applyTsimScale();
       },
     };
   const mk = METRIC_SCALE[key];

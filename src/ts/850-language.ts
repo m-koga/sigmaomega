@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Switching the language ================= */
 import { emit } from './050-hooks.ts';
-import { setLangCode } from './020-i18n.ts';
+import { LANG, isLang, langOptions, setLangCode } from './020-i18n.ts';
 import type { Lang } from './020-i18n.ts';
 import { $, applyStaticI18n } from './400-dom.ts';
 import { bodeDescDefault } from './470-bode-plot.ts';
@@ -12,6 +12,15 @@ import { renderChangelog } from './430-changelog-dialog.ts';
 import { refreshGripLabels } from './790-layout.ts';
 import { renderScenarios } from './810-scenario-card.ts';
 
+/** The language menu at the top right: the languages of the page, the current one chosen */
+export function buildLangSelect() {
+  $('langSel').innerHTML = langOptions();
+  $('langSel').onchange = () => {
+    const v = $('langSel').value;
+    if (isLang(v)) setLang(v);
+  };
+  $('langSel').value = LANG;
+}
 export function setLang(l: Lang) {
   setLangCode(l);
   try {

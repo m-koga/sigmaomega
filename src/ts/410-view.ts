@@ -54,6 +54,8 @@ export const COLORS = {
 export const PANELS = Object.keys(PANEL_DEFS) as PanelKey[];
 /** The element that holds the panels of the plot area (in rows or columns: 770-rows.ts, 780-tiles.ts) */
 export const panelsHost = () => $('panels');
+/** Show the arrangement of the panels in its menu (View settings › Plot arrangement; chosen there in 790-layout.ts) */
+export const showArrangement = (mode: string) => ($('pcols').value = mode);
 // Panels shown when nothing is stored
 export const DEFAULT_PANELS = ['diag', 'time', 'tf'];
 // Shown panels from stored data (valid keys only, in their order; null when none). Lists of older layouts get the

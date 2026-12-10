@@ -7,7 +7,7 @@ import { numStr } from './030-math.ts';
 import { results } from './130-state.ts';
 import type { Results } from './130-state.ts';
 import { extraLag, gainPhase, gainPhaseTF, type GainPhase, type GainPhaseSystem } from './390-min-phase.ts';
-import { $ } from './400-dom.ts';
+import { $, byId } from './400-dom.ts';
 import { COLORS } from './410-view.ts';
 import { layout, shownPanels } from './420-layout.ts';
 import { fmtNum, plot } from './450-plot.ts';
@@ -107,9 +107,7 @@ function renderGainPhase(r: Readonly<Results>) {
 }
 onPanel('bode', renderGainPhase, 'after');
 // the canvases have a size only once the tab is shown
-$('binfo')
-  .querySelectorAll<HTMLElement>('.ptab')
-  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'gainphase' && renderGainPhase(results())));
+byId('itab-gainphase').addEventListener('click', () => renderGainPhase(results()));
 document.querySelectorAll<HTMLInputElement>('input[name=gpSys]').forEach(r =>
   r.addEventListener('change', () => {
     gpSys = r.value as GainPhaseSystem;

@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.144.3** (2026-12-10)
+**Versão 1.144.4** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

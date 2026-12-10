@@ -7,7 +7,7 @@ import { numStr } from './030-math.ts';
 import { S, results } from './130-state.ts';
 import type { Results } from './130-state.ts';
 import { finalValueMetrics, freqTimePrediction, osOfZeta, pmOfZeta } from './360-freq-time.ts';
-import { $, tableHTML } from './400-dom.ts';
+import { $, byId, tableHTML } from './400-dom.ts';
 import { COLORS } from './410-view.ts';
 import { layout, shownPanels } from './420-layout.ts';
 import { fmtNum, plot } from './450-plot.ts';
@@ -87,6 +87,4 @@ function renderFreqTime(r: Readonly<Results>) {
 }
 onPanel('bode', renderFreqTime, 'after');
 // the canvas has a size only once its tab is shown
-$('binfo')
-  .querySelectorAll<HTMLElement>('.ptab')
-  .forEach(b => b.addEventListener('click', () => b.dataset.itab === 'freqtime' && renderFreqTime(results())));
+byId('itab-freqtime').addEventListener('click', () => renderFreqTime(results()));

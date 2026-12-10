@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.144.4 (2026-12-10)
+- Development: an element of the page is read and written by one file, or by the one that shows it (below 700) and the one that handles its events (the controls); a test checks it. The others ask them: the box of the manual (helpDialog), the canvas of the pole-zero map (pzCanvas, now in 500), the size of the tab "Simulation time" (applyTsimScale, 785); the language menu is built and handled by 850, the arrangement menu shown through showArrangement (410), and the tabs of the Bode plot are found by their own ids.
+
 ## v1.144.3 (2026-12-10)
 - Development: files that imported from many others are split by what they do: the self-check exercises card into how it shows each kind (915) and its loop as the plant (912); the time response into its curves and marks (457) and its metrics (458); the design controls into the comparison of responses (735, sweep and held responses). A test keeps every file at 14 imported files at most.
 - Development: files export fewer names: the range of the Bode plot (155), the zoomed views of the plots (412), the arrangements in rows and columns (415), the size of the formulas (545) and the tabs of the areas under the plots (785) are files of their own, and the later kinds of self-check exercise are one table (MORE_QUIZ_DEFS). A test keeps every file at 16 exported names at most, but the shared toolkits.

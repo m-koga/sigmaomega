@@ -2,10 +2,15 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The areas under the plots: their tab bars, the section shown, minimized or not ================= */
 import { INFO_AREAS } from './125-panels.ts';
-import { byId, i18nText, iconButton, qs } from './400-dom.ts';
+import { $, byId, i18nText, iconButton, qs } from './400-dom.ts';
 import { layout, saveLayout } from './420-layout.ts';
 import { redraw } from './620-update.ts';
 
+/** The size of the tab "Simulation time" (layout.ts: a scale of its own, set with the handle of its area) */
+export function applyTsimScale() {
+  if (layout.ts) $('tsimRow').style.setProperty('--ts', String(layout.ts));
+  else $('tsimRow').style.removeProperty('--ts');
+}
 // Shows section key of area a (the first one when key is not one of its sections)
 export function setInfoTab(a: string, key: string | undefined) {
   const d = INFO_AREAS[a],

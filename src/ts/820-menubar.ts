@@ -222,7 +222,10 @@ function exerciseMenu() {
 exerciseMenu();
 
 // ---- Plots to show: the list stays open while panels are chosen (all its buttons are items)
-dropdown($('panelMenu'), $('panelBtn'), () => [...$('panelList').querySelectorAll<HTMLElement>('button')]);
+// the items of the list of the menu (built from PANEL_DEFS by 790-layout.ts)
+dropdown($('panelMenu'), $('panelBtn'), () => [
+  ...qs('.vb-ddlist', $('panelMenu')).querySelectorAll<HTMLElement>('button'),
+]);
 
 // ---- View settings: under a heading for each, the options of the hidden selects #pcols (Plot arrangement) and
 // #mview (Metrics display) (the rest of the page reads and sets their values); choosing sets the select and runs its

@@ -7,7 +7,7 @@
 // with their places (layout.wins), and View settings › Reopen the separate windows opens them again.
 import { T } from './020-i18n.ts';
 import { emit, on } from './050-hooks.ts';
-import { $, addDocument, byId, debounced, i18nText, iconButton, must, qs, removeDocument, toast } from './400-dom.ts';
+import { addDocument, byId, debounced, i18nText, iconButton, must, qs, removeDocument, toast } from './400-dom.ts';
 import { PANELS, panelsHost } from './410-view.ts';
 import { inWindow, layout, openWindows, saveLayout, setWindow, windowOf } from './420-layout.ts';
 import { redraw } from './620-update.ts';
@@ -15,7 +15,7 @@ import { drawExercise } from './720-exercise.ts';
 import { applyPanels, canLeaveMain } from './780-tiles.ts';
 import { setSideCard, sideCards } from './790-layout.ts';
 import { addViewAction } from './820-menubar.ts';
-import { renderHelp } from './840-help.ts';
+import { ensureHelp, helpDialog, renderHelp } from './840-help.ts';
 
 /* What a window can hold: the kinds of parts, each with how it leaves the page and comes back. A new kind is one
    more entry (and its ⧉ button below). */
@@ -43,7 +43,7 @@ const cardEl = (k: string) =>
     `card ${k}`,
   );
 // the box of the manual (moved out of its dialog into the window)
-const helpBox = qs('.hp-box', $('helpBack'));
+const helpBox = qs('.hp-box', helpDialog().back);
 const PART_KINDS: Record<Kind, PartKind> = {
   panel: {
     keys: () => PANELS,
@@ -65,10 +65,10 @@ const PART_KINDS: Record<Kind, PartKind> = {
     single: true,
     el: () => helpBox,
     leave: () => {
-      if (!$('helpToc').children.length) renderHelp();
-      $('helpBack').classList.remove('open');
+      ensureHelp();
+      helpDialog().back.classList.remove('open');
     },
-    back: (_, el) => $('helpBack').append(el),
+    back: (_, el) => helpDialog().back.append(el),
   },
 };
 /** A part of the page: its kind and key */
@@ -230,7 +230,7 @@ PANELS.forEach(k => {
   row.append(group);
 });
 // The manual: ⧉ in its title, before ×
-qs('.cl-head', helpBox).insertBefore(winButtons({ kind: 'help', key: 'help' })[0], $('helpClose'));
+qs('.cl-head', helpBox).insertBefore(winButtons({ kind: 'help', key: 'help' })[0], helpDialog().close);
 // the language changed: the manual in a window is drawn in it
 on('settingsReplaced', () => {
   if (inWindow('help')) renderHelp();

@@ -2,7 +2,8 @@
 
 > Made by `npm run docs` (`scripts/modules.ts`) from the files of `src/ts`: do not edit it. The rules (a file
 > imports only from files with lower numbers; the files below 400 do not touch the page; at most 14 files
-> imported and 16 names exported by a file; an element of the page read or written by at most two files) are
+> imported and 16 names exported by a file; an element of the page read or written by
+> one file, or by the one that shows it (below 700) and the one that handles its events (700–989)) are
 > checked by `tests/modules.test.ts`. The layers and the files are described in `README.md`.
 
 ## Layers
@@ -33,7 +34,7 @@ flowchart TD
   controls -->|72| pagebasics
   controls -->|54| showing
   controls -->|29| computing
-  startup -->|2| basics
+  startup -->|1| basics
   startup -->|2| pagebasics
   startup -->|3| showing
   startup -->|4| controls
@@ -45,7 +46,7 @@ flowchart TD
 |---|---|---|---|
 | `010-changelog.ts` | Version number and change log |  | 430 760 800 |
 | `015-languages.ts` | Languages: the languages of the page |  | 020 400 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 52 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 51 files |
 | `030-math.ts` | Complex numbers and polynomials | 020 | 56 files |
 | `040-parser.ts` | Polynomial parser | 020 030 | 130 140 700 710 920 |
 | `050-hooks.ts` | Hooks: the named moments where a file adds what it does, without the file that runs them knowing it |  | 38 files |
@@ -185,32 +186,25 @@ flowchart TD
 
 | File | What it holds | Imports from | Used by |
 |---|---|---|---|
-| `990-init.ts` | Start-up | 020 050 400 430 470 550 620 730 735 810 850 |  |
+| `990-init.ts` | Start-up | 050 400 430 470 550 620 730 735 810 850 |  |
 
-## Elements of the page used by two files
+## Elements of the page shown by one file and handled by another
 
-Every other element with an id is read and written by one file only (the ids built in the script are not listed).
+Each is shown by the first file (below 700) and handled by the second (the controls); every other element with an id is read and written by one file only (the ids built in the script are not listed).
 
 | Element | Files |
 |---|---|
-| `#binfo` | `900-freq-time-tab.ts`, `930-gain-phase-tab.ts` |
 | `#bodeDesc` | `470-bode-plot.ts`, `950-bode-controls.ts` |
 | `#bodeOpts` | `470-bode-plot.ts`, `950-bode-controls.ts` |
 | `#compApply` | `600-design-cards.ts`, `730-design-controls.ts` |
 | `#ctrl-params` | `540-settings-sync.ts`, `740-settings-panel.ts` |
-| `#cvPZ` | `500-pole-zero-map.ts`, `520-pole-zero-view.ts` |
 | `#diagBox` | `530-block-diagram.ts`, `830-diagram-zoom.ts` |
 | `#dist-params` | `540-settings-sync.ts`, `740-settings-panel.ts` |
-| `#helpBack` | `840-help.ts`, `970-panel-windows.ts` |
-| `#helpClose` | `840-help.ts`, `970-panel-windows.ts` |
-| `#helpToc` | `840-help.ts`, `970-panel-windows.ts` |
 | `#input-params` | `540-settings-sync.ts`, `740-settings-panel.ts` |
-| `#langSel` | `850-language.ts`, `990-init.ts` |
 | `#margins` | `470-bode-plot.ts`, `790-layout.ts` |
 | `#mode` | `540-settings-sync.ts`, `730-design-controls.ts` |
 | `#nyqMapPos` | `650-nyquist-map.ts`, `860-nyquist-map-controls.ts` |
-| `#panelList` | `790-layout.ts`, `820-menubar.ts` |
-| `#pcols` | `780-tiles.ts`, `790-layout.ts` |
+| `#pcols` | `410-view.ts`, `790-layout.ts` |
 | `#plant` | `540-settings-sync.ts`, `730-design-controls.ts` |
 | `#pzParam` | `440-locus-param.ts`, `940-pole-zero-controls.ts` |
 | `#pzTip` | `520-pole-zero-view.ts`, `940-pole-zero-controls.ts` |
@@ -223,9 +217,7 @@ Every other element with an id is read and written by one file only (the ids bui
 | `#sw-p` | `610-sweep-panel.ts`, `735-compare-controls.ts` |
 | `#sw-table` | `610-sweep-panel.ts`, `735-compare-controls.ts` |
 | `#sw-v` | `610-sweep-panel.ts`, `735-compare-controls.ts` |
-| `#taskBanner` | `800-scenarios.ts`, `810-scenario-card.ts` |
 | `#tdof-params` | `540-settings-sync.ts`, `740-settings-panel.ts` |
-| `#tsimRow` | `790-layout.ts`, `980-sizes.ts` |
 | `#tuneApply` | `600-design-cards.ts`, `730-design-controls.ts` |
 | `#tuneLam` | `600-design-cards.ts`, `730-design-controls.ts` |
 | `#wrAuto` | `470-bode-plot.ts`, `950-bode-controls.ts` |

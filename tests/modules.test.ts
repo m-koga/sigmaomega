@@ -102,11 +102,14 @@ test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, 
   for (const f of Object.keys(MANY_EXPORTS)) assert.ok(files.includes(f), `${f} exists`);
 });
 
-/* An element of the page is read and written by one file, or by two (as the one that draws it and the one that
-   handles its events); the others ask them (as panelsHost(), 410-view.ts, or pzCanvas(), 520-pole-zero-view.ts) */
-test('an element of the page is used by at most two files', () => {
-  const many = [...elementUsers()].filter(([, u]) => u.length > 2).map(([id, u]) => `#${id}: ${u.join(', ')}`);
-  assert.deepEqual(many, []);
+/* An element of the page is read and written by one file, or by two: one that shows it (the page basics or the
+   showing, below 700) and one that handles its events (the controls, 700–989). Any other file asks one of them (as
+   panelsHost(), 410-view.ts, pzCanvas(), 500-pole-zero-map.ts, or helpDialog(), 840-help.ts) */
+test('an element of the page is used by one file, or by the one that shows it and the one that handles it', () => {
+  const bad = [...elementUsers()]
+    .filter(([, u]) => u.length > 2 || (u.length === 2 && !(num(u[0]) < 700 && num(u[1]) >= 700 && num(u[1]) < 990)))
+    .map(([id, u]) => `#${id}: ${u.join(', ')}`);
+  assert.deepEqual(bad, []);
 });
 
 test('MODULES.md is up to date (npm run docs)', () => {

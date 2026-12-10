@@ -209,7 +209,7 @@ export function buildScenarios() {
     $('sc-file').click();
   };
   $('sc-file').onchange = scImportChosen;
-  $('taskClose').onclick = () => $('taskBanner').classList.remove('on');
+  $('taskClose').onclick = () => showTask('', '');
   renderScenarios();
 }
 // File name from the scenario name (characters not allowed in file names are replaced)

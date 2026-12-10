@@ -97,7 +97,8 @@ export function modulesMd(): string {
     '',
     '> Made by `npm run docs` (`scripts/modules.ts`) from the files of `src/ts`: do not edit it. The rules (a file',
     '> imports only from files with lower numbers; the files below 400 do not touch the page; at most 14 files',
-    '> imported and 16 names exported by a file; an element of the page read or written by at most two files) are',
+    '> imported and 16 names exported by a file; an element of the page read or written by',
+    '> one file, or by the one that shows it (below 700) and the one that handles its events (700–989)) are',
     '> checked by `tests/modules.test.ts`. The layers and the files are described in `README.md`.',
     '',
     '## Layers',
@@ -123,9 +124,9 @@ export function modulesMd(): string {
   const shared = [...elementUsers()].filter(([, u]) => u.length > 1).sort((a, b) => a[0].localeCompare(b[0]));
   out.push(
     '',
-    '## Elements of the page used by two files',
+    '## Elements of the page shown by one file and handled by another',
     '',
-    'Every other element with an id is read and written by one file only (the ids built in the script are not listed).',
+    'Each is shown by the first file (below 700) and handled by the second (the controls); every other element with an id is read and written by one file only (the ids built in the script are not listed).',
     '',
     '| Element | Files |',
     '|---|---|',

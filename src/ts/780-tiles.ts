@@ -9,7 +9,7 @@
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 410-view.ts (normTiles); 790-layout.ts applies it. */
 import { $, byId, i18nTitle, qs, qsAll } from './400-dom.ts';
-import { MAX_COLS, PANELS, panelsHost, presetCols } from './410-view.ts';
+import { MAX_COLS, PANELS, panelsHost, presetCols, showArrangement } from './410-view.ts';
 import { layout, mainShown, inWindow, saveLayout, shownPanels } from './420-layout.ts';
 import { MIN_COL_W, rowsFromPreset, splitFullRows, tilesFromPreset } from './415-arrangements.ts';
 import { LOOP_TFS, loopBox, renderFormulas } from './550-formulas.ts';
@@ -414,7 +414,7 @@ export function applyPanels() {
   if (mode === 'free' && !layout.tiles) layout.tiles = tilesFromPreset('2', [...shown]);
   if (mode === 'rows' && !layout.rows) layout.rows = rowsFromPreset('2', [...shown]);
   if (layout.rows) layout.rows = splitFullRows(layout.rows, shown);
-  $('pcols').value = mode;
+  showArrangement(mode);
   panelsHost().style.setProperty('--pcols', String(presetCols(mode, shown)));
   arrangePanels(mode);
 }

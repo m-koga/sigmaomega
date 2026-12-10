@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.144.3">
+<meta name="version" content="1.144.4">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3393,6 +3393,16 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 ];
   var CHANGELOG = [
     // en: English, ja: Japanese (same number of items, in the same order)
+    {
+      v: "1.144.4",
+      d: "2026-12-10",
+      en: [
+        'Development: an element of the page is read and written by one file, or by the one that shows it (below 700) and the one that handles its events (the controls); a test checks it. The others ask them: the box of the manual (helpDialog), the canvas of the pole-zero map (pzCanvas, now in 500), the size of the tab "Simulation time" (applyTsimScale, 785); the language menu is built and handled by 850, the arrangement menu shown through showArrangement (410), and the tabs of the Bode plot are found by their own ids.'
+      ],
+      ja: [
+        "開発：ページの要素を読み書きするのを、1 つのファイルか、表示するファイル（700 未満）とイベントを扱うファイル（操作の層）の組だけにし、テストで確かめる。ほかのファイルはその関数を使う：マニュアルの箱（helpDialog）、極・零点配置の canvas（pzCanvas。500 に移した）、「シミュレーション時間」のタブの大きさ（applyTsimScale、785）。言語のメニューは 850 が作って扱い、並べ方のメニューは showArrangement（410）で表示し、ボード線図のタブはそれぞれの id で探す。"
+      ]
+    },
     {
       v: "1.144.3",
       d: "2026-12-10",
@@ -11316,6 +11326,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     panelsHost: () => panelsHost,
     presetCols: () => presetCols,
     setViewOn: () => setViewOn,
+    showArrangement: () => showArrangement,
     storedPanels: () => storedPanels,
     viewOn: () => viewOn,
     viewOptions: () => viewOptions
@@ -11402,6 +11413,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   };
   var PANELS = Object.keys(PANEL_DEFS);
   var panelsHost = () => $("panels");
+  var showArrangement = (mode) => $("pcols").value = mode;
   var DEFAULT_PANELS = ["diag", "time", "tf"];
   function storedPanels(panels) {
     if (!Array.isArray(panels)) return null;
@@ -12900,6 +12912,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     PZM: () => PZM,
     drawPZ: () => drawPZ,
     fmtC: () => fmtC,
+    pzCanvas: () => pzCanvas,
     pzCurrentView: () => pzCurrentView,
     pzDiamond: () => pzDiamond,
     pzLabel: () => pzLabel,
@@ -12910,6 +12923,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     resetPZView: () => resetPZView,
     setPZView: () => setPZView
   });
+  var pzCanvas = () => $("cvPZ");
   var pzView = null;
   var pzPts = [];
   var pzLocusPts = [];
@@ -13026,7 +13040,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (rl) emit("pzOver", f, rl);
   }
   function pzFrame(pz, sweep) {
-    const cv = $("cvPZ"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    const cv = pzCanvas(), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     if (!W) return null;
     cv.width = W * dpr;
     cv.height = H * dpr;
@@ -13306,7 +13320,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   }
   function pzCurrentView(r) {
     if (!pzView) {
-      const cv = $("cvPZ");
+      const cv = pzCanvas();
       pzView = r.pz ? pzAutoView(pzAutoPts(r.pz, r.sweep), cv.clientWidth - PZM.l - PZM.r, cv.clientHeight - PZM.t - PZM.b) : { cx: 0, cy: 0, k: 50 };
     }
     return pzView;
@@ -13471,13 +13485,11 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/520-pole-zero-view.ts
   var pole_zero_view_exports = {};
   __export(pole_zero_view_exports, {
-    pzCanvas: () => pzCanvas,
     pzHover: () => pzHover,
     pzPlantAt: () => pzPlantAt,
     pzWorldAt: () => pzWorldAt,
     pzZoomAt: () => pzZoomAt
   });
-  var pzCanvas = () => $("cvPZ");
   function pzZoomAt(r, f, mx, my) {
     const cv = pzCanvas(), v = pzCurrentView(r);
     const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2, oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
@@ -16799,7 +16811,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (mode === "free" && !layout.tiles) layout.tiles = tilesFromPreset("2", [...shown]);
     if (mode === "rows" && !layout.rows) layout.rows = rowsFromPreset("2", [...shown]);
     if (layout.rows) layout.rows = splitFullRows(layout.rows, shown);
-    $("pcols").value = mode;
+    showArrangement(mode);
     panelsHost().style.setProperty("--pcols", String(presetCols(mode, shown)));
     arrangePanels(mode);
   }
@@ -16807,9 +16819,14 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/785-info-tabs.ts
   var info_tabs_exports = {};
   __export(info_tabs_exports, {
+    applyTsimScale: () => applyTsimScale,
     setInfoMin: () => setInfoMin,
     setInfoTab: () => setInfoTab
   });
+  function applyTsimScale() {
+    if (layout.ts) $("tsimRow").style.setProperty("--ts", String(layout.ts));
+    else $("tsimRow").style.removeProperty("--ts");
+  }
   function setInfoTab(a, key) {
     const d = INFO_AREAS[a], k = d.tabs.some(([t]) => t === key) ? key : d.tabs[0][0];
     layout.itabs[a] = k;
@@ -16961,8 +16978,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
         if (t.id === "diagBox") t.classList.remove("sized");
       }
     });
-    if (layout.ts) $("tsimRow").style.setProperty("--ts", String(layout.ts));
-    else $("tsimRow").style.removeProperty("--ts");
+    applyTsimScale();
     Object.entries(ZOOM_AREAS).forEach(([k, id]) => {
       const v = layout.zs[k];
       if (v) byId(id).style.setProperty("--zs", String(v));
@@ -17561,7 +17577,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       $("sc-file").click();
     };
     $("sc-file").onchange = scImportChosen;
-    $("taskClose").onclick = () => $("taskBanner").classList.remove("on");
+    $("taskClose").onclick = () => showTask("", "");
     renderScenarios();
   }
   function scFileName(name) {
@@ -17770,7 +17786,9 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     });
   }
   exerciseMenu();
-  dropdown($("panelMenu"), $("panelBtn"), () => [...$("panelList").querySelectorAll("button")]);
+  dropdown($("panelMenu"), $("panelBtn"), () => [
+    ...qs(".vb-ddlist", $("panelMenu")).querySelectorAll("button")
+  ]);
   var VIEW_SELECTS = [
     ["pcols", "Plot arrangement"],
     ["mview", "Metrics display"]
@@ -17972,7 +17990,9 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   var help_exports = {};
   __export(help_exports, {
     HELP: () => HELP,
+    ensureHelp: () => ensureHelp,
     helpChapters: () => helpChapters,
+    helpDialog: () => helpDialog,
     renderHelp: () => renderHelp
   });
   var HELP = {
@@ -18128,6 +18148,10 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 ]
 };
   var helpChapters = (lang = LANG) => HELP[lang] ?? HELP.en;
+  var helpDialog = () => ({ back: $("helpBack"), close: $("helpClose") });
+  function ensureHelp() {
+    if (!$("helpToc").children.length) renderHelp();
+  }
   function renderHelp() {
     const ch = helpChapters();
     $("helpToc").innerHTML = ch.map(([id, title], i) => `<button type="button" class="hp-link" data-sec="${id}">${i + 1}. ${title}</button>`).join("");
@@ -18307,8 +18331,17 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/850-language.ts
   var language_exports = {};
   __export(language_exports, {
+    buildLangSelect: () => buildLangSelect,
     setLang: () => setLang
   });
+  function buildLangSelect() {
+    $("langSel").innerHTML = langOptions();
+    $("langSel").onchange = () => {
+      const v = $("langSel").value;
+      if (isLang(v)) setLang(v);
+    };
+    $("langSel").value = LANG;
+  }
   function setLang(l) {
     setLangCode(l);
     try {
@@ -18974,7 +19007,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     ) : "") + notes.map((n) => `<p class="note">${n}</p>`).join("");
   }
   onPanel("bode", renderFreqTime, "after");
-  $("binfo").querySelectorAll(".ptab").forEach((b) => b.addEventListener("click", () => b.dataset.itab === "freqtime" && renderFreqTime(results())));
+  byId("itab-freqtime").addEventListener("click", () => renderFreqTime(results()));
 
   // src/ts/910-structures-card.ts
   var structures_card_exports = {};
@@ -19563,7 +19596,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     ).replace("{0}", fmtNum(wgc, 3, " rad/s")).replace("{1}", fmtNum(-lag2, 1, "°"))}</p>` : "") + `<p class="note">${T("Bode’s gain-phase relation: for a minimum-phase system the phase is fixed by the gain, and where the gain falls with a slope of n·20 dB/dec over a wide band the phase is about n·90° (dashed line). So a loop whose gain falls at 20 dB/dec near ωgc has a phase margin near 90°, and one falling at 40 dB/dec has little. Right half-plane zeros and dead time add lag without changing the gain, which limits how fast the loop can be made.")}</p>`;
   }
   onPanel("bode", renderGainPhase, "after");
-  $("binfo").querySelectorAll(".ptab").forEach((b) => b.addEventListener("click", () => b.dataset.itab === "gainphase" && renderGainPhase(results())));
+  byId("itab-gainphase").addEventListener("click", () => renderGainPhase(results()));
   document.querySelectorAll("input[name=gpSys]").forEach(
     (r) => r.addEventListener("change", () => {
       gpSys = r.value;
@@ -19727,7 +19760,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     sideCards.find((c) => c.dataset.card === k),
     `card ${k}`
   );
-  var helpBox = qs(".hp-box", $("helpBack"));
+  var helpBox = qs(".hp-box", helpDialog().back);
   var PART_KINDS = {
     panel: {
       keys: () => PANELS,
@@ -19750,10 +19783,10 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       single: true,
       el: () => helpBox,
       leave: () => {
-        if (!$("helpToc").children.length) renderHelp();
-        $("helpBack").classList.remove("open");
+        ensureHelp();
+        helpDialog().back.classList.remove("open");
       },
-      back: (_, el) => $("helpBack").append(el)
+      back: (_, el) => helpDialog().back.append(el)
     }
   };
   var partId = (p) => PART_KINDS[p.kind].single ? p.kind : `${p.kind}-${p.key}`;
@@ -19876,7 +19909,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     group.append(...parts.filter((c) => !isIcon(c)), icons);
     row.append(group);
   });
-  qs(".cl-head", helpBox).insertBefore(winButtons({ kind: "help", key: "help" })[0], $("helpClose"));
+  qs(".cl-head", helpBox).insertBefore(winButtons({ kind: "help", key: "help" })[0], helpDialog().close);
   on("settingsReplaced", () => {
     if (inWindow("help")) renderHelp();
   });
@@ -20107,7 +20140,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
         get: () => layout.ts,
         set: (v) => {
           layout.ts = v;
-          css($("tsimRow"), "--ts", v);
+          applyTsimScale();
         }
       };
     const mk = METRIC_SCALE[key];
@@ -20159,12 +20192,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 
   // src/ts/990-init.ts
   var init_exports = {};
-  $("langSel").innerHTML = langOptions();
-  $("langSel").onchange = () => {
-    const v = $("langSel").value;
-    if (isLang(v)) setLang(v);
-  };
-  $("langSel").value = LANG;
+  buildLangSelect();
   buildMenus();
   applyStaticI18n();
   renderChangelog();

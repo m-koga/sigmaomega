@@ -25,7 +25,7 @@ import { renderComp, renderTune } from './600-design-cards.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
 import { drawExercise } from './720-exercise.ts';
 import { applyPanels, canLeaveMain, moveSide } from './780-tiles.ts';
-import { setInfoMin, setInfoTab } from './785-info-tabs.ts';
+import { applyTsimScale, setInfoMin, setInfoTab } from './785-info-tabs.ts';
 
 /* ===== Resizing display areas (drag) ===== */
 
@@ -111,8 +111,7 @@ export function applyLayout() {
       if (t.id === 'diagBox') t.classList.remove('sized');
     }
   });
-  if (layout.ts) $('tsimRow').style.setProperty('--ts', String(layout.ts));
-  else $('tsimRow').style.removeProperty('--ts');
+  applyTsimScale();
   Object.entries(ZOOM_AREAS).forEach(([k, id]) => {
     const v = layout.zs[k];
     if (v) byId(id).style.setProperty('--zs', String(v));

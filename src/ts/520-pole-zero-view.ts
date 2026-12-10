@@ -7,9 +7,7 @@ import type { Results } from './130-state.ts';
 import { plainLabel } from './280-sweep.ts';
 import { $ } from './400-dom.ts';
 import { locusParam } from './440-locus-param.ts';
-/** The canvas of the pole-zero map */
-export const pzCanvas = () => $('cvPZ');
-import { PZM, drawPZ, fmtC, pzCurrentView, pzLabel, pzLocusPoints, pzPoints } from './500-pole-zero-map.ts';
+import { PZM, drawPZ, fmtC, pzCanvas, pzCurrentView, pzLabel, pzLocusPoints, pzPoints } from './500-pole-zero-map.ts';
 
 // Zoom the map of the results r by the factor f, keeping the point under (mx, my) [px on the canvas] in place
 export function pzZoomAt(r: Readonly<Results>, f: number, mx: number, my: number) {

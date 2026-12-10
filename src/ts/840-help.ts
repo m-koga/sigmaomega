@@ -20,6 +20,13 @@ export const HELP = '@@HELP@@' as unknown as HelpText; // the build puts the use
 export const helpChapters = (lang: string = LANG): [string, string, string][] => HELP[lang] ?? HELP.en;
 
 // The manual in the language of the page
+/** The dialog of the manual (its backdrop, which holds its box) and its close button: 970-panel-windows.ts moves the
+ *  box into a separate window and back */
+export const helpDialog = () => ({ back: $('helpBack'), close: $('helpClose') });
+/** The manual written into its box, once (before its box is shown in a separate window) */
+export function ensureHelp() {
+  if (!$('helpToc').children.length) renderHelp();
+}
 export function renderHelp() {
   const ch = helpChapters();
   $('helpToc').innerHTML = ch

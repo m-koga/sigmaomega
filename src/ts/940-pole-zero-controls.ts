@@ -6,9 +6,9 @@ import { movePlantRoot, snapPoint } from './290-plant-roots.ts';
 import { $, panZoom, pointerAt } from './400-dom.ts';
 import { locusParam } from './440-locus-param.ts';
 import { saveCanvasPNG } from './450-plot.ts';
-import { PZM, drawPZ, pzCurrentView, resetPZView } from './500-pole-zero-map.ts';
+import { PZM, drawPZ, pzCanvas, pzCurrentView, resetPZView } from './500-pole-zero-map.ts';
 import { pzInfo } from './510-pole-zero-info.ts';
-import { pzCanvas, pzHover, pzPlantAt, pzWorldAt, pzZoomAt } from './520-pole-zero-view.ts';
+import { pzHover, pzPlantAt, pzWorldAt, pzZoomAt } from './520-pole-zero-view.ts';
 import { applyPlantTF } from './700-controls.ts';
 import { applyLoopGain, applyParamValue } from './730-design-controls.ts';
 

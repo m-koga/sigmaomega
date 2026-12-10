@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.144.4',
+    d: '2026-12-10',
+    en: [
+      'Development: an element of the page is read and written by one file, or by the one that shows it (below 700) and the one that handles its events (the controls); a test checks it. The others ask them: the box of the manual (helpDialog), the canvas of the pole-zero map (pzCanvas, now in 500), the size of the tab "Simulation time" (applyTsimScale, 785); the language menu is built and handled by 850, the arrangement menu shown through showArrangement (410), and the tabs of the Bode plot are found by their own ids.',
+    ],
+    ja: [
+      '開発：ページの要素を読み書きするのを、1 つのファイルか、表示するファイル（700 未満）とイベントを扱うファイル（操作の層）の組だけにし、テストで確かめる。ほかのファイルはその関数を使う：マニュアルの箱（helpDialog）、極・零点配置の canvas（pzCanvas。500 に移した）、「シミュレーション時間」のタブの大きさ（applyTsimScale、785）。言語のメニューは 850 が作って扱い、並べ方のメニューは showArrangement（410）で表示し、ボード線図のタブはそれぞれの id で探す。',
+    ],
+  },
+  {
     v: '1.144.3',
     d: '2026-12-10',
     en: [

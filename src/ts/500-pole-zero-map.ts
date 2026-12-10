@@ -13,6 +13,8 @@ import { SWEEP_COLORS, plainLabel, sweepName } from './280-sweep.ts';
 import { $, ctx2d } from './400-dom.ts';
 import { COLORS, viewOn } from './410-view.ts';
 import { locusParam, shownLocus, syncLocusParams } from './440-locus-param.ts';
+/** The canvas of the pole-zero map */
+export const pzCanvas = () => $('cvPZ');
 import { niceTicks, strokeLine } from './450-plot.ts';
 
 // View of the map and the points drawn on it (for the tooltip and clicks)
@@ -178,7 +180,7 @@ export function drawPZ(r: Readonly<Results>) {
 
 // Size the canvas, clear it and set up the view (the automatic one unless zoomed or panned)
 function pzFrame(pz: PZResult, sweep: SweepRun[] | null): PZFrame | null {
-  const cv = $('cvPZ'),
+  const cv = pzCanvas(),
     dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth,
     H = cv.clientHeight;
@@ -507,7 +509,7 @@ export function setPZView(v: PZView | null) {
 }
 export function pzCurrentView(r: Readonly<Results>): PZView {
   if (!pzView) {
-    const cv = $('cvPZ');
+    const cv = pzCanvas();
     pzView = r.pz
       ? pzAutoView(pzAutoPts(r.pz, r.sweep), cv.clientWidth - PZM.l - PZM.r, cv.clientHeight - PZM.t - PZM.b)
       : { cx: 0, cy: 0, k: 50 };
