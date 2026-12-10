@@ -169,9 +169,11 @@ test('controller entered as a transfer function: loaded from PID, valid input an
   await expect(page.locator('#ccErr')).toBeEmpty();
 });
 
-test('held responses are drawn for comparison and can be cleared', async ({ page }) => {
+test('held responses (y and u) are drawn for comparison with their labels, and can be cleared', async ({ page }) => {
   await openCard(page, 'compare');
+  await page.fill('#holdLabel', 'KP = 1');
   await page.click('#hold');
+  await expect(page.locator('#holdLabel')).toHaveValue('');
   await openCard(page, 'ctrl');
   await page.fill('#v-Kp', '5');
   await page.press('#v-Kp', 'Enter');
@@ -179,8 +181,20 @@ test('held responses are drawn for comparison and can be cleared', async ({ page
   await page.click('#hold');
   expect(await page.evaluate(() => heldResponses().length)).toBe(2);
   await expect(page.locator('#ghostInfo')).toContainText('2');
+  // both keep u too; the first has its label, the second the default one, which can be changed afterwards
+  expect(await page.evaluate(() => heldResponses().map(g => [g.label, g.U.length > 10]))).toEqual([
+    ['KP = 1', true],
+    ['', true],
+  ]);
+  const rows = page.locator('#heldList input');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1)).toHaveAttribute('placeholder', await page.evaluate(() => T('Held {n}', { n: 2 })));
+  await rows.nth(1).fill('KP = 5');
+  await rows.nth(1).press('Enter');
+  expect(await page.evaluate(() => heldResponses()[1].label)).toBe('KP = 5');
   await page.click('#clearHold');
   expect(await page.evaluate(() => heldResponses().length)).toBe(0);
+  await expect(page.locator('#heldList input')).toHaveCount(0);
 });
 
 test('the panel border, the formula size and the simulation time can be changed', async ({ page }) => {

@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.142.2** (2026-12-10)
+**Version 1.143.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -592,7 +592,7 @@ In **Analysis & design › Parameter sweep**, choose one parameter of the plant 
 
 ### 7.6 Comparing responses
 
-**File › Compare & reset › Hold current response** keeps the current response as a gray line (up to 4) to compare with the response after a change. **Clear held** removes them; **Reset to defaults** restores the first settings.
+**File › Compare & reset › Hold current response** keeps the current response as a gray line (up to 4) to compare with the response after a change. **Clear held** removes them; **Reset to defaults** restores the first settings. The gray lines are drawn in both y(t) and u(t). A label typed in **Label of the response to hold** before holding (for example K_P = 1) names the line in the legends; the labels of the held responses can be changed in the list under the buttons (empty: Held n).
 
 ## 8. Exercises and design tasks
 

@@ -144,7 +144,7 @@ Metrics are shown in the area under each plot, as cards or as a table, chosen un
 
 ### 4.3 Comparison
 
-Holding the current response in the "Compare & reset" card overlays it as a gray line on later responses (up to 4). The same card clears the held responses and resets the settings to their defaults.
+Holding the current response in the "Compare & reset" card overlays it as a gray line on later responses, in y(t) and in u(t) (up to 4); a label typed before holding (empty: "Held n") names it in the legends, and the labels of the held responses can be changed in a list in the card. The same card clears the held responses and resets the settings to their defaults.
 
 ## 5. Design support
 

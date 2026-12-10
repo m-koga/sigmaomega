@@ -3,7 +3,7 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.142.2** (2026-12-10)
+**Versión 1.143.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -592,7 +592,7 @@ En **Análisis y diseño › Barrido de parámetro**, elija un parámetro de la 
 
 ### 7.6 Comparar respuestas
 
-**Archivo › Comparar y restablecer › Conservar la respuesta actual** guarda la respuesta actual como una línea gris (hasta 4) para compararla con la respuesta tras un cambio. **Borrar las conservadas** las elimina; **Restablecer valores predeterminados** restaura los ajustes iniciales.
+**Archivo › Comparar y restablecer › Conservar la respuesta actual** guarda la respuesta actual como una línea gris (hasta 4) para compararla con la respuesta tras un cambio. **Borrar las conservadas** las elimina; **Restablecer valores predeterminados** restaura los ajustes iniciales. Las líneas grises se dibujan en y(t) y en u(t). Una etiqueta escrita en **Etiqueta de la respuesta a retener** antes de retener (por ejemplo K_P = 1) da nombre a la línea en las leyendas; las etiquetas de las respuestas retenidas se cambian en la lista bajo los botones (vacía: Conservada n).
 
 ## 8. Ejercicios y tareas de diseño
 

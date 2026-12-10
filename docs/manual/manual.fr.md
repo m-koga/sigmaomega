@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.142.2** (2026-12-10)
+**Version 1.143.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -592,7 +592,7 @@ Dans **Analyse et conception › Balayage de paramètre**, choisissez un paramè
 
 ### 7.6 Comparer des réponses
 
-**Fichier › Comparer et réinitialiser › Garder la réponse actuelle** garde la réponse actuelle sous forme de ligne grise (jusqu’à 4) pour la comparer à la réponse après une modification. **Effacer les réponses gardées** les supprime ; **Valeurs par défaut** rétablit les réglages initiaux.
+**Fichier › Comparer et réinitialiser › Garder la réponse actuelle** garde la réponse actuelle sous forme de ligne grise (jusqu’à 4) pour la comparer à la réponse après une modification. **Effacer les réponses gardées** les supprime ; **Valeurs par défaut** rétablit les réglages initiaux. Les lignes grises sont tracées dans y(t) et dans u(t). Une étiquette saisie dans **Étiquette de la réponse à conserver** avant de conserver (par exemple K_P = 1) nomme la ligne dans les légendes ; les étiquettes des réponses conservées se modifient dans la liste sous les boutons (vide : Gardée n).
 
 ## 8. Exercices et exercices de conception
 

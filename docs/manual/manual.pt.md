@@ -3,7 +3,7 @@
 Simulador de controle realimentado
 
 <!-- BEGIN:version -->
-**Versão 1.142.2** (2026-12-10)
+**Versão 1.143.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -592,7 +592,7 @@ Em **Análise e projeto › Varredura de parâmetro**, escolha um parâmetro da 
 
 ### 7.6 Comparando respostas
 
-**Arquivo › Comparar e redefinir › Manter a resposta atual** mantém a resposta atual como uma linha cinza (até 4) para comparar com a resposta após uma alteração. **Apagar as mantidas** as remove; **Restaurar padrões** restaura as configurações iniciais.
+**Arquivo › Comparar e redefinir › Manter a resposta atual** mantém a resposta atual como uma linha cinza (até 4) para comparar com a resposta após uma alteração. **Apagar as mantidas** as remove; **Restaurar padrões** restaura as configurações iniciais. As linhas cinzentas são desenhadas em y(t) e em u(t). Um rótulo escrito em **Rótulo da resposta a manter** antes de manter (por exemplo K_P = 1) dá nome à linha nas legendas; os rótulos das respostas mantidas podem ser alterados na lista abaixo dos botões (vazio: Mantida n).
 
 ## 8. Exercícios e tarefas de projeto
 

@@ -6,6 +6,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.143.0 (2026-12-10)
+- Compare & reset: a held response keeps the control input u(t) too, drawn as a gray line in u(t) as in y(t).
+- Compare & reset: a label for the response to hold (empty: "Held n"), shown in the legends; the labels of the held responses can be changed in a list under the buttons, beside their colors.
+
 ## v1.142.2 (2026-12-10)
 - Feedforward and cascade control: the check box is labelled just Apply (its tooltip says what it does); checking it turns on the disturbance of System setup › Disturbance d; the line about the disturbance at the bottom of the card is removed.
 

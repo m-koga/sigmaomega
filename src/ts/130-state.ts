@@ -53,6 +53,10 @@ export function holdResponse(g: Ghost) {
   if (ghosts.length >= 4) ghosts.shift();
   ghosts.push(g);
 }
+/** The label of the i-th held response ('' for "Held n") */
+export function setHeldLabel(i: number, label: string) {
+  if (ghosts[i]) ghosts[i].label = label.trim();
+}
 /** Forget the held responses */
 export function clearHeld() {
   ghosts = [];

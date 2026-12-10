@@ -118,6 +118,7 @@ interface ElementById {
   "ghostInfo": HTMLDivElement;
   "gpInfo": HTMLDivElement;
   "gpWrap": HTMLDivElement;
+  "heldList": HTMLDivElement;
   "helpBack": HTMLDivElement;
   "helpBody": HTMLDivElement;
   "helpBtn": HTMLButtonElement;
@@ -125,6 +126,7 @@ interface ElementById {
   "helpTitle": HTMLHeadingElement;
   "helpToc": HTMLElementTagNameMap['nav'];
   "hold": HTMLButtonElement;
+  "holdLabel": HTMLInputElement;
   "input-params": HTMLDivElement;
   "langSel": HTMLSelectElement;
   "loop-wrap": HTMLDivElement;

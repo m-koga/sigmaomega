@@ -185,3 +185,15 @@ test('the structures and the compensator card keep only values they can use', ()
   a.setCompCrossover(-1);
   assert.equal(a.S.comp.wc, null);
 });
+
+test('held responses keep y and u with a label, at most four, the oldest dropped', () => {
+  const a = fresh();
+  for (let i = 0; i < 5; i++) a.holdResponse({ T: [0, 1], Y: [i, i], U: [-i, -i], label: i ? '' : 'first' });
+  assert.equal(a.heldResponses().length, 4);
+  assert.deepEqual(plain(a.heldResponses()[0].U), [-1, -1]);
+  a.setHeldLabel(0, '  KP = 2 ');
+  assert.equal(a.heldResponses()[0].label, 'KP = 2');
+  a.setHeldLabel(9, 'none');
+  a.clearHeld();
+  assert.equal(a.heldResponses().length, 0);
+});

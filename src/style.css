@@ -490,6 +490,11 @@ body.pdrag,body.pdrag *{cursor:grabbing !important;user-select:none}
 .wr-row input{width:92px;font:inherit;font-family:"JetBrains Mono",monospace;padding:2px 4px}
 .wr-row .wr-state{color:var(--muted)}
 .legend-ghost{font-size:12px;color:var(--muted);margin-top:6px}
+.hold-label{width:100%;box-sizing:border-box;margin-bottom:8px}
+.held-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.held-row{display:flex;align-items:center;gap:6px}
+.held-sw{flex:none;width:18px;height:4px;border-radius:2px}
+.held-row input{flex:1;min-width:0}
 /* Transfer functions panel: P(s) above C(s) (and C_r(s)) in one column at every width, so that their equals signs
    line up; the same space between all formulas, in proportion to their size */
 .main{container-type:inline-size}

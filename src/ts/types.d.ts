@@ -305,10 +305,12 @@ interface PZView {
   cy: number;
   k: number;
 }
-/** A held response drawn for comparison */
+/** A held response drawn for comparison: the output y and the control input u, and its label ('' for "Held n") */
 interface Ghost {
   T: number[];
   Y: number[];
+  U: number[];
+  label: string;
 }
 
 /** Options of plot(): curves, ranges, labels and extra marks */

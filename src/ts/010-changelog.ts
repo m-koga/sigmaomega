@@ -17,6 +17,18 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.143.0',
+    d: '2026-12-10',
+    en: [
+      'Compare & reset: a held response keeps the control input u(t) too, drawn as a gray line in u(t) as in y(t).',
+      'Compare & reset: a label for the response to hold (empty: "Held n"), shown in the legends; the labels of the held responses can be changed in a list under the buttons, beside their colors.',
+    ],
+    ja: [
+      '比較・リセット：応答を保持するとき操作量 u(t) も保持し、y(t) と同じく u(t) に灰色の線で表示する。',
+      '比較・リセット：保持する応答のラベルを入力できるようにした（空欄なら「保持n」）。凡例にその名前を表示し、保持した応答のラベルはボタンの下の一覧（線の色付き）で変えられる。',
+    ],
+  },
+  {
     v: '1.142.2',
     d: '2026-12-10',
     en: [

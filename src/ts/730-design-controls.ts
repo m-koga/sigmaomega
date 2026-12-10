@@ -6,7 +6,7 @@ import { T } from './020-i18n.ts';
 import { numStr } from './030-math.ts';
 import { paramDef } from './100-parameters.ts';
 import { CONTROLLERS, PLANTS, SPEC_KEYS } from './110-kinds.ts';
-import { S, clearHeld, heldResponses, holdResponse, results } from './130-state.ts';
+import { S, clearHeld, heldResponses, holdResponse, results, setHeldLabel } from './130-state.ts';
 import {
   scaleLoopGain,
   selectController,
@@ -24,6 +24,7 @@ import { COMP_METHODS, isCompMethod, setCompCrossover, setCompMethod, setCompVal
 import type { CompDesign, CompMethod } from './250-compensator.ts';
 import { setSweepOn, setSweepParam, setSweepText, sweepDefaultValues } from './280-sweep.ts';
 import { $, byId, fmtVal } from './400-dom.ts';
+import { GHOST_COLORS } from './450-plot.ts';
 import { compShown, renderComp, renderSpecs, renderTune, specRows, tuneShown } from './600-design-cards.ts';
 import { redraw, settingsChanged, update } from './620-update.ts';
 import { buildCtrlCustom, showCtrlParam } from './710-controller-input.ts';
@@ -275,7 +276,8 @@ $('mode').onchange = () => {
 $('hold').onclick = () => {
   const sim = results().sim;
   if (!sim) return;
-  holdResponse({ T: sim.T.slice(), Y: sim.Y.slice() });
+  holdResponse({ T: sim.T.slice(), Y: sim.Y.slice(), U: sim.U.slice(), label: $('holdLabel').value.trim() });
+  $('holdLabel').value = '';
   ghostText();
   update();
 };
@@ -284,11 +286,35 @@ $('clearHold').onclick = () => {
   ghostText();
   update();
 };
+/** The number of held responses, and a field for the label of each (its color beside it) */
 function ghostText() {
-  const n = heldResponses().length;
+  const held = heldResponses(),
+    n = held.length;
   $('ghostInfo').textContent = n
     ? T('Holding {n} (gray lines)', { n })
-    : T('Held responses are overlaid as gray lines (up to 4).');
+    : T('Held responses are overlaid as gray lines in y(t) and u(t) (up to 4).');
+  const list = $('heldList');
+  list.replaceChildren(
+    ...held.map((g, i) => {
+      const row = document.createElement('label'),
+        sw = document.createElement('span'),
+        inp = document.createElement('input');
+      row.className = 'held-row';
+      sw.className = 'held-sw';
+      sw.style.background = GHOST_COLORS[i];
+      inp.type = 'text';
+      inp.value = g.label;
+      inp.placeholder = T('Held {n}', { n: i + 1 });
+      inp.setAttribute('aria-label', T('Label of held response {n}', { n: i + 1 }));
+      inp.onchange = () => {
+        setHeldLabel(i, inp.value);
+        update();
+      };
+      row.append(sw, inp);
+      return row;
+    }),
+  );
+  $('holdLabel').placeholder = T('Held {n}', { n: Math.min(n + 1, 4) });
 }
 on('settingsReplaced', () => {
   buildSpecs();

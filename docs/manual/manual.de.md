@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.142.2** (2026-12-10)
+**Version 1.143.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -592,7 +592,7 @@ Wählen Sie unter **Analyse & Entwurf › Parametervariation** einen Parameter d
 
 ### 7.6 Antworten vergleichen
 
-**Datei › Vergleichen und zurücksetzen › Aktuelle Antwort festhalten** behält die aktuelle Antwort als graue Linie (bis zu 4), um sie mit der Antwort nach einer Änderung zu vergleichen. **Festgehaltene löschen** entfernt sie; **Auf Standardwerte zurücksetzen** stellt die ersten Einstellungen wieder her.
+**Datei › Vergleichen und zurücksetzen › Aktuelle Antwort festhalten** behält die aktuelle Antwort als graue Linie (bis zu 4), um sie mit der Antwort nach einer Änderung zu vergleichen. **Festgehaltene löschen** entfernt sie; **Auf Standardwerte zurücksetzen** stellt die ersten Einstellungen wieder her. Die grauen Linien werden in y(t) und in u(t) gezeichnet. Eine vor dem Halten in **Beschriftung der zu haltenden Antwort** eingegebene Beschriftung (zum Beispiel K_P = 1) benennt die Linie in den Legenden; die Beschriftungen der gehaltenen Antworten lassen sich in der Liste unter den Schaltflächen ändern (leer: Festgehalten n).
 
 ## 8. Übungen und Entwurfsaufgaben
 

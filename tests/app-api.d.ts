@@ -434,6 +434,7 @@ interface AppApi {
   setController: typeof import('../src/ts/140-settings-changes.ts').setController;
   setCtrlTF: typeof import('../src/ts/140-settings-changes.ts').setCtrlTF;
   setDownloads: typeof import('../src/ts/400-dom.ts').setDownloads;
+  setHeldLabel: typeof import('../src/ts/130-state.ts').setHeldLabel;
   setHidden: typeof import('../src/ts/790-layout.ts').setHidden;
   setInfoMin: typeof import('../src/ts/790-layout.ts').setInfoMin;
   setInfoTab: typeof import('../src/ts/790-layout.ts').setInfoTab;
@@ -1003,6 +1004,7 @@ declare var setCompValue: AppApi['setCompValue'];
 declare var setController: AppApi['setController'];
 declare var setCtrlTF: AppApi['setCtrlTF'];
 declare var setDownloads: AppApi['setDownloads'];
+declare var setHeldLabel: AppApi['setHeldLabel'];
 declare var setHidden: AppApi['setHidden'];
 declare var setInfoMin: AppApi['setInfoMin'];
 declare var setInfoTab: AppApi['setInfoTab'];

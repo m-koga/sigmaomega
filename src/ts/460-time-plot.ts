@@ -85,6 +85,16 @@ function drawStructMetrics(show: boolean) {
   const kind = T(k === 'ref' ? 'Reference feedforward' : k === 'dist' ? 'Disturbance feedforward' : 'Cascade control');
   box.innerHTML = `<h4>${T('Feedforward and cascade control')}: ${kind}</h4>${structTable(base, withS)}`;
 }
+/** The held responses (y or u) in their gray colors, with their labels */
+function heldSeries(k: 'Y' | 'U'): PlotSeries[] {
+  return heldResponses().map((gh, i) => ({
+    x: gh.T,
+    y: gh[k],
+    color: GHOST_COLORS[i],
+    width: 1.6,
+    name: gh.label || T('Held {n}', { n: i + 1 }),
+  }));
+}
 // Time response: output y(t) and control input u(t) with their metrics, from the results (with a simulation)
 export function drawTime(r: Readonly<Results>) {
   const sim = r.sim!;
@@ -106,13 +116,7 @@ export function drawTime(r: Readonly<Results>) {
   const approx = [...so2Series(sim, r.pz), ...modeSeries(sim)];
   plot($('cvY'), {
     series: [
-      ...heldResponses().map((gh, i) => ({
-        x: gh.T,
-        y: gh.Y,
-        color: GHOST_COLORS[i],
-        width: 1.6,
-        name: T('Held {n}', { n: i + 1 }),
-      })),
+      ...heldSeries('Y'),
       { x: sim.T, y: sim.R, color: COLORS.reference, width: 1.4, dash: [6, 4], name: T('Reference r') },
       ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.Y })),
       ...plantAlone(),
@@ -133,12 +137,19 @@ export function drawTime(r: Readonly<Results>) {
   });
   plot($('cvU'), {
     series: [
+      ...heldSeries('U'),
       ...sweepSeries(r.sweep, w => ({ x: w.sim.T, y: w.sim.U })),
       ...(su.length ? su : [{ x: sim.T, y: sim.U, color: COLORS.input, width: 2, name: T('Control input u') }]),
     ],
     xmin: 0,
     xmax: tmax,
-    ...(su.length ? {} : inputRange(sim, r.sweep)),
+    ...(su.length
+      ? {}
+      : inputRange(
+          sim,
+          r.sweep,
+          heldResponses().map(g => g.U),
+        )),
     xlabel: T('Time t [s]'),
     ylabel: 'u',
     hlines: S.sat
@@ -260,7 +271,7 @@ function outputRange(
 
 // Vertical range of u(t), with extreme peaks clipped so that a derivative kick does not squash the axis
 // (automatic range with saturation, where the limits ±umax are drawn)
-function inputRange(sim: SimResult, runs: SweepRun[] | null): { ymin?: number; ymax?: number } {
+function inputRange(sim: SimResult, runs: SweepRun[] | null, held: number[][] = []): { ymin?: number; ymax?: number } {
   if (S.sat) return {};
   const all = { lo: 0, hi: 0 };
   stretch(all, sim.U);
@@ -280,9 +291,8 @@ function inputRange(sim: SimResult, runs: SweepRun[] | null): { ymin?: number; y
   const p = (r.ymax - r.ymin) * 0.08;
   r.ymin -= p;
   r.ymax += p;
-  (runs || []).forEach(w => {
-    if (w.sim.diverged) return;
-    const qs = quantile(w.sim.U);
+  [...(runs || []).filter(w => !w.sim.diverged).map(w => w.sim.U), ...held].forEach(u => {
+    const qs = quantile(u.slice());
     r.ymin = Math.min(r.ymin, qs(0.005));
     r.ymax = Math.max(r.ymax, qs(0.995));
   });
