@@ -2,14 +2,14 @@
 <!-- Copyright 2026 Masanobu Koga -->
 <!-- User manual in Portuguese: one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/840-help.ts shows it) -->
 <section id="start" title="Primeiros passos">
-<p><b>SigmaOmega</b> (simulador de controle realimentado) permite experimentar a análise e o projeto de um sistema de controle realimentado no navegador. Escolha uma planta e um controlador e mude seus valores: a resposta temporal, os diagramas de Bode e de Nyquist e o mapa de polos e zeros são redesenhados na hora. Tudo é calculado no seu navegador, e o simulador não envia suas configurações nem os resultados para lugar nenhum (o capítulo 10 diz o que a página carrega da internet).</p>
+<p><b>SigmaOmega</b> (simulador de controle realimentado) permite experimentar a análise e o projeto de um sistema de controle realimentado no navegador. Escolha uma planta e um controlador e mude seus valores: a resposta temporal, os diagramas de Bode e de Nyquist e o mapa de polos e zeros são redesenhados na hora. Tudo é calculado no seu navegador, e o simulador não envia suas configurações nem os resultados para lugar nenhum (o capítulo <a class="hp-sec" href="#" data-sec="other"></a> diz o que a página carrega da internet).</p>
 <p>O nome vem da variável complexa <i>s</i> = σ + <i>j</i>ω da transformada de Laplace: a parte real σ de um polo define a rapidez com que a resposta se extingue (ou cresce), e a resposta em frequência é <i>s</i> sobre o eixo imaginário, <i>s</i> = <i>j</i>ω. O simulador mostra juntos todo o plano <i>s</i> e essas duas visões.</p>
 <p>O sistema é uma malha única: a referência <i>r</i> entra no controlador <i>C</i>(<i>s</i>), cuja saída <i>u</i> aciona a planta <i>P</i>(<i>s</i>) com saída <i>y</i>. Pode-se adicionar uma perturbação <i>d</i> na entrada da planta e ruído de medição <i>n</i> na saída.</p>
-<p>Para começar, siga os passos do capítulo 2, <b>Início rápido</b>. Para exemplos passo a passo, veja o capítulo 9, <b>Experimentar os exercícios</b>.</p>
+<p>Para começar, siga os passos do capítulo <a class="hp-sec" href="#" data-sec="quick"></a>, <b>Início rápido</b>. Para exemplos passo a passo, veja o capítulo <a class="hp-sec" href="#" data-sec="examples"></a>, <b>Experimentar os exercícios</b>.</p>
 <p>Termos usados: <i>L</i> = <i>CP</i> é a função de transferência de malha aberta, <i>S</i> = 1/(1+<i>L</i>) a sensibilidade e <i>T</i> = <i>L</i>/(1+<i>L</i>) a sensibilidade complementar. Um <b>painel</b> é um quadro com um gráfico, um <b>cartão</b> um grupo de campos do painel de configurações, e um <b>cenário</b> uma cópia nomeada de todas as configurações.</p>
 </section>
 <section id="quick" title="Início rápido">
-<p>Comece pela tela como ela se abre, com os painéis <b>Diagrama de blocos</b>, <b>Resposta temporal</b> e <b>Funções de transferência P(s), C(s)</b> (capítulo 3). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione <b>Exibição › Redefinir o layout</b> (as configurações são mantidas); para começar também com as configurações iniciais, pressione <b>Arquivo › Comparar e redefinir › Restaurar padrões</b>.</p>
+<p>Comece pela tela como ela se abre, com os painéis <b>Diagrama de blocos</b>, <b>Resposta temporal</b> e <b>Funções de transferência P(s), C(s)</b> (capítulo <a class="hp-sec" href="#" data-sec="screen"></a>). Se outros gráficos estiverem exibidos ou estes estiverem ocultos, pressione <b>Exibição › Redefinir o layout</b> (as configurações são mantidas); para começar também com as configurações iniciais, pressione <b>Arquivo › Comparar e redefinir › Restaurar padrões</b>.</p>
 <p>Siga estes passos para ver o que o controle PID faz.</p>
 <ol>
 <li>Em <b>Sistema › Planta P(s)</b>, escolha <b>Terceira ordem (constantes de tempo iguais)</b>: <i>P</i>(<i>s</i>) = <i>K</i>/(<i>Ts</i>+1)<sup>3</sup>.</li>
@@ -20,11 +20,11 @@
 <li>Escolha <b>Gráficos › Mapa de polos e zeros</b>. Os polos de malha fechada (●) e o lugar das raízes (roxo) são desenhados. Clicar num ponto do lugar aplica seu ganho ao controlador.</li>
 <li>Em <b>Análise e projeto › Especificações de projeto</b>, digite limites para o sobressinal e o tempo de acomodação e escolha <b>Mostrar as especificações nos gráficos</b>. Os indicadores recebem ✓ ou ✗.</li>
 <li>Pressione <b>Arquivo › Comparar e redefinir › Manter a resposta atual</b> antes de alterar um valor: a resposta anterior fica como uma linha cinza para comparar.</li>
-<li>Em <b>Análise e projeto › Sintonia automática</b>, escolha uma regra e pressione <b>Aplicar ao controlador</b> para ver a resposta com os ganhos da regra.</li>
-<li>Salve uma configuração de que gostar como cenário com <b>Arquivo › Salvar e carregar</b> (capítulo 8).</li>
+<li>Em <b>Análise e projeto › Sintonia automática (regras de sintonia)</b>, escolha uma regra e pressione <b>Aplicar ao controlador</b> para ver a resposta com os ganhos da regra.</li>
+<li>Salve uma configuração de que gostar como cenário com <b>Arquivo › Salvar e carregar</b> (capítulo <a class="hp-sec" href="#" data-sec="files"></a>).</li>
 </ol>
-<p>Os passos 1 e 2 também podem ser feitos no diagrama de blocos: um clique em <i>P</i>(<i>s</i>) ou <i>C</i>(<i>s</i>) abre o seu cartão (capítulo 4).</p>
-<p>Há exemplos resolvidos no capítulo 9, <b>Experimentar os exercícios</b>.</p>
+<p>Os passos 1 e 2 também podem ser feitos no diagrama de blocos: um clique em <i>P</i>(<i>s</i>) ou <i>C</i>(<i>s</i>) abre o seu cartão (capítulo <a class="hp-sec" href="#" data-sec="system"></a>).</p>
+<p>Há exemplos resolvidos no capítulo <a class="hp-sec" href="#" data-sec="examples"></a>, <b>Experimentar os exercícios</b>.</p>
 </section>
 <section id="screen" title="A tela">
 <p>De cima para baixo: o <b>cabeçalho</b> (título, idioma, número da versão), a <b>barra de menus</b> (seus menus estão na <a class="hp-ref" href="#" data-ref="menus"></a>) e, abaixo dela, o <b>painel de configurações</b> (à esquerda) ao lado dos <b>painéis de gráficos</b> (à direita).</p>
@@ -33,9 +33,9 @@
 <tr><td>Arquivo</td><td>Cartões <b>Salvar e carregar</b> e <b>Comparar e redefinir</b></td></tr>
 <tr><td>Gráficos</td><td>Mostra ou oculta os painéis (vários de uma vez; <b>Todos</b> mostra todos os painéis da lista)</td></tr>
 <tr><td>Sistema</td><td>Cartões da planta, do controlador, da referência, da perturbação, do ruído de medição e da saturação do atuador</td></tr>
-<tr><td>Análise e projeto</td><td>Cartões <b>Especificações de projeto</b>, <b>Sintonia automática</b>, <b>Projeto de compensadores de avanço e atraso</b>, <b>Pré-alimentação e controle em cascata</b> e <b>Varredura de parâmetro</b>; abaixo deles, os painéis <b>Critério de Routh–Hurwitz</b> e <b>Erro em regime permanente</b> são mostrados ou ocultados</td></tr>
+<tr><td>Análise e projeto</td><td>Cartões <b>Especificações de projeto</b>, <b>Sintonia automática (regras de sintonia)</b>, <b>Projeto de compensadores de avanço e atraso</b>, <b>Pré-alimentação e controle em cascata</b> e <b>Varredura de parâmetro</b>; abaixo deles, os painéis <b>Critério de Routh–Hurwitz</b> e <b>Erro em regime permanente</b> são mostrados ou ocultados</td></tr>
 <tr><td>Exercícios</td><td>Todos os exercícios, agrupados por tema na ordem de aprendizagem: <b>1. Funções de transferência e diagramas de blocos</b>: Função de transferência de um modelo físico, Redução de diagramas de blocos; <b>2. Resposta transitória</b>: Estimar a planta a partir da resposta ao degrau, Resposta transitória de um sistema de segunda ordem, Polos e respostas ao degrau, Frações parciais e resposta ao degrau; <b>3. Estabilidade e erro em regime permanente</b>: Tabela de Routh, Erro em regime permanente; <b>4. Resposta em frequência</b>: Resposta em regime a uma entrada senoidal, Assíntotas do diagrama de Bode, Estimar a planta a partir do diagrama de Bode, Critério de estabilidade de Nyquist, Margens de estabilidade no diagrama de Bode; <b>5. Lugar das raízes</b>: Regras de construção do lugar das raízes, Ganho sobre o lugar das raízes; <b>6. Projeto do controlador</b>: Tarefa de projeto: especificações da resposta ao degrau, Tarefa de projeto: margens de estabilidade e tempo de acomodação, Tarefa de projeto: compensador de avanço e atraso, Tarefa de projeto: rejeição de perturbações, Tarefa de projeto: controle de dois graus de liberdade, Tarefa de projeto: estabilização de uma planta instável, Tarefa de projeto: saturação e anti-windup; escolhê-lo mostra o cartão (<b>Exercício de estimação</b>, <b>Exercícios de autoavaliação</b> ou <b>Tarefas de projeto</b>)</td></tr>
-<tr><td>Exibição</td><td><b>Disposição</b>: como os painéis são dispostos (capítulo 6); <b>Indicadores</b>: indicadores como cartões ou como tabela. <b>Redefinir o layout</b>: os gráficos, sua disposição e tamanhos como no início (as configurações são mantidas).</td></tr>
+<tr><td>Exibição</td><td><b>Disposição</b>: como os painéis são dispostos (capítulo <a class="hp-sec" href="#" data-sec="handling"></a>); <b>Indicadores</b>: indicadores como cartões ou como tabela. <b>Redefinir o layout</b>: os gráficos, sua disposição e tamanhos como no início (as configurações são mantidas).</td></tr>
 <tr><td>Ajuda</td><td>Este manual (o campo no canto superior esquerdo pesquisa nele: cada lugar é marcado e listado, Enter passa ao seguinte)</td></tr>
 </table>
 <ul>
@@ -167,7 +167,7 @@
 <li>Adicione o <b>Diagrama de Bode</b>. No início o sobressinal é de 0 % e a margem de fase de cerca de 88°, mas o tempo de acomodação é de cerca de 15 s: ✗. A malha é segura, mas lenta.</li>
 <li>Aumente <i>K</i><sub>I</sub> de 0.3 para 0.4. O tempo de acomodação cai para cerca de 8.4 s e todas as especificações ficam ✓ (margem de fase de cerca de 76°; <a class="hp-ref" href="#" data-ref="ex1-time"></a>).
 <figure class="hp-fig" data-img="ex1-time" data-id="ex1-time"><figcaption><i>K</i><sub>I</sub> = 0.4 (azul) contra a primeira configuração <i>K</i><sub>I</sub> = 0.3 (cinza, mantida). A linha vermelha tracejada é o limite de sobressinal e as linhas verdes pontilhadas a faixa de acomodação; os indicadores abaixo do gráfico mostram ✓.</figcaption></figure></li>
-<li>Compare com as regras de sintonia (<b>Análise e projeto › Sintonia automática</b>, tipo de controlador PID, <b>Aplicar ao controlador</b>); a <a class="hp-ref" href="#" data-ref="rules"></a> dá os resultados:
+<li>Compare com as regras de sintonia (<b>Análise e projeto › Sintonia automática (regras de sintonia)</b>, tipo de controlador PID, <b>Aplicar ao controlador</b>); a <a class="hp-ref" href="#" data-ref="rules"></a> dá os resultados:
 <table data-id="rules"><caption>Exercício 1: comparação das regras de sintonia do PID</caption>
 <tr><th>Regra</th><th>Sobressinal</th><th>Tempo de acomodação</th><th>Margem de fase</th></tr>
 <tr><td>Ziegler–Nichols (resposta ao degrau)</td><td>cerca de 55 %</td><td>cerca de 13 s</td><td>cerca de 21°</td></tr>

@@ -10,9 +10,11 @@ import { locusRules } from './210-root-locus-rules.ts';
 import { errorConstants } from './220-steady-state-error.ts';
 import { secondPoles } from './300-second-order.ts';
 import { PHYSICAL_PLANTS } from './090-physical-models.ts';
-import { BLOCK_TEMPLATES, pfracCoefs, quizAnswers, quizState, routhAnswers, sineGain } from './320-quiz.ts';
+import { BLOCK_TEMPLATES, quizAnswers, quizState, routhAnswers } from './320-quiz.ts';
+import { pfracCoefs, sineGain } from './315-quiz-problems.ts';
 import type { Rat } from './060-rational.ts';
-import type { QuizKind, QuizLoop } from './320-quiz.ts';
+import type { QuizKind } from './320-quiz.ts';
+import type { QuizLoop } from './315-quiz-problems.ts';
 
 /** One step: a sentence (an English key of the dictionary, with its values) and, if any, a formula as TeX */
 interface QuizStep {

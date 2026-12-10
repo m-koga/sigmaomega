@@ -17,6 +17,24 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.144.1',
+    d: '2026-12-10',
+    en: [
+      'Fix: the menu paths of the user manual and the Markdown manual name the card "Auto-tuning (tuning rules)" as the menu shows it (they had "Auto-tuning").',
+      'Development: the references to chapters in the user manual (Help) get their numbers from the order of the chapters (<a class="hp-sec">), so adding a chapter needs no renumbering.',
+      'Development: npm run manual numbers the chapters, sections, figures and tables of the Markdown manuals and writes the number of every reference, now a link to its heading or to the anchor of its caption (scripts/manual-refs.ts); the tests check that every language has the same references as the English text.',
+      'Development: a test checks that every menu path (A › B) of the manuals and of the help is made of names on the screen, in every language.',
+      'Development: the self-check exercises are split into two files (315-quiz-problems.ts: the problem types and the kinds on physical models, frequency response, the gain on the root locus and partial fractions).',
+    ],
+    ja: [
+      '修正：使い方とマニュアルのメニューの経路で、カードの名前を画面と同じ「自動調整（チューニング則）」にした（「自動調整」になっていた）。',
+      '開発：使い方の章の参照は章の順から番号を得る（<a class="hp-sec">）。章を足しても番号を直す必要がない。',
+      '開発：npm run manual が Markdown のマニュアルの章・節・図・表に番号を振り、参照の番号を書き直す。参照は見出しか図・表の説明の錨へのリンクにした（scripts/manual-refs.ts）。どの言語も英語版と同じ参照を持つことをテストで確かめる。',
+      '開発：マニュアルと使い方のメニューの経路（A › B）が、すべての言語で画面の名前でできていることをテストで確かめる。',
+      '開発：自己採点の演習を 2 つのファイルに分けた（315-quiz-problems.ts：問題の型と、物理モデル・周波数応答・根軌跡のゲイン・部分分数の種類）。',
+    ],
+  },
+  {
     v: '1.144.0',
     d: '2026-12-10',
     en: [

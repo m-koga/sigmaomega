@@ -18,7 +18,8 @@ import {
 } from './140-settings-changes.ts';
 import { polyText, sameRational } from './060-rational.ts';
 import { QUIZ_KINDS, quizAnswers, quizBode, quizLoop, quizOk } from './320-quiz.ts';
-import type { QuizAnswer, QuizKind, QuizLoop } from './320-quiz.ts';
+import type { QuizKind } from './320-quiz.ts';
+import type { QuizAnswer, QuizLoop } from './315-quiz-problems.ts';
 import { quizSteps } from './330-quiz-steps.ts';
 import { $, byId, qsAll } from './400-dom.ts';
 import { setViewOn } from './410-view.ts';

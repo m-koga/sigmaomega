@@ -7,7 +7,10 @@
 //   <!-- BEGIN:name --> … <!-- END:name -->
 // that this script fills from the built page: the version, the table of contents, and the appendices of the plants,
 // the reference signals and the design specifications. Math is TeX between $ … $ (inline) or $$ … $$ (own lines),
-// as GitHub shows it; the PDF typesets it with MathJax.
+// as GitHub shows it; the PDF typesets it with MathJax. The script also numbers the chapters, sections, figures and
+// tables in order and writes the number of each reference, a link to the heading or to the anchor of the caption:
+//   section [7.3](#73-tuning-rules)   Figure [5.8](#fig-bode-asym)   <a id="fig-bode-asym"></a>**Figure 5.8** …
+// (scripts/manual-refs.ts): a new section or figure needs no renumbering by hand.
 //   npm run manual                 fill the blocks and write the explanatory figures
 //   npm run manual -- --pdf        also write the PDFs (Chrome; fonts for Japanese, Chinese, Korean and Thai)
 //   npm run manual -- --shots      take the screenshots of docs/manual/img first (needs Python 3 with Pillow)
@@ -21,6 +24,7 @@ import { exampleBlock } from './manual-examples.ts';
 
 import { MANUAL_DIR, MANUAL_LANGS, ROOT, manualPath, type MLang } from './manual-paths.ts';
 import { slug } from './manual-html.ts';
+import { numberManual } from './manual-refs.ts';
 import { writePdfs } from './manual-pdf.ts';
 import { MANUAL_TEXT } from './manual-text.ts';
 import { takeShots } from './manual-shots.ts';
@@ -87,8 +91,9 @@ function langsBlock(a: App, l: MLang): string {
   const pdf = `SigmaOmega-manual.${l}.pdf`;
   return `${links.join(' | ')} · PDF: [${pdf}](${PDF_URL}${pdf})`;
 }
-/** The Markdown with its generated blocks filled in */
+/** The Markdown numbered (scripts/manual-refs.ts) and with its generated blocks filled in */
 export function fillBlocks(md: string, l: MLang, a: App): string {
+  md = numberManual(md);
   const c = a.CHANGELOG[0];
   const blocks: Record<string, () => string> = {
     version: () => MANUAL_TEXT[l].words.version(c.v, c.d),

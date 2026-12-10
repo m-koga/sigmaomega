@@ -138,6 +138,17 @@ test('figures and tables are numbered by section, and a reference scrolls to its
     // the references show the same numbers
     await expect(page.locator('a.hp-ref[data-ref=ex2-nyq]').first()).toHaveText(fig.replace('9.1', '9.3'));
     expect(await page.locator('a.hp-ref', { hasText: '?' }).count()).toBe(0);
+    // the references to sections show their numbers, and a click scrolls the text to the section
+    await expect(page.locator('a.hp-sec[data-sec=examples]').first()).toHaveText('9');
+    expect(await page.locator('a.hp-sec', { hasText: '?' }).count()).toBe(0);
+    await page.locator('#helpBody').evaluate(b => {
+      (b.querySelector('a.hp-sec[data-sec=handling]') as HTMLElement).click();
+    });
+    const [sh, bh] = [
+      await page.locator('#help-handling').boundingBox(),
+      await page.locator('#helpBody').boundingBox(),
+    ];
+    expect(Math.abs(sh!.y - bh!.y)).toBeLessThan(4);
     // a click on a reference scrolls the figure into view and marks it
     const ref = page.locator('a.hp-ref[data-ref=ex4-time]');
     await ref.scrollIntoViewIfNeeded();

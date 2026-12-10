@@ -136,7 +136,9 @@ mark.hp-mark.hp-cur{background:#ffb74d}
 .hp-body caption{caption-side:top;text-align:left;font-size:12.5px;line-height:1.6;color:var(--muted);padding:0 0 4px}
 .hp-num{font-weight:700;color:var(--ink);margin-right:.6em}
 .hp-ref{color:var(--accent);text-decoration:none;border-bottom:1px dotted currentColor;white-space:nowrap}
+.hp-sec{color:var(--accent);text-decoration:none;border-bottom:1px dotted currentColor}
 .hp-ref:hover,.hp-ref:focus-visible{border-bottom-style:solid}
+.hp-sec:hover,.hp-sec:focus-visible{border-bottom-style:solid}
 .hp-hit{animation:hp-hit 1.6s ease-out}
 @keyframes hp-hit{0%,30%{outline:3px solid rgba(198,40,40,.45);outline-offset:3px}100%{outline:3px solid rgba(198,40,40,0);outline-offset:3px}}
 @media (max-width:640px){.hp-main{flex-direction:column}.hp-side{width:auto;max-height:34%;border-right:none;border-bottom:1px solid var(--line)}.hp-body{padding:4px 14px 20px}}

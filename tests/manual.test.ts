@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MANUAL_LANGS, MANUAL_SHOTS, appIn, fillBlocks, manualPath, mdToHtml, slug } from '../scripts/manual.ts';
+import { CAPTION, REF } from '../scripts/manual-refs.ts';
 import { MANUAL_FIGURES, figureSvg } from '../scripts/manual-figures.ts';
 
 const md = Object.fromEntries(MANUAL_LANGS.map(l => [l, fs.readFileSync(manualPath(l), 'utf8')])) as Record<
@@ -40,13 +41,41 @@ test('the manuals in every language have the same chapters, sections, figures, t
   for (const l of MANUAL_LANGS) assert.deepEqual(shape(md[l]), shape(md.en), l);
 });
 
-test('the table of contents links to every chapter and section', () => {
+test('every link in the manuals goes to a chapter, a section or the anchor of a caption', () => {
   for (const l of MANUAL_LANGS) {
-    const ids = new Set([...md[l].matchAll(/^#{2,3} (.*)$/gm)].map(m => slug(m[1])));
+    const ids = new Set([
+      ...[...md[l].matchAll(/^#{2,3} (.*)$/gm)].map(m => slug(m[1])),
+      ...[...md[l].matchAll(/^<a id="([^"]+)">/gm)].map(m => m[1]),
+    ]);
     const links = [...md[l].matchAll(/\]\(#([^)]+)\)/g)].map(m => m[1]);
     assert.ok(links.length > 50);
     for (const a of links) assert.ok(ids.has(a), `${l}: #${a}`);
   }
+});
+
+test('every figure and table has an anchor, and the references are the same links in every manual', () => {
+  // the targets in order: captions by their anchor, headings by their position
+  const targets = (s: string) => {
+    const heads = [...s.matchAll(/^#{2,3} (.*)$/gm)].map(m => slug(m[1]));
+    return [...s.replace(/<!-- BEGIN:toc -->[\s\S]*?<!-- END:toc -->/, '').matchAll(REF)].map(m =>
+      m[2].startsWith('fig-') || m[2].startsWith('tab-') ? m[2] : heads.indexOf(m[2]),
+    );
+  };
+  const anchors = (s: string) => [...s.matchAll(/^<a id="([^"]+)"><\/a>\*\*/gm)].map(m => m[1]);
+  for (const l of MANUAL_LANGS) {
+    // no caption without its anchor
+    assert.deepEqual(md[l].match(/^\*\*[^*\n]+ [0-9A-Z]+\.\d+\*\*.{0,30}/gm) ?? [], [], l);
+    assert.equal(md[l].match(/^<a id=.*/gm)?.filter(x => !CAPTION.test(x)).length, 0, l);
+    assert.deepEqual(anchors(md[l]), anchors(md.en), l);
+    assert.deepEqual(targets(md[l]), targets(md.en), l);
+  }
+  assert.ok(targets(md.en).length > 250);
+  // the English manual writes no number of a section, figure or table without its link
+  const body = md.en.replace(/<!-- BEGIN:toc -->[\s\S]*?<!-- END:toc -->|^<a id=.*?\*\*.*?\*\*|^#.*/gm, '');
+  assert.deepEqual(
+    body.match(/\b(?:[Ss]ections?|[Cc]hapters?|Appendix|Appendices|Figures?|Tables?) (?:\d|[A-F]\b).{0,20}/g) ?? [],
+    [],
+  );
 });
 
 test('every controller and tuning rule is in the manuals, by its name on the screen', () => {
@@ -248,4 +277,33 @@ test('the caption of every screenshot with numbered marks explains each number, 
       const used = [...caption].filter(c => circled.includes(c));
       assert.deepEqual(used, [...circled.slice(0, s.marks!.length)], `${l}: ${s.name}`);
     }
+});
+
+test('every menu path (A › B) in the manuals and the help is made of names on the screen, in every language', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(dir, '../../src/i18n.json'), 'utf8')) as Record<
+    string,
+    Record<string, string>
+  >;
+  const unesc = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const paths = (l: string) => [
+    ...[...md[l as 'en'].matchAll(/\*\*([^*\n]+ › [^*\n]+)\*\*/g)].map(m => m[1]),
+    ...[
+      ...fs
+        .readFileSync(path.join(dir, `../../src/help/${l}.html`), 'utf8')
+        .matchAll(/<(?:b|strong)>([^<]+ › [^<]+)<\/(?:b|strong)>/g),
+    ].map(m => unesc(m[1])),
+  ];
+  // the way the names are written ("Menu › Item") and two fields named at once are not names on the screen
+  const notNames = new Set(['Menu › Item', 'Save and load › Name, Task or note']);
+  const en = paths('en');
+  assert.ok(en.length > 50);
+  for (const l of MANUAL_LANGS) {
+    const names = new Set(Object.entries(dict).map(([k, v]) => (l === 'en' ? k : (v[l] ?? k))));
+    const ps = paths(l);
+    assert.equal(ps.length, en.length, l);
+    ps.forEach((p, i) => {
+      if (notNames.has(en[i])) return;
+      for (const part of p.split(' › ')) assert.ok(names.has(part), `${l}: "${part}" in "${p}"`);
+    });
+  }
 });

@@ -6,6 +6,13 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.144.1 (2026-12-10)
+- Fix: the menu paths of the user manual and the Markdown manual name the card "Auto-tuning (tuning rules)" as the menu shows it (they had "Auto-tuning").
+- Development: the references to chapters in the user manual (Help) get their numbers from the order of the chapters (<a class="hp-sec">), so adding a chapter needs no renumbering.
+- Development: npm run manual numbers the chapters, sections, figures and tables of the Markdown manuals and writes the number of every reference, now a link to its heading or to the anchor of its caption (scripts/manual-refs.ts); the tests check that every language has the same references as the English text.
+- Development: a test checks that every menu path (A › B) of the manuals and of the help is made of names on the screen, in every language.
+- Development: the self-check exercises are split into two files (315-quiz-problems.ts: the problem types and the kinds on physical models, frequency response, the gain on the root locus and partial fractions).
+
 ## v1.144.0 (2026-12-10)
 - Help: a search field above the list of sections. The words typed are marked everywhere in the manual (capitals and full-width letters count as the same), and the places are listed in place of the sections, each with its section and the words around it; Enter goes to the next place (Shift+Enter to the one before) and a click on an item to that place. Escape clears the field first; an empty field shows the list of sections again.
 

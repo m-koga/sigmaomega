@@ -155,7 +155,7 @@ function showHit(i: number) {
     .forEach((b, k) => b.classList.toggle('on', k === current));
 }
 
-// Figures and tables are numbered by section ("Fig. 8.1", "Table 2.1"; "図 8.1", "表 2.1", through the dictionary):
+// Figures and tables are numbered by section, and references to sections get their numbers ("Fig. 8.1", "Table 2.1"; "図 8.1", "表 2.1", through the dictionary):
 // each <figure> and <table> has data-id and a caption, which gets the number in front. A reference in the text,
 // <a class="hp-ref" data-ref="id">, gets the number as its text and scrolls to the figure or table when clicked.
 // Returns the number of each id (for the tests)
@@ -178,6 +178,12 @@ function numberHelp(): Record<string, string> {
   $('helpBody')
     .querySelectorAll<HTMLElement>('a.hp-ref')
     .forEach(a => (a.textContent = nums[a.dataset.ref as string] ?? '?'));
+  // a reference to a section, <a class="hp-sec" data-sec="id">, gets its number (the words around it, such as
+  // "section" or "章", are written in the text of each language)
+  const secs = helpChapters().map(([id]) => id);
+  $('helpBody')
+    .querySelectorAll<HTMLElement>('a.hp-sec')
+    .forEach(a => (a.textContent = String(secs.indexOf(a.dataset.sec as string) + 1 || '?')));
   return nums;
 }
 
@@ -233,6 +239,14 @@ function numberHelp(): Record<string, string> {
   });
   // a reference to a figure or table scrolls the text so that it is in view, and marks it for a moment
   $('helpBody').addEventListener('click', e => {
+    // a reference to a section scrolls the text to it
+    const s = (e.target as Element).closest<HTMLElement>('a.hp-sec');
+    if (s) {
+      e.preventDefault();
+      const sec = byId(`help-${s.dataset.sec}`);
+      if (sec) $('helpBody').scrollTop = sec.offsetTop;
+      return;
+    }
     const a = (e.target as Element).closest<HTMLElement>('a.hp-ref');
     if (!a) return;
     e.preventDefault();

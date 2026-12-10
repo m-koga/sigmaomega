@@ -20,6 +20,9 @@ const items = (html: string) =>
 // the references to figures and tables, the screenshots, and the number of each structural tag, of a text
 const refs = (html: string) =>
   [...html.matchAll(/<a class="hp-ref" href="#" data-ref="([\w-]+)"><\/a>/g)].map(m => m[1]);
+// the references to sections
+const secRefs = (html: string) =>
+  [...html.matchAll(/<a class="hp-sec" href="#" data-sec="([\w-]+)"><\/a>/g)].map(m => m[1]);
 const imgs = (html: string) => [...html.matchAll(/<figure class="hp-fig" data-img="([\w-]+)"/g)].map(m => m[1]);
 const TAGS = ['p', 'h4', 'ol', 'ul', 'li', 'dl', 'dt', 'dd', 'table', 'tr', 'td', 'th', 'figure', 'code', 'kbd'];
 const tags = (html: string) =>
@@ -41,6 +44,10 @@ for (const lang of LANGS) {
     for (const r of rs) assert.ok(ids.includes(r), `the reference ${r} has no figure or table`);
     // every reference is written as an empty link (its text is the number, filled in when the manual is shown)
     assert.equal((all.match(/class="hp-ref"/g) || []).length, rs.length);
+    // a section is referred to by its id (its number is filled in when the manual is shown), never by a number
+    const chapters = HELP[lang].map(c => c[0]);
+    for (const r of secRefs(all)) assert.ok(chapters.includes(r), `the reference to section ${r} has no section`);
+    assert.equal((all.match(/class="hp-sec"/g) || []).length, secRefs(all).length);
   });
   if (lang === 'en') continue;
   test(`manual (${lang}): the same chapters, figures, tables, references and structure as the English text`, () => {
@@ -53,6 +60,7 @@ for (const lang of LANGS) {
       const t = HELP[lang][i][2];
       assert.deepEqual(items(t), items(en), `${id}: figures and tables`);
       assert.deepEqual(refs(t), refs(en), `${id}: references`);
+      assert.deepEqual(secRefs(t), secRefs(en), `${id}: references to sections`);
       assert.deepEqual(imgs(t), imgs(en), `${id}: screenshots`);
       assert.deepEqual(tags(t), tags(en), `${id}: structure`);
     });
