@@ -6,10 +6,10 @@ import { PLANT_FMT, T } from './020-i18n.ts';
 import { lastOf, numStr, polyRoots, rootList } from './030-math.ts';
 import { parsePoly } from './040-parser.ts';
 import { PARAMS, REFP, entriesOf, hardRange, paramDef } from './100-parameters.ts';
-import { CONTROLLERS, EXAMPLES, PLANTS, REF_TYPES } from './110-kinds.ts';
+import { EXAMPLES, PLANTS, REF_TYPES } from './110-kinds.ts';
 import { S } from './130-state.ts';
 import { setParam, setPlantTF, setReferenceType } from './140-settings-changes.ts';
-import { $, debounced, errMessage, fmtVal, i18nLabel, i18nText, must, qsAll } from './400-dom.ts';
+import { $, debounced, errMessage, fmtVal, must, qsAll } from './400-dom.ts';
 import { layout, saveLayout, subFolded } from './420-layout.ts';
 import { scheduleTeX } from './550-formulas.ts';
 import { settingsChanged, update } from './620-update.ts';
@@ -106,35 +106,6 @@ export function buildRef() {
     setReferenceType($('refType').value);
     settingsChanged({ ref: true, formulas: true });
   };
-}
-// Menus of the kinds of plant and controller, from PLANTS and CONTROLLERS; the physical models (those with a model)
-// in the group "Physical models" at the end of the plant menu
-export function buildMenus() {
-  const fill = (sel: HTMLElement, items: [string, string][]) =>
-    items.forEach(([value, label]) => {
-      const o = document.createElement('option');
-      o.value = value;
-      i18nText(o, label);
-      sel.append(o);
-    });
-  const plants = Object.entries(PLANTS),
-    phys = document.createElement('optgroup');
-  fill(
-    $('plant'),
-    plants.filter(([, v]) => !v.model).map(([k, v]) => [k, v.name]),
-  );
-  i18nLabel(phys, 'Physical models');
-  fill(
-    phys,
-    plants.filter(([, v]) => v.model).map(([k, v]) => [k, v.name]),
-  );
-  $('plant').append(phys);
-  fill(
-    $('mode'),
-    Object.entries(CONTROLLERS).map(([k, v]) => [k, v.label]),
-  );
-  $('plant').value = S.plant;
-  $('mode').value = S.mode;
 }
 // The plant card from the settings (the kind of plant is changed with selectPlant, which also moves the dead time)
 export function buildPlant() {
@@ -249,7 +220,6 @@ function showRoots() {
  *  becomes "Enter transfer function", keeping its dead time, and its inputs show the new polynomials */
 export function applyPlantTF(numStr: string, denStr: string) {
   setPlantTF(numStr, denStr);
-  $('plant').value = 'custom';
   if (document.getElementById('cNum')) {
     $('cNum').value = numStr;
     $('cDen').value = denStr;

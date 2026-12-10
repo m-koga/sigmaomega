@@ -16,7 +16,7 @@
     "test:ui": "playwright test",
     "test:ui:affected": "node scripts/ui-affected.ts",
     "test:all": "npm test && npm run test:ui",
-    "docs": "node scripts/build.ts && node scripts/gen-docs.ts",
+    "docs": "node scripts/build.ts && node scripts/gen-docs.ts && node scripts/modules.ts",
     "coverage": "node scripts/coverage.ts",
     "pixcmp": "node scripts/pixcmp.ts",
     "accuracy": "node scripts/accuracy.ts",

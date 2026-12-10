@@ -5,9 +5,9 @@
    so one row can hold the block diagram alone, the next two plots and the next three. The ⠿ handle (or the title)
    of a panel moves it: within a row, into another row or into a new row. The boundary between two panels of a row
    changes their widths. On a narrow screen the panels are shown one below the other.
-   The stored arrangement is read and checked in 410-view.ts (normRows); 790-layout.ts applies it. */
-import { $, byId, i18nTitle } from './400-dom.ts';
-import { MAX_COLS } from './410-view.ts';
+   The stored arrangement is read and checked in 415-arrangements.ts (normRows); 790-layout.ts applies it. */
+import { byId, i18nTitle } from './400-dom.ts';
+import { MAX_COLS, panelsHost } from './410-view.ts';
 import { inWindow, layout, mainShown, saveLayout } from './420-layout.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
 
@@ -163,7 +163,7 @@ export function dropAtRows(
   x: number,
   y: number,
 ): { to: RowDrop; line: [number, number, number, number] } | null {
-  const host = $('panels'),
+  const host = panelsHost(),
     hr = host.getBoundingClientRect(),
     rowEls = [...host.querySelectorAll<HTMLElement>('.prow')];
   if (!layout.rows || !rowEls.length) return null;

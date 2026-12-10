@@ -6,6 +6,12 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.144.3 (2026-12-10)
+- Development: files that imported from many others are split by what they do: the self-check exercises card into how it shows each kind (915) and its loop as the plant (912); the time response into its curves and marks (457) and its metrics (458); the design controls into the comparison of responses (735, sweep and held responses). A test keeps every file at 14 imported files at most.
+- Development: files export fewer names: the range of the Bode plot (155), the zoomed views of the plots (412), the arrangements in rows and columns (415), the size of the formulas (545) and the tabs of the areas under the plots (785) are files of their own, and the later kinds of self-check exercise are one table (MORE_QUIZ_DEFS). A test keeps every file at 16 exported names at most, but the shared toolkits.
+- Development: an element of the page is read and written by at most two files (a test checks it); the others ask them (panelsHost(), pzCanvas()), and the menus of the plant and the controller belong to the design controls.
+- Development: MODULES.md, made by npm run docs (scripts/modules.ts), shows the imports between the layers as a graph, what each file holds, imports and is used by, and the elements shared by two files.
+
 ## v1.144.2 (2026-12-10)
 - Development: the panels of the plot area are made by the build from their tables (PANEL_DEFS and INFO_AREAS in 125-panels.ts, the canvases of PLOTS; scripts/panels.ts): a new plot, panel or tab is one entry, and only what a table cannot say is written in src/index.html as a part (<template data-part>).
 - Development: the languages of the page are one list (LANGUAGES in 015-languages.ts) that the dictionary, the manuals, the scripts and the tests take theirs from; npm run language -- add <code> <tag> <name> adds a language with copies of the English manuals to translate, npm run i18n -- translate <lang> <file> puts in the translations of the dictionary, and npm run language lists what each language still lacks.

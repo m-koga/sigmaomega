@@ -17,6 +17,22 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.144.3',
+    d: '2026-12-10',
+    en: [
+      'Development: files that imported from many others are split by what they do: the self-check exercises card into how it shows each kind (915) and its loop as the plant (912); the time response into its curves and marks (457) and its metrics (458); the design controls into the comparison of responses (735, sweep and held responses). A test keeps every file at 14 imported files at most.',
+      'Development: files export fewer names: the range of the Bode plot (155), the zoomed views of the plots (412), the arrangements in rows and columns (415), the size of the formulas (545) and the tabs of the areas under the plots (785) are files of their own, and the later kinds of self-check exercise are one table (MORE_QUIZ_DEFS). A test keeps every file at 16 exported names at most, but the shared toolkits.',
+      'Development: an element of the page is read and written by at most two files (a test checks it); the others ask them (panelsHost(), pzCanvas()), and the menus of the plant and the controller belong to the design controls.',
+      'Development: MODULES.md, made by npm run docs (scripts/modules.ts), shows the imports between the layers as a graph, what each file holds, imports and is used by, and the elements shared by two files.',
+    ],
+    ja: [
+      '開発：多くのファイルから import していたファイルを役割で分けた。自己採点の演習のカードから種類ごとの見せ方（915）と問題を制御対象にする処理（912）を、時間応答から重ねる曲線と印（457）と指標（458）を、設計の操作から応答の比較（735。掃引と保持した応答）を分けた。import するファイルが 14 以下であることをテストで確かめる。',
+      '開発：ファイルが export する名前を減らした。ボード線図の範囲（155）、図の拡大（412）、行と列の並べ方（415）、式の大きさ（545）、図の下の区画のタブ（785）を別のファイルにし、自己採点の演習の後の種類を 1 つの表（MORE_QUIZ_DEFS）にした。export する名前が 16 以下であることを（共通の道具を除き）テストで確かめる。',
+      '開発：ページの要素を読み書きするファイルを 2 つ以下にし、テストで確かめる。ほかのファイルはその関数（panelsHost()・pzCanvas()）を使い、制御対象と制御器のメニューは設計の操作のファイルが持つ。',
+      '開発：npm run docs（scripts/modules.ts）が MODULES.md を作る。層の間の import の図、各ファイルの内容・import するファイル・使うファイル、2 つのファイルが使う要素を示す。',
+    ],
+  },
+  {
     v: '1.144.2',
     d: '2026-12-10',
     en: [

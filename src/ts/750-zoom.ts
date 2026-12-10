@@ -3,7 +3,7 @@
 /* ================= Zoom and pan of the plots: wheel, drag, double-click and the buttons under each plot ================= */
 // PLOT_VIEWS[id] = {x:[min,max], y:[min,max]} set by the user; absent = automatic range
 import { byId, i18nText, i18nTitle, panZoom, pointerAt } from './400-dom.ts';
-import { KEEP_ASPECT, PLOT_IDS, fromU, resetPlotView, setPlotView, toU } from './410-view.ts';
+import { KEEP_ASPECT, PLOT_IDS, fromU, resetPlotView, setPlotView, toU } from './412-plot-views.ts';
 import { saveCanvasPNG } from './450-plot.ts';
 import { scheduleRedraw } from './620-update.ts';
 

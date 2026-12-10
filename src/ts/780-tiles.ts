@@ -9,18 +9,9 @@
    screen the columns are shown one below the other.
    The stored arrangement is read and checked in 410-view.ts (normTiles); 790-layout.ts applies it. */
 import { $, byId, i18nTitle, qs, qsAll } from './400-dom.ts';
-import { MAX_COLS, PANELS, presetCols } from './410-view.ts';
-import {
-  MIN_COL_W,
-  layout,
-  mainShown,
-  inWindow,
-  rowsFromPreset,
-  saveLayout,
-  shownPanels,
-  splitFullRows,
-  tilesFromPreset,
-} from './420-layout.ts';
+import { MAX_COLS, PANELS, panelsHost, presetCols } from './410-view.ts';
+import { layout, mainShown, inWindow, saveLayout, shownPanels } from './420-layout.ts';
+import { MIN_COL_W, rowsFromPreset, splitFullRows, tilesFromPreset } from './415-arrangements.ts';
 import { LOOP_TFS, loopBox, renderFormulas } from './550-formulas.ts';
 import { results } from './130-state.ts';
 import { POLE_TFS, polesBox, renderPoles } from './560-poles-table.ts';
@@ -82,7 +73,7 @@ function narrow() {
 }
 // Whether the panels area has room for one more shown column
 function roomForColumn() {
-  return $('panels').getBoundingClientRect().width / ($('panels').querySelectorAll('.pcol').length + 1) >= MIN_COL_W;
+  return panelsHost().getBoundingClientRect().width / (panelsHost().querySelectorAll('.pcol').length + 1) >= MIN_COL_W;
 }
 function panelOf(k: string) {
   return byId(`panel-${k}`);
@@ -93,7 +84,7 @@ function put(el: HTMLElement, k: string) {
 }
 // Puts the panels into their columns (free), their rows (rows) or back into the grid of the preset layouts
 export function arrangePanels(mode: string) {
-  const host = $('panels'),
+  const host = panelsHost(),
     focus = document.activeElement,
     free = mode === 'free';
   host.classList.toggle('free', free);
@@ -159,7 +150,7 @@ function makeGrip(left: number, right: number) {
   g.setAttribute('aria-orientation', 'vertical');
   i18nTitle(g, 'Drag to change the widths of the columns (arrow keys; double-click: equal widths)');
   const cols = () => layout.tiles?.cols ?? [],
-    els = () => [left, right].map(i => qs(`.pcol[data-col="${i}"]`, $('panels'))) as [HTMLElement, HTMLElement],
+    els = () => [left, right].map(i => qs(`.pcol[data-col="${i}"]`, panelsHost())) as [HTMLElement, HTMLElement],
     share = (fracLeft: number) => {
       const c = cols(),
         sum = c[left].w + c[right].w;
@@ -211,7 +202,7 @@ function makeGrip(left: number, right: number) {
 
 // Where a panel dragged to (x, y) would go, and the line that shows it (relative to the panels area)
 function dropAt(k: string, x: number, y: number): { to: TileDrop; line: [number, number, number, number] } | null {
-  const host = $('panels'),
+  const host = panelsHost(),
     hr = host.getBoundingClientRect(),
     t = layout.tiles,
     cols = [...host.querySelectorAll<HTMLElement>('.pcol')];
@@ -424,6 +415,6 @@ export function applyPanels() {
   if (mode === 'rows' && !layout.rows) layout.rows = rowsFromPreset('2', [...shown]);
   if (layout.rows) layout.rows = splitFullRows(layout.rows, shown);
   $('pcols').value = mode;
-  $('panels').style.setProperty('--pcols', String(presetCols(mode, shown)));
+  panelsHost().style.setProperty('--pcols', String(presetCols(mode, shown)));
   arrangePanels(mode);
 }

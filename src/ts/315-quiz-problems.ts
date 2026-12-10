@@ -65,7 +65,7 @@ export const fromFactors = (as: number[]) => prod(as.map(a => [1, a]));
 export const pick = <V>(r: () => number, xs: readonly V[]): V =>
   xs[Math.min(xs.length - 1, Math.floor(xs.length * r()))];
 // a physical model with parameters at random (a damping ratio of 0.1 … 1 for the second-order ones)
-export function physicalLoop(r: () => number): QuizLoop {
+function physicalLoop(r: () => number): QuizLoop {
   const model = pick(r, ['msd', 'rlc', 'tanks', 'motorW'] as const),
     zeta = Math.round((0.1 + 0.9 * r()) * 20) / 20;
   let params: Partial<Record<NumKey, number>>;
@@ -95,7 +95,7 @@ export function physicalLoop(r: () => number): QuizLoop {
   const tf = PHYSICAL_PLANTS[model].tf({ ...S, ...params });
   return { num: tf.num, den: tf.den, phys: { model, params } };
 }
-export const physAnswers = (q: QuizLoop): QuizAnswer[] => {
+const physAnswers = (q: QuizLoop): QuizAnswer[] => {
   const { model, params: p } = q.phys!,
     v = (k: NumKey) => p[k] ?? NaN,
     rel = { rel: 0.02, abs: 1e-6 };
@@ -128,7 +128,7 @@ const BREAKS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 /** The factor (s/ωb + 1) as (Ts + 1) with T = 1/ωb, in TeX */
 const lagTeX = (wb: number) => `(${wb === 1 ? '' : Number((1 / wb).toPrecision(3))}s+1)`;
 // Bode asymptotes: K(s/z + 1)/(s^m (s/p1 + 1)(s/p2 + 1)) (the zero half of the time), the break frequencies distinct
-export function asymLoop(r: () => number): QuizLoop {
+function asymLoop(r: () => number): QuizLoop {
   const m = Math.floor(2 * r()),
     K = pick(r, [1, 2, 5, 10, 20, 50, 100]),
     used: number[] = [],
@@ -145,7 +145,7 @@ export function asymLoop(r: () => number): QuizLoop {
   const tex = `L(s)=\\dfrac{${K === 1 && zeros.length ? '' : K}${zeros.map(lagTeX).join('')}}{${m ? 's' : ''}${poles.map(lagTeX).join('')}}`;
   return { num, den, tex, asy: { K, m, zeros, poles } };
 }
-export const asymAnswers = (q: QuizLoop): QuizAnswer[] => {
+const asymAnswers = (q: QuizLoop): QuizAnswer[] => {
   const { K, m, zeros, poles } = q.asy!;
   return [
     { key: 'slope0', v: -20 * m, abs: 0 },
@@ -155,7 +155,7 @@ export const asymAnswers = (q: QuizLoop): QuizAnswer[] => {
   ];
 };
 // The steady-state response to A sin ωt: K/(Ts + 1), K/((T1 s + 1)(T2 s + 1)) or K ωn²/(s² + 2ζωn s + ωn²)
-export function sineLoop(r: () => number): QuizLoop {
+function sineLoop(r: () => number): QuizLoop {
   const type = Math.floor(3 * r()),
     K = pick(r, [1, 2, 5, 10]),
     A = pick(r, [0.5, 1, 2]);
@@ -191,7 +191,7 @@ export function sineGain(q: QuizLoop): { mag: number; ph: number } {
       : -Math.atan2(2 * q.zeta! * q.wn! * w, q.wn! ** 2 - w * w);
   return { mag: Math.hypot(z[0], z[1]) / Math.hypot(p[0], p[1]), ph: (ph * 180) / Math.PI };
 }
-export const sineAnswers = (q: QuizLoop): QuizAnswer[] => {
+const sineAnswers = (q: QuizLoop): QuizAnswer[] => {
   const g = sineGain(q);
   return [
     { key: 'mag', v: g.mag, rel: 0.02 },
@@ -200,7 +200,7 @@ export const sineAnswers = (q: QuizLoop): QuizAnswer[] => {
   ];
 };
 // Gain on the root locus: K/(s(s + a)(s + b)) or K/(s(s + a)(s + b)(s + c)) and a damping ratio ζ; k0: the K there
-export function rlgainLoop(r: () => number): QuizLoop {
+function rlgainLoop(r: () => number): QuizLoop {
   for (;;) {
     const as = [0, ...distinct(r, r() < 0.6 ? 2 : 3)],
       zeta = pick(r, [0.4, 0.5, 0.6, 0.707]),
@@ -209,7 +209,7 @@ export function rlgainLoop(r: () => number): QuizLoop {
     if (p) return { num: [1], den, zeta, k0: qzSig2(p.k), tex: `L(s)=\\dfrac{K}{${facTeX(as)}}` };
   }
 }
-export const rlgainAnswers = (q: QuizLoop): QuizAnswer[] => {
+const rlgainAnswers = (q: QuizLoop): QuizAnswer[] => {
   const p = locusAtZeta(q.num, q.den, q.zeta!)!;
   return [
     { key: 'sigma', v: p.s[0], rel: 0.03 },
@@ -218,7 +218,7 @@ export const rlgainAnswers = (q: QuizLoop): QuizAnswer[] => {
   ];
 };
 // Partial fractions: the unit step response of K/((s + a)(s + b)) or K(s + z)/((s + a)(s + b)) (a < b, z apart)
-export function pfracLoop(r: () => number): QuizLoop {
+function pfracLoop(r: () => number): QuizLoop {
   const ab = distinct(r, 2),
     z = r() < 0.5 ? [1, 2, 3, 4, 5, 6].filter(v => !ab.includes(v))[Math.floor(4 * r())] : 0,
     K = pick(r, [1, 2, 3, 4, 5, 6, 8, 10, 12]),
@@ -231,7 +231,7 @@ export function pfracCoefs(q: QuizLoop): number[] {
     N = (s: number) => q.num.reduce((v, c) => v * s + c, 0);
   return [N(0) / (a * b), N(-a) / (-a * (b - a)), N(-b) / (-b * (a - b))];
 }
-export const pfracAnswers = (q: QuizLoop): QuizAnswer[] => {
+const pfracAnswers = (q: QuizLoop): QuizAnswer[] => {
   const A = pfracCoefs(q),
     [a, b] = q.pf!;
   return [
@@ -239,3 +239,26 @@ export const pfracAnswers = (q: QuizLoop): QuizAnswer[] => {
     { key: 'y1', v: A[0] + A[1] * Math.exp(-a) + A[2] * Math.exp(-b), abs: 0.005, rel: 0.02 },
   ];
 };
+/** A kind of self-check exercise: its name in the menu (English; translated), a multiplier of the exercise number
+ *  (so that the kinds differ for the same number), the maker of its problem from a random source, and its answers in
+ *  the order of its inputs */
+export interface QuizDef {
+  title: string;
+  seed: number;
+  make: (r: () => number) => QuizLoop;
+  answers: (q: QuizLoop, st: State) => QuizAnswer[];
+}
+/** The kinds on physical models, the frequency response, the gain on the root locus and partial fractions, in the
+ *  order of the menu (QUIZ_DEFS, 320-quiz.ts, puts them after the poles and step responses) */
+export const MORE_QUIZ_DEFS = {
+  physical: {
+    title: 'Transfer function of a physical model',
+    seed: 2971215073,
+    make: physicalLoop,
+    answers: physAnswers,
+  },
+  asym: { title: 'Asymptotes of the Bode plot', seed: 433494437, make: asymLoop, answers: asymAnswers },
+  sine: { title: 'Steady-state response to a sine input', seed: 1836311903, make: sineLoop, answers: sineAnswers },
+  rlgain: { title: 'Gain on the root locus', seed: 1640531527, make: rlgainLoop, answers: rlgainAnswers },
+  pfrac: { title: 'Partial fractions and the step response', seed: 2862933555, make: pfracLoop, answers: pfracAnswers },
+} satisfies Record<string, QuizDef>;

@@ -10,10 +10,11 @@ import { PANELS } from './410-view.ts';
 import { INFO_AREAS } from './125-panels.ts';
 import { isHidden, layout, saveLayout } from './420-layout.ts';
 import { diagMaxH } from './530-block-diagram.ts';
-import { fitTex, FORMULA_PANELS, texFsForHeight, texWidthRatio } from './550-formulas.ts';
-import type { FormulaPanel } from './550-formulas.ts';
+import { fitTex, FORMULA_PANELS, texFsForHeight, texWidthRatio } from './545-formula-size.ts';
+import type { FormulaPanel } from './545-formula-size.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
-import { applyLayout, applySideW, METRIC_SCALE, setHidden, setInfoMin, SIDE_ROOM, ZOOM_AREAS } from './790-layout.ts';
+import { applyLayout, applySideW, METRIC_SCALE, setHidden, SIDE_ROOM, ZOOM_AREAS } from './790-layout.ts';
+import { setInfoMin } from './785-info-tabs.ts';
 
 const TIP = T(TXT_TIP);
 

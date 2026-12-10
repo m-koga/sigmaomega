@@ -6,7 +6,7 @@ import { CTRL, DIST, INPUTS, SAT, TDOF, entriesOf } from './100-parameters.ts';
 import { S } from './130-state.ts';
 import { setSimTime } from './140-settings-changes.ts';
 import { $ } from './400-dom.ts';
-import { PLOT_VIEWS } from './410-view.ts';
+import { PLOT_VIEWS } from './412-plot-views.ts';
 import { update } from './620-update.ts';
 import { bindSliders, buildRef, slider } from './700-controls.ts';
 import { buildExercise } from './720-exercise.ts';

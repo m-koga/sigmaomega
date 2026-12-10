@@ -3,7 +3,7 @@
 ซิมูเลเตอร์ระบบควบคุมแบบป้อนกลับ
 
 <!-- BEGIN:version -->
-**รุ่น 1.144.2** (2026-12-10)
+**รุ่น 1.144.3** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

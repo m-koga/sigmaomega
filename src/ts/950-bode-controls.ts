@@ -2,9 +2,9 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Bode plot: its curve buttons (redraw, the description of the hovered one) and the frequency range set by hand ================= */
 import { results } from './130-state.ts';
-import { autoBodeRange, setBodeRange } from './150-frequency.ts';
+import { autoBodeRange, setBodeRange } from './155-bode-range.ts';
 import { $, must, qsAll } from './400-dom.ts';
-import { PLOT_VIEWS } from './410-view.ts';
+import { PLOT_VIEWS } from './412-plot-views.ts';
 import { shownPanels } from './420-layout.ts';
 import { bodeDescDefault, drawBode } from './470-bode-plot.ts';
 import { update } from './620-update.ts';

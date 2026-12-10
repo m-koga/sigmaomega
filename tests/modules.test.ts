@@ -10,26 +10,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
+import {
+  DIR,
+  MODULES_MD,
+  elementUsers,
+  files as allFiles,
+  importsOf,
+  layerOf,
+  modulesMd,
+  num,
+} from '../scripts/modules.ts';
 
-const DIR = path.join(import.meta.dirname, '..', 'src', 'ts');
-const files = fs
-  .readdirSync(DIR)
-  .filter(f => /^\d{3}-[\w-]+\.ts$/.test(f))
-  .sort();
-const num = (f: string) => Number(f.slice(0, 3));
-/* The layers, from the bottom: the numbers of their files (three digits; the files were numbered in tens, so that
-   there is room for new files between any two), and whether they may use the page. A new file gets a free number in
-   its layer, between the files it belongs with (as 785 between 780 and 790), and the other numbers do not change. */
-const LAYERS = [
-  { name: 'basics', first: 10, last: 99, page: false }, // change log, translation, math, parser
-  { name: 'model', first: 100, last: 149, page: false }, // definitions, settings
-  { name: 'computing', first: 150, last: 399, page: false }, // responses, analyses of the loop, tuning, specs, sweep
-  { name: 'page basics', first: 400, last: 449, page: true }, // elements, files, messages; view state
-  { name: 'showing', first: 450, last: 699, page: true }, // plots, panels, formulas, update() and redraw()
-  { name: 'controls', first: 700, last: 989, page: true }, // settings panel, interaction, layout, scenarios, help
-  { name: 'start-up', first: 990, last: 999, page: true },
-];
-const layerOf = (f: string) => LAYERS.find(l => num(f) >= l.first && num(f) <= l.last);
+const files = allFiles();
 // The longest a file may be (lines): a longer one holds more than one topic and is split. The change log is data.
 const MAX_FILE_LINES = 600;
 const DATA_FILES = ['010-changelog.ts'];
@@ -80,6 +72,45 @@ test('a file imports only from files with a lower number (no cycles)', () => {
       if (num(g) >= num(f)) bad.push(`${f} -> ${g}`);
     }
   assert.deepEqual(bad, [], 'imports from a higher-numbered file:\n' + bad.join('\n'));
+});
+
+/* A file that needs many others does too much: it is split by what it does (as the card of the self-check exercises
+   into its views 915, its plant 912 and the card 920) */
+const MAX_IMPORTS = 14;
+test(`no file imports from more than ${MAX_IMPORTS} files`, () => {
+  const many = files.map(f => [f, importsOf(f).length] as const).filter(([, n]) => n > MAX_IMPORTS);
+  assert.deepEqual(many, []);
+});
+/* What a file exports is what the others may use; a short list keeps the rest its own. A file with more names is
+   split by topic (as the range of the Bode plot 155 from the frequency response 150), or its names that belong
+   together are one table (MORE_QUIZ_DEFS). The shared toolkits and the one owner of the changes of the settings
+   offer more. */
+const MAX_EXPORTS = 16;
+const MANY_EXPORTS: Record<string, string> = {
+  '030-math.ts': 'the complex numbers, polynomials and numbers that every computation uses',
+  '140-settings-changes.ts': 'the one way the page changes the settings: a function for each change',
+  '400-dom.ts': 'the elements, files, messages and delayed calls that every file of the page uses',
+};
+const exportsOf = (f: string) =>
+  [...source(f).matchAll(/^export (?:async )?(?:const|let|function|interface|type|class) (\w+)/gm)].map(m => m[1]);
+test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, () => {
+  const many = files
+    .filter(f => !MANY_EXPORTS[f])
+    .map(f => [f, exportsOf(f).length] as const)
+    .filter(([, n]) => n > MAX_EXPORTS);
+  assert.deepEqual(many, []);
+  for (const f of Object.keys(MANY_EXPORTS)) assert.ok(files.includes(f), `${f} exists`);
+});
+
+/* An element of the page is read and written by one file, or by two (as the one that draws it and the one that
+   handles its events); the others ask them (as panelsHost(), 410-view.ts, or pzCanvas(), 520-pole-zero-view.ts) */
+test('an element of the page is used by at most two files', () => {
+  const many = [...elementUsers()].filter(([, u]) => u.length > 2).map(([id, u]) => `#${id}: ${u.join(', ')}`);
+  assert.deepEqual(many, []);
+});
+
+test('MODULES.md is up to date (npm run docs)', () => {
+  assert.equal(fs.readFileSync(MODULES_MD, 'utf8'), modulesMd());
 });
 
 test('imports and exports have the one form the other checks read (named, from ./NNN-name.ts)', () => {
@@ -152,7 +183,7 @@ test(`no function is longer than ${MAX_FUNCTION_LINES} lines`, async () => {
    The kind of plant and its dead times, the text, coefficients and unstable flag of an entered transfer function, and
    the kind of controller with the last one used other than an entered transfer function: the changes of the settings
    (140-settings-changes.ts). The parameter sweep (on, its parameter and values): 280-sweep.ts. The range of the Bode
-   plot set by hand: 150-frequency.ts. Every setting starts in defaults() (130-state.ts). */
+   plot set by hand: 155-bode-range.ts. Every setting starts in defaults() (130-state.ts). */
 const OWNED_SETTINGS = [
   {
     fields:
@@ -160,7 +191,7 @@ const OWNED_SETTINGS = [
     owner: '140-settings-changes.ts',
   },
   { fields: 'sweep(?:\\.\\w+)?', owner: '280-sweep.ts' },
-  { fields: 'wr(?:\\.\\w+)?', owner: '150-frequency.ts' },
+  { fields: 'wr(?:\\.\\w+)?', owner: '155-bode-range.ts' },
 ];
 for (const { fields, owner } of OWNED_SETTINGS)
   test(`settings assigned only by their owner: ${owner}`, () => {

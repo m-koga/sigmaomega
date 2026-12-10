@@ -14,7 +14,7 @@ import { setViewOn, viewOn } from './410-view.ts';
 import { fmtNum, metricsHTML } from './450-plot.ts';
 import { sineNow } from './460-time-plot.ts';
 import { redraw, settingsChanged } from './620-update.ts';
-import { setInfoTab } from './790-layout.ts';
+import { setInfoTab } from './785-info-tabs.ts';
 
 // a gain as a ratio with its decibels
 const ratioText = (db: number) => `${numStr(10 ** (db / 20))} (${fmtNum(db, 2, ' dB')})`;

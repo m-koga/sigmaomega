@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Layout of the page: areas under the plots, their handles, the settings panel and the plot panels ================= */
+/* ================= Layout of the page: the handles of the areas, the settings panel and the plot panels (the tabs of the areas: 785) ================= */
 import { emit, on } from './050-hooks.ts';
 import { T, TXT_COLLAPSED, TXT_TIP } from './020-i18n.ts';
 import { CARD_GROUP, CARD_KEYS, PLOTS, sideCardOf } from './120-cards.ts';
@@ -12,20 +12,20 @@ import {
   isHidden,
   layout,
   inWindow,
-  rowsFromPreset,
   saveLayout,
   windowOf,
   setLayout,
   setShownPanels,
   shownPanels,
   subFolded,
-  tilesFromPreset,
 } from './420-layout.ts';
-import { fitTex } from './550-formulas.ts';
+import { rowsFromPreset, tilesFromPreset } from './415-arrangements.ts';
+import { fitTex } from './545-formula-size.ts';
 import { renderComp, renderTune } from './600-design-cards.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
 import { drawExercise } from './720-exercise.ts';
 import { applyPanels, canLeaveMain, moveSide } from './780-tiles.ts';
+import { setInfoMin, setInfoTab } from './785-info-tabs.ts';
 
 /* ===== Resizing display areas (drag) ===== */
 
@@ -244,94 +244,6 @@ export function setSideCard(key: string) {
   if (key === 'ex') drawExercise();
   emit('cardShown', key);
 }
-// Shows section key of area a (the first one when key is not one of its sections)
-export function setInfoTab(a: string, key: string | undefined) {
-  const d = INFO_AREAS[a],
-    k = d.tabs.some(([t]) => t === key) ? (key as string) : d.tabs[0][0];
-  layout.itabs[a] = k;
-  const area = byId(a);
-  area.querySelectorAll<HTMLElement>('.ptab').forEach(b => {
-    const on = b.dataset.itab === k; // set by the tab bar below
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-    b.tabIndex = on ? 0 : -1;
-  });
-  area.querySelectorAll<HTMLElement>('.tsec').forEach(sec => sec.classList.toggle('off', sec.dataset.sec !== k));
-}
-// Minimizes area a to its tab bar (its sections and its handle are hidden), or shows it again
-export function setInfoMin(a: string, on: boolean) {
-  if (on) layout.imin[a] = true;
-  else delete layout.imin[a];
-  const area = byId(a);
-  area.classList.toggle('min', on);
-  area.querySelectorAll<HTMLElement>('.imin').forEach(b => b.setAttribute('aria-expanded', on ? 'false' : 'true'));
-}
-// The buttons beside the tab bar of area a: minimize (shown while the sections are) and restore (while minimized)
-function addMinButtons(a: string, area: HTMLElement, bar: HTMLElement) {
-  const head = document.createElement('div');
-  head.className = 'ihead';
-  bar.before(head);
-  head.append(bar);
-  (
-    [
-      ['imin-off', '\u25B4', 'Minimize this area', true],
-      ['imin-on', '\u25BE', 'Restore this area', false],
-    ] as const
-  ).forEach(([cls, sign, tip, on]) => {
-    const b = iconButton(`imin ${cls}`, sign, tip, () => {
-      setInfoMin(a, on);
-      saveLayout();
-      requestAnimationFrame(redraw);
-    });
-    b.setAttribute('aria-controls', (qs('.tsecs', area).id ||= `isecs-${a}`));
-    head.append(b);
-  });
-}
-// Tab bars from INFO_AREAS (arrow keys, Home and End move between the tabs)
-Object.entries(INFO_AREAS).forEach(([a, d]) => {
-  const area = byId(a),
-    bar = qs('.ptabs', area),
-    tabs = d.tabs.map(([k, label]) => {
-      const b = document.createElement('button'),
-        sec = qs(`.tsec[data-sec="${k}"]`, area);
-      b.className = 'ptab';
-      b.type = 'button';
-      b.dataset.itab = k;
-      b.id = `itab-${k}`;
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-controls', (sec.id ||= `isec-${k}`));
-      sec.setAttribute('role', 'tabpanel');
-      sec.setAttribute('aria-labelledby', b.id);
-      i18nText(b, label);
-      bar.append(b);
-      return b;
-    });
-  addMinButtons(a, area, bar);
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => {
-      setInfoTab(a, b.dataset.itab);
-      setInfoMin(a, false); // a tab shows its section
-      saveLayout();
-    });
-    b.addEventListener('keydown', e => {
-      const n = tabs.length,
-        j =
-          e.key === 'ArrowRight'
-            ? (i + 1) % n
-            : e.key === 'ArrowLeft'
-              ? (i + n - 1) % n
-              : e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                  ? n - 1
-                  : -1;
-      if (j < 0) return;
-      e.preventDefault();
-      tabs[j].focus();
-      tabs[j].click();
-    });
-  });
-});
 export function panelsChanged() {
   layout.panels = PANELS.filter(k => shownPanels.has(k));
   saveLayout();

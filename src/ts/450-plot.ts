@@ -4,7 +4,8 @@
 import { UIFONT } from './020-i18n.ts';
 import { PLOTS } from './120-cards.ts';
 import { ctx2d, qsAll, savePNG } from './400-dom.ts';
-import { COLORS, PLOT_VIEWS } from './410-view.ts';
+import { COLORS } from './410-view.ts';
+import { PLOT_VIEWS } from './412-plot-views.ts';
 import { layout } from './420-layout.ts';
 
 export function niceTicks(min: number, max: number, n = 6): number[] {

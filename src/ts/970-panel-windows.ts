@@ -8,7 +8,7 @@
 import { T } from './020-i18n.ts';
 import { emit, on } from './050-hooks.ts';
 import { $, addDocument, byId, debounced, i18nText, iconButton, must, qs, removeDocument, toast } from './400-dom.ts';
-import { PANELS } from './410-view.ts';
+import { PANELS, panelsHost } from './410-view.ts';
 import { inWindow, layout, openWindows, saveLayout, setWindow, windowOf } from './420-layout.ts';
 import { redraw } from './620-update.ts';
 import { drawExercise } from './720-exercise.ts';
@@ -49,7 +49,7 @@ const PART_KINDS: Record<Kind, PartKind> = {
     keys: () => PANELS,
     el: k => byId(`panel-${k}`),
     canOpen: canLeaveMain,
-    back: (_, el) => byId('panels').append(el), // (applyPanels puts it in its place)
+    back: (_, el) => panelsHost().append(el), // (applyPanels puts it in its place)
     changed: applyPanels,
   },
   card: {

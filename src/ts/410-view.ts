@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= View basics: colours, the panels of the plot area, the views of the plots and their options ================= */
-import { PLOTS } from './120-cards.ts';
+/* ================= View basics: colours, the panels of the plot area and the options of the plots (their zoomed views: 412) ================= */
 import { PANEL_DEFS } from './125-panels.ts';
+import { $ } from './400-dom.ts';
 import type { PanelKey } from './125-panels.ts';
 
 /* Colours of the plots, by role (the colours of the page itself are in style.css) */
@@ -52,6 +52,8 @@ export const COLORS = {
   outsideRegion: 'rgba(60,60,60,.07)', // outside the design region of the pole specifications
 };
 export const PANELS = Object.keys(PANEL_DEFS) as PanelKey[];
+/** The element that holds the panels of the plot area (in rows or columns: 770-rows.ts, 780-tiles.ts) */
+export const panelsHost = () => $('panels');
 // Panels shown when nothing is stored
 export const DEFAULT_PANELS = ['diag', 'time', 'tf'];
 // Shown panels from stored data (valid keys only, in their order; null when none). Lists of older layouts get the
@@ -68,34 +70,6 @@ export function presetCols(mode: string, shown: Iterable<string>): number {
   return Math.max(1, mode === '1' ? 1 : mode === 'row' ? n : Math.min(2, n));
 }
 export const MAX_COLS = 4; // columns of the free layout (780-tiles.ts)
-/** Zoomed view of a plot (axis ranges set by the user; a missing axis is automatic) */
-interface PlotView {
-  x?: [number, number];
-  y?: [number, number];
-}
-export const PLOT_VIEWS: Record<string, PlotView> = {};
-// Zoomable plots, plots sharing the horizontal axis and plots zooming both axes together, from PLOTS
-const plotKeys = Object.keys(PLOTS);
-export const PLOT_IDS: string[] = plotKeys.filter(k => PLOTS[k].zoom);
-const LINKX: Record<string, string> = Object.fromEntries(
-  plotKeys.flatMap(k => (PLOTS[k].linkX ? [[k, PLOTS[k].linkX]] : [])),
-);
-export const KEEP_ASPECT: Record<string, boolean> = Object.fromEntries(plotKeys.map(k => [k, !!PLOTS[k].keepAspect]));
-export function setPlotView(id: string, axis: 'x' | 'y', range: [number, number]) {
-  (PLOT_VIEWS[id] = PLOT_VIEWS[id] || {})[axis] = range;
-  if (axis === 'x' && LINKX[id]) (PLOT_VIEWS[LINKX[id]] = PLOT_VIEWS[LINKX[id]] || {}).x = [range[0], range[1]];
-}
-export function resetPlotView(id: string) {
-  delete PLOT_VIEWS[id];
-  const o = LINKX[id];
-  if (o && PLOT_VIEWS[o]) {
-    delete PLOT_VIEWS[o].x;
-    if (!PLOT_VIEWS[o].y) delete PLOT_VIEWS[o];
-  }
-}
-export const toU = (v: number, lx: boolean) => (lx ? Math.log10(v) : v),
-  fromU = (u: number, lx: boolean) => (lx ? Math.pow(10, u) : u);
-
 /* ---- Options of the plots: the curves, marks and tables shown, chosen with the check boxes of the panels ----
    The options are kept here; the check boxes show them. A change of a box sets its option before the handlers of
    the box run (a listener of the whole page, in the capture phase), so the plots read the options, never the boxes.

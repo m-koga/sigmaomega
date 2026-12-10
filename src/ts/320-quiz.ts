@@ -12,24 +12,8 @@ import { locusRules } from './210-root-locus-rules.ts';
 import { errorConstants, steadyErrors } from './220-steady-state-error.ts';
 import { ONE, cancelWhole, rAdd, rDiv, rFb, rMul } from './060-rational.ts';
 import type { Rat } from './060-rational.ts';
-import {
-  asymAnswers,
-  asymLoop,
-  distinct,
-  facTeX,
-  fromFactors,
-  pfracAnswers,
-  pfracLoop,
-  physAnswers,
-  physicalLoop,
-  prod,
-  qzSig2,
-  rlgainAnswers,
-  rlgainLoop,
-  sineAnswers,
-  sineLoop,
-} from './315-quiz-problems.ts';
-import type { QuizAnswer, QuizLoop } from './315-quiz-problems.ts';
+import { MORE_QUIZ_DEFS, distinct, facTeX, fromFactors, prod, qzSig2 } from './315-quiz-problems.ts';
+import type { QuizAnswer, QuizDef, QuizLoop } from './315-quiz-problems.ts';
 
 /** The kinds of self-check exercise */
 /** A kind of exercise (a key of QUIZ_DEFS) */
@@ -278,15 +262,6 @@ const locusAnswers = (q: QuizLoop, st: State): QuizAnswer[] => {
     { key: 'ck', v: cross ? cross.k : null, rel: 0.03 },
   ];
 };
-/** A kind of self-check exercise: its name in the menu (English; translated), a multiplier of the exercise number
- *  (so that the kinds differ for the same number), the maker of its problem from a random source, and its answers in
- *  the order of its inputs */
-interface QuizDef {
-  title: string;
-  seed: number;
-  make: (r: () => number) => QuizLoop;
-  answers: (q: QuizLoop, st: State) => QuizAnswer[];
-}
 /* ---- The kinds of self-check exercise ----
    To add a kind, add an entry here and to its topic in EXER_TOPICS (820-menubar.ts); the menu "Exercises", the title of the card, the type QuizKind and the saved
    scenarios follow. The compiler then asks for its texts (QZ_TEXT, 920-quiz-card.ts), its steps (STEPS,
@@ -315,16 +290,8 @@ export const QUIZ_DEFS = {
     make: polesLoop,
     answers: (q: QuizLoop): QuizAnswer[] => [{ key: 'match', v: q.target! + 1, abs: 0 }],
   },
-  physical: {
-    title: 'Transfer function of a physical model',
-    seed: 2971215073,
-    make: physicalLoop,
-    answers: physAnswers,
-  },
-  asym: { title: 'Asymptotes of the Bode plot', seed: 433494437, make: asymLoop, answers: asymAnswers },
-  sine: { title: 'Steady-state response to a sine input', seed: 1836311903, make: sineLoop, answers: sineAnswers },
-  rlgain: { title: 'Gain on the root locus', seed: 1640531527, make: rlgainLoop, answers: rlgainAnswers },
-  pfrac: { title: 'Partial fractions and the step response', seed: 2862933555, make: pfracLoop, answers: pfracAnswers },
+  // the kinds on physical models, the frequency response, the gain on the root locus and partial fractions
+  ...MORE_QUIZ_DEFS,
   blocks: {
     title: 'Block diagram reduction',
     seed: 2654435789,

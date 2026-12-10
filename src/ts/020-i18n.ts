@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Internationalization: languages, the dictionary and T() =================
+/* ================= Internationalization: the dictionary and T() (the languages: 015) =================
    UI strings are written in English and translated into Japanese, Chinese, Korean, Thai, French, German, Spanish,
    Portuguese and Russian
    through the dictionary I18N (keys are the English strings).

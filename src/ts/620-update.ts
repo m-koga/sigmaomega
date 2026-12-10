@@ -4,7 +4,8 @@
 import { drawPanel, emit } from './050-hooks.ts';
 import type { SettingsParts } from './050-hooks.ts';
 import { results, setResults } from './130-state.ts';
-import { bodeResp, fitBodeRange, freqResp } from './150-frequency.ts';
+import { freqResp } from './150-frequency.ts';
+import { bodeResp, fitBodeRange } from './155-bode-range.ts';
 import { simulate } from './160-simulation.ts';
 import { computePZ } from './170-loop.ts';
 import { resetLoopCache } from './230-loop-analysis.ts';

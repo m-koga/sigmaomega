@@ -9,7 +9,8 @@ import { LAYOUT_FORMAT, SCENARIO_FORMAT, upgradeScenario } from './145-saved-for
 import { checkSettings } from './140-settings-changes.ts';
 import { SWEEP_MAX } from './280-sweep.ts';
 import { $ } from './400-dom.ts';
-import { PLOT_VIEWS, setViewOn, VIEW_KEYS, viewOptions } from './410-view.ts';
+import { setViewOn, VIEW_KEYS, viewOptions } from './410-view.ts';
+import { PLOT_VIEWS } from './412-plot-views.ts';
 import { layout, readLayout, saveLayout, setLayout } from './420-layout.ts';
 import { bodeDescDefault } from './470-bode-plot.ts';
 import { settingsChanged } from './620-update.ts';

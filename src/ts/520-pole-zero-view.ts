@@ -7,11 +7,13 @@ import type { Results } from './130-state.ts';
 import { plainLabel } from './280-sweep.ts';
 import { $ } from './400-dom.ts';
 import { locusParam } from './440-locus-param.ts';
+/** The canvas of the pole-zero map */
+export const pzCanvas = () => $('cvPZ');
 import { PZM, drawPZ, fmtC, pzCurrentView, pzLabel, pzLocusPoints, pzPoints } from './500-pole-zero-map.ts';
 
 // Zoom the map of the results r by the factor f, keeping the point under (mx, my) [px on the canvas] in place
 export function pzZoomAt(r: Readonly<Results>, f: number, mx: number, my: number) {
-  const cv = $('cvPZ'),
+  const cv = pzCanvas(),
     v = pzCurrentView(r);
   const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2,
     oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
@@ -28,7 +30,7 @@ function showPZTip(text: string, px: number, py: number) {
   const tip = $('pzTip');
   tip.textContent = text;
   tip.style.display = 'block';
-  tip.style.left = Math.min(Math.max(4, px + 12), $('cvPZ').clientWidth - tip.offsetWidth - 4) + 'px';
+  tip.style.left = Math.min(Math.max(4, px + 12), pzCanvas().clientWidth - tip.offsetWidth - 4) + 'px';
   tip.style.top = py - 34 + 'px';
 }
 
@@ -50,7 +52,7 @@ export function pzHover(mx: number, my: number): number | null {
   };
   const p = nearest(pzPoints(), 10),
     l = p ? null : nearest(pzLocusPoints(), 7);
-  $('cvPZ').style.cursor = p && isPlantPoint(p.p) ? 'grab' : l ? 'pointer' : '';
+  pzCanvas().style.cursor = p && isPlantPoint(p.p) ? 'grab' : l ? 'pointer' : '';
   if (p) showPZTip(pzLabel(p.p) + (isPlantPoint(p.p) ? '  ' + T('(drag to move it)') : ''), p.px, p.py);
   else if (l) {
     const [x, y] = l.z,
@@ -81,7 +83,7 @@ export function pzPlantAt(mx: number, my: number): PZPoint | null {
 }
 /** The point of the complex plane at (mx, my) [px on the canvas] in the current view of the map of the results r */
 export function pzWorldAt(r: Readonly<Results>, mx: number, my: number): Complex {
-  const cv = $('cvPZ'),
+  const cv = pzCanvas(),
     v = pzCurrentView(r);
   const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2,
     oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;

@@ -8,7 +8,7 @@ import { locusParam } from './440-locus-param.ts';
 import { saveCanvasPNG } from './450-plot.ts';
 import { PZM, drawPZ, pzCurrentView, resetPZView } from './500-pole-zero-map.ts';
 import { pzInfo } from './510-pole-zero-info.ts';
-import { pzHover, pzPlantAt, pzWorldAt, pzZoomAt } from './520-pole-zero-view.ts';
+import { pzCanvas, pzHover, pzPlantAt, pzWorldAt, pzZoomAt } from './520-pole-zero-view.ts';
 import { applyPlantTF } from './700-controls.ts';
 import { applyLoopGain, applyParamValue } from './730-design-controls.ts';
 
@@ -37,7 +37,7 @@ function plantDragMove(cv: HTMLCanvasElement, e: PointerEvent, end: boolean): bo
 // Interaction with the map: wheel to zoom, drag to pan, double-click or Fit to reset the view, tooltip on hover,
 // click on the root locus to apply its gain; buttons to zoom and save as PNG; check boxes of what is shown
 (() => {
-  const cv = $('cvPZ'),
+  const cv = pzCanvas(),
     tip = $('pzTip'),
     hideTip = () => (tip.style.display = 'none'),
     fit = () => {

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.144.2">
+<meta name="version" content="1.144.3">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3393,6 +3393,22 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
 ];
   var CHANGELOG = [
     // en: English, ja: Japanese (same number of items, in the same order)
+    {
+      v: "1.144.3",
+      d: "2026-12-10",
+      en: [
+        "Development: files that imported from many others are split by what they do: the self-check exercises card into how it shows each kind (915) and its loop as the plant (912); the time response into its curves and marks (457) and its metrics (458); the design controls into the comparison of responses (735, sweep and held responses). A test keeps every file at 14 imported files at most.",
+        "Development: files export fewer names: the range of the Bode plot (155), the zoomed views of the plots (412), the arrangements in rows and columns (415), the size of the formulas (545) and the tabs of the areas under the plots (785) are files of their own, and the later kinds of self-check exercise are one table (MORE_QUIZ_DEFS). A test keeps every file at 16 exported names at most, but the shared toolkits.",
+        "Development: an element of the page is read and written by at most two files (a test checks it); the others ask them (panelsHost(), pzCanvas()), and the menus of the plant and the controller belong to the design controls.",
+        "Development: MODULES.md, made by npm run docs (scripts/modules.ts), shows the imports between the layers as a graph, what each file holds, imports and is used by, and the elements shared by two files."
+      ],
+      ja: [
+        "開発：多くのファイルから import していたファイルを役割で分けた。自己採点の演習のカードから種類ごとの見せ方（915）と問題を制御対象にする処理（912）を、時間応答から重ねる曲線と印（457）と指標（458）を、設計の操作から応答の比較（735。掃引と保持した応答）を分けた。import するファイルが 14 以下であることをテストで確かめる。",
+        "開発：ファイルが export する名前を減らした。ボード線図の範囲（155）、図の拡大（412）、行と列の並べ方（415）、式の大きさ（545）、図の下の区画のタブ（785）を別のファイルにし、自己採点の演習の後の種類を 1 つの表（MORE_QUIZ_DEFS）にした。export する名前が 16 以下であることを（共通の道具を除き）テストで確かめる。",
+        "開発：ページの要素を読み書きするファイルを 2 つ以下にし、テストで確かめる。ほかのファイルはその関数（panelsHost()・pzCanvas()）を使い、制御対象と制御器のメニューは設計の操作のファイルが持つ。",
+        "開発：npm run docs（scripts/modules.ts）が MODULES.md を作る。層の間の import の図、各ファイルの内容・import するファイル・使うファイル、2 つのファイルが使う要素を示す。"
+      ]
+    },
     {
       v: "1.144.2",
       d: "2026-12-10",
@@ -7441,24 +7457,17 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/150-frequency.ts
   var frequency_exports = {};
   __export(frequency_exports, {
-    WR_MAX: () => WR_MAX,
-    WR_MIN: () => WR_MIN,
-    autoBodeRange: () => autoBodeRange,
-    bodeRange: () => bodeRange,
-    bodeResp: () => bodeResp,
     bodeSeries: () => bodeSeries,
     distMetrics: () => distMetrics,
     evalC: () => evalC,
     evalCP: () => evalCP,
     evalPr: () => evalPr,
     evalT: () => evalT,
-    fitBodeRange: () => fitBodeRange,
     freqRange: () => freqRange,
     freqResp: () => freqResp,
     mContour: () => mContour,
-    rangeSig: () => rangeSig,
+    rangeMags: () => rangeMags,
     refinePeak: () => refinePeak,
-    setBodeRange: () => setBodeRange,
     spWeights: () => spWeights,
     twoDof: () => twoDof
   });
@@ -7515,33 +7524,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       b = Math.ceil(c + 2);
     }
     return [a, b];
-  }
-  var WR_MIN = 1e-7;
-  var WR_MAX = 1e7;
-  function rangeSig(st = S) {
-    return rangeMags(PLANTS[st.plant].tf(st), st).map((m) => m.toPrecision(6)).join(",");
-  }
-  function bodeRange(st = S) {
-    const r = st.wr;
-    if (!r || !r.on || !(r.lo >= WR_MIN && r.hi <= WR_MAX && r.hi > r.lo) || r.sig !== rangeSig(st)) return null;
-    return [Math.log10(r.lo), Math.log10(r.hi)];
-  }
-  function setBodeRange(lo, hi, st = S) {
-    lo = Math.max(WR_MIN, lo);
-    hi = Math.min(WR_MAX, hi);
-    if (!(isFinite(lo) && isFinite(hi) && hi > lo)) return false;
-    st.wr = { on: true, lo, hi, sig: rangeSig(st) };
-    return true;
-  }
-  function autoBodeRange(st = S) {
-    st.wr.on = false;
-  }
-  function fitBodeRange(st = S) {
-    if (st.wr.on && !bodeRange(st)) autoBodeRange(st);
-  }
-  function bodeResp(st = S) {
-    const r = bodeRange(st);
-    return r ? freqResp(st, r) : null;
   }
   function rangeMags(tf, st) {
     const mags = [];
@@ -7760,6 +7742,46 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       hi.push(isNaN(x) || isNaN(y) ? NaN : Math.max(x, y));
     });
     return { lo, hi };
+  }
+
+  // src/ts/155-bode-range.ts
+  var bode_range_exports = {};
+  __export(bode_range_exports, {
+    WR_MAX: () => WR_MAX,
+    WR_MIN: () => WR_MIN,
+    autoBodeRange: () => autoBodeRange,
+    bodeRange: () => bodeRange,
+    bodeResp: () => bodeResp,
+    fitBodeRange: () => fitBodeRange,
+    rangeSig: () => rangeSig,
+    setBodeRange: () => setBodeRange
+  });
+  var WR_MIN = 1e-7;
+  var WR_MAX = 1e7;
+  function rangeSig(st = S) {
+    return rangeMags(PLANTS[st.plant].tf(st), st).map((m) => m.toPrecision(6)).join(",");
+  }
+  function bodeRange(st = S) {
+    const r = st.wr;
+    if (!r || !r.on || !(r.lo >= WR_MIN && r.hi <= WR_MAX && r.hi > r.lo) || r.sig !== rangeSig(st)) return null;
+    return [Math.log10(r.lo), Math.log10(r.hi)];
+  }
+  function setBodeRange(lo, hi, st = S) {
+    lo = Math.max(WR_MIN, lo);
+    hi = Math.min(WR_MAX, hi);
+    if (!(isFinite(lo) && isFinite(hi) && hi > lo)) return false;
+    st.wr = { on: true, lo, hi, sig: rangeSig(st) };
+    return true;
+  }
+  function autoBodeRange(st = S) {
+    st.wr.on = false;
+  }
+  function fitBodeRange(st = S) {
+    if (st.wr.on && !bodeRange(st)) autoBodeRange(st);
+  }
+  function bodeResp(st = S) {
+    const r = bodeRange(st);
+    return r ? freqResp(st, r) : null;
   }
 
   // src/ts/160-simulation.ts
@@ -9717,24 +9739,15 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/315-quiz-problems.ts
   var quiz_problems_exports = {};
   __export(quiz_problems_exports, {
-    asymAnswers: () => asymAnswers,
-    asymLoop: () => asymLoop,
+    MORE_QUIZ_DEFS: () => MORE_QUIZ_DEFS,
     distinct: () => distinct,
     facTeX: () => facTeX,
     fromFactors: () => fromFactors,
-    pfracAnswers: () => pfracAnswers,
     pfracCoefs: () => pfracCoefs,
-    pfracLoop: () => pfracLoop,
-    physAnswers: () => physAnswers,
-    physicalLoop: () => physicalLoop,
     pick: () => pick,
     prod: () => prod,
     qzSig2: () => qzSig2,
-    rlgainAnswers: () => rlgainAnswers,
-    rlgainLoop: () => rlgainLoop,
-    sineAnswers: () => sineAnswers,
-    sineGain: () => sineGain,
-    sineLoop: () => sineLoop
+    sineGain: () => sineGain
   });
   var qzSig2 = (x) => Number(x.toPrecision(2));
   function distinct(r, n) {
@@ -9883,6 +9896,18 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       ...A.map((v, i) => ({ key: `A${i}`, v, abs: 5e-3, rel: 0.02 })),
       { key: "y1", v: A[0] + A[1] * Math.exp(-a) + A[2] * Math.exp(-b), abs: 5e-3, rel: 0.02 }
     ];
+  };
+  var MORE_QUIZ_DEFS = {
+    physical: {
+      title: "Transfer function of a physical model",
+      seed: 2971215073,
+      make: physicalLoop,
+      answers: physAnswers
+    },
+    asym: { title: "Asymptotes of the Bode plot", seed: 433494437, make: asymLoop, answers: asymAnswers },
+    sine: { title: "Steady-state response to a sine input", seed: 1836311903, make: sineLoop, answers: sineAnswers },
+    rlgain: { title: "Gain on the root locus", seed: 1640531527, make: rlgainLoop, answers: rlgainAnswers },
+    pfrac: { title: "Partial fractions and the step response", seed: 2862933555, make: pfracLoop, answers: pfracAnswers }
   };
 
   // src/ts/320-quiz.ts
@@ -10097,16 +10122,8 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       make: polesLoop,
       answers: (q) => [{ key: "match", v: q.target + 1, abs: 0 }]
     },
-    physical: {
-      title: "Transfer function of a physical model",
-      seed: 2971215073,
-      make: physicalLoop,
-      answers: physAnswers
-    },
-    asym: { title: "Asymptotes of the Bode plot", seed: 433494437, make: asymLoop, answers: asymAnswers },
-    sine: { title: "Steady-state response to a sine input", seed: 1836311903, make: sineLoop, answers: sineAnswers },
-    rlgain: { title: "Gain on the root locus", seed: 1640531527, make: rlgainLoop, answers: rlgainAnswers },
-    pfrac: { title: "Partial fractions and the step response", seed: 2862933555, make: pfracLoop, answers: pfracAnswers },
+    // the kinds on physical models, the frequency response, the gain on the root locus and partial fractions
+    ...MORE_QUIZ_DEFS,
     blocks: {
       title: "Block diagram reduction",
       seed: 2654435789,
@@ -11293,19 +11310,13 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   __export(view_exports, {
     COLORS: () => COLORS,
     DEFAULT_PANELS: () => DEFAULT_PANELS,
-    KEEP_ASPECT: () => KEEP_ASPECT,
     MAX_COLS: () => MAX_COLS,
     PANELS: () => PANELS,
-    PLOT_IDS: () => PLOT_IDS,
-    PLOT_VIEWS: () => PLOT_VIEWS,
     VIEW_KEYS: () => VIEW_KEYS,
-    fromU: () => fromU,
+    panelsHost: () => panelsHost,
     presetCols: () => presetCols,
-    resetPlotView: () => resetPlotView,
-    setPlotView: () => setPlotView,
     setViewOn: () => setViewOn,
     storedPanels: () => storedPanels,
-    toU: () => toU,
     viewOn: () => viewOn,
     viewOptions: () => viewOptions
   });
@@ -11390,6 +11401,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     // outside the design region of the pole specifications
   };
   var PANELS = Object.keys(PANEL_DEFS);
+  var panelsHost = () => $("panels");
   var DEFAULT_PANELS = ["diag", "time", "tf"];
   function storedPanels(panels) {
     if (!Array.isArray(panels)) return null;
@@ -11401,27 +11413,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     return Math.max(1, mode === "1" ? 1 : mode === "row" ? n : Math.min(2, n));
   }
   var MAX_COLS = 4;
-  var PLOT_VIEWS = {};
-  var plotKeys = Object.keys(PLOTS);
-  var PLOT_IDS = plotKeys.filter((k) => PLOTS[k].zoom);
-  var LINKX = Object.fromEntries(
-    plotKeys.flatMap((k) => PLOTS[k].linkX ? [[k, PLOTS[k].linkX]] : [])
-  );
-  var KEEP_ASPECT = Object.fromEntries(plotKeys.map((k) => [k, !!PLOTS[k].keepAspect]));
-  function setPlotView(id, axis, range) {
-    (PLOT_VIEWS[id] = PLOT_VIEWS[id] || {})[axis] = range;
-    if (axis === "x" && LINKX[id]) (PLOT_VIEWS[LINKX[id]] = PLOT_VIEWS[LINKX[id]] || {}).x = [range[0], range[1]];
-  }
-  function resetPlotView(id) {
-    delete PLOT_VIEWS[id];
-    const o = LINKX[id];
-    if (o && PLOT_VIEWS[o]) {
-      delete PLOT_VIEWS[o].x;
-      if (!PLOT_VIEWS[o].y) delete PLOT_VIEWS[o];
-    }
-  }
-  var toU = (v, lx) => lx ? Math.log10(v) : v;
-  var fromU = (u, lx) => lx ? Math.pow(10, u) : u;
   var VIEW_DEFAULTS = {
     bodeL: true,
     bodeP: false,
@@ -11484,31 +11475,48 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   );
   VIEW_KEYS.forEach(showViewBox);
 
-  // src/ts/420-layout.ts
-  var layout_exports = {};
-  __export(layout_exports, {
-    LAYOUT_KEY: () => LAYOUT_KEY,
+  // src/ts/412-plot-views.ts
+  var plot_views_exports = {};
+  __export(plot_views_exports, {
+    KEEP_ASPECT: () => KEEP_ASPECT,
+    PLOT_IDS: () => PLOT_IDS,
+    PLOT_VIEWS: () => PLOT_VIEWS,
+    fromU: () => fromU,
+    resetPlotView: () => resetPlotView,
+    setPlotView: () => setPlotView,
+    toU: () => toU
+  });
+  var PLOT_VIEWS = {};
+  var plotKeys = Object.keys(PLOTS);
+  var PLOT_IDS = plotKeys.filter((k) => PLOTS[k].zoom);
+  var LINKX = Object.fromEntries(
+    plotKeys.flatMap((k) => PLOTS[k].linkX ? [[k, PLOTS[k].linkX]] : [])
+  );
+  var KEEP_ASPECT = Object.fromEntries(plotKeys.map((k) => [k, !!PLOTS[k].keepAspect]));
+  function setPlotView(id, axis, range) {
+    (PLOT_VIEWS[id] = PLOT_VIEWS[id] || {})[axis] = range;
+    if (axis === "x" && LINKX[id]) (PLOT_VIEWS[LINKX[id]] = PLOT_VIEWS[LINKX[id]] || {}).x = [range[0], range[1]];
+  }
+  function resetPlotView(id) {
+    delete PLOT_VIEWS[id];
+    const o = LINKX[id];
+    if (o && PLOT_VIEWS[o]) {
+      delete PLOT_VIEWS[o].x;
+      if (!PLOT_VIEWS[o].y) delete PLOT_VIEWS[o];
+    }
+  }
+  var toU = (v, lx) => lx ? Math.log10(v) : v;
+  var fromU = (u, lx) => lx ? Math.pow(10, u) : u;
+
+  // src/ts/415-arrangements.ts
+  var arrangements_exports = {};
+  __export(arrangements_exports, {
     MIN_COL_W: () => MIN_COL_W,
-    cardShown: () => cardShown,
-    defaultLayout: () => defaultLayout,
-    inWindow: () => inWindow,
-    isHidden: () => isHidden,
-    layout: () => layout,
-    mainShown: () => mainShown,
     normRows: () => normRows,
     normTiles: () => normTiles,
-    openWindows: () => openWindows,
-    readLayout: () => readLayout,
     rowsFromPreset: () => rowsFromPreset,
-    saveLayout: () => saveLayout,
-    setLayout: () => setLayout,
-    setShownPanels: () => setShownPanels,
-    setWindow: () => setWindow,
-    shownPanels: () => shownPanels,
     splitFullRows: () => splitFullRows,
-    subFolded: () => subFolded,
-    tilesFromPreset: () => tilesFromPreset,
-    windowOf: () => windowOf
+    tilesFromPreset: () => tilesFromPreset
   });
   function normRows(src) {
     if (!src || typeof src !== "object" || !Array.isArray(src.rows)) return null;
@@ -11601,6 +11609,27 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     PANELS.filter((k) => !shown.includes(k)).forEach((k) => fewest(cols).panels.push(k));
     return { cols };
   }
+
+  // src/ts/420-layout.ts
+  var layout_exports = {};
+  __export(layout_exports, {
+    LAYOUT_KEY: () => LAYOUT_KEY,
+    cardShown: () => cardShown,
+    defaultLayout: () => defaultLayout,
+    inWindow: () => inWindow,
+    isHidden: () => isHidden,
+    layout: () => layout,
+    mainShown: () => mainShown,
+    openWindows: () => openWindows,
+    readLayout: () => readLayout,
+    saveLayout: () => saveLayout,
+    setLayout: () => setLayout,
+    setShownPanels: () => setShownPanels,
+    setWindow: () => setWindow,
+    shownPanels: () => shownPanels,
+    subFolded: () => subFolded,
+    windowOf: () => windowOf
+  });
   var LAYOUT_KEY = "ctrlsim-layout-v1";
   var shownPanels = /* @__PURE__ */ new Set(["time"]);
   function setShownPanels(keys) {
@@ -12122,32 +12151,13 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     ) + (kind !== "ref" && !S.dOn ? `<p class="note">${T("No disturbance: turn it on in System setup › Disturbance d.")}</p>` : kind !== "ref" && S.td >= S.Tsim ? `<p class="note">${T("The disturbance time is after the simulation time.")}</p>` : "");
   }
 
-  // src/ts/460-time-plot.ts
-  var time_plot_exports = {};
-  __export(time_plot_exports, {
-    drawTime: () => drawTime,
+  // src/ts/457-time-curves.ts
+  var time_curves_exports = {};
+  __export(time_curves_exports, {
     modeSeries: () => modeSeries,
-    plantAlone: () => plantAlone,
-    plantMetrics: () => plantMetrics,
-    sineNow: () => sineNow,
     so2Series: () => so2Series,
     specMarks: () => specMarks
   });
-  var plantRun = null;
-  function plantSim() {
-    const key = JSON.stringify(S);
-    if (plantRun?.key !== key) plantRun = { key, run: simulatePlant() };
-    return plantRun.run;
-  }
-  function sineNow(r) {
-    const plant = viewOn("diagPlant");
-    return sineResponse(plant ? plantSim() : r.sim, plant ? "plant" : "loop");
-  }
-  function plantAlone() {
-    if (!viewOn("timePlant") && !viewOn("diagPlant")) return [];
-    const r = plantSim();
-    return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T("Plant alone (open loop)") }];
-  }
   function so2Series(sim, pz) {
     if (!viewOn("timeSO2") || !pz) return [];
     const a = dominantApprox(pz), yf = stepFinal();
@@ -12167,6 +12177,143 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       dash: m.kind === "input" ? [6, 3] : void 0,
       name: m.kind === "input" ? T("Forced response ({p})", { p: pole(m.p) }) : T("Term of {p}", { p: pole(m.p) })
     }));
+  }
+  function specMarks() {
+    const bands = [], segs = [];
+    if (S.spec.show && stepLike(S) && Math.abs(S.R) > 0) {
+      const r0 = S.R, lo = Math.min(r0 * 0.98, r0 * 1.02), hi = Math.max(r0 * 0.98, r0 * 1.02);
+      if (specOn("ts"))
+        bands.push({
+          x0: S.rT0 + S.spec.ts.v,
+          x1: Infinity,
+          y0: lo,
+          y1: hi,
+          fill: COLORS.specBand,
+          stroke: COLORS.spec
+        });
+      if (specOn("os")) segs.push({ x0: S.rT0, x1: Infinity, y: r0 * (1 + S.spec.os.v / 100), color: COLORS.alert });
+      if (specOn("sse"))
+        [r0 - S.spec.sse.v, r0 + S.spec.sse.v].forEach(
+          (y) => segs.push({ x0: S.rT0, x1: Infinity, y, color: COLORS.spec, dash: [2, 3] })
+        );
+    }
+    return { bands, segs };
+  }
+
+  // src/ts/458-time-metrics.ts
+  var time_metrics_exports = {};
+  __export(time_metrics_exports, {
+    plantMetrics: () => plantMetrics,
+    timeMetrics: () => timeMetrics
+  });
+  function plantMetrics(run) {
+    const f = fmtNum, n = run.Y.length, yEnd = n ? run.Y[n - 1] : NaN, st = { ...S, dOn: false }, sim = { T: run.T, Y: run.Y, R: run.T.map(() => yEnd), U: [], iae: 0, diverged: run.diverged, substeps: 1 };
+    if (run.diverged) return [[T("Final value"), "—"]];
+    const ymax = [T("Max |y|"), f(Math.max(...run.Y.map(Math.abs)), 4)];
+    if (stepLike(S)) {
+      const mt = stepMetrics(sim, { ...st, R: yEnd });
+      return [
+        [T("Final value"), f(yEnd, 4)],
+        [T("Rise time (10–90%)"), mt ? f(mt.rise, 2, " s") : "—"],
+        [T("Max overshoot"), mt ? f(mt.os, 1, " %") : "—"],
+        [T("Settling time (±2%, from t₀)"), mt ? mt.ts === null ? T("Not settled") : f(mt.ts, 2, " s") : "—"],
+        [T("Steady-state gain y/u"), Math.abs(S.R) > 0 ? f(yEnd / S.R, 4) : "—"],
+        ymax
+      ];
+    }
+    if (refKind(S).metrics === "impulse") {
+      const im = impulseMetrics(sim, st);
+      return [
+        [T("Peak of y"), im ? f(im.peak, 4) : "—"],
+        [T("Time of the peak (from t₀)"), im ? f(im.tPeak, 2, " s") : "—"],
+        [T("Area ∫ y dt"), im ? f(im.area, 4) : "—"],
+        [T("y at the end"), f(yEnd, 4)]
+      ];
+    }
+    return [[T("y at the end"), f(yEnd, 4)], ymax];
+  }
+  function timeMetrics(r) {
+    const sim = r.sim, f = fmtNum, ev = evalSpecs(r.sim, r.fr, r.pz), ty = refKind(S).metrics;
+    const pre = S.dOn ? T(" (before disturbance)") : "";
+    const iae = ["IAE ∫|e|dt", sim.diverged ? "—" : f(sim.iae, 3)];
+    const umax = [T("Max |u|"), sim.diverged ? "—" : f(Math.max(...sim.U.map(Math.abs)), 2)];
+    const win = sim.diverged ? null : metricWindow(sim);
+    const eEnd = win ? sim.R[win.last] - sim.Y[win.last] : null;
+    let emaxAll = null;
+    if (win) {
+      emaxAll = 0;
+      for (let i = 0; i <= win.last; i++) emaxAll = Math.max(emaxAll, Math.abs(sim.R[i] - sim.Y[i]));
+    }
+    let cards;
+    if (ty === "step") {
+      const mt = stepMetrics(sim);
+      cards = [
+        [T("Rise time (10–90%)"), specIcon("tr", ev) + (mt ? f(mt.rise, 2, " s") : "—")],
+        [T("Max overshoot"), specIcon("os", ev) + (mt ? f(mt.os, 1, " %") : "—")],
+        [
+          T("Settling time (±2%, from t₀)"),
+          specIcon("ts", ev) + (mt ? mt.ts === null ? T("Not settled") : f(mt.ts, 2, " s") : "—")
+        ],
+        [T("Steady-state error") + pre, specIcon("sse", ev) + (mt ? f(mt.sse, 4) : "—")],
+        iae,
+        umax
+      ];
+    } else if (ty === "ramp" || ty === "parab") {
+      const name = ty === "ramp" ? T("Steady-state velocity error") : T("Steady-state acceleration error");
+      cards = [[name + T(" (e at the end)") + pre, f(eEnd, 4)], [T("Max |e|") + pre, f(emaxAll, 4)], iae, umax];
+    } else if (ty === "impulse") {
+      const im = impulseMetrics(sim), g = loopTFs().R, d0 = (g.den0[g.den0.length - 1] ?? 0) + (g.den1[g.den1.length - 1] ?? 0), theory = Math.abs(d0) > 1e-12 ? S.R * (g.num[g.num.length - 1] ?? 0) / d0 : null;
+      cards = [
+        [T("Peak of y"), im ? f(im.peak, 4) : "—"],
+        [T("Time of the peak (from t₀)"), im ? f(im.tPeak, 2, " s") : "—"],
+        [T("Area ∫ y dt") + pre, im ? f(im.area, 4) : "—"],
+        [twoDof() ? T("Theory A·Gyr(0)") : T("Theory A·T(0)"), theory === null ? "—" : f(theory, 4)],
+        [T("y at the end") + pre, im ? f(im.yEnd, 4) : "—"],
+        [T("Max |u| (without the impulse)"), umax[1]]
+      ];
+    } else if (ty === "sine") {
+      const sm = sineMetrics(sim), ok = sm && !sm.short, none = "—" + (sm && sm.short ? T(" (too short)") : "");
+      cards = [
+        [T("Amplitude ratio |y|/|r| (ω = {w} rad/s)", { w: sm ? f(sm.w, 3) : "—" }), ok ? f(sm.ratio, 3) : none],
+        [T("Phase difference ∠y − ∠r"), ok ? f(sm.phase, 1, " °") : none],
+        [twoDof() ? T("Theory |Gyr(jω)|") : T("Theory |T(jω)|"), sm ? f(sm.ratioT, 3) : "—"],
+        [twoDof() ? T("Theory ∠Gyr(jω)") : T("Theory ∠T(jω)"), sm ? f(sm.phT, 1, " °") : "—"],
+        [T("Steady-state max |e|") + pre, ok ? f(sm.emax, 4) : none],
+        umax
+      ];
+    } else {
+      cards = [[T("Max |e|") + pre, f(emaxAll, 4)], [T("e at the end") + pre, f(eEnd, 4)], iae, umax];
+    }
+    const dm = distMetrics(sim);
+    if (dm)
+      cards.push(
+        [T("Max deviation by the disturbance"), f(dm.dev, 4)],
+        [T("Recovery time after the disturbance"), dm.rec === null ? T("Not recovered") : f(dm.rec, 2, " s")]
+      );
+    return cards;
+  }
+
+  // src/ts/460-time-plot.ts
+  var time_plot_exports = {};
+  __export(time_plot_exports, {
+    drawTime: () => drawTime,
+    plantAlone: () => plantAlone,
+    sineNow: () => sineNow
+  });
+  var plantRun = null;
+  function plantSim() {
+    const key = JSON.stringify(S);
+    if (plantRun?.key !== key) plantRun = { key, run: simulatePlant() };
+    return plantRun.run;
+  }
+  function sineNow(r) {
+    const plant = viewOn("diagPlant");
+    return sineResponse(plant ? plantSim() : r.sim, plant ? "plant" : "loop");
+  }
+  function plantAlone() {
+    if (!viewOn("timePlant") && !viewOn("diagPlant")) return [];
+    const r = plantSim();
+    return [{ x: r.T, y: r.Y, color: COLORS.plant, width: 1.8, dash: [7, 4], name: T("Plant alone (open loop)") }];
   }
   function structSeries(k) {
     if (!S.ffc.on) return [];
@@ -12293,32 +12440,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     $("metrics").innerHTML = metricsHTML(items);
     $("metrics").style.setProperty("--mcols", String(metricCols(items.length)));
   }
-  function plantMetrics(run) {
-    const f = fmtNum, n = run.Y.length, yEnd = n ? run.Y[n - 1] : NaN, st = { ...S, dOn: false }, sim = { T: run.T, Y: run.Y, R: run.T.map(() => yEnd), U: [], iae: 0, diverged: run.diverged, substeps: 1 };
-    if (run.diverged) return [[T("Final value"), "—"]];
-    const ymax = [T("Max |y|"), f(Math.max(...run.Y.map(Math.abs)), 4)];
-    if (stepLike(S)) {
-      const mt = stepMetrics(sim, { ...st, R: yEnd });
-      return [
-        [T("Final value"), f(yEnd, 4)],
-        [T("Rise time (10–90%)"), mt ? f(mt.rise, 2, " s") : "—"],
-        [T("Max overshoot"), mt ? f(mt.os, 1, " %") : "—"],
-        [T("Settling time (±2%, from t₀)"), mt ? mt.ts === null ? T("Not settled") : f(mt.ts, 2, " s") : "—"],
-        [T("Steady-state gain y/u"), Math.abs(S.R) > 0 ? f(yEnd / S.R, 4) : "—"],
-        ymax
-      ];
-    }
-    if (refKind(S).metrics === "impulse") {
-      const im = impulseMetrics(sim, st);
-      return [
-        [T("Peak of y"), im ? f(im.peak, 4) : "—"],
-        [T("Time of the peak (from t₀)"), im ? f(im.tPeak, 2, " s") : "—"],
-        [T("Area ∫ y dt"), im ? f(im.area, 4) : "—"],
-        [T("y at the end"), f(yEnd, 4)]
-      ];
-    }
-    return [[T("y at the end"), f(yEnd, 4)], ymax];
-  }
   function outputRange(sim, runs, extra = []) {
     const rmax = Math.max(0, ...sim.R.map(Math.abs));
     if (sim.diverged || !(rmax > 0)) return {};
@@ -12362,87 +12483,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       r.ymax = Math.max(r.ymax, qs2(0.995));
     });
     return r;
-  }
-  function specMarks() {
-    const bands = [], segs = [];
-    if (S.spec.show && stepLike(S) && Math.abs(S.R) > 0) {
-      const r0 = S.R, lo = Math.min(r0 * 0.98, r0 * 1.02), hi = Math.max(r0 * 0.98, r0 * 1.02);
-      if (specOn("ts"))
-        bands.push({
-          x0: S.rT0 + S.spec.ts.v,
-          x1: Infinity,
-          y0: lo,
-          y1: hi,
-          fill: COLORS.specBand,
-          stroke: COLORS.spec
-        });
-      if (specOn("os")) segs.push({ x0: S.rT0, x1: Infinity, y: r0 * (1 + S.spec.os.v / 100), color: COLORS.alert });
-      if (specOn("sse"))
-        [r0 - S.spec.sse.v, r0 + S.spec.sse.v].forEach(
-          (y) => segs.push({ x0: S.rT0, x1: Infinity, y, color: COLORS.spec, dash: [2, 3] })
-        );
-    }
-    return { bands, segs };
-  }
-  function timeMetrics(r) {
-    const sim = r.sim, f = fmtNum, ev = evalSpecs(r.sim, r.fr, r.pz), ty = refKind(S).metrics;
-    const pre = S.dOn ? T(" (before disturbance)") : "";
-    const iae = ["IAE ∫|e|dt", sim.diverged ? "—" : f(sim.iae, 3)];
-    const umax = [T("Max |u|"), sim.diverged ? "—" : f(Math.max(...sim.U.map(Math.abs)), 2)];
-    const win = sim.diverged ? null : metricWindow(sim);
-    const eEnd = win ? sim.R[win.last] - sim.Y[win.last] : null;
-    let emaxAll = null;
-    if (win) {
-      emaxAll = 0;
-      for (let i = 0; i <= win.last; i++) emaxAll = Math.max(emaxAll, Math.abs(sim.R[i] - sim.Y[i]));
-    }
-    let cards;
-    if (ty === "step") {
-      const mt = stepMetrics(sim);
-      cards = [
-        [T("Rise time (10–90%)"), specIcon("tr", ev) + (mt ? f(mt.rise, 2, " s") : "—")],
-        [T("Max overshoot"), specIcon("os", ev) + (mt ? f(mt.os, 1, " %") : "—")],
-        [
-          T("Settling time (±2%, from t₀)"),
-          specIcon("ts", ev) + (mt ? mt.ts === null ? T("Not settled") : f(mt.ts, 2, " s") : "—")
-        ],
-        [T("Steady-state error") + pre, specIcon("sse", ev) + (mt ? f(mt.sse, 4) : "—")],
-        iae,
-        umax
-      ];
-    } else if (ty === "ramp" || ty === "parab") {
-      const name = ty === "ramp" ? T("Steady-state velocity error") : T("Steady-state acceleration error");
-      cards = [[name + T(" (e at the end)") + pre, f(eEnd, 4)], [T("Max |e|") + pre, f(emaxAll, 4)], iae, umax];
-    } else if (ty === "impulse") {
-      const im = impulseMetrics(sim), g = loopTFs().R, d0 = (g.den0[g.den0.length - 1] ?? 0) + (g.den1[g.den1.length - 1] ?? 0), theory = Math.abs(d0) > 1e-12 ? S.R * (g.num[g.num.length - 1] ?? 0) / d0 : null;
-      cards = [
-        [T("Peak of y"), im ? f(im.peak, 4) : "—"],
-        [T("Time of the peak (from t₀)"), im ? f(im.tPeak, 2, " s") : "—"],
-        [T("Area ∫ y dt") + pre, im ? f(im.area, 4) : "—"],
-        [twoDof() ? T("Theory A·Gyr(0)") : T("Theory A·T(0)"), theory === null ? "—" : f(theory, 4)],
-        [T("y at the end") + pre, im ? f(im.yEnd, 4) : "—"],
-        [T("Max |u| (without the impulse)"), umax[1]]
-      ];
-    } else if (ty === "sine") {
-      const sm = sineMetrics(sim), ok = sm && !sm.short, none = "—" + (sm && sm.short ? T(" (too short)") : "");
-      cards = [
-        [T("Amplitude ratio |y|/|r| (ω = {w} rad/s)", { w: sm ? f(sm.w, 3) : "—" }), ok ? f(sm.ratio, 3) : none],
-        [T("Phase difference ∠y − ∠r"), ok ? f(sm.phase, 1, " °") : none],
-        [twoDof() ? T("Theory |Gyr(jω)|") : T("Theory |T(jω)|"), sm ? f(sm.ratioT, 3) : "—"],
-        [twoDof() ? T("Theory ∠Gyr(jω)") : T("Theory ∠T(jω)"), sm ? f(sm.phT, 1, " °") : "—"],
-        [T("Steady-state max |e|") + pre, ok ? f(sm.emax, 4) : none],
-        umax
-      ];
-    } else {
-      cards = [[T("Max |e|") + pre, f(emaxAll, 4)], [T("e at the end") + pre, f(eEnd, 4)], iae, umax];
-    }
-    const dm = distMetrics(sim);
-    if (dm)
-      cards.push(
-        [T("Max deviation by the disturbance"), f(dm.dev, 4)],
-        [T("Recovery time after the disturbance"), dm.rec === null ? T("Not recovered") : f(dm.rec, 2, " s")]
-      );
-    return cards;
   }
   onPanel("time", (r) => r.sim && drawTime(r));
 
@@ -13431,13 +13471,15 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   // src/ts/520-pole-zero-view.ts
   var pole_zero_view_exports = {};
   __export(pole_zero_view_exports, {
+    pzCanvas: () => pzCanvas,
     pzHover: () => pzHover,
     pzPlantAt: () => pzPlantAt,
     pzWorldAt: () => pzWorldAt,
     pzZoomAt: () => pzZoomAt
   });
+  var pzCanvas = () => $("cvPZ");
   function pzZoomAt(r, f, mx, my) {
-    const cv = $("cvPZ"), v = pzCurrentView(r);
+    const cv = pzCanvas(), v = pzCurrentView(r);
     const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2, oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
     const wx = v.cx + (mx - ox) / v.k, wy = v.cy - (my - oy) / v.k;
     v.k *= f;
@@ -13449,7 +13491,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     const tip = $("pzTip");
     tip.textContent = text;
     tip.style.display = "block";
-    tip.style.left = Math.min(Math.max(4, px + 12), $("cvPZ").clientWidth - tip.offsetWidth - 4) + "px";
+    tip.style.left = Math.min(Math.max(4, px + 12), pzCanvas().clientWidth - tip.offsetWidth - 4) + "px";
     tip.style.top = py - 34 + "px";
   }
   function pzHover(mx, my) {
@@ -13465,7 +13507,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       return best;
     };
     const p = nearest(pzPoints(), 10), l = p ? null : nearest(pzLocusPoints(), 7);
-    $("cvPZ").style.cursor = p && isPlantPoint(p.p) ? "grab" : l ? "pointer" : "";
+    pzCanvas().style.cursor = p && isPlantPoint(p.p) ? "grab" : l ? "pointer" : "";
     if (p) showPZTip(pzLabel(p.p) + (isPlantPoint(p.p) ? "  " + T("(drag to move it)") : ""), p.px, p.py);
     else if (l) {
       const [x, y] = l.z, wn = Math.hypot(x, y);
@@ -13489,7 +13531,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     return best;
   }
   function pzWorldAt(r, mx, my) {
-    const cv = $("cvPZ"), v = pzCurrentView(r);
+    const cv = pzCanvas(), v = pzCurrentView(r);
     const ox = PZM.l + (cv.clientWidth - PZM.l - PZM.r) / 2, oy = PZM.t + (cv.clientHeight - PZM.t - PZM.b) / 2;
     return [v.cx + (mx - ox) / v.k, v.cy - (my - oy) / v.k];
   }
@@ -13774,28 +13816,17 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     });
   }
 
-  // src/ts/550-formulas.ts
-  var formulas_exports = {};
-  __export(formulas_exports, {
+  // src/ts/545-formula-size.ts
+  var formula_size_exports = {};
+  __export(formula_size_exports, {
     FORMULA_PANELS: () => FORMULA_PANELS,
-    LOOP_TFS: () => LOOP_TFS,
     TEX_FS_DEFAULT: () => TEX_FS_DEFAULT,
     TEX_FS_MAX: () => TEX_FS_MAX,
     TEX_FS_MIN: () => TEX_FS_MIN,
     fitTex: () => fitTex,
-    loopBox: () => loopBox,
-    loopNote: () => loopNote,
-    loopTFTeX: () => loopTFTeX,
-    loopTeXLines: () => loopTeXLines,
-    renderFormulas: () => renderFormulas,
-    renderTeX: () => renderTeX,
-    scheduleFormulas: () => scheduleFormulas,
-    scheduleTeX: () => scheduleTeX,
     texFsForHeight: () => texFsForHeight,
     texFsShown: () => texFsShown,
-    texReady: () => texReady,
-    texWidthRatio: () => texWidthRatio,
-    twoDofShown: () => twoDofShown
+    texWidthRatio: () => texWidthRatio
   });
   var TEX_FS_MIN = 4;
   var TEX_FS_MAX = 60;
@@ -13834,6 +13865,22 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (f === TEX_FS_DEFAULT && !chosen) box2.style.removeProperty("--texFs");
     else box2.style.setProperty("--texFs", f + "px");
   }
+
+  // src/ts/550-formulas.ts
+  var formulas_exports = {};
+  __export(formulas_exports, {
+    LOOP_TFS: () => LOOP_TFS,
+    loopBox: () => loopBox,
+    loopNote: () => loopNote,
+    loopTFTeX: () => loopTFTeX,
+    loopTeXLines: () => loopTeXLines,
+    renderFormulas: () => renderFormulas,
+    renderTeX: () => renderTeX,
+    scheduleFormulas: () => scheduleFormulas,
+    scheduleTeX: () => scheduleTeX,
+    texReady: () => texReady,
+    twoDofShown: () => twoDofShown
+  });
   var scheduleTeX = debounced(renderTeX, 250);
   function twoDofShown() {
     return !CONTROLLERS[S.mode].texNum && (S.tdof || S.dOnMeas && hasTerm(S, "D"));
@@ -15142,7 +15189,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   __export(controls_exports, {
     applyPlantTF: () => applyPlantTF,
     bindSliders: () => bindSliders,
-    buildMenus: () => buildMenus,
     buildPlant: () => buildPlant,
     buildRef: () => buildRef,
     rootsInfo: () => rootsInfo,
@@ -15227,31 +15273,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       setReferenceType($("refType").value);
       settingsChanged({ ref: true, formulas: true });
     };
-  }
-  function buildMenus() {
-    const fill = (sel, items) => items.forEach(([value, label]) => {
-      const o = document.createElement("option");
-      o.value = value;
-      i18nText(o, label);
-      sel.append(o);
-    });
-    const plants = Object.entries(PLANTS), phys = document.createElement("optgroup");
-    fill(
-      $("plant"),
-      plants.filter(([, v]) => !v.model).map(([k, v]) => [k, v.name])
-    );
-    i18nLabel(phys, "Physical models");
-    fill(
-      phys,
-      plants.filter(([, v]) => v.model).map(([k, v]) => [k, v.name])
-    );
-    $("plant").append(phys);
-    fill(
-      $("mode"),
-      Object.entries(CONTROLLERS).map(([k, v]) => [k, v.label])
-    );
-    $("plant").value = S.plant;
-    $("mode").value = S.mode;
   }
   function buildPlant() {
     const keys = PLANTS[S.plant].p;
@@ -15352,7 +15373,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   }
   function applyPlantTF(numStr2, denStr) {
     setPlantTF(numStr2, denStr);
-    $("plant").value = "custom";
     if (document.getElementById("cNum")) {
       $("cNum").value = numStr2;
       $("cDen").value = denStr;
@@ -15678,7 +15698,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     applyLoopGain: () => applyLoopGain,
     applyParamValue: () => applyParamValue,
     buildComp: () => buildComp,
-    buildSweep: () => buildSweep,
+    buildMenus: () => buildMenus,
     buildTune: () => buildTune
   });
   function buildSpecs() {
@@ -15833,6 +15853,69 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     ["Kc", "T1", "alpha", "T2", "beta"].forEach(showCtrlParam);
     settingsChanged({ controller: true });
   }
+  function applyLoopGain(k) {
+    scaleLoopGain(k);
+    if (!CONTROLLERS[S.mode].gain.length) buildCtrlCustom();
+    ["Kp", "Ki", "Kd", "Kc"].forEach((p) => {
+      const el = $(`in-${p}`), nm = $(`v-${p}`);
+      if (el) {
+        el.value = String(S[p]);
+        nm.value = fmtVal(p, S[p], paramDef(p));
+      }
+    });
+    update();
+  }
+  function applyParamValue(p, v) {
+    setParam(p, +v.toPrecision(6));
+    const el = byId(`in-${p}`), nm = byId(`v-${p}`);
+    if (el) el.value = String(S[p]);
+    if (nm) nm.value = fmtVal(p, S[p], paramDef(p));
+    update();
+  }
+  function buildMenus() {
+    const fill = (sel, items) => items.forEach(([value, label]) => {
+      const o = document.createElement("option");
+      o.value = value;
+      i18nText(o, label);
+      sel.append(o);
+    });
+    const plants = Object.entries(PLANTS), phys = document.createElement("optgroup");
+    fill(
+      $("plant"),
+      plants.filter(([, v]) => !v.model).map(([k, v]) => [k, v.name])
+    );
+    i18nLabel(phys, "Physical models");
+    fill(
+      phys,
+      plants.filter(([, v]) => v.model).map(([k, v]) => [k, v.name])
+    );
+    $("plant").append(phys);
+    fill(
+      $("mode"),
+      Object.entries(CONTROLLERS).map(([k, v]) => [k, v.label])
+    );
+  }
+  $("plant").onchange = () => {
+    selectPlant($("plant").value);
+    settingsChanged({ plant: true });
+  };
+  $("mode").onchange = () => {
+    selectController($("mode").value).forEach(showCtrlParam);
+    settingsChanged({ controller: true });
+  };
+  ["dOnMeas", "dOn", "nOn", "sat", "aw", "tdof"].forEach(
+    (id) => $(id).onchange = () => {
+      setSwitch(id, $(id).checked);
+      update();
+    }
+  );
+  on("settingsReplaced", buildSpecs);
+
+  // src/ts/735-compare-controls.ts
+  var compare_controls_exports = {};
+  __export(compare_controls_exports, {
+    buildSweep: () => buildSweep
+  });
   function applySweepValue(v) {
     const p = S.sweep.p, d = paramDef(p);
     setParam(p, v);
@@ -15869,39 +15952,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       update();
     };
   }
-  function applyLoopGain(k) {
-    scaleLoopGain(k);
-    if (!CONTROLLERS[S.mode].gain.length) buildCtrlCustom();
-    ["Kp", "Ki", "Kd", "Kc"].forEach((p) => {
-      const el = $(`in-${p}`), nm = $(`v-${p}`);
-      if (el) {
-        el.value = String(S[p]);
-        nm.value = fmtVal(p, S[p], paramDef(p));
-      }
-    });
-    update();
-  }
-  function applyParamValue(p, v) {
-    setParam(p, +v.toPrecision(6));
-    const el = byId(`in-${p}`), nm = byId(`v-${p}`);
-    if (el) el.value = String(S[p]);
-    if (nm) nm.value = fmtVal(p, S[p], paramDef(p));
-    update();
-  }
-  $("plant").onchange = () => {
-    selectPlant($("plant").value);
-    settingsChanged({ plant: true });
-  };
-  $("mode").onchange = () => {
-    selectController($("mode").value).forEach(showCtrlParam);
-    settingsChanged({ controller: true });
-  };
-  ["dOnMeas", "dOn", "nOn", "sat", "aw", "tdof"].forEach(
-    (id) => $(id).onchange = () => {
-      setSwitch(id, $(id).checked);
-      update();
-    }
-  );
   $("hold").onclick = () => {
     const sim = results().sim;
     if (!sim) return;
@@ -15939,10 +15989,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     );
     $("holdLabel").placeholder = T("Held {n}", { n: Math.min(n + 1, 4) });
   }
-  on("settingsReplaced", () => {
-    buildSpecs();
-    ghostText();
-  });
+  on("settingsReplaced", ghostText);
 
   // src/ts/740-settings-panel.ts
   var settings_panel_exports = {};
@@ -16432,7 +16479,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     return g;
   }
   function dropAtRows(k, x, y) {
-    const host = $("panels"), hr = host.getBoundingClientRect(), rowEls = [...host.querySelectorAll(".prow")];
+    const host = panelsHost(), hr = host.getBoundingClientRect(), rowEls = [...host.querySelectorAll(".prow")];
     if (!layout.rows || !rowEls.length) return null;
     const rects = rowEls.map((r2) => r2.getBoundingClientRect()), dist = rects.map((r2) => y < r2.top ? r2.top - y : y > r2.bottom ? y - r2.bottom : 0), n = dist.indexOf(Math.min(...dist)), r = rects[n], full = Number(rowEls[n].dataset.row), cards = [...rowEls[n].children].filter(
       (c) => c.classList.contains("tabpanel") && c.style.display !== "none" && c.id !== `panel-${k}`
@@ -16489,7 +16536,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     return typeof matchMedia === "function" && matchMedia("(max-width:920px)").matches;
   }
   function roomForColumn() {
-    return $("panels").getBoundingClientRect().width / ($("panels").querySelectorAll(".pcol").length + 1) >= MIN_COL_W;
+    return panelsHost().getBoundingClientRect().width / (panelsHost().querySelectorAll(".pcol").length + 1) >= MIN_COL_W;
   }
   function panelOf(k) {
     return byId(`panel-${k}`);
@@ -16498,7 +16545,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (!inWindow(`panel-${k}`)) el.append(panelOf(k));
   }
   function arrangePanels(mode) {
-    const host = $("panels"), focus = document.activeElement, free = mode === "free";
+    const host = panelsHost(), focus = document.activeElement, free = mode === "free";
     host.classList.toggle("free", free);
     host.classList.toggle("rows", mode === "rows");
     PANELS.forEach((k) => {
@@ -16558,7 +16605,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     g.setAttribute("role", "separator");
     g.setAttribute("aria-orientation", "vertical");
     i18nTitle(g, "Drag to change the widths of the columns (arrow keys; double-click: equal widths)");
-    const cols = () => layout.tiles?.cols ?? [], els = () => [left, right].map((i) => qs(`.pcol[data-col="${i}"]`, $("panels"))), share = (fracLeft) => {
+    const cols = () => layout.tiles?.cols ?? [], els = () => [left, right].map((i) => qs(`.pcol[data-col="${i}"]`, panelsHost())), share = (fracLeft) => {
       const c = cols(), sum = c[left].w + c[right].w;
       c[left].w = sum * fracLeft;
       c[right].w = sum - c[left].w;
@@ -16603,7 +16650,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     return g;
   }
   function dropAt(k, x, y) {
-    const host = $("panels"), hr = host.getBoundingClientRect(), t = layout.tiles, cols = [...host.querySelectorAll(".pcol")];
+    const host = panelsHost(), hr = host.getBoundingClientRect(), t = layout.tiles, cols = [...host.querySelectorAll(".pcol")];
     if (!t || !cols.length) return null;
     const rects = cols.map((c) => c.getBoundingClientRect()), dist = rects.map((r2) => x < r2.left ? r2.left - x : x > r2.right ? x - r2.right : 0), n = dist.indexOf(Math.min(...dist)), r = rects[n], full = Number(cols[n].dataset.col), edge = Math.min(48, r.width / 5), alone = cols[n].querySelectorAll(".tabpanel").length === 1 && !!cols[n].querySelector(`#panel-${k}`), canAdd = !alone && t.cols.length < MAX_COLS && roomForColumn();
     if (canAdd && x < r.left + edge) return { to: { newCol: full }, line: [r.left - hr.left - 7, 0, 3, hr.height] };
@@ -16753,9 +16800,84 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (mode === "rows" && !layout.rows) layout.rows = rowsFromPreset("2", [...shown]);
     if (layout.rows) layout.rows = splitFullRows(layout.rows, shown);
     $("pcols").value = mode;
-    $("panels").style.setProperty("--pcols", String(presetCols(mode, shown)));
+    panelsHost().style.setProperty("--pcols", String(presetCols(mode, shown)));
     arrangePanels(mode);
   }
+
+  // src/ts/785-info-tabs.ts
+  var info_tabs_exports = {};
+  __export(info_tabs_exports, {
+    setInfoMin: () => setInfoMin,
+    setInfoTab: () => setInfoTab
+  });
+  function setInfoTab(a, key) {
+    const d = INFO_AREAS[a], k = d.tabs.some(([t]) => t === key) ? key : d.tabs[0][0];
+    layout.itabs[a] = k;
+    const area = byId(a);
+    area.querySelectorAll(".ptab").forEach((b) => {
+      const on2 = b.dataset.itab === k;
+      b.classList.toggle("on", on2);
+      b.setAttribute("aria-selected", on2 ? "true" : "false");
+      b.tabIndex = on2 ? 0 : -1;
+    });
+    area.querySelectorAll(".tsec").forEach((sec) => sec.classList.toggle("off", sec.dataset.sec !== k));
+  }
+  function setInfoMin(a, on2) {
+    if (on2) layout.imin[a] = true;
+    else delete layout.imin[a];
+    const area = byId(a);
+    area.classList.toggle("min", on2);
+    area.querySelectorAll(".imin").forEach((b) => b.setAttribute("aria-expanded", on2 ? "false" : "true"));
+  }
+  function addMinButtons(a, area, bar) {
+    const head = document.createElement("div");
+    head.className = "ihead";
+    bar.before(head);
+    head.append(bar);
+    [
+      ["imin-off", "▴", "Minimize this area", true],
+      ["imin-on", "▾", "Restore this area", false]
+    ].forEach(([cls, sign, tip, on2]) => {
+      const b = iconButton(`imin ${cls}`, sign, tip, () => {
+        setInfoMin(a, on2);
+        saveLayout();
+        requestAnimationFrame(redraw);
+      });
+      b.setAttribute("aria-controls", qs(".tsecs", area).id ||= `isecs-${a}`);
+      head.append(b);
+    });
+  }
+  Object.entries(INFO_AREAS).forEach(([a, d]) => {
+    const area = byId(a), bar = qs(".ptabs", area), tabs = d.tabs.map(([k, label]) => {
+      const b = document.createElement("button"), sec = qs(`.tsec[data-sec="${k}"]`, area);
+      b.className = "ptab";
+      b.type = "button";
+      b.dataset.itab = k;
+      b.id = `itab-${k}`;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-controls", sec.id ||= `isec-${k}`);
+      sec.setAttribute("role", "tabpanel");
+      sec.setAttribute("aria-labelledby", b.id);
+      i18nText(b, label);
+      bar.append(b);
+      return b;
+    });
+    addMinButtons(a, area, bar);
+    tabs.forEach((b, i) => {
+      b.addEventListener("click", () => {
+        setInfoTab(a, b.dataset.itab);
+        setInfoMin(a, false);
+        saveLayout();
+      });
+      b.addEventListener("keydown", (e) => {
+        const n = tabs.length, j = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+        if (j < 0) return;
+        e.preventDefault();
+        tabs[j].focus();
+        tabs[j].click();
+      });
+    });
+  });
 
   // src/ts/790-layout.ts
   var layout_exports2 = {};
@@ -16773,8 +16895,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     refreshGripLabels: () => refreshGripLabels,
     resetLayout: () => resetLayout,
     setHidden: () => setHidden,
-    setInfoMin: () => setInfoMin,
-    setInfoTab: () => setInfoTab,
     setSideCard: () => setSideCard,
     showPlotsOnPhone: () => showPlotsOnPhone,
     showSettings: () => showSettings,
@@ -16957,74 +17077,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     if (key === "ex") drawExercise();
     emit("cardShown", key);
   }
-  function setInfoTab(a, key) {
-    const d = INFO_AREAS[a], k = d.tabs.some(([t]) => t === key) ? key : d.tabs[0][0];
-    layout.itabs[a] = k;
-    const area = byId(a);
-    area.querySelectorAll(".ptab").forEach((b) => {
-      const on2 = b.dataset.itab === k;
-      b.classList.toggle("on", on2);
-      b.setAttribute("aria-selected", on2 ? "true" : "false");
-      b.tabIndex = on2 ? 0 : -1;
-    });
-    area.querySelectorAll(".tsec").forEach((sec) => sec.classList.toggle("off", sec.dataset.sec !== k));
-  }
-  function setInfoMin(a, on2) {
-    if (on2) layout.imin[a] = true;
-    else delete layout.imin[a];
-    const area = byId(a);
-    area.classList.toggle("min", on2);
-    area.querySelectorAll(".imin").forEach((b) => b.setAttribute("aria-expanded", on2 ? "false" : "true"));
-  }
-  function addMinButtons(a, area, bar) {
-    const head = document.createElement("div");
-    head.className = "ihead";
-    bar.before(head);
-    head.append(bar);
-    [
-      ["imin-off", "▴", "Minimize this area", true],
-      ["imin-on", "▾", "Restore this area", false]
-    ].forEach(([cls, sign, tip, on2]) => {
-      const b = iconButton(`imin ${cls}`, sign, tip, () => {
-        setInfoMin(a, on2);
-        saveLayout();
-        requestAnimationFrame(redraw);
-      });
-      b.setAttribute("aria-controls", qs(".tsecs", area).id ||= `isecs-${a}`);
-      head.append(b);
-    });
-  }
-  Object.entries(INFO_AREAS).forEach(([a, d]) => {
-    const area = byId(a), bar = qs(".ptabs", area), tabs = d.tabs.map(([k, label]) => {
-      const b = document.createElement("button"), sec = qs(`.tsec[data-sec="${k}"]`, area);
-      b.className = "ptab";
-      b.type = "button";
-      b.dataset.itab = k;
-      b.id = `itab-${k}`;
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-controls", sec.id ||= `isec-${k}`);
-      sec.setAttribute("role", "tabpanel");
-      sec.setAttribute("aria-labelledby", b.id);
-      i18nText(b, label);
-      bar.append(b);
-      return b;
-    });
-    addMinButtons(a, area, bar);
-    tabs.forEach((b, i) => {
-      b.addEventListener("click", () => {
-        setInfoTab(a, b.dataset.itab);
-        setInfoMin(a, false);
-        saveLayout();
-      });
-      b.addEventListener("keydown", (e) => {
-        const n = tabs.length, j = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-        if (j < 0) return;
-        e.preventDefault();
-        tabs[j].focus();
-        tabs[j].click();
-      });
-    });
-  });
   function panelsChanged() {
     layout.panels = PANELS.filter((k) => shownPanels.has(k));
     saveLayout();
@@ -19112,16 +19164,37 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     renderFF();
   });
 
-  // src/ts/920-quiz-card.ts
-  var quiz_card_exports = {};
-  __export(quiz_card_exports, {
+  // src/ts/912-quiz-plant.ts
+  var quiz_plant_exports = {};
+  __export(quiz_plant_exports, {
+    useQuizPlant: () => useQuizPlant
+  });
+  function useQuizPlant(q) {
+    if (q.phys) {
+      setPlant(q.phys.model, q.phys.params);
+      setController("P", { Kp: 1 });
+      settingsChanged({ plant: true });
+      return;
+    }
+    setPlantTF(q.num, q.den, 0);
+    setController("P", { Kp: q.k0 ?? 1 });
+    settingsChanged({ plant: true, controller: true });
+    if (q.sine) sineOnPlant(q.sine.w, q.sine.A);
+    if (q.pf) stepOnPlant(q.pf[0]);
+  }
+  function stepOnPlant(a) {
+    setViewOn("diagPlant", true);
+    stepReference();
+    setSimTime([2, 5, 10, 20, 50].find((x) => x >= 6 / a) ?? 50);
+    settingsChanged({ ref: true, statics: true });
+  }
+
+  // src/ts/915-quiz-views.ts
+  var quiz_views_exports = {};
+  __export(quiz_views_exports, {
+    QZ_VIEW: () => QZ_VIEW,
     quizLabels: () => quizLabels
   });
-  var qzShown = false;
-  var qzStepN = 0;
-  var qzOn = "";
-  var qzLang = "";
-  var qzLoop = () => quizLoop(S.quiz.kind, S.quiz.n);
   var QZ_SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   var QZ_VIEW = {
     margins: {
@@ -19253,7 +19326,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       task: blocksTask,
       diagram: (q) => blockQuizSVG(q.tpl ?? 0),
       textInputs: true,
-      check: checkBlocks,
       noPlant: true,
       hint: () => T(
         "Reduce the block diagram below to a single block: find the transfer function Y(s)/R(s) from r to y with the rules for series, parallel and feedback connections. Enter its numerator and denominator as polynomials in s, such as (s+1)(s+2)+3 or [1 3 5]. Any equivalent form is right."
@@ -19276,6 +19348,14 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   function blocksTask(q) {
     return `<div class="qz-blocks">${(q.blocks ?? []).map((b) => `<span>\\(\\displaystyle ${b.name[0]}_${b.name.slice(1)}(s)=${qzRatTeX(b.num, b.den)}\\)</span>`).join("")}</div>`;
   }
+
+  // src/ts/920-quiz-card.ts
+  var quiz_card_exports = {};
+  var qzShown = false;
+  var qzStepN = 0;
+  var qzOn = "";
+  var qzLang = "";
+  var qzLoop = () => quizLoop(S.quiz.kind, S.quiz.n);
   var taskTeX = (q) => QZ_VIEW[S.quiz.kind].task?.(q) ?? `\\[${q.tex}\\]`;
   function buildInputs(q) {
     const box2 = $("qzInputs");
@@ -19357,8 +19437,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     $("qzOut").innerHTML = (n === null || d === null ? `${T("Enter the numerator and the denominator as polynomials in s.")}<br>` : "") + (qzShown ? `Y(s)/R(s) = (${polyText(q.num)}) / (${polyText(q.den)})<br>` : "") + `<b>${ok ? T("All right: well done!") : T("Not equal to Y(s)/R(s).")}</b>`;
   }
   function checkQuiz() {
-    const own = QZ_VIEW[S.quiz.kind].check;
-    if (own) return own();
+    if (QZ_VIEW[S.quiz.kind].textInputs) return checkBlocks();
     const q = qzLoop(), ans = quizAnswers(S.quiz.kind, q), labels = QZ_VIEW[S.quiz.kind].labels(q);
     const rows = ans.map((a, i) => {
       const e = parseEntry(byId(`qzIn${i}`).value);
@@ -19372,26 +19451,6 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     qzShown = true;
     $("qzUse").disabled = false;
     $("qzOut").innerHTML = `<b>${T("Answer")}</b><br>` + quizAnswers(S.quiz.kind, q).map((a, i) => `${labels[i]}${T(": ")}${answerText(a)}`).join("<br>");
-  }
-  function useQuizPlant() {
-    const q = qzLoop();
-    if (q.phys) {
-      setPlant(q.phys.model, q.phys.params);
-      setController("P", { Kp: 1 });
-      settingsChanged({ plant: true });
-      return;
-    }
-    setPlantTF(q.num, q.den, 0);
-    setController("P", { Kp: q.k0 ?? 1 });
-    settingsChanged({ plant: true, controller: true });
-    if (q.sine) sineOnPlant(q.sine.w, q.sine.A);
-    if (q.pf) stepOnPlant(q.pf[0]);
-  }
-  function stepOnPlant(a) {
-    setViewOn("diagPlant", true);
-    stepReference();
-    setSimTime([2, 5, 10, 20, 50].find((x) => x >= 6 / a) ?? 50);
-    settingsChanged({ ref: true, statics: true });
   }
   function readQuiz(cv, e) {
     const t = cv._tf;
@@ -19421,7 +19480,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     $("qzCheck").onclick = checkQuiz;
     $("qzShow").onclick = showQuizAnswer;
     $("qzStepsBtn").onclick = nextStep;
-    $("qzUse").onclick = useQuizPlant;
+    $("qzUse").onclick = () => useQuizPlant(qzLoop());
     ["cvQz", "cvQz2"].forEach((id) => {
       const cv = $(id);
       cv.onmousemove = (e) => readQuiz(cv, e);
@@ -19534,7 +19593,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
     return true;
   }
   (() => {
-    const cv = $("cvPZ"), tip = $("pzTip"), hideTip = () => tip.style.display = "none", fit = () => {
+    const cv = pzCanvas(), tip = $("pzTip"), hideTip = () => tip.style.display = "none", fit = () => {
       resetPZView();
       drawPZ(results());
     };
@@ -19674,7 +19733,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
       keys: () => PANELS,
       el: (k) => byId(`panel-${k}`),
       canOpen: canLeaveMain,
-      back: (_, el) => byId("panels").append(el),
+      back: (_, el) => panelsHost().append(el),
       // (applyPanels puts it in its place)
       changed: applyPanels
     },
@@ -20118,7 +20177,7 @@ table.pzt.rules .how{display:block;margin-top:2px;color:#666b75;font-family:"Jet
   loadScenarioFromURL();
 
   // src/ts/page-entry.js
-  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
+  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["155-bode-range.ts", bode_range_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["412-plot-views.ts", plot_views_exports], ["415-arrangements.ts", arrangements_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["457-time-curves.ts", time_curves_exports], ["458-time-metrics.ts", time_metrics_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["545-formula-size.ts", formula_size_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["735-compare-controls.ts", compare_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["785-info-tabs.ts", info_tabs_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["912-quiz-plant.ts", quiz_plant_exports], ["915-quiz-views.ts", quiz_views_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
   var setters = { shownPanels: layout_exports?.setShownPanels, LANG: i18n_exports?.setLangCode, scDownloads: dom_exports?.setDownloads };
   var seen = {};
   for (const [file, m] of mods)
