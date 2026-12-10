@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.144.0',
+    d: '2026-12-10',
+    en: [
+      'Help: a search field above the list of sections. The words typed are marked everywhere in the manual (capitals and full-width letters count as the same), and the places are listed in place of the sections, each with its section and the words around it; Enter goes to the next place (Shift+Enter to the one before) and a click on an item to that place. Escape clears the field first; an empty field shows the list of sections again.',
+    ],
+    ja: [
+      '使い方：章の一覧の上に検索欄を追加。入れた語をマニュアル全体で探して印を付け（大文字・小文字、全角・半角は区別しない）、章の一覧の代わりに、見つかった所を章名と前後の語を添えて一覧にする。Enter で次の所へ（Shift+Enter で前へ）、一覧の項目をクリックするとその所へ移る。Esc はまず検索欄を空にし、空にすると章の一覧に戻る。',
+    ],
+  },
+  {
     v: '1.143.0',
     d: '2026-12-10',
     en: [

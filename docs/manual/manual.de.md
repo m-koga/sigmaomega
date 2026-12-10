@@ -3,7 +3,7 @@
 Simulator für Regelkreise
 
 <!-- BEGIN:version -->
-**Version 1.143.0** (2026-12-10)
+**Version 1.144.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -202,7 +202,7 @@ Tabelle 3.1 listet die Menüs der Menüleiste.
 | Analyse & Entwurf | Karten **Entwurfsvorgaben**, **Automatische Einstellung**, **Entwurf von Lead- und Lag-Gliedern**, **Vorsteuerung und Kaskadenregelung**, **Parametervariation**; darunter werden die Felder **Routh–Hurwitz-Kriterium** und **Bleibende Regelabweichung** ein- oder ausgeblendet |
 | Übungen | Alle Arten der **Schätzübung** (zwei Arten), der **Übungen zur Selbstkontrolle** (13 Arten) und der **Entwurfsaufgaben** (sieben Arten), in sechs Themen in der Lernreihenfolge gruppiert (1. Übertragungsfunktionen und Blockschaltbilder bis 6. Reglerentwurf); die Wahl zeigt die zugehörige Karte |
 | Ansicht | **Anordnung**: wie die Felder angeordnet sind (Kapitel 6); **Kennwerte**: Kennwerte als Karten oder als Tabelle |
-| Hilfe | Das Benutzerhandbuch in der App |
+| Hilfe | Das Benutzerhandbuch in der App (das Feld oben links durchsucht es: jede Fundstelle wird markiert und aufgelistet, Enter springt zur nächsten) |
 
 **Tabelle 3.1** Die Menüs der Menüleiste
 

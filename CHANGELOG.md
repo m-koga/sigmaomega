@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.144.0 (2026-12-10)
+- Help: a search field above the list of sections. The words typed are marked everywhere in the manual (capitals and full-width letters count as the same), and the places are listed in place of the sections, each with its section and the words around it; Enter goes to the next place (Shift+Enter to the one before) and a click on an item to that place. Escape clears the field first; an empty field shows the list of sections again.
+
 ## v1.143.0 (2026-12-10)
 - Compare & reset: a held response keeps the control input u(t) too, drawn as a gray line in u(t) as in y(t).
 - Compare & reset: a label for the response to hold (empty: "Held n"), shown in the legends; the labels of the held responses can be changed in a list under the buttons, beside their colors.

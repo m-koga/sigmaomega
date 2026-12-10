@@ -6,7 +6,7 @@
    the page (src/help/<lang>.html, not through the dictionary), with its screenshots in that language
    (src/help-img/<name>.<lang>.webp). It is drawn in the language of the page each time it is opened. */
 import { LANG, T } from './020-i18n.ts';
-import { $, byId } from './400-dom.ts';
+import { $, byId, debounced } from './400-dom.ts';
 import { windowOf } from './420-layout.ts';
 
 /* The manual in each language: its chapters in order, each [id, title, HTML]. The text is in src/help/<lang>.html
@@ -46,6 +46,113 @@ export function renderHelp() {
       f.prepend(img);
     });
   numberHelp();
+  // the search field, empty, in the language of the page
+  const q = $('helpSearch');
+  q.value = '';
+  q.placeholder = T('Search the manual');
+  q.setAttribute('aria-label', T('Search the manual'));
+  searchHelp('');
+}
+
+/* Search: every place of the text that contains the words typed (case and width ignored) is marked, and listed
+   in place of the contents list with its section and the text around it; a click on one, or Enter (Shift+Enter
+   backwards) in the field, scrolls the text to it. An empty field shows the contents list again. */
+let hits: HTMLElement[] = [],
+  current = -1,
+  searched = '';
+// the text for comparing: lower case, full-width letters and digits as ASCII
+const fold = (s: string) => s.normalize('NFKC').toLowerCase();
+/** Marks the places of the text that contain the query, and lists them; returns their number */
+function searchHelp(query: string): number {
+  const body = $('helpBody'),
+    list = $('helpHits'),
+    q = fold(query.trim());
+  searched = query.trim();
+  // the marks of the last search are taken away
+  body.querySelectorAll('mark.hp-mark').forEach(m => m.replaceWith(...m.childNodes));
+  body.normalize();
+  hits = [];
+  current = -1;
+  $('helpToc').hidden = !!q;
+  list.hidden = !q;
+  if (!q) return 0;
+  markMatches(body, q);
+  list.replaceChildren(...hitItems(list));
+  return hits.length;
+}
+// wraps each match in the text nodes of the body in <mark class="hp-mark"> (in the order of the text)
+function markMatches(body: HTMLElement, q: string) {
+  const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT),
+    nodes: Text[] = [];
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n as Text);
+  for (const node of nodes) {
+    // (the folded text keeps the length for the letters searched; a node where it does not is compared as it is)
+    const text = node.data,
+      f = fold(text),
+      same = f.length === text.length;
+    let from = 0,
+      rest: Text = node;
+    for (let i = (same ? f : text.toLowerCase()).indexOf(q); i >= 0;) {
+      const hit = rest.splitText(i - from);
+      rest = hit.splitText(q.length);
+      const m = document.createElement('mark');
+      m.className = 'hp-mark';
+      hit.replaceWith(m);
+      m.append(hit);
+      hits.push(m);
+      from = i + q.length;
+      i = (same ? f : text.toLowerCase()).indexOf(q, from);
+    }
+  }
+}
+// the list of the matches: the number, then each with its section and the words around it (at most 200)
+function hitItems(list: HTMLElement): HTMLElement[] {
+  const head = document.createElement('div');
+  head.className = 'hp-hitn';
+  head.textContent = hits.length ? T('{n} matches', { n: hits.length }) : T('No matches');
+  const items = hits.slice(0, 200).map((m, i) => {
+    const b = document.createElement('button'),
+      sec = m.closest('section'),
+      title = sec?.querySelector('h3')?.textContent ?? '',
+      around = (n: Node | null, back: boolean) => {
+        let s = '';
+        for (let x = n; x && s.length < 30; x = back ? x.previousSibling : x.nextSibling) {
+          s = back ? (x.textContent ?? '') + s : s + (x.textContent ?? '');
+        }
+        return back ? s.slice(-30) : s.slice(0, 30);
+      };
+    b.type = 'button';
+    b.className = 'hp-hit-item';
+    b.setAttribute('role', 'listitem');
+    b.dataset.hit = String(i);
+    const t = document.createElement('span'),
+      x = document.createElement('span'),
+      k = document.createElement('b');
+    t.className = 'hp-hit-sec';
+    t.textContent = title;
+    k.textContent = m.textContent;
+    x.append(around(m.previousSibling, true).trimStart(), k, around(m.nextSibling, false).trimEnd());
+    b.append(t, x);
+    return b;
+  });
+  list.onclick = e => {
+    const b = (e.target as Element).closest<HTMLElement>('.hp-hit-item');
+    if (b) showHit(Number(b.dataset.hit));
+  };
+  return [head, ...items];
+}
+/** Scrolls the text to the i-th match and marks it as the current one */
+function showHit(i: number) {
+  if (!hits.length) return;
+  current = (i + hits.length) % hits.length;
+  hits.forEach((m, k) => m.classList.toggle('hp-cur', k === current));
+  const m = hits[current],
+    body = $('helpBody'),
+    y = m.getBoundingClientRect().top - body.getBoundingClientRect().top;
+  body.scrollTop += y - body.clientHeight / 3;
+  $('helpHits')
+    .querySelectorAll('.hp-hit-item')
+    .forEach((b, k) => b.classList.toggle('on', k === current));
 }
 
 // Figures and tables are numbered by section ("Fig. 8.1", "Table 2.1"; "図 8.1", "表 2.1", through the dictionary):
@@ -97,7 +204,24 @@ function numberHelp(): Record<string, string> {
     if (e.target === back) close();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && back.classList.contains('open')) close();
+    if (e.key !== 'Escape' || !back.classList.contains('open')) return;
+    // in the search field with words in it, Escape clears it first
+    const q = $('helpSearch');
+    if (document.activeElement === q && q.value) {
+      q.value = '';
+      searchHelp('');
+    } else close();
+  });
+  // the search, a moment after the last key; Enter goes to the next match, Shift+Enter to the one before
+  const search = debounced(() => searchHelp($('helpSearch').value), 200);
+  $('helpSearch').addEventListener('input', () => search());
+  $('helpSearch').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    // (a search still waiting for the last key is done at once)
+    if ($('helpSearch').value.trim() !== searched) search.now();
+    if (!hits.length) return;
+    showHit(current + (e.shiftKey ? -1 : 1));
   });
   // the list of sections scrolls the text to the section
   $('helpToc').addEventListener('click', e => {

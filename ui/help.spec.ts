@@ -179,3 +179,51 @@ test('the copyright notice is shown under the user manual and the change log, th
   await page.click('#verBtn');
   await expect(page.locator('#clBack .cl-foot')).toHaveText(`${notice} · Apache License 2.0`);
 });
+
+test('Help: the search marks and lists every place of the words, goes from one to the next, and clears', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1300, height: 860 });
+  await page.selectOption('#langSel', 'ja');
+  await page.click('#helpBtn');
+  const q = page.locator('#helpSearch'),
+    marks = page.locator('#helpBody mark.hp-mark'),
+    items = page.locator('#helpHits .hp-hit-item');
+  await expect(q).toHaveAttribute('placeholder', 'マニュアルを検索');
+  await expect(page.locator('#helpToc')).toBeVisible();
+  // full-width letters and capitals are found as the same words
+  await q.fill('ｐｉｄ');
+  await expect(page.locator('#helpHits')).toBeVisible();
+  await expect(page.locator('#helpToc')).toBeHidden();
+  await expect(marks.first()).toBeAttached();
+  const n = await marks.count();
+  expect(n).toBeGreaterThan(3);
+  await expect(items).toHaveCount(Math.min(n, 200));
+  await expect(page.locator('#helpHits .hp-hitn')).toHaveText(`${n} 件`);
+  // Enter: the first match, then the next one, in view; Shift+Enter: back
+  await q.press('Enter');
+  await expect(marks.nth(0)).toHaveClass(/hp-cur/);
+  await q.press('Enter');
+  await expect(marks.nth(1)).toHaveClass(/hp-cur/);
+  await expect(marks.nth(1)).toBeInViewport();
+  await q.press('Shift+Enter');
+  await expect(marks.nth(0)).toHaveClass(/hp-cur/);
+  // a click on an item of the list goes to that match
+  await items.nth(2).click();
+  await expect(marks.nth(2)).toHaveClass(/hp-cur/);
+  await expect(marks.nth(2)).toBeInViewport();
+  // nothing found
+  await q.fill('zzqqxx');
+  await expect(page.locator('#helpHits .hp-hitn')).toHaveText('見つかりません');
+  await expect(marks).toHaveCount(0);
+  // Escape in the field clears the search first (the contents list again), then closes the manual
+  await q.fill('ラウス');
+  await expect(marks.first()).toBeVisible();
+  await q.press('Escape');
+  await expect(q).toHaveValue('');
+  await expect(marks).toHaveCount(0);
+  await expect(page.locator('#helpToc')).toBeVisible();
+  await expect(page.locator('#helpBack')).toBeVisible();
+  await q.press('Escape');
+  await expect(page.locator('#helpBack')).toBeHidden();
+});

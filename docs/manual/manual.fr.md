@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.143.0** (2026-12-10)
+**Version 1.144.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -202,7 +202,7 @@ Le tableau 3.1 liste les menus de la barre de menus.
 | Analyse et conception | Cartes **Cahier des charges**, **Réglage automatique**, **Conception de correcteurs à avance et retard de phase**, **Anticipation et commande en cascade**, **Balayage de paramètre** ; en dessous, les panneaux **Critère de Routh–Hurwitz** et **Erreur statique** sont affichés ou masqués |
 | Exercices | Toutes les sortes d’**Exercice d’estimation** (deux sortes), d’**Exercices autocorrigés** (13 sortes) et d’**Exercices de conception** (sept sortes), regroupées en six thèmes dans l’ordre d’apprentissage (de 1. Fonctions de transfert et schémas fonctionnels à 6. Conception du correcteur) ; en choisir une affiche sa carte |
 | Affichage | **Disposition** : disposition des panneaux (chapitre 6) ; **Indicateurs** : indicateurs sous forme de cartes ou de tableau |
-| Aide | Le manuel d’utilisation dans l’application |
+| Aide | Le manuel d’utilisation dans l’application (le champ en haut à gauche y cherche : chaque endroit est marqué et listé, Entrée passe au suivant) |
 
 **Tableau 3.1** Les menus de la barre de menus
 

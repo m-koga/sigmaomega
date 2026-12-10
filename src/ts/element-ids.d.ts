@@ -123,6 +123,8 @@ interface ElementById {
   "helpBody": HTMLDivElement;
   "helpBtn": HTMLButtonElement;
   "helpClose": HTMLButtonElement;
+  "helpHits": HTMLDivElement;
+  "helpSearch": HTMLInputElement;
   "helpTitle": HTMLHeadingElement;
   "helpToc": HTMLElementTagNameMap['nav'];
   "hold": HTMLButtonElement;

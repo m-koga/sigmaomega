@@ -3,7 +3,7 @@
 Feedback Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.143.0** (2026-12-10)
+**Version 1.144.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -202,7 +202,7 @@ Table 3.1 lists the menus of the menu bar.
 | Analysis & design | Cards **Design specifications**, **Auto-tuning**, **Lead and lag compensator design**, **Feedforward and cascade control**, **Parameter sweep**; below them, the panels **Routh–Hurwitz test** and **Steady-state error** are shown or hidden |
 | Exercises | Every kind of the **Estimation exercise** (two kinds), the **Self-check exercises** (13 kinds) and the **Design tasks** (seven kinds), grouped by six topics in the order of learning (1. Transfer functions and block diagrams to 6. Controller design); choosing one shows its card |
 | View settings | **Plot arrangement**: how the panels are arranged (chapter 6); **Metrics display**: metrics as cards or as a table |
-| Help | The user manual in the app |
+| Help | The user manual in the app (the field at the top left searches it: every place is marked and listed, Enter goes to the next) |
 
 **Table 3.1** The menus of the menu bar
 

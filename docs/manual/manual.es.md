@@ -3,7 +3,7 @@
 Simulador de control realimentado
 
 <!-- BEGIN:version -->
-**Versión 1.143.0** (2026-12-10)
+**Versión 1.144.0** (2026-12-10)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -202,7 +202,7 @@ La tabla 3.1 enumera los menús de la barra de menús.
 | Análisis y diseño | Tarjetas **Especificaciones de diseño**, **Sintonía automática**, **Diseño de compensadores de adelanto y atraso**, **Prealimentación y control en cascada**, **Barrido de parámetro**; debajo se muestran u ocultan los paneles **Criterio de Routh–Hurwitz** y **Error en estado estacionario** |
 | Ejercicios | Todas las clases de **Ejercicio de estimación** (dos clases), **Ejercicios de autoevaluación** (13 clases) y **Tareas de diseño** (siete clases), agrupadas en seis temas en el orden de aprendizaje (de 1. Funciones de transferencia y diagramas de bloques a 6. Diseño del controlador); al elegir una se muestra su tarjeta |
 | Visualización | **Disposición**: cómo se disponen los paneles (capítulo 6); **Indicadores**: indicadores como tarjetas o como tabla |
-| Ayuda | El manual de usuario dentro de la aplicación |
+| Ayuda | El manual de usuario dentro de la aplicación (el campo de arriba a la izquierda busca en él: cada lugar se marca y se lista, Intro pasa al siguiente) |
 
 **Tabla 3.1** Los menús de la barra de menús
 
