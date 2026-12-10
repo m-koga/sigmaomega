@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The cards of the settings panel: their sections, inputs, tables and figures */
+.sub{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.sub-h{font-size:12px;color:var(--muted);cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;border-radius:3px}
+.sub-h::after{content:var(--t-shown,"Shown ▾");font-size:11px}
+.sub.folded .sub-h::after{content:var(--t-hidden,"Hidden ▸")}
+.sub-h:hover,.sub-h:hover::after{color:var(--accent)}
+.sub-h:focus-visible{outline:2px solid #c6282855;outline-offset:2px}
+.sub.folded .sub-b{display:none}
+.sub-b > .ex,.sub-b > .poles,.sub-b > .hint{margin-top:4px}
+.sub-b > .row{margin-top:4px}
+.tsim-row{max-width:520px;margin-top:12px;zoom:var(--ts,1)}
+.tsim-num{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--blue)}
+.tsim-num input{width:92px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;font:inherit;color:inherit;text-align:right}
+.tsim-ticks{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:1px}
+.reflbl{display:block;font-size:13px;margin:2px 0 4px}
+.reftex{font-size:13px;margin:8px 0 2px;color:var(--ink);overflow-x:auto;overflow-y:hidden}
+.spec-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin:6px 0;padding:4px 0;border-bottom:1px dashed var(--line)}
+.spec-row .chk{margin:0}
+.spec-in{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.spec-in input.num{width:70px;padding:2px 6px;border:1px solid #e3e0d8;border-radius:5px;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;color:var(--blue);text-align:right;background:#fff}
+.spec-u{font-size:12px;color:var(--muted);min-width:18px}
+.spec-res{grid-column:1 / -1;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);padding-left:24px}
+.spec-row.off .spec-in,.spec-row.off .spec-res{opacity:.4}
+.sp{font-weight:700;margin-right:4px}.sp.ok{color:var(--green)}.sp.ng{color:var(--accent)}
+.spec-sum{font-size:13px;font-weight:700;padding:6px 10px;border-radius:6px;background:var(--bg);margin-bottom:4px}
+.spec-sum.ok{background:#e8f5e9;color:var(--green)}.spec-sum.ng{background:#fdecea;color:var(--accent)}
+.tune-grid{display:grid;grid-template-columns:1fr;gap:2px 8px;align-items:center;font-size:12.5px;margin-top:6px}
+.tune-grid label{color:var(--muted);margin-top:4px}
+.tune-grid select,.tune-grid input{width:100%;box-sizing:border-box;font-size:12.5px}
+.tune-grid input{padding:3px 6px;border:1px solid #e3e0d8;border-radius:5px;font-family:"JetBrains Mono",monospace;text-align:right}
+#tuneOut{margin-top:6px;line-height:1.7}
+#tuneOut .err{color:var(--accent)}
+#tuneApply{margin-top:6px}
+#tuneApply:disabled{opacity:.4;cursor:default}
+.sw-tab{width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px;font-family:"JetBrains Mono",monospace}
+.sw-tab th{font-family:inherit;font-weight:600;color:var(--muted);text-align:right;padding:2px 2px;border-bottom:1px solid var(--line);font-size:10.5px;line-height:1.25;vertical-align:bottom}
+.sw-tab td{text-align:right;padding:3px 2px;border-bottom:1px dashed var(--line);white-space:nowrap}
+.sw-tab th:first-child,.sw-tab td:first-child{text-align:left}
+.sw-tab th:nth-last-child(-n+2){white-space:nowrap}
+.sw-tab tbody tr{cursor:pointer}
+.sw-tab tbody tr:hover{background:#f3f1ec}
+.sw-tab tr.cur td{font-weight:700}
+.sw-sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#sw-form.disabled,#sw-def.disabled{opacity:.45}
+.nyq-opt{margin:0}
+.tune-grid textarea{width:100%;box-sizing:border-box;font-size:12.5px;padding:4px 6px;border:1px solid #e3e0d8;border-radius:5px;font-family:inherit;resize:vertical}
+#sc-name{text-align:left;font-family:inherit}
+#sc-text{font-family:"JetBrains Mono",monospace;font-size:11px}
+.sc-btns{margin-top:6px}
+.sc-msg{font-size:12px;min-height:1em;margin-top:4px;color:var(--green)}
+.sc-msg.err{color:var(--accent)}
+.sc-group{font-size:11.5px;color:var(--muted);margin:8px 0 2px}
+.sc-item{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.sc-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-tag{font-size:12px;color:var(--blue);cursor:default}
+.sc-item .dt{font-size:10.5px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+.sc-item button{padding:2px 8px;font-size:11.5px}
+.sc-item button.arm{background:var(--accent);color:#fff;border-color:var(--accent)}
+.task-banner{display:none;align-items:flex-start;gap:10px;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:#fff8e1;border:1px solid #f0d58a;font-size:13.5px;line-height:1.6}
+.task-banner.on{display:flex}
+.task-banner > div{flex:1;white-space:pre-wrap}
+.stab,.ptab{flex:1;padding:6px 4px;font-size:12.5px;border:none;border-radius:7px;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stab:hover,.ptab:hover{color:var(--ink)}
+.stab.on,.ptab.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ctg-row{display:flex;flex-wrap:wrap;gap:6px}
+.ctg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-size:12.5px;font-family:"JetBrains Mono",monospace;user-select:none;opacity:.55;transition:opacity .12s,border-color .12s,background .12s}
+.ctg input{position:absolute;opacity:0;width:0;height:0}
+.ctg:hover{opacity:.85}
+.ctg:has(input:checked){opacity:1;border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);font-weight:700}
+.ctg:has(input:focus-visible){outline:2px solid #c6282855;outline-offset:2px}
+.ctg sub{font-size:.75em}
+.ctg-desc{font-size:12px;color:var(--muted);margin-top:6px;min-height:1.5em}
+.st-left{display:flex;align-items:center;gap:6px}
+.card-body{margin-top:10px}
+.row{display:block;margin:9px 0}
+.row .top{align-items:center}
+.row input.num{width:84px;padding:2px 6px;border:1px solid #e3e0d8;border-radius:5px;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;color:var(--blue);text-align:right;background:#fff}
+.row input.num:hover{border-color:#bdb9b0}
+.row input.num:focus{outline:none;border-color:var(--accent);background:#fff}
+.row input.num.clamped{border-color:#d9822b;background:#fff8ef}
+.row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.row .val{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--blue);font-weight:600}
+.chk{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+/* the kind of exercise shown after the heading of an exercise card (the other kinds hidden) */
+.card-sub{font-weight:400}
+.card-sub::before{content:" — "}
+.ff-metrics{margin-top:14px}
+.ff-metrics h4{margin:0 0 6px;font-size:13px}
+.ff-apply{font-weight:600}
+.hold-label{width:100%;box-sizing:border-box;margin-bottom:8px}
+.held-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.held-row{display:flex;align-items:center;gap:6px}
+.held-sw{flex:none;width:18px;height:4px;border-radius:2px}
+.held-row input{flex:1;min-width:0}
+.tfin{margin-top:10px}
+.tfin .lbl{display:block;font-size:13px;margin:8px 0 3px}
+.tfin input[type=text]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.tfin input[type=text].bad{border-color:var(--accent);background:#fff6f5}
+.tfin input[type=text]:focus{outline:2px solid #c6282833;border-color:var(--accent)}
+.err{color:var(--accent);font-size:12px;min-height:16px;margin-top:5px;line-height:1.5}
+.ex{font-size:12px;color:var(--muted);margin-top:4px}
+.chip{padding:3px 8px;font-size:12px;margin:3px 4px 0 0;border-radius:12px}
+.poles{font-family:"JetBrains Mono",monospace;font-size:12px;background:var(--bg);border-radius:6px;padding:7px 9px;margin-top:8px;line-height:1.6;word-break:break-word}
+.poles b{font-family:"Noto Sans JP",sans-serif}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.hint code{font-family:"JetBrains Mono",monospace;background:var(--bg);padding:0 3px;border-radius:3px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+details ul{margin:8px 0 0;padding-left:18px;line-height:1.7;font-size:13px}
+/* Table of the poles and zeros of the chosen transfer functions (scrolls inside its area; right half-plane poles in
+   red) */
+.poles-box{height:240px;overflow:auto}
+.poles-box table.pzt{margin-top:4px}
+.poles-box tr.grp td{border-top:1px solid var(--line)}
+.poles-box td.uns{color:#c62828;font-weight:700}
+.poles-box tr.grp td:first-child{font-weight:700}
+/* figures of the physical models in the plant card (090-physical-models.ts): u in the colour of u(t), y in that of y(t) */
+.plant-fig{margin:6px 0 10px}
+.plant-svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;color:var(--ink,#1b1d22)}
+.plant-svg .pf-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.plant-svg .pf-body{fill:rgba(0,0,0,.04)}
+.plant-svg .pf-thin{fill:none;stroke:currentColor;stroke-width:1}
+.plant-svg .pf-fill{fill:currentColor;stroke:none}
+.plant-svg .pf-dash{stroke-dasharray:3 3}
+.plant-svg .pf-water{fill:rgba(31,95,191,.15);stroke:none}
+.plant-svg .pf-t{font:italic 15px "Times New Roman",serif;fill:currentColor;stroke:none}
+.plant-svg .pf-sub{font-size:10px}
+.plant-svg .pf-sign{font-style:normal;font-size:13px}
+.plant-svg line.pf-u,.plant-svg path.pf-u{stroke:#d9822b;stroke-width:2;fill:none}
+.plant-svg polygon.pf-u,.plant-svg text.pf-u{fill:#d9822b;stroke:none}
+.plant-svg line.pf-y,.plant-svg path.pf-y{stroke:#1f5fbf;stroke-width:2;fill:none}
+.plant-svg polygon.pf-y,.plant-svg text.pf-y{fill:#1f5fbf;stroke:none}
+.plant-tf{overflow-x:auto}
+.qz-task{overflow-x:auto}
+.qz-blocks{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0}
+#qzInputs input{text-align:right}
+/* the steps of the solution of a self-check exercise (87-quiz-card.ts) */
+.qz-steps { margin: 8px 0 0; padding-left: 1.4em; font-size: 13px; line-height: 1.5; }
+.qz-steps:empty { display: none; }
+.qz-steps li { margin: 4px 0; }
+.qz-steps .qz-tex { overflow-x: auto; font-size: 12px; }
+/* the block diagram of the feedforward and cascade card (910-structures-card.ts) */
+.ff-diag{color:var(--ink);margin:4px 0 8px}
+.ff-diag svg{display:block;max-width:560px}

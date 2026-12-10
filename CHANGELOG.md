@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.144.5 (2026-12-10)
+- Development: each item of the layout is changed by one file (a test checks it, MODULES.md lists them): the arrangement chosen in its menu by the tiles (choosePreset), the width of the settings panel by the layout (applySideW(w), also for the border dragged), and the scenarios keep the phone view through scLayout alone.
+- Development: MODULES.md lists the hooks with the files that run them and those that add to them; a test checks that every hook is run by one file and added to by another.
+- Development: the style sheet is one file for each part of the page (src/css: base, layout, menu bar, settings panel, panels, dialogs, and last the rules for the widths of the screen and touch screens), joined by the build in the order of their numbers; the computed styles of every element are the same as in the previous version in some forty states of the page (a rule for the padding of the cards on phones, which a later rule had always overridden, was removed). A test keeps each file at 200 lines and the @media rules in the last file.
+
 ## v1.144.4 (2026-12-10)
 - Development: an element of the page is read and written by one file, or by the one that shows it (below 700) and the one that handles its events (the controls); a test checks it. The others ask them: the box of the manual (helpDialog), the canvas of the pole-zero map (pzCanvas, now in 500), the size of the tab "Simulation time" (applyTsimScale, 785); the language menu is built and handled by 850, the arrangement menu shown through showArrangement (410), and the tabs of the Bode plot are found by their own ids.
 

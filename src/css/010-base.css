@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The page: colours, fonts, the header, the cards, the inputs and buttons, the messages */
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1b1d22; --muted:#666b75; --line:#e2e0da;
+  --accent:#c62828; --blue:#1f5fbf; --orange:#d9822b; --green:#2e7d32; --grid:#ecebe6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+/* Header on one line: the description shortens with an ellipsis and is hidden on narrow screens */
+header{padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:nowrap;white-space:nowrap}
+header h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.02em;flex:none;display:flex;align-items:baseline;gap:10px}
+.app-logo{flex:none;align-self:center;display:flex}
+.app-logo svg{width:28px;height:28px;display:block}
+.app-name{letter-spacing:.01em}
+.app-sub{font-size:14px;font-weight:500;letter-spacing:0;color:var(--ink)}
+header p{margin:0;color:var(--muted);font-size:13px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+header .lang-sel,header .ver{flex:none}
+.lang-sel{margin-left:auto;width:auto;padding:3px 8px;font-size:12.5px;border-radius:12px}
+html[lang="zh-Hans"] body{font-family:"Noto Sans SC","Noto Sans JP",system-ui,sans-serif}
+html[lang="ko"] body{font-family:"Noto Sans KR","Noto Sans JP",system-ui,sans-serif}
+html[lang="th"] body{font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-serif}
+.ver{margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px 10px;cursor:pointer}
+.ver:hover{color:var(--accent);border-color:var(--accent)}
+.toast{position:fixed;right:18px;bottom:18px;z-index:50;max-width:420px;padding:10px 14px;border-radius:8px;background:#1b1d22;color:#fff;font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:none}
+.toast.err{background:#c62828}
+.h2row .tool[data-csv]{white-space:nowrap}
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.h2row .tool{font-size:11.5px;color:var(--muted);cursor:pointer;background:none;border:none;padding:0}
+.h2row .tool:hover{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+h2{font-size:13px;margin:0 0 10px;color:var(--accent);letter-spacing:.06em;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--line);font:inherit;background:#fff}
+button{font:inherit;font-size:13px;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.disabled{opacity:.35;pointer-events:none}

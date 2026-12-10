@@ -402,7 +402,7 @@ The source is TypeScript in `src/` (99 script files in layers, one topic each, a
 
 | File | Contents |
 | --- | --- |
-| `src/index.html`, `src/style.css`, `src/i18n.json` | Page template, stylesheet, translation dictionary |
+| `src/index.html`, `src/css/*.css`, `src/i18n.json` | Page template, stylesheet (one file for each part of the page), translation dictionary |
 | `010-changelog` to `060-rational`, `080-physical-figures`, `090-physical-models` | Basics: change log (recent versions; the older ones in `src/changelog-old.json`), translation, complex numbers and polynomials, transfer-function parser; the hooks through which a lower file calls the files above it (`on`/`emit` with typed arguments, and `onPanel` for the drawing of a panel); rational functions with exact cancellation for the answers of the exercises; the figures of the physical models and the parts they are drawn with; the plants that are physical models (their parameters and transfer functions, added to the tables of `100-parameters` and `110-kinds`) |
 | `100-parameters`, `110-kinds`, `120-cards`, `130-state`, `140-settings-changes` | Model: definitions of the parameters; of the kinds of controller, reference and plant, and of the specifications; of the plots and the cards of the settings panel; the settings, what follows from them, and the last results; the changes of settings that go together (the kind of plant and its dead time, an entered transfer function, the kind of controller with its parameters, the step reference, the check of loaded settings) |
 | `145-saved-formats` | Formats of the saved data (layout, scenarios): their numbers, and the steps that bring older data to the current format |

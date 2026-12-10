@@ -1,0 +1,91 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The layout: the two columns and their handles, the settings panel folded or widened, the panels in a grid, in rows or in free columns, under the settings panel or in separate windows */
+.wrap{display:grid;grid-template-columns:min(var(--sideW,330px),var(--sideMax,40vw)) 12px minmax(0,1fr);gap:4px;padding:16px;max-width:none;margin:0 auto}
+/* Resize handles */
+.vsplit{cursor:col-resize;position:relative;touch-action:none}
+.vsplit::after{content:"";position:absolute;left:5px;top:16px;bottom:16px;width:2px;border-radius:1px;background:var(--line)}
+.vsplit:hover::after,.vsplit.drag::after{background:var(--accent)}
+.hgrip{height:12px;cursor:row-resize;position:relative;touch-action:none;margin:2px 0}
+.hgrip::after{content:"";position:absolute;left:50%;top:4px;width:56px;height:4px;margin-left:-28px;border-radius:2px;background:#d6d3cb}
+.hgrip:hover::after,.hgrip.drag::after{background:var(--accent);width:90px;margin-left:-45px}
+.hgrip.collapsed{height:28px;border:1px dashed var(--line);border-radius:6px;background:#faf9f6}
+.hgrip.collapsed::after{top:5px}
+.hgrip.collapsed::before{content:attr(data-msg);position:absolute;left:0;right:0;top:11px;
+  text-align:center;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+body.rz-x,body.rz-x *{cursor:col-resize!important;user-select:none}
+body.rz-y,body.rz-y *{cursor:row-resize!important;user-select:none}
+.side > .card.tab-hidden{display:none}
+.side .card.tab-hidden+.card{margin-top:0}
+.side-tools .tool.side-hide{font-size:14px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
+.side-tools .tool.side-hide:hover{color:var(--accent);border-color:var(--accent)}
+/* widen the settings panel, or back to its default width (790-layout.ts) */
+.side-tools .tool.side-wide{font-size:13px;line-height:1;padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted)}
+.side-tools .tool.side-wide:hover,.side-tools .tool.side-wide[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.side-open{display:none}
+.so-arrow{font-size:15px}
+.so-label{writing-mode:vertical-rl;letter-spacing:.12em}
+/* ---- Smartphones ---- */
+.mnav{display:none}
+.side-tools{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:0 2px 8px}
+.side-tools .tool{font-size:12px;color:var(--muted);cursor:pointer;background:none;border:none;padding:0}
+.side-tools .tool:hover{color:var(--accent)}
+.side .card.folded{padding-top:10px;padding-bottom:10px}
+.side .card+.card{margin-top:12px}
+.main{min-width:0}
+.panels{display:grid;gap:12px;grid-template-columns:repeat(var(--pcols,1),minmax(0,1fr));align-items:start}
+/* Preset layouts: the block diagram on top across the whole width */
+.panels:not(.free) > #panel-diag{grid-column:1/-1}
+/* Free layout: columns side by side, each stacking its panels; the boundaries change the widths */
+.panels{position:relative}
+.panels.free{display:flex;gap:0;align-items:flex-start}
+.pcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.pcol-grip{flex:none;width:12px;align-self:stretch;cursor:col-resize;position:relative;outline:none}
+.pcol-grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:1px}
+.pcol-grip:hover::after,.pcol-grip:focus-visible::after,.pcol-grip.drag::after{background:var(--accent)}
+/* Rows: each row holds its panels side by side, with its own number of them */
+.panels.rows{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+/* the panels of a row are as tall as the tallest one (the room is left below their content) */
+.prow{display:flex;align-items:stretch;gap:0}
+.prow > .tabpanel{flex:1 1 0;min-width:0}
+.prow-grip{flex:none;width:12px;align-self:stretch;cursor:col-resize;position:relative;outline:none}
+.prow-grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:1px}
+.prow-grip:hover::after,.prow-grip:focus-visible::after,.prow-grip.drag::after{background:var(--accent)}
+.pmove{flex:none;align-self:center;border:none;background:none;padding:0 4px 0 0;margin-left:-4px;font-size:15px;line-height:1;color:#b9b4ab;cursor:grab;touch-action:none}
+.pmove:hover,.pmove:focus-visible{color:var(--accent)}
+/* × at the right end of the title: hides the panel (not available for the last one shown) */
+.pclose{flex:none;align-self:center;border:none;background:none;padding:0 2px;margin-right:-4px;font-size:18px;line-height:1;color:#b9b4ab;cursor:pointer}
+.pclose:hover,.pclose:focus-visible{color:var(--accent)}
+.pclose:disabled{opacity:.35;cursor:default;color:#b9b4ab}
+.ptools{display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto;max-width:100%}
+.picons{display:flex;align-items:center;gap:2px;flex:none}
+/* the bar that offers the separate windows still to open again (970-panel-windows.ts) */
+.reopen-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#1b1d22;color:#fff;padding:8px 10px 8px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px}
+.reopen-bar button{font:inherit;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+.reopen-bar .reopen-x{border:none;font-size:16px;padding:0 4px}
+/* panels placed under the settings panel (layout.side), at its width */
+.side-panels{position:relative;display:none;flex-direction:column;gap:12px;margin-top:12px}
+.side-panels.on{display:flex}
+.side .side-panels > .card{margin:0}
+body.pdrag .side-panels{display:flex;min-height:40px}
+.h2row .pside,.cl-head .pside{font-size:13px;line-height:1;padding:0 4px;border:none;background:none;color:var(--muted);cursor:pointer}
+.h2row .pside:hover,.cl-head .pside:hover{color:var(--accent)}
+.h2row .pside:disabled,.cl-head .pside:disabled{opacity:.35;cursor:default}
+.panels .pside-out,.side-panels .pside-in{display:none}
+/* a panel in a separate window (970-panel-windows.ts): only its ↩ button to bring it back */
+.pwin-in,.popped .pside,.popped .pclose,.popped .pmove{display:none}
+.popped .pwin-in{display:inline-block}
+body.popwin{margin:0;padding:12px;min-height:100vh;box-sizing:border-box}
+/* the buttons ⧉ / ↩ of a card of the settings panel, at its top right */
+.side .card,.popwin > .card{position:relative}
+.cwin{position:absolute;top:12px;right:10px;display:flex;gap:2px}
+.side .card > h2,.popwin > .card > h2{padding-right:26px}
+.popwin > .card{max-width:none}
+.pgrip{position:absolute;left:16px;right:16px;bottom:-10px;height:10px;cursor:row-resize;touch-action:none;z-index:3;outline:none}
+.pgrip::after{content:'';position:absolute;left:0;right:0;top:4px;height:2px;border-radius:1px}
+.pgrip:hover::after,.pgrip:focus-visible::after,.pgrip.drag::after{background:var(--accent)}
+body.pdrag,body.pdrag *{cursor:grabbing !important;user-select:none}
+.pdrop{display:none;position:absolute;z-index:20;background:var(--accent);border-radius:2px;pointer-events:none}
+/* Transfer functions panel: P(s) above C(s) (and C_r(s)) in one column at every width, so that their equals signs
+   line up; the same space between all formulas, in proportion to their size */
+.main{container-type:inline-size}

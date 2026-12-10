@@ -5,7 +5,7 @@ import { PANEL_DEFS } from './125-panels.ts';
 import { $ } from './400-dom.ts';
 import type { PanelKey } from './125-panels.ts';
 
-/* Colours of the plots, by role (the colours of the page itself are in style.css) */
+/* Colours of the plots, by role (the colours of the page itself are in src/css/010-base.css) */
 export const COLORS = {
   // axes and text
   text: '#1b1d22', // axis names and legend text

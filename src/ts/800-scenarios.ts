@@ -173,9 +173,7 @@ export function scLayout(src: unknown): Layout {
   return { ...readLayout(src), wins: layout.wins, mtab: layout.mtab };
 }
 function applyScenarioLayout(d: Scenario) {
-  const mtab = layout.mtab;
-  setLayout(scLayout(d.layout));
-  layout.mtab = mtab;
+  setLayout(scLayout(d.layout)); // the phone view stays as it is (scLayout)
   saveLayout();
   applyLayout(); // the phone view stays as it is
   const view = d.view;

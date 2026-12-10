@@ -82,6 +82,14 @@ function panelOf(k: string) {
 function put(el: HTMLElement, k: string) {
   if (!inWindow(`panel-${k}`)) el.append(panelOf(k));
 }
+/** The arrangement chosen in its menu (View settings › Plot arrangement): a preset, the rows or the free columns;
+ *  the rows and the free columns start from what was shown (and are kept while a preset is chosen) */
+export function choosePreset(mode: string) {
+  const prev = layout.pcols || '2';
+  layout.pcols = mode;
+  if (mode === 'free' && !layout.tiles) layout.tiles = tilesFromPreset(prev, [...shownPanels]);
+  if (mode === 'rows' && !layout.rows) layout.rows = rowsFromPreset(prev, [...shownPanels]);
+}
 // Puts the panels into their columns (free), their rows (rows) or back into the grid of the preset layouts
 export function arrangePanels(mode: string) {
   const host = panelsHost(),

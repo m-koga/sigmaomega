@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 // Build the single-file index.html from the sources in src/
 //   src/index.html     page template (placeholders: @@VERSION@@, /*@@CSS@@*/, //@@JS@@)
-//   src/style.css      style sheet
+//   src/css/*.css      style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json      translation dictionary (keys are the English strings)
 //   src/changelog-old.json  the versions of the change log before 1.100.0 (put at /*@@CHANGELOG_OLD@@*/[] of
 //                      010-changelog.ts)
@@ -79,6 +79,18 @@ export function helpImages(): { key: string; w: number; b64: string }[] {
 }
 
 const read = (f: string) => fs.readFileSync(path.join(SRC, f), 'utf8');
+/** The files of the style sheet (src/css), in the order of their numbers: a later rule wins over an earlier one of
+ *  the same weight, so the order is that of the files */
+export const cssFiles = () =>
+  fs
+    .readdirSync(path.join(SRC, 'css'))
+    .filter(f => /^\d{3}-[\w-]+\.css$/.test(f))
+    .sort();
+// the style sheet of the page: its files joined, each without its license lines (written once, at the top)
+function styleSheet(): string {
+  const [license, ...parts] = cssFiles().map(f => read(`css/${f}`));
+  return [license, ...parts.map(t => t.split('\n').slice(2).join('\n'))].join('');
+}
 
 // The script files of the page in file-name order (withInit: false leaves out the start-up file, for the unit tests)
 export function scriptFiles({ withInit = true } = {}): string[] {
@@ -265,7 +277,7 @@ function build() {
     .replace('@@ICON_URI@@', () => ic.uri)
     .replace('@@TOUCH_ICON@@', touchIcon)
     .replace('@@ICON@@', () => ic.svg)
-    .replace('/*@@CSS@@*/\n', () => read('style.css'))
+    .replace('/*@@CSS@@*/\n', () => styleSheet())
     .replace('//@@JS@@\n', () => js)
     .replace(HELP_IMG_MARK, () =>
       helpImages()

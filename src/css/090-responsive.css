@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* Narrow and wide screens, touch screens and reduced motion (last, so that they override the rules above) */
+@media (max-width:760px){header p{display:none} header{gap:10px;padding:10px 14px} header h1{font-size:17px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:480px){header .ver{display:none} header h1{font-size:15px} header .lang-sel{max-width:96px} header .app-sub{display:none} .app-logo svg{width:24px;height:24px}}
+/* Side-by-side down to 641 px (the settings panel narrows with the window); stacked below */
+/* (minmax(0, …): long words or names do not make the single column wider than the window) */
+@media (max-width:640px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px}.vsplit{display:none}}
+@media (max-width:640px){.hp-main{flex-direction:column}.hp-side{width:auto;max-height:34%;border-right:none;border-bottom:1px solid var(--line)}.hp-body{padding:4px 14px 20px}}
+/* Settings panel folded into a narrow strip (wide screens; phones use the bottom bar instead) */
+@media (min-width:641px){
+.wrap.side-collapsed{grid-template-columns:42px 0 minmax(0,1fr)}
+.wrap.side-collapsed .vsplit{visibility:hidden;pointer-events:none}   /* keep its grid column */
+.wrap.side-collapsed .side > :not(.side-open){display:none}
+.wrap.side-collapsed .side{padding-left:0;padding-right:0;overflow:visible}
+.wrap.side-collapsed .side-open{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:180px;padding:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--accent);cursor:pointer;font-size:13px;font-weight:700}
+.wrap.side-collapsed .side-open:hover{border-color:var(--accent)}
+}
+@media (max-width:640px){
+  /* bottom bar: settings or plots */
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(0,0,0,.06);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:8px}
+  .mnav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 0;border:none;border-radius:9px;background:none;color:var(--muted);font-size:14px;font-weight:600}
+  .mnav button.on{background:#fbeaea;color:var(--accent)}
+  .mnav svg{width:18px;height:18px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  body.m-plot .side, body.m-plot .vsplit{display:none}
+  body.m-set .main{display:none}
+  .side-tools .tool.side-hide,.side-tools .tool.side-wide{display:none}
+  .menubar.menubar{position:sticky;top:0;padding:0 6px}   /* over the rule below */
+  /* the lists open under the menu bar across the screen, so that none runs past an edge */
+  .menubar .vb-dd.vb-dd{position:static}
+  .menubar .vb-ddlist.vb-ddlist{left:12px;right:12px;top:calc(100% + 4px);min-width:0}
+  .menubar #smenuList-exer.vb-ddlist{width:auto}
+  .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{height:40px;padding:0 9px}
+  /* 16 px text in inputs so that iOS does not zoom in on focus */
+  input[type=number],input[type=text],select,textarea{font-size:16px !important}
+  .toast{left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:none}
+}
+/* Narrower screens: the menus without their icons, so that they fit in one row (two on a phone) */
+@media (max-width:960px){.menubar .mb-ic{display:none} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 8px}}
+@media (max-width:640px){.menubar .mb-help .mb-ic{display:block;width:18px;height:18px} .menubar .mb-help > span{display:none} .menubar .mb-full{display:none} .menubar .mb-short{display:inline} .menubar .vb-ddbtn.vb-ddbtn,.menubar .mb-help.mb-help{padding:0 6px}}
+/* Touch screens: plot buttons always visible, larger handles */
+@media (hover:none){
+  .plot-tools,.pz-tools{opacity:1}
+  .plot-tools button{padding:1px 6px;font-size:11px}
+  .hgrip{height:22px}
+}
+/* On wide screens, scroll the left and right columns independently */
+@media (min-width:641px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header,.menubar{flex:none}
+  .wrap{flex:1 1 auto;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);padding-top:0;padding-bottom:0}
+  .side,.main{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 6px 24px 2px;
+    scrollbar-width:thin;scrollbar-color:#c9c6be transparent}
+  .side::-webkit-scrollbar,.main::-webkit-scrollbar{width:8px}
+  .side::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb{background:#c9c6be;border-radius:4px}
+}
+@media (prefers-reduced-motion:reduce){.menubar .vb-dd.open .vb-ddlist{animation:none}.menubar .vb-ddbtn::after,.menubar .vb-caret{transition:none}}
+@media (max-width:920px){.panels{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:920px){
+  .panels.free{flex-direction:column;align-items:stretch;gap:12px}
+  .pcol{flex:none !important;width:100%}
+  .pcol-grip,.pmove{display:none}
+  .prow{flex-direction:column;align-items:stretch;gap:12px}
+  .prow > .tabpanel{flex:none !important;width:100%}
+  .prow-grip{display:none}
+  .tabpanel .h2row h2{cursor:auto}
+}

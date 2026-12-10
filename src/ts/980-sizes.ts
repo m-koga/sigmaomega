@@ -13,7 +13,7 @@ import { diagMaxH } from './530-block-diagram.ts';
 import { fitTex, FORMULA_PANELS, texFsForHeight, texWidthRatio } from './545-formula-size.ts';
 import type { FormulaPanel } from './545-formula-size.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
-import { applyLayout, applySideW, METRIC_SCALE, setHidden, SIDE_ROOM, ZOOM_AREAS } from './790-layout.ts';
+import { applyLayout, applySideW, METRIC_SCALE, setHidden, ZOOM_AREAS } from './790-layout.ts';
 import { setInfoMin, applyTsimScale } from './785-info-tabs.ts';
 
 const TIP = T(TXT_TIP);
@@ -64,9 +64,7 @@ document.querySelectorAll<HTMLElement>('.hgrip[data-target]').forEach(g => {
     'x',
     () => side.getBoundingClientRect().width,
     (v: number) => {
-      const max = Math.max(260, window.innerWidth - SIDE_ROOM);
-      layout.sideW = Math.round(Math.max(240, Math.min(max, v)));
-      applySideW();
+      applySideW(v);
       scheduleRedraw();
     },
     () => {
@@ -75,7 +73,7 @@ document.querySelectorAll<HTMLElement>('.hgrip[data-target]').forEach(g => {
     },
   );
   vs.addEventListener('dblclick', () => {
-    layout.sideW = null;
+    applySideW(null);
     saveLayout();
     applyLayout();
     redraw();

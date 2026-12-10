@@ -12,8 +12,11 @@ import path from 'node:path';
 import * as prettier from 'prettier';
 import {
   DIR,
+  DYNAMIC_LAYOUT,
+  layoutWriters,
   MODULES_MD,
   elementUsers,
+  hookUses,
   files as allFiles,
   importsOf,
   layerOf,
@@ -110,6 +113,55 @@ test('an element of the page is used by one file, or by the one that shows it an
     .filter(([, u]) => u.length > 2 || (u.length === 2 && !(num(u[0]) < 700 && num(u[1]) >= 700 && num(u[1]) < 990)))
     .map(([id, u]) => `#${id}: ${u.join(', ')}`);
   assert.deepEqual(bad, []);
+});
+
+/* Each item of the layout is changed by one file (as each setting by its owner); the others call its functions (as
+   applySideW(w), 790-layout.ts, or choosePreset(mode), 780-tiles.ts). The items named by a variable are those
+   DYNAMIC_LAYOUT gives: the sizes of the formulas (FORMULA_PANELS) and of the metrics (METRIC_SCALE). */
+test('each item of the layout is changed by one file', () => {
+  const writers = layoutWriters(),
+    items = [...source('../ts/types.d.ts').matchAll(/^interface Layout \{([\s\S]*?)^\}/gm)][0][1];
+  const fields = [...items.matchAll(/^  (\w+)\??:/gm)].map(m => m[1]);
+  assert.deepEqual(
+    [...writers].filter(([, u]) => u.length > 1).map(([k, u]) => `${k}: ${u.join(', ')}`),
+    [],
+  );
+  for (const k of writers.keys()) assert.ok(fields.includes(k), `layout.${k} is an item of Layout`);
+  const dynamic = [
+    ...source('545-formula-size.ts').matchAll(/size: '(\w+)'/g),
+    ...source('790-layout.ts').matchAll(/: '(ms|msb)'/g),
+  ].map(m => m[1]);
+  assert.deepEqual([...new Set(dynamic)].sort(), Object.values(DYNAMIC_LAYOUT).flat().sort());
+});
+
+// Every hook is run by a file and added to by another (a hook nobody runs, or that nobody adds to, is removed)
+test('every hook is run by one file and added to by another', () => {
+  for (const [h, u] of hookUses()) {
+    assert.ok(u.emit.length, `${h}: run by no file`);
+    assert.ok(u.on.length, `${h}: added to by no file`);
+    assert.ok(
+      u.on.some(f => !u.emit.includes(f)),
+      `${h}: only added to by the file that runs it`,
+    );
+  }
+  assert.ok(hookUses().size >= 10);
+});
+
+/* The style sheet is one file for each part of the page (src/css), joined in the order of their numbers: a later rule
+   wins over an earlier one of the same weight. The rules for the widths of the screen, touch screens and reduced
+   motion (@media) are in the last file, so that they override the rules of every part. */
+const MAX_CSS_LINES = 200;
+test(`the style sheet: one file for each part, at most ${MAX_CSS_LINES} lines, the @media rules in the last`, () => {
+  const dir = path.join(DIR, '..', 'css'),
+    css = fs.readdirSync(dir).sort();
+  assert.ok(css.length >= 5);
+  for (const f of css) {
+    assert.match(f, /^\d{3}-[a-z-]+\.css$/);
+    const t = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.match(t.split('\n')[2], /^\/\* \S.*\*\/$/, `${f}: its title on the third line`);
+    assert.ok(t.split('\n').length <= MAX_CSS_LINES + 1, `${f}: at most ${MAX_CSS_LINES} lines`);
+    if (f !== css.at(-1)) assert.doesNotMatch(t, /^@media/m, `${f}: its @media rules go to ${css.at(-1)}`);
+  }
 });
 
 test('MODULES.md is up to date (npm run docs)', () => {

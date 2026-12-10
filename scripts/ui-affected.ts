@@ -52,7 +52,7 @@ export function affectedSpecs(changed: string[]): string[] | null {
   const text = new Map(specs.map(f => [f, fs.readFileSync(path.join(UI, f), 'utf8')]));
   for (const f of changed) {
     if (f.startsWith('ui/') && f.endsWith('.spec.ts')) chosen.add(path.basename(f));
-    else if (['ui/layout-problems.ts', 'src/style.css', 'src/index.html'].includes(f))
+    else if (['ui/layout-problems.ts', 'src/index.html'].includes(f) || f.startsWith('src/css/'))
       chosen.add('layout-check.spec.ts');
     else if (f === 'src/i18n.json') chosen.add('i18n.spec.ts');
     else if (f.startsWith('src/help/') || f.startsWith('src/help-img/')) chosen.add('help.spec.ts');

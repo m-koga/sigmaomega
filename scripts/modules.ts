@@ -52,6 +52,48 @@ export function elementsOf(f: string): string[] {
     ].map(m => m[1]);
   return [...new Set(ids)];
 }
+// the code of a file without its comments, and also without its strings (for the assignments it makes)
+const noComments = (f: string) =>
+  source(f)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+const code = (f: string) => noComments(f).replace(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g, "''");
+/** The items of the layout (420-layout.ts) a file changes: assigned, deleted or changed in place (layout.h[id] = …).
+ *  The items named by a variable (layout[k] = …) are the sizes of the formulas and of the metrics, which the file of
+ *  the sizes changes: DYNAMIC_LAYOUT gives them. */
+export const DYNAMIC_LAYOUT: Record<string, string[]> = { '980-sizes.ts': ['texFs', 'loopFs', 'ms', 'msb'] };
+export function layoutWrites(f: string): string[] {
+  const c = code(f),
+    named = [
+      ...c.matchAll(/\blayout\.(\w+)(?:\.\w+|\[[^\]]*\])*\s*(?:[-+*/?|&]{0,2}=(?!=)|\+\+|--)/g),
+      ...c.matchAll(/\bdelete\s+layout\.(\w+)/g),
+      ...c.matchAll(/\blayout\.(\w+)\.(?:push|splice|pop|shift|unshift)\(/g),
+    ].map(m => m[1]),
+    byVariable = /\blayout\[[^\]]+\]\s*=(?!=)/.test(c);
+  if (byVariable && !DYNAMIC_LAYOUT[f]) named.push('[…]');
+  return [...new Set([...named, ...(byVariable ? (DYNAMIC_LAYOUT[f] ?? []) : [])])];
+}
+/** Each item of the layout and the files that change it (420-layout.ts, which makes and reads the layout, left out) */
+export function layoutWriters(): Map<string, string[]> {
+  const w = new Map<string, string[]>();
+  for (const f of files().filter(g => g !== '420-layout.ts'))
+    for (const k of layoutWrites(f)) w.set(k, [...(w.get(k) ?? []), f]);
+  return new Map([...w].sort((a, b) => a[0].localeCompare(b[0])));
+}
+/** Each hook (Hooks, 050-hooks.ts): the files that run it (emit) and those that add to it (on) */
+export function hookUses(): Map<string, { emit: string[]; on: string[] }> {
+  const hooks = [
+    ...(source('050-hooks.ts').match(/interface Hooks \{([\s\S]*?)\n\}/)?.[1] ?? '').matchAll(/^  (\w+):/gm),
+  ].map(m => m[1]);
+  const uses = new Map(hooks.map(h => [h, { emit: [] as string[], on: [] as string[] }]));
+  for (const f of files())
+    for (const m of noComments(f).matchAll(/\b(emit|on)\(\s*'(\w+)'/g)) {
+      const u = uses.get(m[2]) ?? { emit: [], on: [] };
+      uses.set(m[2], u);
+      if (!u[m[1] as 'emit' | 'on'].includes(f)) u[m[1] as 'emit' | 'on'].push(f);
+    }
+  return uses;
+}
 /** Each element of the page and the files that read or write it */
 export function elementUsers(): Map<string, string[]> {
   const users = new Map<string, string[]>();
@@ -98,7 +140,8 @@ export function modulesMd(): string {
     '> Made by `npm run docs` (`scripts/modules.ts`) from the files of `src/ts`: do not edit it. The rules (a file',
     '> imports only from files with lower numbers; the files below 400 do not touch the page; at most 14 files',
     '> imported and 16 names exported by a file; an element of the page read or written by',
-    '> one file, or by the one that shows it (below 700) and the one that handles its events (700–989)) are',
+    '> one file, or by the one that shows it (below 700) and the one that handles its events (700–989); an item of',
+    '> the layout changed by one file; every hook run and added to) are',
     '> checked by `tests/modules.test.ts`. The layers and the files are described in `README.md`.',
     '',
     '## Layers',
@@ -122,6 +165,28 @@ export function modulesMd(): string {
     );
   }
   const shared = [...elementUsers()].filter(([, u]) => u.length > 1).sort((a, b) => a[0].localeCompare(b[0]));
+  out.push(
+    '',
+    '## Hooks',
+    '',
+    'A file adds what it does at a moment that another file runs (`050-hooks.ts`): the files that run each hook',
+    '(`emit`) and those that add to it (`on`, in the order of the files).',
+    '',
+    '| Hook | Run by | Added to by |',
+    '|---|---|---|',
+    ...[...hookUses()].map(([h, u]) => `| \`${h}\` | ${u.emit.map(short).join(' ')} | ${u.on.map(short).join(' ')} |`),
+  );
+  out.push(
+    '',
+    '## The items of the layout and the file that changes each',
+    '',
+    'The layout (`420-layout.ts`: what is shown where, and the sizes) is made and read there; each of its items is',
+    'changed by one file, and the others call its functions.',
+    '',
+    '| Item | File |',
+    '|---|---|',
+    ...[...layoutWriters()].map(([k, u]) => `| \`${k}\` | ${u.map(f => `\`${f}\``).join(', ')} |`),
+  );
   out.push(
     '',
     '## Elements of the page shown by one file and handled by another',

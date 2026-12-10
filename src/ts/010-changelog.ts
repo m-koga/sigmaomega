@@ -17,6 +17,20 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.144.5',
+    d: '2026-12-10',
+    en: [
+      'Development: each item of the layout is changed by one file (a test checks it, MODULES.md lists them): the arrangement chosen in its menu by the tiles (choosePreset), the width of the settings panel by the layout (applySideW(w), also for the border dragged), and the scenarios keep the phone view through scLayout alone.',
+      'Development: MODULES.md lists the hooks with the files that run them and those that add to them; a test checks that every hook is run by one file and added to by another.',
+      'Development: the style sheet is one file for each part of the page (src/css: base, layout, menu bar, settings panel, panels, dialogs, and last the rules for the widths of the screen and touch screens), joined by the build in the order of their numbers; the computed styles of every element are the same as in the previous version in some forty states of the page (a rule for the padding of the cards on phones, which a later rule had always overridden, was removed). A test keeps each file at 200 lines and the @media rules in the last file.',
+    ],
+    ja: [
+      '開発：レイアウトの各項目を書き換えるファイルを 1 つにした（テストで確かめ、MODULES.md に一覧を載せる）。メニューで選ぶ並べ方はパネルの配置のファイルが（choosePreset）、設定パネルの幅はレイアウトのファイルが（applySideW(w)。境界のドラッグも）書き換え、例題はスマートフォンの表示を scLayout だけで保つ。',
+      '開発：MODULES.md にフックと、それを実行するファイル・登録するファイルの表を載せた。どのフックも実行するファイルと登録する別のファイルがあることをテストで確かめる。',
+      '開発：スタイルシートをページの部分ごとのファイルに分けた（src/css：基礎・レイアウト・メニューバー・設定パネル・パネル・ダイアログ、最後に画面の幅とタッチ画面の規則）。ビルドが番号の順につなぐ。ページの約 40 の状態で、全要素の計算されたスタイルが前の版と同じであることを確かめた（後の規則に常に上書きされていた、スマートフォンでのカードの余白の規則は削除した）。各ファイル 200 行以内で、@media の規則は最後のファイルにあることをテストで確かめる。',
+    ],
+  },
+  {
     v: '1.144.4',
     d: '2026-12-10',
     en: [

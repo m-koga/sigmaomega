@@ -1,0 +1,76 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The menu bar and its drop-down lists */
+/* the drop-down lists that choose the card of the settings panel; the list of the chosen card is marked */
+.smenu .vb-ddlist{min-width:230px;z-index:40}
+/* Phones: short names of the menus and Help as its icon only, so that the menus fit in every language */
+.mb-short{display:none}
+/* The plot selection bar stays at the top while the plots scroll */
+/* Always one row: the plot buttons scroll sideways when they do not fit, and the layout and metrics
+   choices move into a small menu (⚙) when the row is too narrow for them (class compact, set by fitViewbar) */
+/* Menu bar under the header: every menu of the page, packed from the left; on a narrow screen it wraps to a second
+   row. Its drop-down lists open over the settings panel and the plots */
+/* Menu bar: a dark tool bar under the header; each menu has a line icon, the open menu and the one whose card is in the
+   settings panel (.smenu-btn.on) are underlined in the accent colour, and the lists fade in below it */
+.menubar{--mb-bg:#1f2430;display:flex;flex-wrap:wrap;align-items:stretch;gap:2px;padding:0 12px;background:var(--mb-bg);box-shadow:0 2px 8px rgba(15,20,30,.18);position:relative;z-index:30}
+.menubar .vb-ddbtn{position:relative;height:42px;border:none;border-radius:0;background:none;padding:0 12px;gap:7px;color:#c9cdd6;font-weight:500;letter-spacing:.01em;transition:background .15s,color .15s}
+.menubar .vb-ddbtn::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent);transform:scaleX(0);transition:transform .18s ease-out}
+.menubar .vb-ddbtn:hover{background:rgba(255,255,255,.07);color:#fff}
+.menubar .vb-dd.open > .vb-ddbtn{background:rgba(255,255,255,.11);color:#fff}
+.menubar .vb-dd.open > .vb-ddbtn::after,.menubar .smenu-btn.on::after{transform:scaleX(1)}
+.menubar .smenu-btn.on{color:#fff;font-weight:700}
+.menubar .vb-ddbtn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.menubar .vb-caret{color:#8b91a0;transition:transform .18s}
+.menubar .vb-dd.open .vb-caret{transform:rotate(180deg);color:#fff}
+.mb-ic{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.mb-ic .mb-dot{fill:var(--mb-bg)}
+.mb-ic .mb-fill{fill:currentColor}
+/* Help at the right end of the menu bar: opens the user manual */
+.mb-help{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;height:42px;border:none;border-radius:0;background:none;padding:0 12px;color:#c9cdd6;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.mb-help:hover{background:rgba(255,255,255,.07);color:#fff}
+.mb-help:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.menubar .vb-ddlist{top:calc(100% + 6px);border:1px solid rgba(15,20,30,.08);border-radius:12px;box-shadow:0 14px 34px rgba(15,20,30,.22),0 2px 6px rgba(15,20,30,.08);padding:6px}
+.menubar .vb-dd.open .vb-ddlist{animation:mb-in .14s ease-out}
+@keyframes mb-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.smenu-btn.on{font-weight:700}
+.menubar .vb-ddlist .tool{border:none;border-radius:6px;background:none;color:var(--ink);padding:6px 10px 6px calc(10px + 1.4em);font-size:13px}
+.menubar .vb-ddlist .tool:hover,.menubar .vb-ddlist .tool:focus-visible{background:#f2f3f5;color:var(--ink)}
+.menubar > .vb-dd{flex:none}
+.menubar .vb-ddlist{min-width:200px}
+.vb-dd{position:relative}
+.vb-ddbtn{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:16px;background:#fff;padding:4px 10px 4px 13px;cursor:pointer;font-size:13px;color:var(--ink)}
+.vb-ddbtn:hover,.vb-dd.open .vb-ddbtn{border-color:var(--ink)}
+#panelSum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb-caret{flex:none;color:var(--muted);font-size:11px}
+.vb-ddlist{display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:31;flex-direction:column;align-items:stretch;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px}
+.vb-dd.open .vb-ddlist{display:flex}
+.vb-ddlist .tab{border:none;border-radius:6px;background:none;color:var(--ink);text-align:left;padding:6px 10px;white-space:nowrap}
+.vb-ddlist .tab::before{content:"";display:inline-block;width:1.4em;color:var(--accent)}
+.vb-ddlist .tab.on{background:none;color:var(--ink)}
+.vb-ddlist .tab.on::before{content:"✓";color:var(--accent)}
+.vb-ddlist .tab:hover,.vb-ddlist .tab:focus-visible{background:#f2f3f5}
+.vb-ddsep{height:1px;background:var(--line);margin:4px 2px}
+/* the name of a group of items in a list (the menu "Exercises": the names of the two exercise cards) */
+.vb-ddhead{font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px 2px;white-space:nowrap}
+/* the topics of the menu "Exercises", numbered in the order of learning */
+#smenuList-exer{counter-reset:exer}
+/* the menu Exercises: the topics side by side in as many columns of at least 270 px as fit (each topic whole, the
+   items wrapped with a hanging check mark); the list itself scrolls (keepOnScreen) */
+#smenuList-exer{width:min(880px,calc(100vw - 24px))}
+.vb-ddlist{overflow-y:auto}
+.vb-ddcols{columns:270px;column-gap:8px}
+.vb-ddgroup{break-inside:avoid;padding-bottom:6px}
+#smenuList-exer .vb-opt{display:block;width:100%;white-space:normal;padding-left:calc(10px + 1.4em);text-indent:-1.4em}
+#smenuList-exer .vb-ddhead{white-space:normal}
+#smenuList-exer .vb-ddhead::before{counter-increment:exer;content:counter(exer) ". "}
+/* single choice (the layout of the plots): a check on the chosen item; the list opens towards the left */
+.vb-opt{border:none;border-radius:6px;background:none;color:var(--ink);text-align:left;padding:6px 10px;white-space:nowrap;cursor:pointer;font-size:13px}
+.vb-opt::before{content:"";display:inline-block;width:1.4em;color:var(--accent)}
+.vb-opt[aria-checked='true']::before{content:"✓"}
+.vb-opt:hover,.vb-opt:focus-visible{background:#f2f3f5;outline:none}
+.vb-ddlist .tool{text-align:left;padding:4px 10px 4px calc(10px + 1.4em);font-size:12.5px}
+.tab{border:1px solid var(--line);border-radius:16px;background:#fff;padding:5px 13px;cursor:pointer;font-size:13px}
+.tab::before{content:"＋ ";color:var(--muted)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on::before{content:"✓ ";color:#fff}
+.ex-read{font:12px "JetBrains Mono",monospace;color:var(--muted);min-height:1.4em}

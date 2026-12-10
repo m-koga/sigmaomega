@@ -3,7 +3,8 @@
 > Made by `npm run docs` (`scripts/modules.ts`) from the files of `src/ts`: do not edit it. The rules (a file
 > imports only from files with lower numbers; the files below 400 do not touch the page; at most 14 files
 > imported and 16 names exported by a file; an element of the page read or written by
-> one file, or by the one that shows it (below 700) and the one that handles its events (700–989)) are
+> one file, or by the one that shows it (below 700) and the one that handles its events (700–989); an item of
+> the layout changed by one file; every hook run and added to) are
 > checked by `tests/modules.test.ts`. The layers and the files are described in `README.md`.
 
 ## Layers
@@ -31,7 +32,7 @@ flowchart TD
   showing -->|59| computing
   controls -->|56| basics
   controls -->|54| model
-  controls -->|72| pagebasics
+  controls -->|71| pagebasics
   controls -->|54| showing
   controls -->|29| computing
   startup -->|1| basics
@@ -106,7 +107,7 @@ flowchart TD
 | `400-dom.ts` | Page elements, numbers in inputs, files and messages | 015 020 | 59 files |
 | `410-view.ts` | View basics: colours, the panels of the plot area and the options of the plots (their zoomed views: 412) | 125 400 | 29 files |
 | `412-plot-views.ts` | The zoomed views of the plots: the axis ranges set by the user | 120 | 450 740 750 800 950 |
-| `415-arrangements.ts` | Arrangements of the panels in rows and in columns: valid ones from stored data, and from a preset | 125 410 | 420 780 790 |
+| `415-arrangements.ts` | Arrangements of the panels in rows and in columns: valid ones from stored data, and from a preset | 125 410 | 420 780 |
 | `420-layout.ts` | Layout: the shown panels, the separate windows, the areas under the plots, the stored layout (the arrangements: 415) | 120 125 145 410 415 | 23 files |
 | `430-changelog-dialog.ts` | The change log in its dialog (the version button in the header) | 010 020 400 | 850 990 |
 | `440-locus-param.ts` | The parameter of the root locus on the pole-zero map: the loop gain k or a parameter of the plant or the controller | 020 230 280 380 400 | 500 510 520 940 |
@@ -159,7 +160,7 @@ flowchart TD
 | `770-rows.ts` | Arrangement of the plot panels in rows (Layout: "Rows") | 400 410 420 620 | 780 |
 | `780-tiles.ts` | Arrangement and height of the plot panels | 130 400 410 415 420 550 560 620 770 | 790 970 |
 | `785-info-tabs.ts` | The areas under the plots: their tab bars, the section shown, minimized or not | 125 400 420 620 | 790 890 980 |
-| `790-layout.ts` | Layout of the page: the handles of the areas, the settings panel and the plot panels (the tabs of the areas: 785) | 020 050 120 125 400 410 415 420 545 600 620 720 780 785 | 800 820 830 850 970 980 |
+| `790-layout.ts` | Layout of the page: the handles of the areas, the settings panel and the plot panels (the tabs of the areas: 785) | 020 050 120 125 400 410 420 545 600 620 720 780 785 | 800 820 830 850 970 980 |
 | `800-scenarios.ts` | Scenarios: what is saved, the examples, applying one, text, links and storage in the browser | 010 050 100 130 140 145 280 400 410 412 420 470 620 790 | 810 |
 | `810-scenario-card.ts` | Scenarios card: the list, saving and loading, files and links | 020 130 400 620 800 | 850 990 |
 | `820-menubar.ts` | Menu bar | 120 320 400 420 790 | 970 |
@@ -187,6 +188,55 @@ flowchart TD
 | File | What it holds | Imports from | Used by |
 |---|---|---|---|
 | `990-init.ts` | Start-up | 050 400 430 470 550 620 730 735 810 850 |  |
+
+## Hooks
+
+A file adds what it does at a moment that another file runs (`050-hooks.ts`): the files that run each hook
+(`emit`) and those that add to it (`on`, in the order of the files).
+
+| Hook | Run by | Added to by |
+|---|---|---|
+| `settingsLoaded` | 800 | 250 260 320 340 370 |
+| `settingsReplaced` | 620 800 850 990 | 610 700 710 730 735 740 970 |
+| `settingsChanged` | 620 | 700 710 740 |
+| `viewsReset` | 800 | 500 |
+| `computed` | 620 | 560 570 590 600 610 630 640 880 890 910 920 |
+| `sweepComputed` | 620 | 610 |
+| `redraw` | 620 | 790 |
+| `cardShown` | 790 970 | 880 910 920 |
+| `pzUnder` | 500 | 670 |
+| `pzOver` | 500 | 670 |
+
+## The items of the layout and the file that changes each
+
+The layout (`420-layout.ts`: what is shown where, and the sizes) is made and read there; each of its items is
+changed by one file, and the others call its functions.
+
+| Item | File |
+|---|---|
+| `h` | `980-sizes.ts` |
+| `hidden` | `790-layout.ts` |
+| `imin` | `785-info-tabs.ts` |
+| `itabs` | `785-info-tabs.ts` |
+| `loopFs` | `980-sizes.ts` |
+| `ms` | `980-sizes.ts` |
+| `msb` | `980-sizes.ts` |
+| `mtab` | `790-layout.ts` |
+| `mview` | `790-layout.ts` |
+| `panels` | `790-layout.ts` |
+| `pcols` | `780-tiles.ts` |
+| `rows` | `780-tiles.ts` |
+| `scard` | `790-layout.ts` |
+| `side` | `780-tiles.ts` |
+| `sideCollapsed` | `790-layout.ts` |
+| `sideW` | `790-layout.ts` |
+| `stab` | `790-layout.ts` |
+| `subs` | `700-controls.ts` |
+| `texFs` | `980-sizes.ts` |
+| `tiles` | `780-tiles.ts` |
+| `ts` | `980-sizes.ts` |
+| `wins` | `970-panel-windows.ts` |
+| `zs` | `980-sizes.ts` |
 
 ## Elements of the page shown by one file and handled by another
 

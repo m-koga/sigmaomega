@@ -19,12 +19,11 @@ import {
   shownPanels,
   subFolded,
 } from './420-layout.ts';
-import { rowsFromPreset, tilesFromPreset } from './415-arrangements.ts';
 import { fitTex } from './545-formula-size.ts';
 import { renderComp, renderTune } from './600-design-cards.ts';
 import { redraw, scheduleRedraw } from './620-update.ts';
 import { drawExercise } from './720-exercise.ts';
-import { applyPanels, canLeaveMain, moveSide } from './780-tiles.ts';
+import { applyPanels, canLeaveMain, choosePreset, moveSide } from './780-tiles.ts';
 import { applyTsimScale, setInfoMin, setInfoTab } from './785-info-tabs.ts';
 
 /* ===== Resizing display areas (drag) ===== */
@@ -73,9 +72,13 @@ export function setHidden(key: string, on: boolean) {
   qsAll(`.hgrip[data-key="${key}"]`).forEach(g => g.classList.toggle('collapsed', on));
 }
 
-// The width of the settings panel: the default (330 px, at most 40 % of the window), or the width set by dragging the
-// border or by the widen button (then up to the window less room for the plots)
-export function applySideW() {
+/** The width of the settings panel: the default (330 px, at most 40 % of the window), or the width set by dragging
+ *  the border (980-sizes.ts) or by the widen button (then up to the window less room for the plots). w: a new width
+ *  (null: the default; kept within its limits); none: the stored one shown again */
+export function applySideW(w?: number | null) {
+  if (w !== undefined)
+    layout.sideW =
+      w === null ? null : Math.round(Math.max(240, Math.min(Math.max(260, window.innerWidth - SIDE_ROOM), w)));
   const wrap = qs('.wrap');
   if (layout.sideW) {
     wrap.style.setProperty('--sideW', layout.sideW + 'px');
@@ -87,7 +90,7 @@ export function applySideW() {
   $('sideWide').setAttribute('aria-pressed', String(!!layout.sideW && layout.sideW >= wideW() - 1));
 }
 /** Room kept for the plots beside a widened settings panel [px] */
-export const SIDE_ROOM = 420;
+const SIDE_ROOM = 420;
 // the width of the widened panel: half the window (at least 480 px), leaving room for the plots
 const wideW = () =>
   Math.round(Math.max(240, Math.min(window.innerWidth - SIDE_ROOM, Math.max(480, window.innerWidth / 2))));
@@ -190,8 +193,7 @@ $('mview').onchange = () => {
 };
 // The widen button: half the window, or back to the default width when it is already widened
 $('sideWide').onclick = () => {
-  layout.sideW = layout.sideW && layout.sideW >= wideW() - 1 ? null : wideW();
-  applySideW();
+  applySideW(layout.sideW && layout.sideW >= wideW() - 1 ? null : wideW());
   saveLayout();
   redraw();
 };
@@ -324,11 +326,7 @@ $('panelsAll').onclick = () => {
 };
 // (the drop-down lists of the menu bar: 820-menubar.ts)
 $('pcols').onchange = () => {
-  const prev = layout.pcols || '2';
-  layout.pcols = $('pcols').value;
-  // the free layout starts from what was shown (and is kept while a preset is chosen)
-  if (layout.pcols === 'free' && !layout.tiles) layout.tiles = tilesFromPreset(prev, [...shownPanels]);
-  if (layout.pcols === 'rows' && !layout.rows) layout.rows = rowsFromPreset(prev, [...shownPanels]);
+  choosePreset($('pcols').value);
   saveLayout();
   applyPanels();
   requestAnimationFrame(redraw);

@@ -37,7 +37,7 @@ test('every class and id of the style sheet is still used by the page', () => {
   const names = new Set([...sel.matchAll(/[.#]([a-zA-Z][\w-]*)/g)].map(m => m[1]));
   const page = body + script;
   const unused = [...names].filter(n => !new RegExp(`(^|[^\\w-])${n}($|[^\\w-])`).test(page));
-  assert.deepEqual(unused, [], 'style rules for classes or ids nothing uses (src/style.css):\n' + unused.join('\n'));
+  assert.deepEqual(unused, [], 'style rules for classes or ids nothing uses (src/css):\n' + unused.join('\n'));
 });
 
 test('every item of the stored layout is still used by the page', () => {
