@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.147.1 (2026-12-12)
+- Development: sigmaomega-core.js also has the block diagrams of the reduction exercise (blockQuizSVG), for the questions of the textbook; a file of the page is in the core only if it imports nothing of the page and touches no element (checked by the build).
+
 ## v1.147.0 (2026-12-11)
 - The computing layers as one script for other pages: npm run core writes core/sigmaomega-core.js (the files below 400 bundled, minified, without the dictionary), which sets SigmaOmegaCore with every exported name and the version; every release attaches it. The Web edition of the textbook uses it for its interactive plots and self-check questions, with the same numbers as the simulator.
 

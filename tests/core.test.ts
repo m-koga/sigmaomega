@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // The computing layers as one script for other pages (scripts/build-core.ts, npm run core): it sets SigmaOmegaCore
-// with the version and the exported names of the files below 400 only, runs without a page, and gives the same
+// with the version and the exported names of the files below 400 (and CORE_EXTRA) only, runs without a page, and gives the same
 // numbers as the simulator
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { buildCore, coreFiles } from '../scripts/build-core.ts';
+import { buildCore, CORE_EXTRA, coreFiles } from '../scripts/build-core.ts';
 import { fresh } from './harness.ts';
 
 // the core run in a context with no page (no document, window or storage; only the languages of the browser)
@@ -19,7 +19,7 @@ function core() {
 
 test('core: the files below 400, the version, and no name of the page', () => {
   const { C, version } = core();
-  assert.ok(coreFiles().length > 30 && coreFiles().every(f => Number(f.slice(0, 3)) < 400));
+  assert.ok(coreFiles().length > 30 && coreFiles().every(f => Number(f.slice(0, 3)) < 400 || CORE_EXTRA.includes(f)));
   assert.equal(C.version, version);
   for (const name of [
     'S',

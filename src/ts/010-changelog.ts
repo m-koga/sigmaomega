@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.147.1',
+    d: '2026-12-12',
+    en: [
+      'Development: sigmaomega-core.js also has the block diagrams of the reduction exercise (blockQuizSVG), for the questions of the textbook; a file of the page is in the core only if it imports nothing of the page and touches no element (checked by the build).',
+    ],
+    ja: [
+      '開発：sigmaomega-core.js に簡単化の演習のブロック線図（blockQuizSVG）も入れた（教科書の問題のため）。ページの層のファイルは、ページのものを import せず要素に触れないときだけ入れる（ビルドで確かめる）。',
+    ],
+  },
+  {
     v: '1.147.0',
     d: '2026-12-11',
     en: [

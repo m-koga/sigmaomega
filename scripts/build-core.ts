@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Build sigmaomega-core.js: the computing layers of SigmaOmega (the files of src/ts below 400, which do not touch the
-// page) as one script for other pages, such as the Web edition of the textbook "Hands-On Classical Control". It is
+// page, and CORE_EXTRA) as one script for other pages, such as the Web edition of the textbook "Hands-On Classical Control". It is
 // an IIFE that sets globalThis.SigmaOmegaCore: every exported name of those files (read live, as on the page:
 // S is the current settings), and version, the version of SigmaOmega it was built from. The same numbers as the
 // simulator: the same modules, bundled by esbuild in the same order (the texts in English only).
@@ -14,8 +14,22 @@ import { CHANGELOG_OLD_MARK, I18N_MARK, buildScript, scriptFiles } from './build
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
-// the files of the computing layers: their number is below the first layer of the page (400, scripts/modules.ts)
-export const coreFiles = () => scriptFiles({ withInit: false }).filter(f => Number(f.slice(0, 3)) < 400);
+// the files of the computing layers: their number is below the first layer of the page (400, scripts/modules.ts);
+// with them, files of the page that other pages need and that only build text from the computing layers (they import
+// nothing of the page and touch no element): the SVG of the block diagrams of the reduction exercise
+export const CORE_EXTRA = ['660-block-svg.ts'];
+export const coreFiles = () => {
+  const all = scriptFiles({ withInit: false }),
+    core = all.filter(f => Number(f.slice(0, 3)) < 400);
+  for (const f of CORE_EXTRA) {
+    const src = fs.readFileSync(path.join(SRC, 'ts', f), 'utf8'),
+      deps = [...src.matchAll(/from '\.\/([^']+)'/g)].map(m => m[1]);
+    if (!all.includes(f)) throw new Error(`${f}: no such file`);
+    if (deps.some(d => !core.includes(d)) || /\b(document|window|localStorage)\b/.test(src))
+      throw new Error(`${f} must import only the computing layers and touch no page to be in the core`);
+  }
+  return [...core, ...CORE_EXTRA];
+};
 
 // the entry: every file in order, then their exported names on the object SigmaOmegaCore (getters, read live)
 function entry(files: string[], version: string): string {

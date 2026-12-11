@@ -303,7 +303,7 @@ GitHub に push すると、GitHub Actions（`.github/workflows/test.yml`）で�
 | `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | 時間効率の計測と結果、それをブラウザで計測するスクリプト（`npm run performance`） |
 | `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts` | 数値精度の評価と結果、それを計算するスクリプト（`npm run accuracy`。参照解は `scripts/accuracy-reference.ts`、応答の場合は `accuracy-cases.ts`、解析の場合は `accuracy-analyses.ts`） |
 | `scripts/ui-affected.ts` | 変更が影響しうるブラウザのテスト（`npm run test:ui:affected`）：変わったテストのファイル、変わったスクリプトが export する名前やそれが探すページの id を使うテスト（ページより下のスクリプトなら、それを import するスクリプトの名前も）、スタイルとページの変更なら配置の測定、それに煙テスト |
-| `scripts/build-core.ts` | ほかのページから使う計算の層（`npm run core`）：`src/ts` の 400 未満のファイルを `core/sigmaomega-core.js` にまとめる（縮め、辞書は含めない。コミットせず、リリースごとに添付）。`SigmaOmegaCore` に export するすべての名前（その時点の値を読む）と `version` を入れる。教科書『動かしてわかる古典制御』の Web 版が使う |
+| `scripts/build-core.ts` | ほかのページから使う計算の層（`npm run core`）：`src/ts` の 400 未満のファイル（と簡単化の演習のブロック線図、`CORE_EXTRA`）を `core/sigmaomega-core.js` にまとめる（縮め、辞書は含めない。コミットせず、リリースごとに添付）。`SigmaOmegaCore` に export するすべての名前（その時点の値を読む）と `version` を入れる。教科書『動かしてわかる古典制御』の Web 版が使う |
 | `scripts/browser.ts` | 開発用スクリプト（スクリーンショット・PDF・ピクセル比較・時間の計測）のブラウザ：`CHROME_PATH`、なければ `/usr/bin/google-chrome`、それもなければ Playwright の Chromium |
 | `CLAUDE.md`、`.claude/` | 開発者（メンテナー）専用：開発者が使う AI のコーディング支援ツール（Claude Code）向けの手順（スキルは日本語）。`.claude/README.md` を参照。利用や貢献には不要 |
 | `LICENSE`、`NOTICE` | Apache License 2.0 の本文と、複製に引き継ぐ著作権・帰属の表示 |
