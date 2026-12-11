@@ -4,7 +4,8 @@
 #   build:   check that the tag is the newest version of the change log, run the unit tests, write the GitHub Pages
 #            site (npm run pages), the PDFs of the user manual in every language (npm run manual -- --pdf; they are
 #            not committed) and the release notes (from the change log)
-#   release: publish a GitHub release with index.html, the site as a zip file and the PDFs of the user manual
+#   release: publish a GitHub release with index.html, the computing layers for other pages (sigmaomega-core.js,
+#            npm run core), the site as a zip file and the PDFs of the user manual
 #            (SigmaOmega-manual.<lang>.pdf, linked from docs/manual as the files of the latest release), then start
 #            this workflow again on
 #            main for the tag (the github-pages environment lets only main deploy, not tags)
@@ -74,6 +75,7 @@ jobs:
           npm run pages
           node scripts/gen-docs.ts --notes "${{ steps.version.outputs.version }}" > release-notes.md
           mkdir dist
+          node scripts/build-core.ts --out dist/sigmaomega-core.js
           cp index.html docs/manual/SigmaOmega-manual.*.pdf dist/
           (cd site && zip -qr "../dist/sigmaomega-site-v${{ steps.version.outputs.version }}.zip" .)
       - uses: actions/upload-artifact@v7

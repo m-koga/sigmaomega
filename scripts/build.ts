@@ -315,4 +315,4 @@ if (process.argv[1] === import.meta.filename) {
   }
 }
 
-export { build, buildScript, INIT_FILE, I18N_MARK };
+export { build, buildScript, INIT_FILE, I18N_MARK, CHANGELOG_OLD_MARK };

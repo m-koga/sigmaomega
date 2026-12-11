@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.147.0',
+    d: '2026-12-11',
+    en: [
+      'The computing layers as one script for other pages: npm run core writes core/sigmaomega-core.js (the files below 400 bundled, minified, without the dictionary), which sets SigmaOmegaCore with every exported name and the version; every release attaches it. The Web edition of the textbook uses it for its interactive plots and self-check questions, with the same numbers as the simulator.',
+    ],
+    ja: [
+      '計算の層を、ほかのページから使える 1 つのスクリプトにした：npm run core が core/sigmaomega-core.js（400 未満のファイルをまとめ、縮め、辞書は含めない）を書く。SigmaOmegaCore に export するすべての名前と版番号を入れる。リリースごとに添付する。教科書の Web 版が、動くグラフと理解度確認の問題に使う（シミュレーターと同じ数値）。',
+    ],
+  },
+  {
     v: '1.146.0',
     d: '2026-12-11',
     en: [

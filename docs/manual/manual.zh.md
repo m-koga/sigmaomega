@@ -3,7 +3,7 @@
 反馈控制仿真器
 
 <!-- BEGIN:version -->
-**版本 1.146.0**（2026-12-11）
+**版本 1.147.0**（2026-12-11）
 <!-- END:version -->
 
 古贺雅伸（Masanobu Koga），九州工业大学（Kyushu Institute of Technology）

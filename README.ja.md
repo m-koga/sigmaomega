@@ -187,6 +187,7 @@ npm run test:watch                                 # 変更のたびに自動で
 | `i18n.test.ts` | 画面のすべての文字列に全言語の訳があり書式がそろっていること、画面文字列に日本語が直接書かれていないこと、初期表示がブラウザの言語設定に合うこと |
 | `leftovers.test.ts` | 廃止した機能の残り：辞書のすべての項目、CSS のすべてのクラスと id、保存するレイアウトのすべての項目がページで使われていること（UI の文字列の収集は `ui-strings.ts` にまとめ、`i18n.test.ts` と共用） |
 | `build.test.ts` | `index.html` が `src/` から作られた最新のものであること、ページの版番号が更新履歴と一致すること、利用者マニュアルの各図にマニュアルのすべての言語のスクリーンショットがあり、すべてページに入っていること、バンドルのソースマップにすべてのソースファイルがあり、データがプレースホルダーに 1 回ずつ入ること（`npm run coverage` が使う）、全体が 1 つの関数（IIFE）で、ページに出すのは export した名前だけであること |
+| `core.test.ts` | ほかのページから使う計算の層（`npm run core`）：400 未満のファイルだけであること、ページなしで動くこと、版番号、シミュレーターと同じ数値（ステップ応答・位相余裕・閉ループ極・演習）であること |
 | `publish-edits.test.ts` | 文字列の置き換えによる公開（`scripts/publish-edits.ts`）：置き換えで新しいページになること、各置き換え元が適用時に 1 か所だけであること（何度も現れる行、先頭と末尾の行も）、散らばった変更を 64 個以内にまとめること、公開後に読んで確かめる行（変わった行、削除した行の前後、長い部分の見本）。ページのスクリプトが構文として正しく、長い空白の並びがなく、ページに入っているものであること |
 | `help.test.ts` | 利用者マニュアル：ページのすべての言語にあること（`src/help/<言語>.html`）。すべての図と表に id と説明文があり本文から参照されていること、すべての参照に行き先があること（章の参照 `<a class="hp-sec">` は章の順から番号を得る）、どの言語も英語版と同じ章・図・表・参照・スクリーンショット・構造（段落、箇条書き、表、キー、コード）を持つこと |
 | `pages.test.ts` | GitHub Pages 用のファイル（`scripts/pages.ts`）：ページと `index.html` の違いがマニフェストへのリンクとテーマの色だけであること、マニフェストに名前と、正しい大きさで実在するアイコンがあること |
@@ -302,6 +303,7 @@ GitHub に push すると、GitHub Actions（`.github/workflows/test.yml`）で�
 | `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | 時間効率の計測と結果、それをブラウザで計測するスクリプト（`npm run performance`） |
 | `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts` | 数値精度の評価と結果、それを計算するスクリプト（`npm run accuracy`。参照解は `scripts/accuracy-reference.ts`、応答の場合は `accuracy-cases.ts`、解析の場合は `accuracy-analyses.ts`） |
 | `scripts/ui-affected.ts` | 変更が影響しうるブラウザのテスト（`npm run test:ui:affected`）：変わったテストのファイル、変わったスクリプトが export する名前やそれが探すページの id を使うテスト（ページより下のスクリプトなら、それを import するスクリプトの名前も）、スタイルとページの変更なら配置の測定、それに煙テスト |
+| `scripts/build-core.ts` | ほかのページから使う計算の層（`npm run core`）：`src/ts` の 400 未満のファイルを `core/sigmaomega-core.js` にまとめる（縮め、辞書は含めない。コミットせず、リリースごとに添付）。`SigmaOmegaCore` に export するすべての名前（その時点の値を読む）と `version` を入れる。教科書『動かしてわかる古典制御』の Web 版が使う |
 | `scripts/browser.ts` | 開発用スクリプト（スクリーンショット・PDF・ピクセル比較・時間の計測）のブラウザ：`CHROME_PATH`、なければ `/usr/bin/google-chrome`、それもなければ Playwright の Chromium |
 | `CLAUDE.md`、`.claude/` | 開発者（メンテナー）専用：開発者が使う AI のコーディング支援ツール（Claude Code）向けの手順（スキルは日本語）。`.claude/README.md` を参照。利用や貢献には不要 |
 | `LICENSE`、`NOTICE` | Apache License 2.0 の本文と、複製に引き継ぐ著作権・帰属の表示 |
@@ -422,7 +424,7 @@ layout（41：大きさ、図、折りたたみ） ──▶ applyLayout() (79) 
 - 新しい版は `CHANGELOG` 配列の先頭に追加し、`en` に英語、`ja` に日本語の項目を書きます。
 - 更新履歴のファイルは `npm run docs` で生成します：[CHANGELOG.md](CHANGELOG.md)（英語）、[CHANGELOG.ja.md](CHANGELOG.ja.md)（日本語）。引用情報の [CITATION.cff](CITATION.cff)（最新の版番号と日付）も同時に作ります。直接編集しないでください。
 - README は英語版（[README.md](README.md)）と日本語版（このファイル）があります。内容を変えたときは両方を更新してください。
-- **リリース。** 開発者が手で、最新の版のタグを push してリリースします：`git tag v1.73.5 && git push origin v1.73.5`。すると `.github/workflows/release.yml` が、タグが更新履歴の最新の版であることを確かめ、単体テストを実行し、`index.html` とサイト一式の zip を添えた GitHub のリリースを作ります。リリースの説明は更新履歴から英語と日本語で作ります（`node scripts/gen-docs.ts --notes`）。GitHub Pages の公開元が GitHub Actions に設定されていれば（Settings › Pages › Source: GitHub Actions）、続けて同じワークフローを `main` でそのタグについて動かし、タグの版のサイト（`npm run pages`）を <https://m-koga.github.io/sigmaomega/> に配置します（`github-pages` の環境はタグからの配置を許さず、`main` からだけ許すため）。設定されていなければ、この手順は飛ばします。ワークフローを手で実行すると（Actions › Release › Run workflow）、リリースを作らずに現在の `main`、または *tag* に指定した版のタグを Pages に配置します。
+- **リリース。** 開発者が手で、最新の版のタグを push してリリースします：`git tag v1.73.5 && git push origin v1.73.5`。すると `.github/workflows/release.yml` が、タグが更新履歴の最新の版であることを確かめ、単体テストを実行し、`index.html`、`sigmaomega-core.js`（`npm run core`）とサイト一式の zip を添えた GitHub のリリースを作ります。リリースの説明は更新履歴から英語と日本語で作ります（`node scripts/gen-docs.ts --notes`）。GitHub Pages の公開元が GitHub Actions に設定されていれば（Settings › Pages › Source: GitHub Actions）、続けて同じワークフローを `main` でそのタグについて動かし、タグの版のサイト（`npm run pages`）を <https://m-koga.github.io/sigmaomega/> に配置します（`github-pages` の環境はタグからの配置を許さず、`main` からだけ許すため）。設定されていなければ、この手順は飛ばします。ワークフローを手で実行すると（Actions › Release › Run workflow）、リリースを作らずに現在の `main`、または *tag* に指定した版のタグを Pages に配置します。
 - **DOI。** リポジトリを公開した後、[Zenodo](https://zenodo.org/) と連携すると（GitHub でログインし、リポジトリをオンにする）、リリースごとに DOI が付きます。Zenodo は `CITATION.cff` を読み取ります。
 
 ## 使っているもの
