@@ -30,7 +30,7 @@ flowchart TD
   showing -->|33| model
   showing -->|45| pagebasics
   showing -->|59| computing
-  controls -->|56| basics
+  controls -->|57| basics
   controls -->|54| model
   controls -->|71| pagebasics
   controls -->|54| showing
@@ -38,7 +38,7 @@ flowchart TD
   startup -->|1| basics
   startup -->|2| pagebasics
   startup -->|3| showing
-  startup -->|4| controls
+  startup -->|5| controls
 ```
 
 ## basics (010–099)
@@ -47,7 +47,7 @@ flowchart TD
 |---|---|---|---|
 | `010-changelog.ts` | Version number and change log |  | 430 760 800 |
 | `015-languages.ts` | Languages: the languages of the page |  | 020 400 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 51 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 52 files |
 | `030-math.ts` | Complex numbers and polynomials | 020 | 56 files |
 | `040-parser.ts` | Polynomial parser | 020 030 | 130 140 700 710 920 |
 | `050-hooks.ts` | Hooks: the named moments where a file adds what it does, without the file that runs them knowing it |  | 38 files |
@@ -162,11 +162,12 @@ flowchart TD
 | `785-info-tabs.ts` | The areas under the plots: their tab bars, the section shown, minimized or not | 125 400 420 620 | 790 890 980 |
 | `790-layout.ts` | Layout of the page: the handles of the areas, the settings panel and the plot panels (the tabs of the areas: 785) | 020 050 120 125 400 410 420 545 600 620 720 780 785 | 800 820 830 850 970 980 |
 | `800-scenarios.ts` | Scenarios: what is saved, the examples, applying one, text, links and storage in the browser | 010 050 100 130 140 145 280 400 410 412 420 470 620 790 | 810 |
-| `810-scenario-card.ts` | Scenarios card: the list, saving and loading, files and links | 020 130 400 620 800 | 850 990 |
+| `810-scenario-card.ts` | Scenarios card: the list, saving and loading, files and links | 020 130 400 620 800 | 850 855 990 |
 | `820-menubar.ts` | Menu bar | 120 320 400 420 790 | 970 |
 | `830-diagram-zoom.ts` | Zoom, pan and PNG of the block diagram | 400 410 750 790 |  |
 | `840-help.ts` | User manual (Help) | 020 400 420 | 970 |
-| `850-language.ts` | Switching the language | 020 050 400 430 470 550 620 790 810 | 990 |
+| `850-language.ts` | Switching the language | 020 050 400 430 470 550 620 790 810 | 855 990 |
+| `855-link-tab.ts` | A running page opened by links (the textbook's “open in SigmaOmega”) | 020 810 850 | 990 |
 | `860-nyquist-map-controls.ts` | Nyquist plot: its options, and following the Nyquist contour (the tab "Contour mapping") | 020 130 400 420 480 650 |  |
 | `870-quiz-plots.ts` | Self-check exercises card: the plots of the exercise (Bode, Nyquist, poles and zeros, step responses) | 020 030 130 170 300 315 320 400 410 420 450 | 920 |
 | `880-design-task-card.ts` | Design tasks card: the task, setting it up, grading the student's controller, an example design | 020 030 050 100 110 130 140 150 220 270 340 400 420 620 |  |
@@ -187,7 +188,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Used by |
 |---|---|---|---|
-| `990-init.ts` | Start-up | 050 400 430 470 550 620 730 735 810 850 |  |
+| `990-init.ts` | Start-up | 050 400 430 470 550 620 730 735 810 850 855 |  |
 
 ## Hooks
 

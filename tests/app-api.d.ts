@@ -262,6 +262,7 @@ interface AppApi {
   langOptions: typeof import('../src/ts/020-i18n.ts').langOptions;
   lastOf: typeof import('../src/ts/030-math.ts').lastOf;
   layout: typeof import('../src/ts/420-layout.ts').layout;
+  listenForLinks: typeof import('../src/ts/855-link-tab.ts').listenForLinks;
   loadScenarioFromURL: typeof import('../src/ts/810-scenario-card.ts').loadScenarioFromURL;
   locus: typeof import('../src/ts/230-loop-analysis.ts').locus;
   locusAtZeta: typeof import('../src/ts/210-root-locus-rules.ts').locusAtZeta;
@@ -852,6 +853,7 @@ declare var langFromURL: AppApi['langFromURL'];
 declare var langOptions: AppApi['langOptions'];
 declare var lastOf: AppApi['lastOf'];
 declare var layout: AppApi['layout'];
+declare var listenForLinks: AppApi['listenForLinks'];
 declare var loadScenarioFromURL: AppApi['loadScenarioFromURL'];
 declare var locus: AppApi['locus'];
 declare var locusAtZeta: AppApi['locusAtZeta'];

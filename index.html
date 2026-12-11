@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.145.0">
+<meta name="version" content="1.146.0">
 <title>SigmaOmega — Feedback Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3398,6 +3398,16 @@ mark.hp-mark.hp-cur{background:#ffb74d}
 ];
   var CHANGELOG = [
     // en: English, ja: Japanese (same number of items, in the same order)
+    {
+      v: "1.146.0",
+      d: "2026-12-11",
+      en: [
+        'A running page follows the links of the textbook: when a link changes only the address after # (#lang=…&s=…), the page opens that scenario and language without reloading. The tab is named "sigmaomega", so the textbook opens its links in this tab, and a page of the textbook on the same site asks open pages of SigmaOmega (BroadcastChannel "sigmaomega") and sends its state to the one used most recently instead of opening a new tab.'
+      ],
+      ja: [
+        "動いているページが教科書のリンクに従う：リンクが # の後ろ（#lang=…&s=…）だけを変えると、ページを読み直さずにその例題と言語を開く。タブの名前を「sigmaomega」にするので、教科書はリンクをこのタブで開く。同じサイトにある教科書のページは、開いている SigmaOmega のページに問い合わせ（BroadcastChannel「sigmaomega」）、新しいタブを開く代わりに、最後に使ったページへ状態を送る。"
+      ]
+    },
     {
       v: "1.145.0",
       d: "2026-12-11",
@@ -17635,8 +17645,8 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     fillScenarioForm(d);
     return { name: d.name || "" };
   }
-  function loadScenarioFromURL() {
-    const m = location.hash.match(/[#&]s=([A-Za-z0-9_\-]+)/);
+  function loadScenarioFromURL(hash = location.hash) {
+    const m = hash.match(/[#&]s=([A-Za-z0-9_\-]+)/);
     if (!m) return;
     try {
       const d = JSON.parse(b64urlDecode(m[1]));
@@ -18399,6 +18409,49 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     bodeDescDefault();
     update();
     renderTeX();
+  }
+
+  // src/ts/855-link-tab.ts
+  var link_tab_exports = {};
+  __export(link_tab_exports, {
+    listenForLinks: () => listenForLinks
+  });
+  var LINK_TAB = "sigmaomega";
+  var TAB_ID = Math.random().toString(36).slice(2);
+  var lastUsed = Date.now();
+  function openLinkHash(hash) {
+    const m = hash.match(/[#&]lang=([A-Za-z-]+)/);
+    const l = m && m[1].toLowerCase();
+    if (isLang(l) && l !== LANG) setLang(l);
+    loadScenarioFromURL(hash);
+  }
+  function onChannel(ch, d) {
+    if (!d || typeof d !== "object") return;
+    const msg = d;
+    if (msg.type === "ping") ch.postMessage({ type: "pong", id: msg.id, tab: TAB_ID, used: lastUsed });
+    else if (msg.type === "open" && msg.tab === TAB_ID && typeof msg.hash === "string") {
+      const hash = "#" + msg.hash.replace(/^#/, "");
+      try {
+        history.replaceState(null, "", hash);
+      } catch (e) {
+      }
+      openLinkHash(hash);
+      lastUsed = Date.now();
+    }
+  }
+  function listenForLinks() {
+    try {
+      if (!window.name) window.name = LINK_TAB;
+    } catch (e) {
+    }
+    addEventListener("hashchange", () => openLinkHash(location.hash));
+    addEventListener("focus", () => lastUsed = Date.now());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") lastUsed = Date.now();
+    });
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel(LINK_TAB);
+    ch.onmessage = (e) => onChannel(ch, e.data);
   }
 
   // src/ts/860-nyquist-map-controls.ts
@@ -20244,9 +20297,10 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   update();
   renderTeX();
   loadScenarioFromURL();
+  listenForLinks();
 
   // src/ts/page-entry.js
-  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["155-bode-range.ts", bode_range_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["412-plot-views.ts", plot_views_exports], ["415-arrangements.ts", arrangements_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["457-time-curves.ts", time_curves_exports], ["458-time-metrics.ts", time_metrics_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["545-formula-size.ts", formula_size_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["735-compare-controls.ts", compare_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["785-info-tabs.ts", info_tabs_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["912-quiz-plant.ts", quiz_plant_exports], ["915-quiz-views.ts", quiz_views_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
+  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["155-bode-range.ts", bode_range_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["412-plot-views.ts", plot_views_exports], ["415-arrangements.ts", arrangements_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["457-time-curves.ts", time_curves_exports], ["458-time-metrics.ts", time_metrics_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["545-formula-size.ts", formula_size_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["735-compare-controls.ts", compare_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["785-info-tabs.ts", info_tabs_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["855-link-tab.ts", link_tab_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["912-quiz-plant.ts", quiz_plant_exports], ["915-quiz-views.ts", quiz_views_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
   var setters = { shownPanels: layout_exports?.setShownPanels, LANG: i18n_exports?.setLangCode, scDownloads: dom_exports?.setDownloads };
   var seen = {};
   for (const [file, m] of mods)

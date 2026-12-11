@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.146.0 (2026-12-11)
+- A running page follows the links of the textbook: when a link changes only the address after # (#lang=…&s=…), the page opens that scenario and language without reloading. The tab is named "sigmaomega", so the textbook opens its links in this tab, and a page of the textbook on the same site asks open pages of SigmaOmega (BroadcastChannel "sigmaomega") and sends its state to the one used most recently instead of opening a new tab.
+
 ## v1.145.0 (2026-12-11)
 - A link can give the language of the page with a scenario: #lang=ja&s=… opens the page in Japanese with the settings, the plots and the card of the scenario (as the links of the textbook will). The language is kept as the choice of this browser.
 

@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.146.0',
+    d: '2026-12-11',
+    en: [
+      'A running page follows the links of the textbook: when a link changes only the address after # (#lang=…&s=…), the page opens that scenario and language without reloading. The tab is named "sigmaomega", so the textbook opens its links in this tab, and a page of the textbook on the same site asks open pages of SigmaOmega (BroadcastChannel "sigmaomega") and sends its state to the one used most recently instead of opening a new tab.',
+    ],
+    ja: [
+      '動いているページが教科書のリンクに従う：リンクが # の後ろ（#lang=…&s=…）だけを変えると、ページを読み直さずにその例題と言語を開く。タブの名前を「sigmaomega」にするので、教科書はリンクをこのタブで開く。同じサイトにある教科書のページは、開いている SigmaOmega のページに問い合わせ（BroadcastChannel「sigmaomega」）、新しいタブを開く代わりに、最後に使ったページへ状態を送る。',
+    ],
+  },
+  {
     v: '1.145.0',
     d: '2026-12-11',
     en: [

@@ -14,6 +14,7 @@ import { buildSweep } from './735-compare-controls.ts';
 import { renderChangelog } from './430-changelog-dialog.ts';
 import { buildScenarios, loadScenarioFromURL } from './810-scenario-card.ts';
 import { buildLangSelect, langFromURL } from './850-language.ts';
+import { listenForLinks } from './855-link-tab.ts';
 
 langFromURL();
 buildLangSelect();
@@ -27,3 +28,4 @@ buildScenarios();
 update();
 renderTeX();
 loadScenarioFromURL();
+listenForLinks();

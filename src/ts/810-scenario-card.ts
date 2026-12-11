@@ -241,9 +241,9 @@ export function importScenarioFile(text: string): { count?: number; name?: strin
   fillScenarioForm(d);
   return { name: d.name || '' };
 }
-// A scenario in the URL (#s=...) is loaded at startup
-export function loadScenarioFromURL() {
-  const m = location.hash.match(/[#&]s=([A-Za-z0-9_\-]+)/);
+// A scenario in the URL (#s=...) is loaded at startup, and when a link changes the address of the running page
+export function loadScenarioFromURL(hash: string = location.hash) {
+  const m = hash.match(/[#&]s=([A-Za-z0-9_\-]+)/);
   if (!m) return;
   try {
     const d = JSON.parse(b64urlDecode(m[1]));

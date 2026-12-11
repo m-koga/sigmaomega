@@ -122,3 +122,38 @@ test('without the downloads capability, the scenario is shown as text to copy', 
   await expect(page.locator('#sc-msg')).toHaveClass(/err/);
   expect(JSON.parse(await page.inputValue('#sc-text')).name).toBe('nofile');
 });
+
+test('a link to the running page (the textbook): a new address after # opens its scenario and language; the channel answers and opens', async ({
+  page,
+}) => {
+  // the address of a scenario, as the textbook's links give it
+  const hashOf = (plant: string, lang: string) =>
+    page.evaluate(
+      ([p, l]) =>
+        `#lang=${l}&s=${b64urlEncode(JSON.stringify({ format: 2, name: 'Book', S: { plant: p } }))}&n=${Date.now()}`,
+      [plant, lang],
+    );
+  expect(await page.evaluate(() => window.name)).toBe('sigmaomega');
+  // the same tab, a new address after #: no reload, the scenario and the language are applied
+  await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
+  const h1 = await hashOf('third', 'ja');
+  await page.evaluate(h => (location.hash = h), h1);
+  await expect.poll(() => page.evaluate(() => S.plant)).toBe('third');
+  expect(await page.evaluate(() => LANG)).toBe('ja');
+  expect(await page.evaluate(() => (window as unknown as { __same: boolean }).__same)).toBe(true);
+  // a page of the same site asks on the channel; this tab answers, and opens what it is sent
+  const h2 = await hashOf('second', 'en');
+  const answered = await page.evaluate(async h => {
+    const ch = new BroadcastChannel('sigmaomega');
+    const pong = await new Promise<{ tab: string }>(ok => {
+      ch.onmessage = e => e.data?.type === 'pong' && ok(e.data);
+      ch.postMessage({ type: 'ping', id: 'q1' });
+    });
+    ch.postMessage({ type: 'open', tab: pong.tab, hash: h });
+    return !!pong.tab;
+  }, h2);
+  expect(answered).toBe(true);
+  await expect.poll(() => page.evaluate(() => S.plant)).toBe('second');
+  expect(await page.evaluate(() => LANG)).toBe('en');
+  expect(await page.evaluate(() => location.hash)).toBe(h2);
+});
