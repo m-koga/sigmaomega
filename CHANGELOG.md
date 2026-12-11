@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.145.0 (2026-12-11)
+- A link can give the language of the page with a scenario: #lang=ja&s=… opens the page in Japanese with the settings, the plots and the card of the scenario (as the links of the textbook will). The language is kept as the choice of this browser.
+
 ## v1.144.5 (2026-12-10)
 - Development: each item of the layout is changed by one file (a test checks it, MODULES.md lists them): the arrangement chosen in its menu by the tiles (choosePreset), the width of the settings panel by the layout (applySideW(w), also for the border dragged), and the scenarios keep the phone view through scLayout alone.
 - Development: MODULES.md lists the hooks with the files that run them and those that add to them; a test checks that every hook is run by one file and added to by another.

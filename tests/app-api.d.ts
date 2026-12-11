@@ -258,6 +258,7 @@ interface AppApi {
   isHidden: typeof import('../src/ts/420-layout.ts').isHidden;
   isLang: typeof import('../src/ts/020-i18n.ts').isLang;
   isTFMode: typeof import('../src/ts/130-state.ts').isTFMode;
+  langFromURL: typeof import('../src/ts/850-language.ts').langFromURL;
   langOptions: typeof import('../src/ts/020-i18n.ts').langOptions;
   lastOf: typeof import('../src/ts/030-math.ts').lastOf;
   layout: typeof import('../src/ts/420-layout.ts').layout;
@@ -847,6 +848,7 @@ declare var isCompMethod: AppApi['isCompMethod'];
 declare var isHidden: AppApi['isHidden'];
 declare var isLang: AppApi['isLang'];
 declare var isTFMode: AppApi['isTFMode'];
+declare var langFromURL: AppApi['langFromURL'];
 declare var langOptions: AppApi['langOptions'];
 declare var lastOf: AppApi['lastOf'];
 declare var layout: AppApi['layout'];

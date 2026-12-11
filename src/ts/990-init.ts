@@ -13,8 +13,9 @@ import { buildMenus } from './730-design-controls.ts';
 import { buildSweep } from './735-compare-controls.ts';
 import { renderChangelog } from './430-changelog-dialog.ts';
 import { buildScenarios, loadScenarioFromURL } from './810-scenario-card.ts';
-import { buildLangSelect } from './850-language.ts';
+import { buildLangSelect, langFromURL } from './850-language.ts';
 
+langFromURL();
 buildLangSelect();
 buildMenus();
 applyStaticI18n();

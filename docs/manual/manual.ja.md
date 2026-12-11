@@ -3,7 +3,7 @@
 フィードバック制御シミュレーター
 
 <!-- BEGIN:version -->
-**版 1.144.5**（2026-12-10）
+**版 1.145.0**（2026-12-11）
 <!-- END:version -->
 
 古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）

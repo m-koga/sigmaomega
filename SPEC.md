@@ -274,7 +274,7 @@ A scenario holds all the settings with a name and a task text. Whether it includ
 | Save in this browser | Browser storage (`ctrlsim-scenarios-v1`) |
 | Save to / load from a file | .json file; a file with several scenarios can also be loaded |
 | Copy as text | Clipboard; paste the text to load it |
-| Copy as link | Encoded in `#s=` of the page URL; opening the link loads the scenario |
+| Copy as link | Encoded in `#s=` of the page URL; opening the link loads the scenario. A link may also give the language before it (`#lang=ja&s=…`): the page opens in that language, kept as the choice of the browser |
 | Delete | Confirmed by a second click |
 
 Three exercise scenarios are included (for example: PID control of a third-order plant with at most 12% overshoot, a settling time of at most 10 s and a phase margin of at least 45°; PI control of a plant with dead time with a phase margin of at least 60° and Ms of at most 1.6).

@@ -117,6 +117,36 @@ test.describe('scenarios', () => {
     await expect(page.locator('#sc-msg')).toHaveClass(/err/);
   });
 
+  test('a link with a language and a scenario (as the textbook gives) opens in that language with its settings and plots', async ({
+    context,
+  }) => {
+    // the settings, the plots shown and the card of the settings panel, as a link of the textbook gives them
+    const sc = {
+      format: 2,
+      name: 'Textbook',
+      S: { plant: 'third', mode: 'P', Kp: 9 },
+      layout: { format: 2, panels: ['time', 'pz'], scard: 'plant' },
+    };
+    const b64 = Buffer.from(JSON.stringify(sc))
+      .toString('base64')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    for (const [lang, text] of [
+      ['en', 'Plant'],
+      ['ja', '制御対象'],
+    ]) {
+      const p2 = await context.newPage();
+      await setup(p2);
+      await p2.goto(PAGE + `#lang=${lang}&s=${b64}`);
+      await expect.poll(() => p2.evaluate(() => S.Kp)).toBe(9);
+      expect(await p2.evaluate(() => [S.plant, LANG, layout.panels])).toEqual(['third', lang, ['time', 'pz']]);
+      expect(await p2.inputValue('#langSel')).toBe(lang);
+      await expect(p2.locator('.side .card:visible')).toContainText(text);
+      await p2.close();
+    }
+  });
+
   test('a broken scenario link opens the page with the default settings', async ({ page, context }) => {
     const p2 = await context.newPage();
     await setup(p2);

@@ -3,7 +3,7 @@
 Simulateur de commande en boucle fermée
 
 <!-- BEGIN:version -->
-**Version 1.144.5** (2026-12-10)
+**Version 1.145.0** (2026-12-11)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

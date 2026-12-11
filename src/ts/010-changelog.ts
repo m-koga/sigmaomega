@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.145.0',
+    d: '2026-12-11',
+    en: [
+      'A link can give the language of the page with a scenario: #lang=ja&s=… opens the page in Japanese with the settings, the plots and the card of the scenario (as the links of the textbook will). The language is kept as the choice of this browser.',
+    ],
+    ja: [
+      'リンクで、例題と一緒にページの言語も指定できる：#lang=ja&s=… は、日本語のページを例題の設定・表示する図・カードで開く（教科書のリンクで使う）。言語はこのブラウザの選択として残る。',
+    ],
+  },
+  {
     v: '1.144.5',
     d: '2026-12-10',
     en: [
