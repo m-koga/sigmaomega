@@ -324,5 +324,5 @@ export function applyStaticI18n() {
   document.documentElement.style.setProperty('--t-shown', JSON.stringify(T('Shown ▾')));
   document.documentElement.style.setProperty('--t-hidden', JSON.stringify(T('Hidden ▸')));
   // the name SigmaOmega is not translated; the subtitle is
-  document.title = `SigmaOmega — ${T('Feedback Control Simulator')}`;
+  document.title = `SigmaOmega — ${T('Classical Control Simulator')}`;
 }

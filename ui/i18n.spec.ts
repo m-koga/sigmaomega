@@ -182,9 +182,9 @@ test('the title: the name SigmaOmega in every language, the subtitle translated,
   const ink = await page.evaluate(() => getComputedStyle(document.body).color);
   for (const e of [name, sub]) expect(await e.evaluate(x => getComputedStyle(x).color)).toBe(ink);
   for (const [lang, subtitle] of [
-    ['en', 'Feedback Control Simulator'],
-    ['ja', 'フィードバック制御シミュレーター'],
-    ['ko', await page.evaluate(() => I18N['Feedback Control Simulator'].ko as string)],
+    ['en', 'Classical Control Simulator'],
+    ['ja', '古典制御シミュレーター'],
+    ['ko', await page.evaluate(() => I18N['Classical Control Simulator'].ko as string)],
   ]) {
     await page.selectOption('#langSel', lang);
     await expect(name).toHaveText('SigmaOmega');

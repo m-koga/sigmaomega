@@ -8,7 +8,7 @@ SigmaOmega (Feedback Control Simulator) is teaching software for control enginee
 
 | Item | Description |
 | --- | --- |
-| Name | SigmaOmega, with the subtitle Feedback Control Simulator (translated with the page; the name is not). From *s* = σ + *j*ω. The keys of the browser storage and of saved files keep the earlier short name `ctrlsim` |
+| Name | SigmaOmega, with the subtitle Classical Control Simulator (translated with the page; the name is not; it was Feedback Control Simulator until 1.147.1). From *s* = σ + *j*ω. The keys of the browser storage and of saved files keep the earlier short name `ctrlsim` |
 | Author | Masanobu Koga, Kyushu Institute of Technology |
 | License | Apache License 2.0 (`LICENSE`, `NOTICE`; shown with the copyright notice; every source file starts with `SPDX-License-Identifier: Apache-2.0` and the copyright line) |
 | Copyright | Copyright © 2026 Masanobu Koga (at the top of the page source and at the bottom of the change log and the user manual; the years run from the first to the last entry of the change log) |
@@ -22,7 +22,7 @@ Terms: P(s) is the plant, C(s) the controller, L(s) = C(s)P(s) the open-loop tra
 
 ## 2. Screen layout
 
-From top to bottom the screen has three bands: the header, the menu bar, and the settings panel (left) beside the plot panels (right). The header holds the icon (σ and ω on the axes of the s-plane, also the icon of the browser tab, and as a 180×180 PNG the icon added to the home screen of a phone), the name SigmaOmega with the subtitle Feedback Control Simulator (the subtitle is left out on screens 480 px wide or less), the version number (which opens the change log) and the language selector.
+From top to bottom the screen has three bands: the header, the menu bar, and the settings panel (left) beside the plot panels (right). The header holds the icon (σ and ω on the axes of the s-plane, also the icon of the browser tab, and as a 180×180 PNG the icon added to the home screen of a phone), the name SigmaOmega with the subtitle Classical Control Simulator, also the title of the browser tab (the subtitle is left out on screens 480 px wide or less), the version number (which opens the change log) and the language selector.
 
 ### 2.1 Menu bar
 

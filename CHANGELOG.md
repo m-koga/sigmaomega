@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.147.2 (2026-12-21)
+- The header names the app "Classical Control Simulator" (it was "Feedback Control Simulator"), as the browser tab does, in every language; the line of description beside it is removed.
+
 ## v1.147.1 (2026-12-12)
 - Development: sigmaomega-core.js also has the block diagrams of the reduction exercise (blockQuizSVG), for the questions of the textbook; a file of the page is in the core only if it imports nothing of the page and touches no element (checked by the build).
 

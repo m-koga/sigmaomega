@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.147.2',
+    d: '2026-12-21',
+    en: [
+      'The header names the app "Classical Control Simulator" (it was "Feedback Control Simulator"), as the browser tab does, in every language; the line of description beside it is removed.',
+    ],
+    ja: [
+      'ヘッダーのアプリの名前を「古典制御シミュレーター」にした（以前は「フィードバック制御シミュレーター」）。ブラウザのタブの題名も同じで、どの言語でも変わる。その右の説明の行はなくした。',
+    ],
+  },
+  {
     v: '1.147.1',
     d: '2026-12-12',
     en: [

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Masanobu Koga */
 /* Narrow and wide screens, touch screens and reduced motion (last, so that they override the rules above) */
-@media (max-width:760px){header p{display:none} header{gap:10px;padding:10px 14px} header h1{font-size:17px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:760px){header{gap:10px;padding:10px 14px} header h1{font-size:17px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:480px){header .ver{display:none} header h1{font-size:15px} header .lang-sel{max-width:96px} header .app-sub{display:none} .app-logo svg{width:24px;height:24px}}
 /* Side-by-side down to 641 px (the settings panel narrows with the window); stacked below */
 /* (minmax(0, …): long words or names do not make the single column wider than the window) */
