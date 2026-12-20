@@ -1,9 +1,9 @@
 # SigmaOmega – Benutzerhandbuch
 
-Simulator für Regelkreise
+Simulator für klassische Regelungstechnik
 
 <!-- BEGIN:version -->
-**Version 1.147.2** (2026-12-21)
+**Version 1.147.3** (2026-12-21)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -114,7 +114,7 @@ Masanobu Koga, Kyushu Institute of Technology
 
 ### 1.1 Was SigmaOmega ist
 
-**SigmaOmega** (Simulator für Regelkreise) ermöglicht es, Regelkreise im Browser zu analysieren und zu entwerfen. Wählen Sie eine Regelstrecke und einen Regler und ändern Sie deren Werte: Zeitantwort, Bode-Diagramm, Nyquist-Diagramm, Nichols-Diagramm und Pol-Nullstellen-Diagramm werden sofort neu gezeichnet. Alle Berechnungen laufen im Browser; der Simulator sendet weder Einstellungen noch Ergebnisse irgendwohin (was die Seite aus dem Internet lädt, steht in Kapitel [13](#13-sprache-smartphones-tastatur-und-daten)).
+**SigmaOmega** (Simulator für klassische Regelungstechnik) ermöglicht es, Regelkreise im Browser zu analysieren und zu entwerfen. Wählen Sie eine Regelstrecke und einen Regler und ändern Sie deren Werte: Zeitantwort, Bode-Diagramm, Nyquist-Diagramm, Nichols-Diagramm und Pol-Nullstellen-Diagramm werden sofort neu gezeichnet. Alle Berechnungen laufen im Browser; der Simulator sendet weder Einstellungen noch Ergebnisse irgendwohin (was die Seite aus dem Internet lädt, steht in Kapitel [13](#13-sprache-smartphones-tastatur-und-daten)).
 
 Der Name kommt von der komplexen Variablen der Laplace-Transformation, $s=\sigma+j\omega$. Der Realteil σ eines Pols bestimmt, wie schnell die Antwort abklingt (oder anwächst), und der Frequenzgang wird auf der imaginären Achse, $s=j\omega$, betrachtet. Der Simulator zeigt die ganze *s*-Ebene und beide Sichtweisen zusammen.
 

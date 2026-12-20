@@ -1,7 +1,7 @@
 {
   "name": "control-sim",
   "private": true,
-  "description": "SigmaOmega — Feedback Control Simulator",
+  "description": "SigmaOmega — Classical Control Simulator",
   "author": "Masanobu Koga",
   "license": "Apache-2.0",
   "type": "module",

@@ -1,5 +1,5 @@
 {
-  "name": "SigmaOmega — Feedback Control Simulator",
+  "name": "SigmaOmega — Classical Control Simulator",
   "short_name": "SigmaOmega",
   "description": "Explore the time response, frequency response, and pole-zero map of feedback control systems interactively",
   "id": "./",

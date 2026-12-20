@@ -17,6 +17,16 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.147.3',
+    d: '2026-12-21',
+    en: [
+      'The new name "Classical Control Simulator" also in the user manual (in every language, also its PDF), the name of the app installed from GitHub Pages, the notice at the top of the page, and the README, specification, citation (CITATION.cff), NOTICE and release notes.',
+    ],
+    ja: [
+      '新しい名前「古典制御シミュレーター」を、利用者マニュアル（すべての言語、PDF も）、GitHub Pages からインストールしたアプリの名前、ページの先頭の表示、README・仕様書・引用（CITATION.cff）・NOTICE・リリースの説明にも使った。',
+    ],
+  },
+  {
     v: '1.147.2',
     d: '2026-12-21',
     en: [

@@ -6,6 +6,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.147.3 (2026-12-21)
+- The new name "Classical Control Simulator" also in the user manual (in every language, also its PDF), the name of the app installed from GitHub Pages, the notice at the top of the page, and the README, specification, citation (CITATION.cff), NOTICE and release notes.
+
 ## v1.147.2 (2026-12-21)
 - The header names the app "Classical Control Simulator" (it was "Feedback Control Simulator"), as the browser tab does, in every language; the line of description beside it is removed.
 

@@ -1,4 +1,4 @@
-# SigmaOmega (Feedback Control Simulator) — instructions for Claude Code (maintainer only)
+# SigmaOmega (Classical Control Simulator) — instructions for Claude Code (maintainer only)
 
 > This file is read automatically by Claude Code, the AI coding assistant the maintainer works with, together with the procedure in `.claude/skills/` (see `.claude/README.md`). You do not need it to use the simulator or to contribute: see [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Some steps below refer to the maintainer's own accounts and to a page shared inside his organization on claude.ai.
 

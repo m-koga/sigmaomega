@@ -1,6 +1,6 @@
 <img src="src/icon.svg" width="96" alt="SigmaOmega icon">
 
-# SigmaOmega — Feedback Control Simulator
+# SigmaOmega — Classical Control Simulator
 
 English | [日本語](README.ja.md)
 

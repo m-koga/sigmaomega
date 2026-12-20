@@ -1,13 +1,13 @@
 ---
 name: "control-sim-dev"
-description: "Use when changing, testing or releasing the SigmaOmega (Feedback Control Simulator) web app (GitHub m-koga/sigmaomega, org artifact 5e89748a-…): features, UI, refactors, tests, version bump and republish. This copy in the repository is the authoritative one."
+description: "Use when changing, testing or releasing the SigmaOmega (Classical Control Simulator) web app (GitHub m-koga/sigmaomega, org artifact 5e89748a-…): features, UI, refactors, tests, version bump and republish. This copy in the repository is the authoritative one."
 ---
 
-# SigmaOmega（フィードバック制御シミュレーター）の開発
+# SigmaOmega（古典制御シミュレーター）の開発
 
 > **開発者（メンテナー）用。** Claude Code がこのリポジトリで作業するときに読む手順書（日本語）。シミュレーターを使う人や、外部から貢献する人は読む必要はない（人向けの開発手順は `CONTRIBUTING.md`／`CONTRIBUTING.ja.md`）。アーティファクトの slug やアカウントの扱いなど、開発者の claude.ai の環境に固有の手順を含む。
 
-ブラウザで動くフィードバック制御シミュレーター（Masanobu Koga, Kyushu Institute of Technology）を改良し、テストし、公開するまでの手順と決まりごと。
+ブラウザで動く古典制御シミュレーター（Masanobu Koga, Kyushu Institute of Technology）を改良し、テストし、公開するまでの手順と決まりごと。
 
 - リポジトリ：`m-koga/sigmaomega`（作業場所 `/home/claude/sigmaomega`）。公開を前提にした履歴で、2026-11-25 に v1.73.4 までの開発用リポジトリ `m-koga/control-sim`（アーカイブ）の履歴を 1 つのコミットにまとめて始めた。以前の経緯は更新履歴にある。
 - 公開先：組織に共有中のアーティファクト slug `5e89748a-9d03-41d3-ae07-5216b6811526`（shared_live は `org`）

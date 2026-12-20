@@ -1,9 +1,9 @@
 # Manuel d’utilisation de SigmaOmega
 
-Simulateur de commande en boucle fermée
+Simulateur de commande classique
 
 <!-- BEGIN:version -->
-**Version 1.147.2** (2026-12-21)
+**Version 1.147.3** (2026-12-21)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -114,7 +114,7 @@ Masanobu Koga, Kyushu Institute of Technology
 
 ### 1.1 Qu’est-ce que SigmaOmega ?
 
-**SigmaOmega** (simulateur de commande en boucle fermée) permet d’analyser et de concevoir des systèmes asservis dans le navigateur. Choisissez un procédé et un correcteur et changez leurs valeurs : la réponse temporelle, les diagrammes de Bode, de Nyquist et de Nichols et la carte des pôles et zéros sont redessinés aussitôt. Tout le calcul se fait dans le navigateur ; le simulateur n’envoie ni réglages ni résultats nulle part (ce que la page charge depuis Internet est indiqué au chapitre [13](#13-langue-téléphones-clavier-et-données)).
+**SigmaOmega** (simulateur de commande classique) permet d’analyser et de concevoir des systèmes asservis dans le navigateur. Choisissez un procédé et un correcteur et changez leurs valeurs : la réponse temporelle, les diagrammes de Bode, de Nyquist et de Nichols et la carte des pôles et zéros sont redessinés aussitôt. Tout le calcul se fait dans le navigateur ; le simulateur n’envoie ni réglages ni résultats nulle part (ce que la page charge depuis Internet est indiqué au chapitre [13](#13-langue-téléphones-clavier-et-données)).
 
 Le nom vient de la variable complexe de la transformée de Laplace, $s=\sigma+j\omega$. La partie réelle σ d’un pôle fixe la vitesse à laquelle la réponse s’amortit (ou croît), et la réponse fréquentielle se lit sur l’axe imaginaire, $s=j\omega$. Le simulateur montre ensemble tout le plan *s* et ces deux points de vue.
 

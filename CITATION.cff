@@ -2,7 +2,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "SigmaOmega — Feedback Control Simulator"
+title: "SigmaOmega — Classical Control Simulator"
 abstract: >-
   Teaching software for control engineering that runs in the browser: the time response,
   Bode and Nyquist plots, pole-zero map and root locus of a single-loop feedback control system,
@@ -11,7 +11,7 @@ authors:
   - family-names: Koga
     given-names: Masanobu
     affiliation: Kyushu Institute of Technology
-version: 1.147.2
+version: 1.147.3
 date-released: 2026-12-21
 license: Apache-2.0
 repository-code: "https://github.com/m-koga/sigmaomega"

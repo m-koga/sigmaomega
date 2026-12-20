@@ -1,6 +1,6 @@
 <img src="src/icon.svg" width="96" alt="SigmaOmega のアイコン">
 
-# SigmaOmega — フィードバック制御シミュレーター
+# SigmaOmega — 古典制御シミュレーター
 
 [English](README.md) | 日本語
 

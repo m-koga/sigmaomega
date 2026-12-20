@@ -1,9 +1,9 @@
 # SigmaOmega User Manual
 
-Feedback Control Simulator
+Classical Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.147.2** (2026-12-21)
+**Version 1.147.3** (2026-12-21)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -114,7 +114,7 @@ Masanobu Koga, Kyushu Institute of Technology
 
 ### 1.1 What SigmaOmega is
 
-**SigmaOmega** (Feedback Control Simulator) lets you analyze and design feedback control systems in the browser. Choose a plant and a controller and change their values: the time response, Bode plot, Nyquist plot, Nichols chart and pole-zero map are redrawn at once. All computation runs in the browser; the simulator sends no settings or results anywhere (what the page loads from the internet is in chapter [13](#13-language-phones-keyboard-and-data)).
+**SigmaOmega** (Classical Control Simulator) lets you analyze and design feedback control systems in the browser. Choose a plant and a controller and change their values: the time response, Bode plot, Nyquist plot, Nichols chart and pole-zero map are redrawn at once. All computation runs in the browser; the simulator sends no settings or results anywhere (what the page loads from the internet is in chapter [13](#13-language-phones-keyboard-and-data)).
 
 The name comes from the complex variable of the Laplace transform, $s=\sigma+j\omega$. The real part σ of a pole sets how fast the response decays (or grows), and the frequency response is taken on the imaginary axis, $s=j\omega$. The simulator shows the whole *s*-plane and both of these views together.
 

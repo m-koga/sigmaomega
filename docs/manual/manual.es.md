@@ -1,9 +1,9 @@
 # Manual de usuario de SigmaOmega
 
-Simulador de control realimentado
+Simulador de control clásico
 
 <!-- BEGIN:version -->
-**Versión 1.147.2** (2026-12-21)
+**Versión 1.147.3** (2026-12-21)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -114,7 +114,7 @@ Masanobu Koga, Kyushu Institute of Technology
 
 ### 1.1 Qué es SigmaOmega
 
-**SigmaOmega** (simulador de control realimentado) permite analizar y diseñar sistemas de control realimentado en el navegador. Elija una planta y un controlador y cambie sus valores: la respuesta temporal, el diagrama de Bode, el diagrama de Nyquist, el diagrama de Nichols y el mapa de polos y ceros se vuelven a dibujar al instante. Todo el cálculo se hace en el navegador; el simulador no envía ajustes ni resultados a ninguna parte (lo que la página carga de Internet se indica en el capítulo [13](#13-idioma-teléfonos-teclado-y-datos)).
+**SigmaOmega** (simulador de control clásico) permite analizar y diseñar sistemas de control realimentado en el navegador. Elija una planta y un controlador y cambie sus valores: la respuesta temporal, el diagrama de Bode, el diagrama de Nyquist, el diagrama de Nichols y el mapa de polos y ceros se vuelven a dibujar al instante. Todo el cálculo se hace en el navegador; el simulador no envía ajustes ni resultados a ninguna parte (lo que la página carga de Internet se indica en el capítulo [13](#13-idioma-teléfonos-teclado-y-datos)).
 
 El nombre viene de la variable compleja de la transformada de Laplace, $s=\sigma+j\omega$. La parte real σ de un polo fija la rapidez con que la respuesta decae (o crece), y la respuesta en frecuencia se toma sobre el eje imaginario, $s=j\omega$. El simulador muestra juntos todo el plano *s* y estos dos puntos de vista.
 

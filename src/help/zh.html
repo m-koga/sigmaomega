@@ -2,7 +2,7 @@
 <!-- Copyright 2026 Masanobu Koga -->
 <!-- User manual in Chinese (Simplified): one <section> per chapter, with its id and title (scripts/build.ts puts it into the page; src/ts/840-help.ts shows it) -->
 <section id="start" title="入门">
-<p><b>SigmaOmega</b>（反馈控制仿真器）让你在浏览器中尝试反馈控制系统的分析与设计。选择被控对象和控制器并改变其参数，时间响应、伯德图、奈奎斯特图和零极点图会立即重新绘制。所有计算都在你的浏览器中进行，仿真器不会把你的设置或结果发送到任何地方（第 <a class="hp-sec" href="#" data-sec="other"></a> 章说明页面会从互联网加载哪些内容）。</p>
+<p><b>SigmaOmega</b>（经典控制仿真器）让你在浏览器中尝试反馈控制系统的分析与设计。选择被控对象和控制器并改变其参数，时间响应、伯德图、奈奎斯特图和零极点图会立即重新绘制。所有计算都在你的浏览器中进行，仿真器不会把你的设置或结果发送到任何地方（第 <a class="hp-sec" href="#" data-sec="other"></a> 章说明页面会从互联网加载哪些内容）。</p>
 <p>名称来自拉普拉斯变换的复变量 <i>s</i> = σ + <i>j</i>ω：极点的实部 σ 决定响应衰减（或发散）的快慢，而频率响应就是虚轴上的 <i>s</i>，即 <i>s</i> = <i>j</i>ω。仿真器把整个 <i>s</i> 平面和这两种视角一起展示出来。</p>
 <p>所处理的系统是一个单回路：参考输入 <i>r</i> 进入控制器 <i>C</i>(<i>s</i>)，其输出 <i>u</i> 驱动被控对象 <i>P</i>(<i>s</i>)，得到输出 <i>y</i>。可以在被控对象输入端加入扰动 <i>d</i>，在输出端加入测量噪声 <i>n</i>。</p>
 <p>请先按照第 <a class="hp-sec" href="#" data-sec="quick"></a> 章 <b>快速入门</b> 的步骤试一试。按步骤进行的示例见第 <a class="hp-sec" href="#" data-sec="examples"></a> 章<b>动手做练习</b>。</p>

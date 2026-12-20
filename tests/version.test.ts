@@ -52,7 +52,7 @@ test('release notes (for the GitHub release) give the items of a version in Engl
   const cl = load().api.CHANGELOG as { v: string; d: string; en: string[]; ja: string[] }[];
   const notes = releaseNotes(),
     e = cl[0];
-  assert.ok(notes.startsWith(`SigmaOmega — Feedback Control Simulator v${e.v} (${e.d})\n`));
+  assert.ok(notes.startsWith(`SigmaOmega — Classical Control Simulator v${e.v} (${e.d})\n`));
   for (const i of [...e.en, ...e.ja]) assert.ok(notes.includes(`- ${i}\n`), i);
   assert.ok(notes.includes(`sigmaomega-site-v${e.v}.zip`));
   // an older version by number, with or without "v"; an unknown one is refused

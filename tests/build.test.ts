@@ -99,7 +99,7 @@ test('the copyright notice and the license (package.json, change log), in three 
     url = 'https://www.apache.org/licenses/LICENSE-2.0';
   assert.ok(
     html.startsWith(
-      `<!DOCTYPE html>\n<!-- SigmaOmega — Feedback Control Simulator. ${notice}. Licensed under the Apache License 2.0 (${url}). -->\n`,
+      `<!DOCTYPE html>\n<!-- SigmaOmega — Classical Control Simulator. ${notice}. Licensed under the Apache License 2.0 (${url}). -->\n`,
     ),
   );
   assert.ok(html.includes('<meta name="author" content="Masanobu Koga">'));

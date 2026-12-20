@@ -59,7 +59,7 @@ function citation(e: Entry): string {
     'cff-version: 1.2.0',
     'message: "If you use this software, please cite it as below."',
     'type: software',
-    'title: "SigmaOmega — Feedback Control Simulator"',
+    'title: "SigmaOmega — Classical Control Simulator"',
     'abstract: >-',
     '  Teaching software for control engineering that runs in the browser: the time response,',
     '  Bode and Nyquist plots, pole-zero map and root locus of a single-loop feedback control system,',
@@ -93,7 +93,7 @@ export function releaseNotes(v?: string): string {
     e = v ? cl.find(x => x.v === v.replace(/^v/, '')) : cl[0];
   if (!e) throw new Error(`version ${v} is not in the change log`);
   return [
-    `SigmaOmega — Feedback Control Simulator v${e.v} (${e.d})`,
+    `SigmaOmega — Classical Control Simulator v${e.v} (${e.d})`,
     '',
     ...e.en.map(i => `- ${i}`),
     '',

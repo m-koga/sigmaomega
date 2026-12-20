@@ -1,8 +1,8 @@
-# SigmaOmega — Feedback Control Simulator: Specification
+# SigmaOmega — Classical Control Simulator: Specification
 
 English | [日本語](SPEC.ja.md)
 
-SigmaOmega (Feedback Control Simulator) is teaching software for control engineering that runs entirely in the browser. When you choose a plant and a controller and change their values, the time response, frequency response and pole-zero map are redrawn at once. This document describes version 1.61.4 (24 November 2026).
+SigmaOmega (Classical Control Simulator) is teaching software for control engineering that runs entirely in the browser. When you choose a plant and a controller and change their values, the time response, frequency response and pole-zero map are redrawn at once. This document describes version 1.61.4 (24 November 2026).
 
 ## 1. Overview
 
