@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Generate src/ts/element-ids.d.ts: the element type of every id in the page, for $(id) in src/ts.
-// Ids are collected from src/index.html (with the panels made from their tables, scripts/panels.ts) and from the HTML written in src/ts/*.ts:
+// Ids are collected from src/index.html (with the panels made from their definitions, scripts/panels.ts) and from the HTML written in src/ts/*.ts:
 //   <input id="Tsim" ...>      → "Tsim": HTMLInputElement
 //   <input id="in-${k}" ...>   → [id: `in-${string}`]: HTMLInputElement   (ids built in the script)
 // Called by scripts/build.ts; the file is written only when it changes.
@@ -60,7 +60,7 @@ function generate(): string {
     else if (!cur) map.set(key, { t, where });
   };
   for (const file of files) {
-    // the page with its panels made from their tables (scripts/panels.ts)
+    // the page with its panels made from their definitions (scripts/panels.ts)
     const raw = fs.readFileSync(file, 'utf8'),
       text = file.endsWith('index.html') ? expandPanels(raw) : raw,
       where = path.relative(SRC, file).replace(/\\/g, '/');

@@ -40,6 +40,7 @@ All of `npm test`, `npm run test:ui`, `npm run check` and `npm run format:check`
 
 ## Maintenance
 
+- **Reuse.** The core (`npm run core`) is used by the textbook through its public API (`scripts/core-api.ts`): a name other pages need goes there, and one there is renamed or removed only with the textbook. The scripts in `SHARED` (`scripts/shared.ts`) are the same file in LambdaPhi: change them so that they stay so (what is particular to SigmaOmega goes to `scripts/app.ts`), and copy them with `node scripts/shared.ts --copy` ([REUSE.md](REUSE.md)).
 - **Dependencies.** Dependabot (`.github/dependabot.yml`) opens a pull request once a week when the development tools (npm) or the GitHub Actions have new versions; minor and patch updates come grouped. Merge it when the tests pass. MathJax stays on version 3 (the page loads it from the CDN), so a move to MathJax 4 is made by hand in `src/index.html` and `package.json` together.
 - **Coverage.** `npm run coverage` measures which code the unit and browser tests run (`coverage/uncovered.txt` lists the functions never run). Keep new code covered by a test.
 - **Releases** are made by the maintainer by pushing a version tag (see "Versions and change log" in README.md).

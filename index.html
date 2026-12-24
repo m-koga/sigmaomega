@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.147.3">
+<meta name="version" content="1.147.4">
 <title>SigmaOmega — Classical Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -3397,6 +3397,20 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   var CHANGELOG = [
     // en: English, ja: Japanese (same number of items, in the same order)
     {
+      v: "1.147.4",
+      d: "2026-12-24",
+      en: [
+        "Development: the core for other pages and programs is also an ES module (sigmaomega-core.mjs, for a page or Node) with its types (sigmaomega-core.d.mts, and sigmaomega-core.d.ts for the global SigmaOmegaCore), attached to every release. Its public API, the names kept from one version to the next, is listed in scripts/core-api.ts; tests/core-api.test.ts checks that it is there, that the module runs in Node, and that its types check a program (REUSE.md).",
+        "Development: the core runs without a browser (the language is English when there is no navigator or storage).",
+        "Development: the development scripts shared with LambdaPhi (the build of the core, the browser of the scripts, the types of the ids, the icons, the site, publishing as replacements, and their tests) are the same file in both apps; what is particular to SigmaOmega is in scripts/app.ts. node scripts/shared.ts lists what differs from ../lambdaphi and --copy copies it there (tests/shared.test.ts, REUSE.md)."
+      ],
+      ja: [
+        "開発：ほかのページやプログラムで使うコアを ES モジュール（sigmaomega-core.mjs。ページでも Node でも使える）としても作り、その型（sigmaomega-core.d.mts と、グローバル SigmaOmegaCore 用の sigmaomega-core.d.ts）とともにリリースに添付する。版が変わっても保つ名前（公開 API）を scripts/core-api.ts に一覧にした。tests/core-api.test.ts が、その名前があること、モジュールが Node で動くこと、その型でプログラムの型検査が通ることを確かめる（REUSE.md）。",
+        "開発：コアがブラウザなしで動くようにした（navigator や保存領域がないときは英語）。",
+        "開発：LambdaPhi と共有する開発用スクリプト（コアのビルド、スクリプトのブラウザ、id の型、アイコン、サイト、置き換えによる公開、そのテスト）を 2 つのアプリで同じファイルにした。SigmaOmega に固有のことは scripts/app.ts にある。node scripts/shared.ts が ../lambdaphi との違いを一覧にし、--copy でそちらに写す（tests/shared.test.ts、REUSE.md）。"
+      ]
+    },
+    {
       v: "1.147.3",
       d: "2026-12-21",
       en: [
@@ -5844,7 +5858,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   var docsLang = () => LANGUAGES[LANG].docs;
   var docsTranslated = () => LANGUAGES[LANG].docs === LANG;
   function detectLang() {
-    const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map((x) => String(x).toLowerCase());
+    const nav = globalThis.navigator, list = (nav?.languages?.length ? nav.languages : [nav?.language || "en"]).map((x) => String(x).toLowerCase());
     for (const x of list) {
       const p = x.split("-")[0];
       if (isLang(p)) return p;
@@ -5856,7 +5870,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     LANG = l;
   }
   try {
-    const sv = localStorage.getItem("ctrlsim-lang");
+    const sv = globalThis.localStorage?.getItem("ctrlsim-lang");
     LANG = isLang(sv) ? sv : detectLang();
   } catch (e) {
     LANG = detectLang();

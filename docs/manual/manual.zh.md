@@ -3,7 +3,7 @@
 经典控制仿真器
 
 <!-- BEGIN:version -->
-**版本 1.147.3**（2026-12-21）
+**版本 1.147.4**（2026-12-24）
 <!-- END:version -->
 
 古贺雅伸（Masanobu Koga），九州工业大学（Kyushu Institute of Technology）

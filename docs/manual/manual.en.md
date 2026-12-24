@@ -3,7 +3,7 @@
 Classical Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.147.3** (2026-12-21)
+**Version 1.147.4** (2026-12-24)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

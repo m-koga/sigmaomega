@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.147.4 (2026-12-24)
+- Development: the core for other pages and programs is also an ES module (sigmaomega-core.mjs, for a page or Node) with its types (sigmaomega-core.d.mts, and sigmaomega-core.d.ts for the global SigmaOmegaCore), attached to every release. Its public API, the names kept from one version to the next, is listed in scripts/core-api.ts; tests/core-api.test.ts checks that it is there, that the module runs in Node, and that its types check a program (REUSE.md).
+- Development: the core runs without a browser (the language is English when there is no navigator or storage).
+- Development: the development scripts shared with LambdaPhi (the build of the core, the browser of the scripts, the types of the ids, the icons, the site, publishing as replacements, and their tests) are the same file in both apps; what is particular to SigmaOmega is in scripts/app.ts. node scripts/shared.ts lists what differs from ../lambdaphi and --copy copies it there (tests/shared.test.ts, REUSE.md).
+
 ## v1.147.3 (2026-12-21)
 - The new name "Classical Control Simulator" also in the user manual (in every language, also its PDF), the name of the app installed from GitHub Pages, the notice at the top of the page, and the README, specification, citation (CITATION.cff), NOTICE and release notes.
 

@@ -40,6 +40,7 @@ npm run performance  # Chrome で時間を計測する（PERFORMANCE.md の表�
 
 ## 保守
 
+- **再利用。** 教科書はコア（`npm run core`）をその公開 API（`scripts/core-api.ts`）を通して使います。ほかのページが使う名前はそこに足し、そこにある名前を変えたり除いたりするのは教科書と一緒のときだけにします。`SHARED`（`scripts/shared.ts`）のスクリプトは LambdaPhi と同じファイルです。同じままになるように変え（SigmaOmega に固有のことは `scripts/app.ts` へ）、`node scripts/shared.ts --copy` で写します（[REUSE.md](REUSE.md)）。
 - **依存関係。** Dependabot（`.github/dependabot.yml`）が、開発用のツール（npm）や GitHub Actions に新しい版が出ると、週に 1 回プルリクエストを作ります。マイナーとパッチの更新はまとめて 1 つになります。テストが通ればマージしてください。MathJax は 3 のままにします（ページは CDN から読み込みます）。MathJax 4 へ移すときは、`src/index.html` と `package.json` を一緒に手で変えます。
 - **カバレッジ。** `npm run coverage` で、単体テストとブラウザのテストが実行したコードを測ります（一度も実行されなかった関数は `coverage/uncovered.txt`）。新しいコードもテストで実行されるようにしてください。
 - **リリース**は、開発者が版のタグを push して行います（README.ja.md の「版の管理と更新履歴」）。

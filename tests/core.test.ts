@@ -6,12 +6,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { buildCore, CORE_EXTRA, coreFiles } from '../scripts/build-core.ts';
+import { CORE_EXTRA } from '../scripts/app.ts';
+import { buildCore, coreFiles } from '../scripts/build-core.ts';
 import { fresh } from './harness.ts';
 
 // the core run in a context with no page (no document, window or storage; only the languages of the browser)
 function core() {
-  const { js, version } = buildCore();
+  const { js, version } = buildCore({ types: false });
   const ctx: Record<string, any> = { navigator: { language: 'en', languages: ['en'] } };
   vm.runInNewContext(js, ctx);
   return { C: ctx.SigmaOmegaCore, version };

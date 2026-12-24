@@ -17,6 +17,20 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.147.4',
+    d: '2026-12-24',
+    en: [
+      'Development: the core for other pages and programs is also an ES module (sigmaomega-core.mjs, for a page or Node) with its types (sigmaomega-core.d.mts, and sigmaomega-core.d.ts for the global SigmaOmegaCore), attached to every release. Its public API, the names kept from one version to the next, is listed in scripts/core-api.ts; tests/core-api.test.ts checks that it is there, that the module runs in Node, and that its types check a program (REUSE.md).',
+      'Development: the core runs without a browser (the language is English when there is no navigator or storage).',
+      'Development: the development scripts shared with LambdaPhi (the build of the core, the browser of the scripts, the types of the ids, the icons, the site, publishing as replacements, and their tests) are the same file in both apps; what is particular to SigmaOmega is in scripts/app.ts. node scripts/shared.ts lists what differs from ../lambdaphi and --copy copies it there (tests/shared.test.ts, REUSE.md).',
+    ],
+    ja: [
+      '開発：ほかのページやプログラムで使うコアを ES モジュール（sigmaomega-core.mjs。ページでも Node でも使える）としても作り、その型（sigmaomega-core.d.mts と、グローバル SigmaOmegaCore 用の sigmaomega-core.d.ts）とともにリリースに添付する。版が変わっても保つ名前（公開 API）を scripts/core-api.ts に一覧にした。tests/core-api.test.ts が、その名前があること、モジュールが Node で動くこと、その型でプログラムの型検査が通ることを確かめる（REUSE.md）。',
+      '開発：コアがブラウザなしで動くようにした（navigator や保存領域がないときは英語）。',
+      '開発：LambdaPhi と共有する開発用スクリプト（コアのビルド、スクリプトのブラウザ、id の型、アイコン、サイト、置き換えによる公開、そのテスト）を 2 つのアプリで同じファイルにした。SigmaOmega に固有のことは scripts/app.ts にある。node scripts/shared.ts が ../lambdaphi との違いを一覧にし、--copy でそちらに写す（tests/shared.test.ts、REUSE.md）。',
+    ],
+  },
+  {
     v: '1.147.3',
     d: '2026-12-21',
     en: [

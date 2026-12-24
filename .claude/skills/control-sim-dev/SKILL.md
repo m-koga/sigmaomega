@@ -155,6 +155,7 @@ gh run watch $(gh run list -L 1 --json databaseId -q '.[0].databaseId') --exit-s
 教科書（`m-koga/sigmaomega-textbook`）の Web 版の計画・決定・進み具合は、教科書のリポジトリの `WEB-PLAN.md` にある（正本）。SigmaOmega 側で関係する決まりと作業：
 
 - 例題の形式（JSON）と状態のリンク `#s=…` は、教科書の例題・演習問題からのリンクと QR コードに使う。一度公開したリンクが開けなくならないよう、古い形式も読めるようにしておく（`scLayout` などの検証で既定値に戻す）。
+- 再利用（`REUSE.md`）：コア（`npm run core`、`.js`・`.mjs`・型 `.d.mts`・`.d.ts`）の公開 API は `scripts/core-api.ts`。教科書が使う名前を変えたり除いたりするときは教科書も同時に直す。`SHARED`（`scripts/shared.ts`）のスクリプトとテストは LambdaPhi と同じファイル。変えたら `node scripts/shared.ts --copy` で `../lambdaphi` に写し、そちらのテストも通して両方を公開する。アプリに固有のことは `scripts/app.ts` に書く。
 - 計算の層（100–399）はページに触れない作りを保つ（第 3 段階で `sigmaomega-core` として配布し、教科書の動的グラフと採点に使う）。
 - 第 2 段階：埋め込み用の表示（図 1 枚と必要な入力だけ）と、埋め込み先とのやり取り（`postMessage`）。
 - 第 3 段階：計算の層のライブラリを版番号付きで配布し、演習の種類（`QUIZ_DEFS`）を問題の雛形として使えるようにする。

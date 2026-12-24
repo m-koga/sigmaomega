@@ -3,7 +3,7 @@
 고전 제어 시뮬레이터
 
 <!-- BEGIN:version -->
-**버전 1.147.3** (2026-12-21)
+**버전 1.147.4** (2026-12-24)
 <!-- END:version -->
 
 고가 마사노부(Masanobu Koga), 규슈공업대학(Kyushu Institute of Technology)

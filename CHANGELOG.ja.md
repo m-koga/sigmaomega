@@ -6,6 +6,11 @@
 
 > このファイルは `npm run docs` で `src/ts/010-changelog.ts` の更新履歴から生成されます。直接編集しないでください。
 
+## v1.147.4（2026-12-24）
+- 開発：ほかのページやプログラムで使うコアを ES モジュール（sigmaomega-core.mjs。ページでも Node でも使える）としても作り、その型（sigmaomega-core.d.mts と、グローバル SigmaOmegaCore 用の sigmaomega-core.d.ts）とともにリリースに添付する。版が変わっても保つ名前（公開 API）を scripts/core-api.ts に一覧にした。tests/core-api.test.ts が、その名前があること、モジュールが Node で動くこと、その型でプログラムの型検査が通ることを確かめる（REUSE.md）。
+- 開発：コアがブラウザなしで動くようにした（navigator や保存領域がないときは英語）。
+- 開発：LambdaPhi と共有する開発用スクリプト（コアのビルド、スクリプトのブラウザ、id の型、アイコン、サイト、置き換えによる公開、そのテスト）を 2 つのアプリで同じファイルにした。SigmaOmega に固有のことは scripts/app.ts にある。node scripts/shared.ts が ../lambdaphi との違いを一覧にし、--copy でそちらに写す（tests/shared.test.ts、REUSE.md）。
+
 ## v1.147.3（2026-12-21）
 - 新しい名前「古典制御シミュレーター」を、利用者マニュアル（すべての言語、PDF も）、GitHub Pages からインストールしたアプリの名前、ページの先頭の表示、README・仕様書・引用（CITATION.cff）・NOTICE・リリースの説明にも使った。
 

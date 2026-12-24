@@ -16,11 +16,11 @@ export const isLang = (x: unknown): x is Lang =>
 /** Language of the user manual and the change log in the current language; a note is shown when it differs */
 export const docsLang = (): 'ja' | 'en' => LANGUAGES[LANG].docs;
 export const docsTranslated = (): boolean => LANGUAGES[LANG].docs === LANG;
-// Default language: the saved choice if any; otherwise the browser language (English if not supported)
+// Default language: the saved choice if any; otherwise the browser language (English if not supported, or with no
+// browser: the core run by another program)
 function detectLang(): Lang {
-  const list = (
-    navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']
-  ).map(x => String(x).toLowerCase());
+  const nav = globalThis.navigator as Navigator | undefined,
+    list = (nav?.languages?.length ? nav.languages : [nav?.language || 'en']).map(x => String(x).toLowerCase());
   for (const x of list) {
     const p = x.split('-')[0];
     if (isLang(p)) return p;
@@ -33,7 +33,7 @@ export function setLangCode(l: Lang) {
   LANG = l;
 }
 try {
-  const sv = localStorage.getItem('ctrlsim-lang');
+  const sv = globalThis.localStorage?.getItem('ctrlsim-lang');
   LANG = isLang(sv) ? sv : detectLang();
 } catch (e) {
   LANG = detectLang();

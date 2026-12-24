@@ -3,7 +3,7 @@
 ซิมูเลเตอร์ระบบควบคุมแบบคลาสสิก
 
 <!-- BEGIN:version -->
-**รุ่น 1.147.3** (2026-12-21)
+**รุ่น 1.147.4** (2026-12-24)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
