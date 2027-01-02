@@ -3,7 +3,7 @@
 Classical Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.147.4** (2026-12-24)
+**Version 1.148.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -1270,14 +1270,14 @@ a step disturbance *d* = 0.5 at the plant input at 20 s
 **Right after Set up the task**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Grading:
 
 - ✓ Phase margin ≥ 20°: 84.65°
-- ✗ Max deviation by the disturbance ≤ 0.15: 0.3994
+- ✗ Max deviation by the disturbance ≤ 0.15: 0.3987
 - ✗ Recovery time after the disturbance ≤ 2.5 s: —
 
 **The example design**: PID ($K_P$ = 4.3, $K_I$ = 8.2, $K_D$ = 0.4, $N$ = 10). Grading:
 
 - ✓ Phase margin ≥ 20°: 29.81°
-- ✓ Max deviation by the disturbance ≤ 0.15: 0.09615
-- ✓ Recovery time after the disturbance ≤ 2.5 s: 1.75 s
+- ✓ Max deviation by the disturbance ≤ 0.15: 0.09605
+- ✓ Recovery time after the disturbance ≤ 2.5 s: 1.743 s
 <!-- END:ext_dist -->
 
 ![The example design for disturbance rejection](img/task-dist.en.webp)
@@ -1302,14 +1302,14 @@ a step disturbance *d* = 0.5 at the plant input at 50 s, the 2-DOF PID on with *
 **Right after Set up the task**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Grading:
 
 - ✓ Max overshoot ≤ 15 %: 0 %
-- ✗ Max deviation by the disturbance ≤ 0.15: 0.3542
+- ✗ Max deviation by the disturbance ≤ 0.15: 0.3533
 - ✗ Recovery time after the disturbance ≤ 5 s: —
 
 **The example design**: PID ($K_P$ = 4.2, $K_I$ = 3.4, $K_D$ = 0.92, $N$ = 10, $b$ = 0, $c$ = 0). Grading:
 
-- ✓ Max overshoot ≤ 15 %: 9.536 %
-- ✓ Max deviation by the disturbance ≤ 0.15: 0.1088
-- ✓ Recovery time after the disturbance ≤ 5 s: 3.7 s
+- ✓ Max overshoot ≤ 15 %: 9.51 %
+- ✓ Max deviation by the disturbance ≤ 0.15: 0.1087
+- ✓ Recovery time after the disturbance ≤ 5 s: 3.683 s
 <!-- END:ext_tdof -->
 
 ![The time response of the 2-DOF design task](img/task-tdof.en.webp)
@@ -1337,13 +1337,13 @@ the 2-DOF PID on with *b* = *c* = 1
 
 the closed loop is unstable (all fail)
 
-- ✗ Max overshoot ≤ 5 %: 21090 %
+- ✗ Max overshoot ≤ 5 %: 21080 %
 - ✗ Settling time (±2%) ≤ 0.7 s: Not settled
 - ✗ Phase margin ≥ 45°: ∞
 
 **The example design**: PID ($K_P$ = 280, $K_I$ = 800, $K_D$ = 28, $N$ = 93, $b$ = 0.4, $c$ = 0). Grading:
 
-- ✓ Max overshoot ≤ 5 %: 0.4055 %
+- ✓ Max overshoot ≤ 5 %: 0.4061 %
 - ✓ Settling time (±2%) ≤ 0.7 s: 0.537 s
 - ✓ Phase margin ≥ 45°: 54.39°
 <!-- END:ext_unstable -->
@@ -2177,8 +2177,8 @@ Table [12.1](#tab-course-plan) suggests features for each week of a classical co
 
 The results come from numerical computation and carry small errors. Compared with exact solutions or values computed far more accurately by other means, the errors stay within these bounds.
 
-- **Time response** (state space, discretized exactly with the matrix exponential [15]): about 0.3 % of the size of the response; overshoot within 0.1 percentage point, rise and settling times within 0.5 %. Lightly damped loops are computed with a time step smaller in proportion to ζ (of the dominant poles), so they get the same accuracy; but for ζ ≤ 0.35 a large overshoot may come out about 0.3 point too high, and the settling time of very lightly damped loops (ζ < 0.1) may be late by a fraction of a period.
-- **Bode and Nyquist plots**: computed directly from the transfer function (dead time exact). Phase margin within 0.02°, gain margin within 0.001 dB, Ms within a relative error of 10<sup>−6</sup>.
+- **Time response** (state space, discretized exactly with the matrix exponential [15]): a linear loop (no dead time, saturation or noise; a step, ramp, parabola or sine reference) is solved exactly, with only rounding errors, and its overshoot, rise and settling times are found exactly between the recorded points. Other loops: about 0.3 % of the size of the response (overshoot within 0.1 percentage point, rise and settling times within 0.5 %), with a time step smaller in proportion to ζ for lightly damped loops.
+- **Bode and Nyquist plots**: computed directly from the transfer function (dead time exact). The phase and gain margins and the bandwidth are found exactly between the frequency points (rounding errors only), Ms within a relative error of 10<sup>−6</sup>. The results agree with python-control.
 - **Poles and zeros** (the Durand–Kerner method [16]): within 10<sup>−9</sup> when distinct. A pole of multiplicity *k* can only be found to a few times 10<sup>−16/*k*</sup> (2×10<sup>−5</sup> for a triple pole), a limit of the problem itself, not of the method.
 - **Dead time**: the time and frequency responses use the exact delay. Poles and the root locus use the third-order Padé approximation [34]; for *L*/*T* ≤ 3 the main poles are within about 10<sup>−3</sup>.
 - **Loop analyses**: the stable range of *k* (Routh–Hurwitz and root locus), steady-state errors, Nyquist encirclements, asymptotes and the construction rules of the root locus agree with exact values within 10<sup>−9</sup> (with a dead time the stable range of *k* uses the Padé approximation). The peaks of Mt and \|*G*<sub>yd</sub>\| are within 10<sup>−5</sup> and the bandwidth within 2×10<sup>−4</sup> (relative).

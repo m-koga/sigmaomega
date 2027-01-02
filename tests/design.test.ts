@@ -207,9 +207,11 @@ test('disturbance metrics: deviation and recovery of PI control', () => {
   Object.assign(a.S, { plant: 'first', K: 1, T: 1, mode: 'PI', Kp: 2, Ki: 2, Tsim: 30, dOn: true, d: 1, td: 10 });
   const sim = a.simulate(),
     dm = defined(a.distMetrics(sim));
-  let i0 = sim.T.findIndex(t => t >= 10),
-    dev = 0;
-  for (let i = i0; i < sim.T.length; i++) dev = Math.max(dev, Math.abs(sim.Y[i] - sim.Y[i0]));
+  // the deviation from y at t_d itself (the loop is solved exactly: sim.exact gives y at any time)
+  const i0 = sim.T.findIndex(t => t >= 10),
+    y0 = sim.exact!(10).y;
+  let dev = 0;
+  for (let i = i0; i < sim.T.length; i++) dev = Math.max(dev, Math.abs(sim.Y[i] - y0));
   assert.ok(near(dm.dev, dev, 1e-12) && dm.dev > 0.1);
   assert.ok(dm.rec !== null && dm.rec > 0 && dm.rec < 20, String(dm.rec));
   a.S.mode = 'P';

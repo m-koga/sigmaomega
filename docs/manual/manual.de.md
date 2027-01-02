@@ -3,7 +3,7 @@
 Simulator für klassische Regelungstechnik
 
 <!-- BEGIN:version -->
-**Version 1.147.4** (2026-12-24)
+**Version 1.148.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -1270,14 +1270,14 @@ eine sprungförmige Störung *d* = 0.5 am Streckeneingang bei 20 s
 **Direkt nach Aufgabe einrichten**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Bewertung:
 
 - ✓ Phasenreserve ≥ 20°: 84.65°
-- ✗ Maximale Abweichung durch die Störung ≤ 0.15: 0.3994
+- ✗ Maximale Abweichung durch die Störung ≤ 0.15: 0.3987
 - ✗ Erholzeit nach der Störung ≤ 2.5 s: —
 
 **Der Beispielentwurf**: PID ($K_P$ = 4.3, $K_I$ = 8.2, $K_D$ = 0.4, $N$ = 10). Bewertung:
 
 - ✓ Phasenreserve ≥ 20°: 29.81°
-- ✓ Maximale Abweichung durch die Störung ≤ 0.15: 0.09615
-- ✓ Erholzeit nach der Störung ≤ 2.5 s: 1.75 s
+- ✓ Maximale Abweichung durch die Störung ≤ 0.15: 0.09605
+- ✓ Erholzeit nach der Störung ≤ 2.5 s: 1.743 s
 <!-- END:ext_dist -->
 
 ![Der Beispielentwurf für die Störunterdrückung](img/task-dist.de.webp)
@@ -1302,14 +1302,14 @@ eine sprungförmige Störung *d* = 0.5 am Streckeneingang bei 50 s, der PID-Regl
 **Direkt nach Aufgabe einrichten**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Bewertung:
 
 - ✓ Maximale Überschwingweite ≤ 15 %: 0 %
-- ✗ Maximale Abweichung durch die Störung ≤ 0.15: 0.3542
+- ✗ Maximale Abweichung durch die Störung ≤ 0.15: 0.3533
 - ✗ Erholzeit nach der Störung ≤ 5 s: —
 
 **Der Beispielentwurf**: PID ($K_P$ = 4.2, $K_I$ = 3.4, $K_D$ = 0.92, $N$ = 10, $b$ = 0, $c$ = 0). Bewertung:
 
-- ✓ Maximale Überschwingweite ≤ 15 %: 9.536 %
-- ✓ Maximale Abweichung durch die Störung ≤ 0.15: 0.1088
-- ✓ Erholzeit nach der Störung ≤ 5 s: 3.7 s
+- ✓ Maximale Überschwingweite ≤ 15 %: 9.51 %
+- ✓ Maximale Abweichung durch die Störung ≤ 0.15: 0.1087
+- ✓ Erholzeit nach der Störung ≤ 5 s: 3.683 s
 <!-- END:ext_tdof -->
 
 ![Die Zeitantwort der Aufgabe mit zwei Freiheitsgraden](img/task-tdof.de.webp)
@@ -1337,13 +1337,13 @@ der PID-Regler mit zwei Freiheitsgraden aktiv mit *b* = *c* = 1
 
 der geschlossene Kreis ist instabil (alles nicht bestanden)
 
-- ✗ Maximale Überschwingweite ≤ 5 %: 21090 %
+- ✗ Maximale Überschwingweite ≤ 5 %: 21080 %
 - ✗ Ausregelzeit (±2 %) ≤ 0.7 s: Nicht eingeschwungen
 - ✗ Phasenreserve ≥ 45°: ∞
 
 **Der Beispielentwurf**: PID ($K_P$ = 280, $K_I$ = 800, $K_D$ = 28, $N$ = 93, $b$ = 0.4, $c$ = 0). Bewertung:
 
-- ✓ Maximale Überschwingweite ≤ 5 %: 0.4055 %
+- ✓ Maximale Überschwingweite ≤ 5 %: 0.4061 %
 - ✓ Ausregelzeit (±2 %) ≤ 0.7 s: 0.537 s
 - ✓ Phasenreserve ≥ 45°: 54.39°
 <!-- END:ext_unstable -->
@@ -2176,8 +2176,8 @@ Tabelle [12.1](#tab-course-plan) schlägt für jede Woche eines Kurses in klassi
 
 Die Ergebnisse stammen aus numerischer Berechnung und enthalten kleine Fehler. Verglichen mit exakten Lösungen oder mit auf anderem Weg weit genauer berechneten Werten bleiben die Fehler innerhalb dieser Grenzen.
 
-- **Zeitantwort** (Zustandsraum, exakt diskretisiert mit der Matrixexponentialfunktion [15]): etwa 0.3 % der Größe der Antwort; Überschwingen auf 0.1 Prozentpunkte, Anstiegs- und Ausregelzeit auf 0.5 % genau. Schwach gedämpfte Kreise werden mit einer im Verhältnis zu ζ (der dominanten Pole) kleineren Schrittweite gerechnet und erreichen so dieselbe Genauigkeit; für ζ ≤ 0.35 kann ein großes Überschwingen aber etwa 0.3 Punkte zu hoch herauskommen, und die Ausregelzeit sehr schwach gedämpfter Kreise (ζ < 0.1) kann um einen Bruchteil einer Periode zu spät liegen.
-- **Bode- und Nyquist-Diagramm**: direkt aus der Übertragungsfunktion berechnet (Totzeit exakt). Phasenreserve auf 0.02°, Amplitudenreserve auf 0.001 dB, Ms auf einen relativen Fehler von 10<sup>−6</sup> genau.
+- **Zeitantwort** (Zustandsraum, exakt diskretisiert mit der Matrixexponentialfunktion [15]): Ein linearer Regelkreis (ohne Totzeit, Sättigung und Rauschen; Sprung, Rampe, Parabel oder Sinus als Führungsgröße) wird exakt gelöst, nur mit Rundungsfehlern, und Überschwingen, Anstiegs- und Ausregelzeit werden exakt zwischen den aufgezeichneten Punkten bestimmt. Andere Regelkreise: etwa 0.3 % der Größe der Antwort (Überschwingen auf 0.1 Prozentpunkte, Anstiegs- und Ausregelzeit auf 0.5 % genau), bei schwach gedämpften Kreisen mit einem Zeitschritt proportional zu ζ verkleinert.
+- **Bode- und Nyquist-Diagramm**: direkt aus der Übertragungsfunktion berechnet (Totzeit exakt). Phasen- und Amplitudenreserve und die Bandbreite werden exakt zwischen den Frequenzpunkten bestimmt (nur Rundungsfehler), Ms mit einem relativen Fehler unter 10<sup>−6</sup>. Die Ergebnisse stimmen mit python-control überein.
 - **Pole und Nullstellen** (das Durand–Kerner-Verfahren [16]): auf 10<sup>−9</sup> genau, wenn sie verschieden sind. Ein Pol der Vielfachheit *k* lässt sich nur auf einige 10<sup>−16/*k*</sup> genau finden (2×10<sup>−5</sup> für einen dreifachen Pol), eine Grenze des Problems selbst, nicht des Verfahrens.
 - **Totzeit**: Zeit- und Frequenzantwort verwenden die exakte Verzögerung. Pole und Wurzelortskurve verwenden die Padé-Näherung dritter Ordnung [34]; für *L*/*T* ≤ 3 liegen die Hauptpole auf etwa 10<sup>−3</sup> genau.
 - **Analysen des Kreises**: der stabile Bereich von *k* (Routh–Hurwitz und Wurzelortskurve), bleibende Regelabweichungen, Nyquist-Umläufe, Asymptoten und die Konstruktionsregeln der Wurzelortskurve stimmen auf 10<sup>−9</sup> mit den exakten Werten überein (mit Totzeit verwendet der stabile Bereich von *k* die Padé-Näherung). Die Maxima von Mt und \|*G*<sub>yd</sub>\| sind auf 10<sup>−5</sup> und die Bandbreite auf 2×10<sup>−4</sup> genau (relativ).

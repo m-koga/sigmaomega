@@ -171,12 +171,13 @@ test('figures and tables are numbered by section, and a reference scrolls to its
 test('the copyright notice is shown under the user manual and the change log, the same in every language', async ({
   page,
 }) => {
-  const notice = 'Copyright © 2026 Masanobu Koga';
+  // the years run from 2026 to the year of the build
+  const notice = /^Copyright © 2026(–\d{4})? Masanobu Koga · Apache License 2\.0$/;
   for (const lang of ['en', 'ja', 'th', 'de']) {
     await page.selectOption('#langSel', lang);
     await page.click('#helpBtn');
     const foot = page.locator('#helpBack .cl-foot');
-    await expect(foot).toHaveText(`${notice} · Apache License 2.0`);
+    await expect(foot).toHaveText(notice);
     await expect(foot.locator('a')).toHaveAttribute('href', 'https://www.apache.org/licenses/LICENSE-2.0');
     // at the bottom of the dialog, below the text
     const [f, b, d] = [
@@ -189,7 +190,7 @@ test('the copyright notice is shown under the user manual and the change log, th
     await page.keyboard.press('Escape');
   }
   await page.click('#verBtn');
-  await expect(page.locator('#clBack .cl-foot')).toHaveText(`${notice} · Apache License 2.0`);
+  await expect(page.locator('#clBack .cl-foot')).toHaveText(notice);
 });
 
 test('Help: the search marks and lists every place of the words, goes from one to the next, and clears', async ({

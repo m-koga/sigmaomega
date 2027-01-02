@@ -57,9 +57,13 @@ test('the root of a large pole is found in few iterations, and accurately', () =
 
 test('the most time steps and a sweep of 8 values take bounded time', () => {
   a.defaults();
+  // a linear loop is solved exactly from one recorded point to the next (one step each); with saturation it is
+  // simulated by substeps: 4000 recorded points × 100 substeps, the most there can be
   Object.assign(a.S, { Kd: 1, N: 100, Tsim: 200 });
+  assert.equal(a.simulate().substeps, 1);
+  Object.assign(a.S, { sat: true, umax: 1e6 });
   const sim = a.simulate();
-  assert.equal(sim.substeps, 100); // 4000 recorded points × 100 substeps: the most there can be
+  assert.equal(sim.substeps, 100);
   const tSim = ms(() => a.simulate());
   assert.ok(tSim < 2000, `simulation took ${tSim.toFixed(0)} ms`);
   a.S.sweep = { on: true, p: 'Kp', vals: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4] };

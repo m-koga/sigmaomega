@@ -3,7 +3,7 @@
 Simulador de control clásico
 
 <!-- BEGIN:version -->
-**Versión 1.147.4** (2026-12-24)
+**Versión 1.148.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -1270,14 +1270,14 @@ una perturbación escalón *d* = 0.5 en la entrada de la planta a los 20 s
 **Justo después de Preparar la tarea**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Calificación:
 
 - ✓ Margen de fase ≥ 20°: 84.65°
-- ✗ Desviación máxima por la perturbación ≤ 0.15: 0.3994
+- ✗ Desviación máxima por la perturbación ≤ 0.15: 0.3987
 - ✗ Tiempo de recuperación tras la perturbación ≤ 2.5 s: —
 
 **El diseño de ejemplo**: PID ($K_P$ = 4.3, $K_I$ = 8.2, $K_D$ = 0.4, $N$ = 10). Calificación:
 
 - ✓ Margen de fase ≥ 20°: 29.81°
-- ✓ Desviación máxima por la perturbación ≤ 0.15: 0.09615
-- ✓ Tiempo de recuperación tras la perturbación ≤ 2.5 s: 1.75 s
+- ✓ Desviación máxima por la perturbación ≤ 0.15: 0.09605
+- ✓ Tiempo de recuperación tras la perturbación ≤ 2.5 s: 1.743 s
 <!-- END:ext_dist -->
 
 ![El diseño de ejemplo para el rechazo de perturbaciones](img/task-dist.es.webp)
@@ -1302,14 +1302,14 @@ una perturbación escalón *d* = 0.5 en la entrada de la planta a los 50 s, el P
 **Justo después de Preparar la tarea**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Calificación:
 
 - ✓ Sobreimpulso máximo ≤ 15 %: 0 %
-- ✗ Desviación máxima por la perturbación ≤ 0.15: 0.3542
+- ✗ Desviación máxima por la perturbación ≤ 0.15: 0.3533
 - ✗ Tiempo de recuperación tras la perturbación ≤ 5 s: —
 
 **El diseño de ejemplo**: PID ($K_P$ = 4.2, $K_I$ = 3.4, $K_D$ = 0.92, $N$ = 10, $b$ = 0, $c$ = 0). Calificación:
 
-- ✓ Sobreimpulso máximo ≤ 15 %: 9.536 %
-- ✓ Desviación máxima por la perturbación ≤ 0.15: 0.1088
-- ✓ Tiempo de recuperación tras la perturbación ≤ 5 s: 3.7 s
+- ✓ Sobreimpulso máximo ≤ 15 %: 9.51 %
+- ✓ Desviación máxima por la perturbación ≤ 0.15: 0.1087
+- ✓ Tiempo de recuperación tras la perturbación ≤ 5 s: 3.683 s
 <!-- END:ext_tdof -->
 
 ![La respuesta temporal de la tarea de dos grados de libertad](img/task-tdof.es.webp)
@@ -1337,13 +1337,13 @@ el PID de dos grados de libertad activado con *b* = *c* = 1
 
 el lazo cerrado es inestable (todo falla)
 
-- ✗ Sobreimpulso máximo ≤ 5 %: 21090 %
+- ✗ Sobreimpulso máximo ≤ 5 %: 21080 %
 - ✗ Tiempo de establecimiento (±2 %) ≤ 0.7 s: No establecido
 - ✗ Margen de fase ≥ 45°: ∞
 
 **El diseño de ejemplo**: PID ($K_P$ = 280, $K_I$ = 800, $K_D$ = 28, $N$ = 93, $b$ = 0.4, $c$ = 0). Calificación:
 
-- ✓ Sobreimpulso máximo ≤ 5 %: 0.4055 %
+- ✓ Sobreimpulso máximo ≤ 5 %: 0.4061 %
 - ✓ Tiempo de establecimiento (±2 %) ≤ 0.7 s: 0.537 s
 - ✓ Margen de fase ≥ 45°: 54.39°
 <!-- END:ext_unstable -->
@@ -2176,8 +2176,8 @@ La tabla [12.1](#tab-course-plan) sugiere funciones para cada semana de un curso
 
 Los resultados vienen de un cálculo numérico y llevan pequeños errores. Comparados con soluciones exactas o con valores calculados con mucha más precisión por otros medios, los errores quedan dentro de estos límites.
 
-- **Respuesta temporal** (espacio de estados, discretizado exactamente con la exponencial de matriz [15]): alrededor del 0.3 % del tamaño de la respuesta; sobreimpulso dentro de 0.1 punto porcentual, tiempos de subida y de establecimiento dentro del 0.5 %. Los lazos poco amortiguados se calculan con un paso de tiempo menor en proporción a ζ (de los polos dominantes), así que obtienen la misma precisión; pero para ζ ≤ 0.35 un sobreimpulso grande puede salir unos 0.3 puntos alto, y el tiempo de establecimiento de lazos muy poco amortiguados (ζ < 0.1) puede llegar tarde una fracción de periodo.
-- **Diagramas de Bode y de Nyquist**: calculados directamente de la función de transferencia (retardo exacto). Margen de fase dentro de 0.02°, margen de ganancia dentro de 0.001 dB, Ms dentro de un error relativo de 10<sup>−6</sup>.
+- **Respuesta temporal** (espacio de estados, discretizado exactamente con la exponencial de matrices [15]): un lazo lineal (sin retardo, saturación ni ruido; referencia escalón, rampa, parábola o senoidal) se resuelve exactamente, solo con errores de redondeo, y su sobreimpulso, tiempo de subida y tiempo de establecimiento se hallan exactamente entre los puntos registrados. Otros lazos: alrededor del 0.3 % del tamaño de la respuesta (sobreimpulso dentro de 0.1 puntos porcentuales, tiempos de subida y de establecimiento dentro del 0.5 %), con un paso de tiempo menor en proporción a ζ para los lazos poco amortiguados.
+- **Diagramas de Bode y de Nyquist**: calculados directamente a partir de la función de transferencia (retardo exacto). Los márgenes de fase y de ganancia y el ancho de banda se hallan exactamente entre los puntos de frecuencia (solo errores de redondeo), Ms con un error relativo menor que 10<sup>−6</sup>. Los resultados coinciden con python-control.
 - **Polos y ceros** (el método de Durand–Kerner [16]): dentro de 10<sup>−9</sup> cuando son distintos. Un polo de multiplicidad *k* solo puede hallarse con unas pocas veces 10<sup>−16/*k*</sup> (2×10<sup>−5</sup> para un polo triple), un límite del propio problema, no del método.
 - **Retardo**: las respuestas temporal y en frecuencia usan el retardo exacto. Los polos y el lugar de las raíces usan la aproximación de Padé de tercer orden [34]; para *L*/*T* ≤ 3 los polos principales quedan dentro de unos 10<sup>−3</sup>.
 - **Análisis del lazo**: el rango estable de *k* (Routh–Hurwitz y lugar de las raíces), los errores en estado estacionario, los rodeos de Nyquist, las asíntotas y las reglas de construcción del lugar de las raíces coinciden con los valores exactos dentro de 10<sup>−9</sup> (con un retardo, el rango estable de *k* usa la aproximación de Padé). Los picos de Mt y de \|*G*<sub>yd</sub>\| quedan dentro de 10<sup>−5</sup> y el ancho de banda dentro de 2×10<sup>−4</sup> (relativo).

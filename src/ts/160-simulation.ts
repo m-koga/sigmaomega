@@ -2,6 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Simulation ================= */
 import { pAddDesc, pMul, pade3, polyRoots } from './030-math.ts';
+import { expm, rootIn } from './035-numeric.ts';
+import { type ExactLoop, exactLoop, stepper } from './158-exact-loop.ts';
 import { PLANTS, hasTerm, refKind } from './110-kinds.ts';
 import { S, ctrlRational, isTFMode, noiseOn, refValue } from './130-state.ts';
 import { evalCP, evalT, freqRange, spWeights } from './150-frequency.ts';
@@ -28,43 +30,6 @@ export function makeSS(num: Poly, den: Poly): StateSpace {
   const c = new Array(n).fill(0);
   for (let k = 0; k < n; k++) c[k] = nm[n - k] - Dff * dn[n - k];
   return { n, c, D: Dff, dn };
-}
-// Matrix exponential (scaling and squaring + Taylor series)
-function matMul(A: number[][], B: number[][]): number[][] {
-  const n = A.length,
-    m = B[0].length,
-    q = B.length,
-    C: number[][] = [];
-  for (let i = 0; i < n; i++) {
-    const r = new Array(m).fill(0);
-    for (let k = 0; k < q; k++) {
-      const a = A[i][k];
-      if (a === 0) continue;
-      for (let j = 0; j < m; j++) r[j] += a * B[k][j];
-    }
-    C.push(r);
-  }
-  return C;
-}
-function expm(M: number[][]): number[][] {
-  let nrm = 0;
-  M.forEach(r => {
-    nrm = Math.max(
-      nrm,
-      r.reduce((s, v) => s + Math.abs(v), 0),
-    );
-  });
-  const sq = Math.max(0, Math.ceil(Math.log2(nrm || 1)) + 1),
-    sc = Math.pow(2, -sq);
-  const A = M.map(r => r.map(v => v * sc));
-  let E: number[][] = A.map((r, i) => r.map((_, j) => (i === j ? 1 : 0))),
-    T: number[][] = E.map(r => r.slice());
-  for (let k = 1; k <= 16; k++) {
-    T = matMul(T, A).map(r => r.map(v => v / k));
-    E = E.map((r, i) => r.map((v, j) => v + T[i][j]));
-  }
-  for (let i = 0; i < sq; i++) E = matMul(E, E);
-  return E;
 }
 // Exact discretization with the input held constant over each step (zero-order hold): x[k+1] = Ad x[k] + Bd u[k]
 export function discretize(ss: StateSpace, dt: number): DiscreteSS {
@@ -256,10 +221,13 @@ export function noiseSource(st: State): () => number {
 }
 // The closed-loop response: reference r → controller → (saturation) → dead time → (+ disturbance) → plant → y,
 // with the measurement noise added to y in the feedback. Stops when the response diverges.
-export function simulate(st: State = S) {
+export function simulate(st: State = S): SimResult {
   const tf = PLANTS[st.plant].tf(st);
   const NS = SIM_POINTS,
-    { dt, m, h } = simSteps(tf, st);
+    { dt, m, h } = simSteps(tf, st),
+    loop = exactLoop(st, tf);
+  // a linear loop: solved exactly (158-exact-loop.ts)
+  if (loop) return simulateExact(st, loop, dt);
   const ps = discretize(makeSS(tf.num, tf.den), h);
   const ctrl = simController(st, h),
     delay = delayLine(tf.L / h),
@@ -307,6 +275,69 @@ export function simulate(st: State = S) {
     }
   }
   return { T, R, Y, U, iae, diverged, substeps: m };
+}
+
+// the response of a linear loop, exactly: from one recorded point to the next X ← e^{F dt} X (no substeps are needed),
+// the start of the reference and of the disturbance added at their times (the step split there); the IAE by the
+// trapezoidal rule on the recorded points; with the output at any time (exact) for the metrics
+function simulateExact(st: State, loop: ExactLoop, dt: number) {
+  const h = dt;
+  const adv = stepper(loop),
+    dot = (a: number[], X: number[]) => a.reduce((s, v, j) => s + v * X[j], 0),
+    events = [
+      { t: st.rT0, v: loop.ref },
+      { t: st.dOn ? st.td : Infinity, v: loop.dist },
+    ]
+      .filter(e => Number.isFinite(e.t))
+      .sort((a, b) => a.t - b.t),
+    add = (X: number[], v: number[]) => X.map((x, j) => x + v[j]),
+    // from the time ta (state X) to tb, with the events not yet applied up to tb (each once, in order: next counts
+    // them), the events at or before the start among them
+    advanceTo = (X: number[], ta: number, tb: number, from: { next: number }) => {
+      for (; from.next < events.length && events[from.next].t <= tb + 1e-9 * h; from.next++) {
+        const e = events[from.next];
+        X = add(adv(X, Math.max(0, e.t - ta)), e.v);
+        ta = Math.max(ta, e.t);
+      }
+      return adv(X, Math.max(0, tb - ta));
+    };
+  let rAbs = Math.abs(st.R);
+  for (let i = 0; i <= SIM_POINTS; i += 4) rAbs = Math.max(rAbs, Math.abs(refValue(i * dt, st)));
+  const lim = 1e3 * (rAbs + Math.abs(st.dOn ? st.d : 0) + 1),
+    T: number[] = [],
+    R: number[] = [],
+    Y: number[] = [],
+    U: number[] = [],
+    Xs: number[][] = [];
+  const run = { next: 0 };
+  let X = advanceTo(new Array<number>(loop.n).fill(0), 0, 0, run),
+    iae = 0,
+    diverged = false;
+  for (let i = 0; i <= SIM_POINTS; i++) {
+    const t = i * dt,
+      y = dot(loop.Hy, X),
+      r0 = refValue(t, st);
+    T.push(t);
+    R.push(r0);
+    Y.push(y);
+    U.push(dot(loop.Hu, X));
+    Xs.push(X);
+    if (!isFinite(y) || Math.abs(y) > lim) {
+      diverged = true;
+      break;
+    }
+    if (i) iae += ((Math.abs(R[i - 1] - Y[i - 1]) + Math.abs(r0 - y)) / 2) * dt;
+    if (i === SIM_POINTS) break;
+    X = advanceTo(X, t, t + dt, run);
+  }
+  const HyF = loop.F[0].map((_, j) => loop.Hy.reduce((s, v, k) => s + v * loop.F[k][j], 0)),
+    // the state at t from the record before it, with the events after that record (those applied by then skipped)
+    exact: ExactAt = t => {
+      const i = Math.max(0, Math.min(Xs.length - 1, Math.floor(t / dt + 1e-9))),
+        Xt = advanceTo(Xs[i], T[i], t, { next: events.filter(e => e.t <= T[i] + 1e-9 * h).length });
+      return { y: dot(loop.Hy, Xt), dy: dot(HyF, Xt) };
+    };
+  return { T, R, Y, U, iae, diverged, substeps: 1, exact: diverged ? null : exact };
 }
 
 // The plant alone (open loop, without the controller): P(s) driven by the reference r(t) itself (an impulse as in
@@ -374,11 +405,18 @@ export function stepMetrics(sim: SimResult, st: State = S) {
   const R = st.R,
     t0 = st.rT0,
     yn = sim.Y.map(v => v / R);
-  // times between the recorded points are found by linear interpolation, and the peak by a parabola through the
-  // largest point and its neighbours, so that the metrics do not depend on the spacing of the recorded points
+  // times between the recorded points: exactly from the response at any time when the loop was solved exactly
+  // (sim.exact; the crossing of a level, the zero of the derivative at the peak), else by linear interpolation and
+  // the peak by a parabola through the largest point and its neighbours
   const T = sim.T,
+    ex = sim.exact,
+    level = (t: number) => ex!(t).y / R,
     cross = (i: number, lv: number) =>
-      i <= i0 || yn[i] === yn[i - 1] ? T[i] : T[i - 1] + ((lv - yn[i - 1]) / (yn[i] - yn[i - 1])) * (T[i] - T[i - 1]);
+      i <= i0 || yn[i] === yn[i - 1]
+        ? T[i]
+        : ex
+          ? rootIn(t => level(t) - lv, T[i - 1], T[i])
+          : T[i - 1] + ((lv - yn[i - 1]) / (yn[i] - yn[i - 1])) * (T[i] - T[i - 1]);
   let t10: number | null = null,
     t90: number | null = null,
     k = i0;
@@ -389,8 +427,10 @@ export function stepMetrics(sim: SimResult, st: State = S) {
   }
   let mx = yn[k];
   if (k > i0 && k < last) {
-    const c = yn[k + 1] - 2 * yn[k] + yn[k - 1];
-    if (c < 0) mx = yn[k] - (yn[k + 1] - yn[k - 1]) ** 2 / (8 * c);
+    const c = yn[k + 1] - 2 * yn[k] + yn[k - 1],
+      tp = ex ? rootIn(t => ex(t).dy * Math.sign(R), T[k - 1], T[k + 1]) : NaN;
+    if (!Number.isNaN(tp)) mx = Math.max(mx, level(tp));
+    else if (c < 0) mx = yn[k] - (yn[k + 1] - yn[k - 1]) ** 2 / (8 * c);
   }
   let lastOut = -1;
   for (let i = i0; i <= last; i++) if (Math.abs(yn[i] - 1) > 0.02) lastOut = i;
@@ -399,7 +439,9 @@ export function stepMetrics(sim: SimResult, st: State = S) {
   else if (lastOut < last) {
     const j = lastOut,
       lv = yn[j] > 1 ? 1.02 : 0.98;
-    ts = T[j] + ((yn[j] - lv) / (yn[j] - yn[j + 1])) * (T[j + 1] - T[j]) - t0;
+    ts = ex
+      ? rootIn(t => Math.abs(level(t) - 1) - 0.02, T[j], T[j + 1]) - t0
+      : T[j] + ((yn[j] - lv) / (yn[j] - yn[j + 1])) * (T[j + 1] - T[j]) - t0;
   }
   return {
     rise: t10 !== null && t90 !== null ? t90 - t10 : null,

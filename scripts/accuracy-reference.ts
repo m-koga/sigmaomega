@@ -115,22 +115,32 @@ export function refDeadPID(a: App, tEnd: number, H = 1e-4): number[] {
   }
   return Y;
 }
-/** Overshoot [%], 10–90 % rise time and 2 % settling time of a unit-step response sampled finely on T */
+/** Overshoot [%], 10–90 % rise time and 2 % settling time of a unit-step response sampled finely on T: the crossings
+ *  by linear interpolation between the points, the peak by a parabola through the largest point and its neighbours
+ *  (errors of the order of the square of the spacing) */
 export function refMetrics(T: number[], y: number[]) {
-  let mx = -Infinity,
+  let k = 0,
     t10: number | null = null,
     t90: number | null = null,
     lo = -1;
+  const at = (i: number, v: number) =>
+    i === 0 ? T[0] : T[i - 1] + ((v - y[i - 1]) / (y[i] - y[i - 1])) * (T[i] - T[i - 1]);
   y.forEach((v, i) => {
-    if (t10 === null && v >= 0.1) t10 = T[i];
-    if (t90 === null && v >= 0.9) t90 = T[i];
-    mx = Math.max(mx, v);
+    if (t10 === null && v >= 0.1) t10 = at(i, 0.1);
+    if (t90 === null && v >= 0.9) t90 = at(i, 0.9);
+    if (v > y[k]) k = i;
     if (Math.abs(v - 1) > 0.02) lo = i;
   });
+  let mx = y[k];
+  if (k > 0 && k < y.length - 1) {
+    const c = y[k + 1] - 2 * y[k] + y[k - 1];
+    if (c < 0) mx = y[k] - (y[k + 1] - y[k - 1]) ** 2 / (8 * c);
+  }
+  const lv = lo >= 0 && y[lo] > 1 ? 1.02 : 0.98;
   return {
     os: Math.max(0, (mx - 1) * 100),
     rise: t10 !== null && t90 !== null ? t90 - t10 : null,
-    ts: lo < y.length - 1 ? T[lo + 1] : null,
+    ts: lo < y.length - 1 ? (lo < 0 ? 0 : T[lo] + ((y[lo] - lv) / (y[lo] - y[lo + 1])) * (T[lo + 1] - T[lo])) : null,
   };
 }
 /** Exact margins and peak sensitivity: dense scan of L(jω) (dead time exact, 5000 points per decade over

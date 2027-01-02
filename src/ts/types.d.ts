@@ -256,7 +256,20 @@ interface DiscreteSS extends StateSpace {
 type NumKey = { [K in keyof State]-?: State[K] extends number ? K : never }[keyof State];
 
 // Results of the main computations (inferred from the functions that make them)
-type SimResult = ReturnType<typeof import('./160-simulation.ts').simulate>;
+/** The output of a response at any time t and its derivative (a loop solved exactly, 158-exact-loop.ts) */
+type ExactAt = (t: number) => { y: number; dy: number };
+/** A simulated response (160-simulation.ts): the recorded times, r, y and u, the IAE, whether it diverged, the
+ *  substeps between two points, and (a loop solved exactly) the output at any time */
+type SimResult = {
+  T: number[];
+  R: number[];
+  Y: number[];
+  U: number[];
+  iae: number;
+  diverged: boolean;
+  substeps: number;
+  exact?: ExactAt | null;
+};
 type FreqResult = ReturnType<typeof import('./150-frequency.ts').freqResp>;
 type BodeSeries = ReturnType<typeof import('./150-frequency.ts').bodeSeries>;
 type StepMetrics = ReturnType<typeof import('./160-simulation.ts').stepMetrics>;

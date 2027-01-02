@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- SigmaOmega — Classical Control Simulator. Copyright © 2026 Masanobu Koga. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
+<!-- SigmaOmega — Classical Control Simulator. Copyright © 2026–2027 Masanobu Koga. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.147.4">
+<meta name="version" content="1.148.0">
 <title>SigmaOmega — Classical Control Simulator</title>
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22so-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%220%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232a3142%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23171b25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23so-bg)%22%2F%3E%3Cpath d%3D%22M8 47H56M32.5 11V51%22 stroke%3D%22%2359627a%22 stroke-width%3D%221.8%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke-width%3D%224.2%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2234.5%22 r%3D%226.8%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M17 27.7H28.6%22 stroke%3D%22%23fff%22%2F%3E%3Cpath d%3D%22M37 26.5Q37 41 41.5 41Q46 41 46 32.59Q46 41 50.5 41Q55 41 55 26.5%22 stroke%3D%22%23e53935%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
@@ -706,7 +706,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   <div class="cl-box" role="dialog" aria-modal="true" aria-labelledby="clTitle">
     <div class="cl-head"><h2 id="clTitle" data-i18n>Change log</h2><button class="cl-x" id="clClose" aria-label="Close">×</button></div>
     <div class="cl-body" id="clBody"></div>
-    <div class="cl-foot">Copyright © 2026 Masanobu Koga · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a></div>
+    <div class="cl-foot">Copyright © 2026–2027 Masanobu Koga · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a></div>
   </div>
 </div>
 
@@ -714,7 +714,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   <div class="cl-box hp-box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="cl-head"><h2 id="helpTitle" data-i18n>User manual</h2><button class="cl-x" id="helpClose" aria-label="Close">×</button></div>
     <div class="hp-main"><div class="hp-side"><input type="search" class="hp-search" id="helpSearch"><div class="hp-hits" id="helpHits" role="list" hidden></div><nav class="hp-toc" id="helpToc" aria-label="Contents"></nav></div><div class="hp-body" id="helpBody"></div></div>
-    <div class="cl-foot">Copyright © 2026 Masanobu Koga · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a></div>
+    <div class="cl-foot">Copyright © 2026–2027 Masanobu Koga · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a></div>
   </div>
 </div>
 
@@ -3397,6 +3397,20 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   var CHANGELOG = [
     // en: English, ja: Japanese (same number of items, in the same order)
     {
+      v: "1.148.0",
+      d: "2027-01-02",
+      en: [
+        "A linear loop is solved exactly: with no dead time, saturation or noise and a step, ramp, parabola or sine reference, the plant, the controller (PID with its set-point weights and derivative filter, or a transfer function), a generator of the reference and the disturbance form one linear system, advanced by its matrix exponential, the start of the reference and of the disturbance taken at their exact times (158-exact-loop.ts). The time response has only rounding errors (10⁻¹² of the response; before about 0.3 %), also for lightly damped loops, and the overshoot, rise time, settling time and recovery time after a disturbance are found exactly between the recorded points (before within 0.5 %). Other loops (dead time, saturation, noise, an impulse, trapezoid, pulse or square-wave reference) and the card Feedforward and cascade are simulated by steps as before.",
+        "The phase and gain margins and the closed-loop bandwidth are found exactly between the frequency points, from L(jω) itself (before interpolated: within 0.02°, 0.001 dB and 2×10⁻⁴).",
+        "Development: the comparison with python-control 0.10.2 and slycot (SLICOT) on eight loops (npm run reference writes tests/reference/values.json; tests/reference.test.ts; two tables of ACCURACY.md); the references of npm run accuracy read their metrics with interpolation; ACCURACY.md and PERFORMANCE.md measured again for this version."
+      ],
+      ja: [
+        "線形のループを厳密に解く：むだ時間・飽和・ノイズがなく、目標値がステップ・ランプ・放物線・正弦波のときは、制御対象、制御器（目標値の重みと微分フィルタを含む PID、または伝達関数）、目標値の発生器、外乱を 1 つの線形系にまとめ、その行列指数関数で進める。目標値と外乱の始まりはその時刻どおりに扱う（158-exact-loop.ts）。時間応答の誤差は丸め誤差だけ（応答の 10⁻¹²。これまでは約 0.3 %）で、減衰の小さいループでも同じ。オーバーシュート、立ち上がり時間、整定時間、外乱のあとの回復時間は記録点の間で厳密に求める（これまでは 0.5 % 以内）。それ以外のループ（むだ時間、飽和、ノイズ、インパルス・台形・パルス・方形波の目標値）とカード「フィードフォワードとカスケード」は、これまでどおり刻みでシミュレーションする。",
+        "位相余裕、ゲイン余裕、閉ループの帯域幅を、周波数の点の間で L(jω) から厳密に求める（これまでは補間で、0.02°、0.001 dB、2×10⁻⁴ 以内）。",
+        "開発：8 つのループで python-control 0.10.2・slycot（SLICOT）と比べる（npm run reference が tests/reference/values.json を書く。tests/reference.test.ts、ACCURACY.md の 2 つの表）。npm run accuracy の参照解の指標を補間して読む。この版で ACCURACY.md と PERFORMANCE.md を測り直した。"
+      ]
+    },
+    {
       v: "1.147.4",
       d: "2026-12-24",
       en: [
@@ -6058,6 +6072,67 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     return L > 0 ? { Nd: [-(L ** 3) / 120, L * L / 10, -L / 2, 1], Dd: [L ** 3 / 120, L * L / 10, L / 2, 1] } : { Nd: [1], Dd: [1] };
   }
 
+  // src/ts/035-numeric.ts
+  var numeric_exports = {};
+  __export(numeric_exports, {
+    expm: () => expm,
+    rootIn: () => rootIn
+  });
+  function matMul(A, B) {
+    const n = A.length, m = B[0].length, q = B.length, C = [];
+    for (let i = 0; i < n; i++) {
+      const r = new Array(m).fill(0);
+      for (let k = 0; k < q; k++) {
+        const a = A[i][k];
+        if (a === 0) continue;
+        for (let j = 0; j < m; j++) r[j] += a * B[k][j];
+      }
+      C.push(r);
+    }
+    return C;
+  }
+  function expm(M) {
+    let nrm = 0;
+    M.forEach((r) => {
+      nrm = Math.max(
+        nrm,
+        r.reduce((s, v) => s + Math.abs(v), 0)
+      );
+    });
+    const sq = Math.max(0, Math.ceil(Math.log2(nrm || 1)) + 1), sc = Math.pow(2, -sq);
+    const A = M.map((r) => r.map((v) => v * sc));
+    let E = A.map((r, i) => r.map((_, j) => i === j ? 1 : 0)), T2 = E.map((r) => r.slice());
+    for (let k = 1; k <= 16; k++) {
+      T2 = matMul(T2, A).map((r) => r.map((v) => v / k));
+      E = E.map((r, i) => r.map((v, j) => v + T2[i][j]));
+    }
+    for (let i = 0; i < sq; i++) E = matMul(E, E);
+    return E;
+  }
+  function rootIn(f, a, b) {
+    let fa = f(a), fb = f(b);
+    if (fa === 0) return a;
+    if (fb === 0) return b;
+    if (!(Math.sign(fa) !== Math.sign(fb))) return NaN;
+    let side = 0;
+    for (let k = 0; k < 100 && Math.abs(b - a) > 1e-13 * Math.max(Math.abs(a), Math.abs(b), 1e-300); k++) {
+      const c = (a * fb - b * fa) / (fb - fa), fc = f(c);
+      if (fc === 0) return c;
+      if (Math.sign(fc) === Math.sign(fb)) {
+        b = c;
+        fb = fc;
+        if (side === -1) fa /= 2;
+        side = -1;
+      } else {
+        a = c;
+        fa = fc;
+        if (side === 1) fb /= 2;
+        side = 1;
+      }
+    }
+    return (a * fb - b * fa) / (fb - fa);
+  }
+
   // src/ts/040-parser.ts
   var parser_exports = {};
   __export(parser_exports, {
@@ -7678,19 +7753,27 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     for (let i = 0; i < NW; i++) W.push(Math.pow(10, w0 + (w1 - w0) * i / (NW - 1)));
     return W;
   }
-  function stabilityMargins(W, mag, ph) {
+  function stabilityMargins(W, mag, ph, Lw) {
     let wgc = null, pm = null, wpc = null, gm = null;
-    const at = (i, a) => Math.pow(10, Math.log10(W[i - 1]) + a * (Math.log10(W[i]) - Math.log10(W[i - 1])));
+    const at = (i, a) => Math.pow(10, Math.log10(W[i - 1]) + a * (Math.log10(W[i]) - Math.log10(W[i - 1]))), dB = (x) => {
+      const z = Lw(10 ** x);
+      return 20 * Math.log10(Math.hypot(z[0], z[1]));
+    }, deg = (x, i) => {
+      const z = Lw(10 ** x), p = Math.atan2(z[1], z[0]) * 180 / Math.PI, lo = Math.log10(W[i - 1]), ref = ph[i - 1] + (x - lo) / (Math.log10(W[i]) - lo) * (ph[i] - ph[i - 1]);
+      return p + 360 * Math.round((ref - p) / 360);
+    };
     for (let i = 1; i < W.length; i++) {
       if (wgc === null && mag[i - 1] >= 0 && mag[i] < 0) {
-        const a = mag[i - 1] / (mag[i - 1] - mag[i]);
+        const a = mag[i - 1] / (mag[i - 1] - mag[i]), x = Lw ? rootIn((v) => dB(v), Math.log10(W[i - 1]), Math.log10(W[i])) : NaN;
         wgc = at(i, a);
         pm = 180 + ph[i - 1] + a * (ph[i] - ph[i - 1]);
+        if (Number.isFinite(x)) [wgc, pm] = [10 ** x, 180 + deg(x, i)];
       }
       if (wpc === null && ph[i - 1] > -180 && ph[i] <= -180) {
-        const a = (ph[i - 1] + 180) / (ph[i - 1] - ph[i]);
+        const a = (ph[i - 1] + 180) / (ph[i - 1] - ph[i]), x = Lw ? rootIn((v) => deg(v, i) + 180, Math.log10(W[i - 1]), Math.log10(W[i])) : NaN;
         wpc = at(i, a);
         gm = -(mag[i - 1] + a * (mag[i] - mag[i - 1]));
+        if (Number.isFinite(x)) [wpc, gm] = [10 ** x, -dB(x)];
       }
     }
     return { wgc, pm, wpc, gm };
@@ -7741,7 +7824,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
       Gyr: Rs,
       ...dPeak,
       ...sensMetrics(W, Ss.mag, Ts.mag, Lw),
-      ...stabilityMargins(W, Ls.mag, Ls.ph),
+      ...stabilityMargins(W, Ls.mag, Ls.ph, Lw),
       w0,
       w1,
       openUnstable: !!PLANTS[st.plant].unstable?.(st) || !!CONTROLLERS[st.mode].unstable?.(st)
@@ -7751,13 +7834,13 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     if (!st.dOn || sim.diverged || st.td >= st.Tsim) return null;
     let i0 = 0;
     while (i0 < sim.T.length - 1 && sim.T[i0] < st.td) i0++;
-    const y0 = sim.Y[i0];
+    const ex = sim.exact, y0 = ex ? ex(st.td).y : sim.Y[i0];
     let dev = 0;
     for (let i = i0; i < sim.T.length; i++) dev = Math.max(dev, Math.abs(sim.Y[i] - y0));
     const band = Math.abs(st.R) > 1e-9 ? 0.02 * Math.abs(st.R) : 0.1 * dev;
     let lastOut = -1;
     for (let i = i0; i < sim.T.length; i++) if (Math.abs(sim.Y[i] - y0) > band) lastOut = i;
-    const rec = lastOut < 0 ? 0 : lastOut === sim.T.length - 1 ? null : sim.T[lastOut + 1] - st.td;
+    const rec = lastOut < 0 ? 0 : lastOut === sim.T.length - 1 ? null : ex ? rootIn((t) => Math.abs(ex(t).y - y0) - band, sim.T[lastOut], sim.T[lastOut + 1]) - st.td : sim.T[lastOut + 1] - st.td;
     return { dev, rec };
   }
   function refinePeak(W, i, f) {
@@ -7818,6 +7901,10 @@ mark.hp-mark.hp-cur{background:#ffb74d}
       };
       if (msv !== null && wms !== null) [msv, wms] = refinePeak(W, W.indexOf(wms), absS);
       if (mtv !== null && wmt !== null) [mtv, wmt] = refinePeak(W, W.indexOf(wmt), absT);
+      if (wbw !== null) {
+        const i = W.findIndex((w) => w >= wbw), x = rootIn((v) => 20 * Math.log10(absT(10 ** v)) - (t0 - 3), Math.log10(W[i - 1]), Math.log10(W[i]));
+        if (Number.isFinite(x)) wbw = 10 ** x;
+      }
     }
     return { ms: msv, wms, mt: mtv, wmt, wbw };
   }
@@ -7884,6 +7971,87 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     return r ? freqResp(st, r) : null;
   }
 
+  // src/ts/158-exact-loop.ts
+  var exact_loop_exports = {};
+  __export(exact_loop_exports, {
+    exactLoop: () => exactLoop,
+    stepper: () => stepper
+  });
+  function canon(num, den) {
+    const n = den.length - 1, a0 = den[0], dn = den.map((v) => v / a0), nm = new Array(n + 1).fill(0);
+    num.forEach((v, i) => nm[n + 1 - num.length + i] = v / a0);
+    const D = nm[0], A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (__, j) => i + 1 === j ? 1 : 0)), B = Array.from({ length: n }, (_, i) => i === n - 1 ? 1 : 0), C = Array.from({ length: n }, (_, k) => nm[n - k] - D * dn[n - k]);
+    if (n) for (let k = 0; k < n; k++) A[n - 1][k] = -dn[n - k];
+    return { n, A, B, C, D };
+  }
+  function exactLoop(st, tf) {
+    const kind = refKind(st), tr = kind.transform?.(st);
+    if (tf.L > 0 || st.sat || noiseOn(st) || !tr || tr[0].length >= tr[1].length) return null;
+    if (tf.den.length < tf.num.length) return null;
+    const p = canon(tf.num, tf.den), g = canon(tr[0], tr[1]), cr = isTFMode(st) ? ctrlRational(st) : null, c = cr ? canon(cr.num, cr.den) : null, useD = !cr && hasTerm(st, "D"), nc = c ? c.n : 1 + (useD ? 1 : 0), n = p.n + nc + g.n + 1;
+    const ic = p.n, ig = p.n + nc, id = n - 1, row = () => new Array(n).fill(0), rRow = row();
+    g.C.forEach((v, k2) => rRow[ig + k2] = v);
+    const ux = row(), cx = [], cy = [];
+    let k;
+    if (c) {
+      c.C.forEach((v, j) => ux[ic + j] = v);
+      rRow.forEach((v, j) => ux[j] += c.D * v);
+      k = c.D;
+      for (let i = 0; i < c.n; i++) {
+        const r = row();
+        c.A[i].forEach((v, j) => r[ic + j] = v);
+        rRow.forEach((v, j) => r[j] += c.B[i] * v);
+        cx.push(r);
+        cy.push(-c.B[i]);
+      }
+    } else k = pidParts(st, useD, rRow, ux, cx, cy, ic);
+    const yx = row();
+    p.C.forEach((v, j) => yx[j] = v);
+    yx[id] += p.D;
+    const den = 1 + p.D * k;
+    if (Math.abs(den) < 1e-12) return null;
+    const Hy = yx.map((v, j) => (v + p.D * ux[j]) / den), Hu = ux.map((v, j) => v - k * Hy[j]), F = Array.from({ length: n }, row);
+    for (let i = 0; i < p.n; i++) {
+      p.A[i].forEach((v, j) => F[i][j] = v);
+      for (let j = 0; j < n; j++) F[i][j] += p.B[i] * (Hu[j] + (j === id ? 1 : 0));
+    }
+    cx.forEach((r, i) => r.forEach((v, j) => F[ic + i][j] = v + cy[i] * Hy[j]));
+    for (let i = 0; i < g.n; i++) g.A[i].forEach((v, j) => F[ig + i][ig + j] = v);
+    const ref = row(), dist = row();
+    g.B.forEach((v, j) => ref[ig + j] = v);
+    dist[id] = st.dOn ? st.d : 0;
+    return { n, F, Hy, Hu, ref, dist };
+  }
+  function pidParts(st, useD, rRow, ux, cx, cy, ic) {
+    const kp = hasTerm(st, "P") ? st.Kp : 0, ki = hasTerm(st, "I") ? st.Ki : 0, kdN = useD ? st.Kd * st.N : 0, { b, c } = spWeights(st), n = rRow.length;
+    rRow.forEach((v, j) => ux[j] += (kp * b + kdN * c) * v);
+    ux[ic] += ki;
+    cx.push(rRow.slice());
+    cy.push(-1);
+    if (useD) {
+      ux[ic + 1] -= kdN;
+      const r = new Array(n).fill(0);
+      rRow.forEach((v, j) => r[j] = st.N * c * v);
+      r[ic + 1] -= st.N;
+      cx.push(r);
+      cy.push(-st.N);
+    }
+    return kp + kdN;
+  }
+  function stepper(loop) {
+    const cache = /* @__PURE__ */ new Map();
+    return (X, tau) => {
+      if (tau <= 0) return X;
+      let E = cache.get(tau);
+      if (!E) {
+        E = expm(loop.F.map((r) => r.map((v) => v * tau)));
+        if (cache.size > 8) cache.clear();
+        cache.set(tau, E);
+      }
+      return E.map((r) => r.reduce((s, v, j) => s + v * X[j], 0));
+    };
+  }
+
   // src/ts/160-simulation.ts
   var simulation_exports = {};
   __export(simulation_exports, {
@@ -7924,37 +8092,6 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     const c = new Array(n).fill(0);
     for (let k = 0; k < n; k++) c[k] = nm[n - k] - Dff * dn[n - k];
     return { n, c, D: Dff, dn };
-  }
-  function matMul(A, B) {
-    const n = A.length, m = B[0].length, q = B.length, C = [];
-    for (let i = 0; i < n; i++) {
-      const r = new Array(m).fill(0);
-      for (let k = 0; k < q; k++) {
-        const a = A[i][k];
-        if (a === 0) continue;
-        for (let j = 0; j < m; j++) r[j] += a * B[k][j];
-      }
-      C.push(r);
-    }
-    return C;
-  }
-  function expm(M) {
-    let nrm = 0;
-    M.forEach((r) => {
-      nrm = Math.max(
-        nrm,
-        r.reduce((s, v) => s + Math.abs(v), 0)
-      );
-    });
-    const sq = Math.max(0, Math.ceil(Math.log2(nrm || 1)) + 1), sc = Math.pow(2, -sq);
-    const A = M.map((r) => r.map((v) => v * sc));
-    let E = A.map((r, i) => r.map((_, j) => i === j ? 1 : 0)), T2 = E.map((r) => r.slice());
-    for (let k = 1; k <= 16; k++) {
-      T2 = matMul(T2, A).map((r) => r.map((v) => v / k));
-      E = E.map((r, i) => r.map((v, j) => v + T2[i][j]));
-    }
-    for (let i = 0; i < sq; i++) E = matMul(E, E);
-    return E;
   }
   function discretize(ss, dt) {
     const n = ss.n, d = ss;
@@ -8093,7 +8230,8 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   }
   function simulate(st = S) {
     const tf = PLANTS[st.plant].tf(st);
-    const NS = SIM_POINTS, { dt, m, h } = simSteps(tf, st);
+    const NS = SIM_POINTS, { dt, m, h } = simSteps(tf, st), loop = exactLoop(st, tf);
+    if (loop) return simulateExact(st, loop, dt);
     const ps = discretize(makeSS(tf.num, tf.den), h);
     const ctrl = simController(st, h), delay = delayLine(tf.L / h), noise = noiseSource(st);
     let x = new Array(ps.n).fill(0), iae = 0, diverged = false;
@@ -8131,6 +8269,45 @@ mark.hp-mark.hp-cur{background:#ffb74d}
       }
     }
     return { T: T2, R, Y, U, iae, diverged, substeps: m };
+  }
+  function simulateExact(st, loop, dt) {
+    const h = dt;
+    const adv = stepper(loop), dot = (a, X2) => a.reduce((s, v, j) => s + v * X2[j], 0), events = [
+      { t: st.rT0, v: loop.ref },
+      { t: st.dOn ? st.td : Infinity, v: loop.dist }
+    ].filter((e) => Number.isFinite(e.t)).sort((a, b) => a.t - b.t), add = (X2, v) => X2.map((x, j) => x + v[j]), advanceTo = (X2, ta, tb, from) => {
+      for (; from.next < events.length && events[from.next].t <= tb + 1e-9 * h; from.next++) {
+        const e = events[from.next];
+        X2 = add(adv(X2, Math.max(0, e.t - ta)), e.v);
+        ta = Math.max(ta, e.t);
+      }
+      return adv(X2, Math.max(0, tb - ta));
+    };
+    let rAbs = Math.abs(st.R);
+    for (let i = 0; i <= SIM_POINTS; i += 4) rAbs = Math.max(rAbs, Math.abs(refValue(i * dt, st)));
+    const lim = 1e3 * (rAbs + Math.abs(st.dOn ? st.d : 0) + 1), T2 = [], R = [], Y = [], U = [], Xs = [];
+    const run = { next: 0 };
+    let X = advanceTo(new Array(loop.n).fill(0), 0, 0, run), iae = 0, diverged = false;
+    for (let i = 0; i <= SIM_POINTS; i++) {
+      const t = i * dt, y = dot(loop.Hy, X), r0 = refValue(t, st);
+      T2.push(t);
+      R.push(r0);
+      Y.push(y);
+      U.push(dot(loop.Hu, X));
+      Xs.push(X);
+      if (!isFinite(y) || Math.abs(y) > lim) {
+        diverged = true;
+        break;
+      }
+      if (i) iae += (Math.abs(R[i - 1] - Y[i - 1]) + Math.abs(r0 - y)) / 2 * dt;
+      if (i === SIM_POINTS) break;
+      X = advanceTo(X, t, t + dt, run);
+    }
+    const HyF = loop.F[0].map((_, j) => loop.Hy.reduce((s, v, k) => s + v * loop.F[k][j], 0)), exact = (t) => {
+      const i = Math.max(0, Math.min(Xs.length - 1, Math.floor(t / dt + 1e-9))), Xt = advanceTo(Xs[i], T2[i], t, { next: events.filter((e) => e.t <= T2[i] + 1e-9 * h).length });
+      return { y: dot(loop.Hy, Xt), dy: dot(HyF, Xt) };
+    };
+    return { T: T2, R, Y, U, iae, diverged, substeps: 1, exact: diverged ? null : exact };
   }
   function simulatePlant(st = S) {
     const tf = PLANTS[st.plant].tf(st), NS = SIM_POINTS, { dt, m, h } = simSteps(tf, st), ps = discretize(makeSS(tf.num, tf.den), h), delay = delayLine(tf.L / h), imp = refKind(st).metrics === "impulse";
@@ -8179,7 +8356,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     const { last: last2, i0 } = metricWindow(sim, st);
     if (last2 - i0 < 10) return null;
     const R = st.R, t0 = st.rT0, yn = sim.Y.map((v) => v / R);
-    const T2 = sim.T, cross = (i, lv) => i <= i0 || yn[i] === yn[i - 1] ? T2[i] : T2[i - 1] + (lv - yn[i - 1]) / (yn[i] - yn[i - 1]) * (T2[i] - T2[i - 1]);
+    const T2 = sim.T, ex = sim.exact, level = (t) => ex(t).y / R, cross = (i, lv) => i <= i0 || yn[i] === yn[i - 1] ? T2[i] : ex ? rootIn((t) => level(t) - lv, T2[i - 1], T2[i]) : T2[i - 1] + (lv - yn[i - 1]) / (yn[i] - yn[i - 1]) * (T2[i] - T2[i - 1]);
     let t10 = null, t90 = null, k = i0;
     for (let i = i0; i <= last2; i++) {
       if (t10 === null && yn[i] >= 0.1) t10 = cross(i, 0.1) - t0;
@@ -8188,8 +8365,9 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     }
     let mx = yn[k];
     if (k > i0 && k < last2) {
-      const c = yn[k + 1] - 2 * yn[k] + yn[k - 1];
-      if (c < 0) mx = yn[k] - (yn[k + 1] - yn[k - 1]) ** 2 / (8 * c);
+      const c = yn[k + 1] - 2 * yn[k] + yn[k - 1], tp = ex ? rootIn((t) => ex(t).dy * Math.sign(R), T2[k - 1], T2[k + 1]) : NaN;
+      if (!Number.isNaN(tp)) mx = Math.max(mx, level(tp));
+      else if (c < 0) mx = yn[k] - (yn[k + 1] - yn[k - 1]) ** 2 / (8 * c);
     }
     let lastOut = -1;
     for (let i = i0; i <= last2; i++) if (Math.abs(yn[i] - 1) > 0.02) lastOut = i;
@@ -8197,7 +8375,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
     if (lastOut < 0) ts = 0;
     else if (lastOut < last2) {
       const j = lastOut, lv = yn[j] > 1 ? 1.02 : 0.98;
-      ts = T2[j] + (yn[j] - lv) / (yn[j] - yn[j + 1]) * (T2[j + 1] - T2[j]) - t0;
+      ts = ex ? rootIn((t) => Math.abs(level(t) - 1) - 0.02, T2[j], T2[j + 1]) - t0 : T2[j] + (yn[j] - lv) / (yn[j] - yn[j + 1]) * (T2[j + 1] - T2[j]) - t0;
     }
     return {
       rise: t10 !== null && t90 !== null ? t90 - t10 : null,
@@ -20351,7 +20529,7 @@ mark.hp-mark.hp-cur{background:#ffb74d}
   listenForLinks();
 
   // src/ts/page-entry.js
-  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["155-bode-range.ts", bode_range_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["412-plot-views.ts", plot_views_exports], ["415-arrangements.ts", arrangements_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["457-time-curves.ts", time_curves_exports], ["458-time-metrics.ts", time_metrics_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["545-formula-size.ts", formula_size_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["735-compare-controls.ts", compare_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["785-info-tabs.ts", info_tabs_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["855-link-tab.ts", link_tab_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["912-quiz-plant.ts", quiz_plant_exports], ["915-quiz-views.ts", quiz_views_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
+  var mods = [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-math.ts", math_exports], ["035-numeric.ts", numeric_exports], ["040-parser.ts", parser_exports], ["050-hooks.ts", hooks_exports], ["060-rational.ts", rational_exports], ["070-svg-parts.ts", svg_parts_exports], ["080-physical-figures.ts", physical_figures_exports], ["090-physical-models.ts", physical_models_exports], ["100-parameters.ts", parameters_exports], ["110-kinds.ts", kinds_exports], ["120-cards.ts", cards_exports], ["125-panels.ts", panels_exports], ["130-state.ts", state_exports], ["140-settings-changes.ts", settings_changes_exports], ["145-saved-formats.ts", saved_formats_exports], ["150-frequency.ts", frequency_exports], ["155-bode-range.ts", bode_range_exports], ["158-exact-loop.ts", exact_loop_exports], ["160-simulation.ts", simulation_exports], ["170-loop.ts", loop_exports], ["180-routh.ts", routh_exports], ["190-bode-asymptote.ts", bode_asymptote_exports], ["200-nyquist-criterion.ts", nyquist_criterion_exports], ["210-root-locus-rules.ts", root_locus_rules_exports], ["220-steady-state-error.ts", steady_state_error_exports], ["230-loop-analysis.ts", loop_analysis_exports], ["240-tuning.ts", tuning_exports], ["250-compensator.ts", compensator_exports], ["260-exercises.ts", exercises_exports], ["270-specs.ts", specs_exports], ["280-sweep.ts", sweep_exports], ["290-plant-roots.ts", plant_roots_exports], ["300-second-order.ts", second_order_exports], ["310-modes.ts", modes_exports], ["315-quiz-problems.ts", quiz_problems_exports], ["320-quiz.ts", quiz_exports], ["330-quiz-steps.ts", quiz_steps_exports], ["340-design-task.ts", design_task_exports], ["350-sine-response.ts", sine_response_exports], ["360-freq-time.ts", freq_time_exports], ["370-structures.ts", structures_exports], ["380-param-locus.ts", param_locus_exports], ["390-min-phase.ts", min_phase_exports], ["400-dom.ts", dom_exports], ["410-view.ts", view_exports], ["412-plot-views.ts", plot_views_exports], ["415-arrangements.ts", arrangements_exports], ["420-layout.ts", layout_exports], ["430-changelog-dialog.ts", changelog_dialog_exports], ["440-locus-param.ts", locus_param_exports], ["450-plot.ts", plot_exports], ["455-structure-table.ts", structure_table_exports], ["457-time-curves.ts", time_curves_exports], ["458-time-metrics.ts", time_metrics_exports], ["460-time-plot.ts", time_plot_exports], ["470-bode-plot.ts", bode_plot_exports], ["480-nyquist-plot.ts", nyquist_plot_exports], ["490-nichols-chart.ts", nichols_chart_exports], ["500-pole-zero-map.ts", pole_zero_map_exports], ["510-pole-zero-info.ts", pole_zero_info_exports], ["520-pole-zero-view.ts", pole_zero_view_exports], ["530-block-diagram.ts", block_diagram_exports], ["540-settings-sync.ts", settings_sync_exports], ["545-formula-size.ts", formula_size_exports], ["550-formulas.ts", formulas_exports], ["560-poles-table.ts", poles_table_exports], ["570-routh-panel.ts", routh_panel_exports], ["580-plot-notes.ts", plot_notes_exports], ["590-steady-state-panel.ts", steady_state_panel_exports], ["600-design-cards.ts", design_cards_exports], ["610-sweep-panel.ts", sweep_panel_exports], ["620-update.ts", update_exports], ["630-second-order-panel.ts", second_order_panel_exports], ["640-modes-panel.ts", modes_panel_exports], ["650-nyquist-map.ts", nyquist_map_exports], ["660-block-svg.ts", block_svg_exports], ["670-locus-rules-draw.ts", locus_rules_draw_exports], ["680-quiz-kinds-ui.ts", quiz_kinds_ui_exports], ["700-controls.ts", controls_exports], ["710-controller-input.ts", controller_input_exports], ["720-exercise.ts", exercise_exports], ["730-design-controls.ts", design_controls_exports], ["735-compare-controls.ts", compare_controls_exports], ["740-settings-panel.ts", settings_panel_exports], ["750-zoom.ts", zoom_exports], ["760-export.ts", export_exports], ["770-rows.ts", rows_exports], ["780-tiles.ts", tiles_exports], ["785-info-tabs.ts", info_tabs_exports], ["790-layout.ts", layout_exports2], ["800-scenarios.ts", scenarios_exports], ["810-scenario-card.ts", scenario_card_exports], ["820-menubar.ts", menubar_exports], ["830-diagram-zoom.ts", diagram_zoom_exports], ["840-help.ts", help_exports], ["850-language.ts", language_exports], ["855-link-tab.ts", link_tab_exports], ["860-nyquist-map-controls.ts", nyquist_map_controls_exports], ["870-quiz-plots.ts", quiz_plots_exports], ["880-design-task-card.ts", design_task_card_exports], ["890-sine-input.ts", sine_input_exports], ["900-freq-time-tab.ts", freq_time_tab_exports], ["910-structures-card.ts", structures_card_exports], ["912-quiz-plant.ts", quiz_plant_exports], ["915-quiz-views.ts", quiz_views_exports], ["920-quiz-card.ts", quiz_card_exports], ["930-gain-phase-tab.ts", gain_phase_tab_exports], ["940-pole-zero-controls.ts", pole_zero_controls_exports], ["950-bode-controls.ts", bode_controls_exports], ["960-time-controls.ts", time_controls_exports], ["970-panel-windows.ts", panel_windows_exports], ["980-sizes.ts", sizes_exports], ["990-init.ts", init_exports]];
   var setters = { shownPanels: layout_exports?.setShownPanels, LANG: i18n_exports?.setLangCode, scDownloads: dom_exports?.setDownloads };
   var seen = {};
   for (const [file, m] of mods)

@@ -3,7 +3,7 @@
 Simulateur de commande classique
 
 <!-- BEGIN:version -->
-**Version 1.147.4** (2026-12-24)
+**Version 1.148.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -1270,14 +1270,14 @@ une perturbation échelon *d* = 0.5 à l’entrée du procédé à 20 s
 **Juste après Préparer l’exercice** : PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Évaluation :
 
 - ✓ Marge de phase ≥ 20° : 84.65°
-- ✗ Écart maximal dû à la perturbation ≤ 0.15 : 0.3994
+- ✗ Écart maximal dû à la perturbation ≤ 0.15 : 0.3987
 - ✗ Temps de rétablissement après la perturbation ≤ 2.5 s : —
 
 **L’exemple de conception** : PID ($K_P$ = 4.3, $K_I$ = 8.2, $K_D$ = 0.4, $N$ = 10). Évaluation :
 
 - ✓ Marge de phase ≥ 20° : 29.81°
-- ✓ Écart maximal dû à la perturbation ≤ 0.15 : 0.09615
-- ✓ Temps de rétablissement après la perturbation ≤ 2.5 s : 1.75 s
+- ✓ Écart maximal dû à la perturbation ≤ 0.15 : 0.09605
+- ✓ Temps de rétablissement après la perturbation ≤ 2.5 s : 1.743 s
 <!-- END:ext_dist -->
 
 ![L’exemple de conception pour le rejet de perturbation](img/task-dist.fr.webp)
@@ -1302,14 +1302,14 @@ une perturbation échelon *d* = 0.5 à l’entrée du procédé à 50 s, le PID 
 **Juste après Préparer l’exercice** : PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Évaluation :
 
 - ✓ Dépassement maximal ≤ 15 % : 0 %
-- ✗ Écart maximal dû à la perturbation ≤ 0.15 : 0.3542
+- ✗ Écart maximal dû à la perturbation ≤ 0.15 : 0.3533
 - ✗ Temps de rétablissement après la perturbation ≤ 5 s : —
 
 **L’exemple de conception** : PID ($K_P$ = 4.2, $K_I$ = 3.4, $K_D$ = 0.92, $N$ = 10, $b$ = 0, $c$ = 0). Évaluation :
 
-- ✓ Dépassement maximal ≤ 15 % : 9.536 %
-- ✓ Écart maximal dû à la perturbation ≤ 0.15 : 0.1088
-- ✓ Temps de rétablissement après la perturbation ≤ 5 s : 3.7 s
+- ✓ Dépassement maximal ≤ 15 % : 9.51 %
+- ✓ Écart maximal dû à la perturbation ≤ 0.15 : 0.1087
+- ✓ Temps de rétablissement après la perturbation ≤ 5 s : 3.683 s
 <!-- END:ext_tdof -->
 
 ![La réponse temporelle de l’exercice à deux degrés de liberté](img/task-tdof.fr.webp)
@@ -1337,13 +1337,13 @@ le PID à deux degrés de liberté activé avec *b* = *c* = 1
 
 la boucle fermée est instable (tout échoue)
 
-- ✗ Dépassement maximal ≤ 5 % : 21090 %
+- ✗ Dépassement maximal ≤ 5 % : 21080 %
 - ✗ Temps de réponse (±2 %) ≤ 0.7 s : Non établi
 - ✗ Marge de phase ≥ 45° : ∞
 
 **L’exemple de conception** : PID ($K_P$ = 280, $K_I$ = 800, $K_D$ = 28, $N$ = 93, $b$ = 0.4, $c$ = 0). Évaluation :
 
-- ✓ Dépassement maximal ≤ 5 % : 0.4055 %
+- ✓ Dépassement maximal ≤ 5 % : 0.4061 %
 - ✓ Temps de réponse (±2 %) ≤ 0.7 s : 0.537 s
 - ✓ Marge de phase ≥ 45° : 54.39°
 <!-- END:ext_unstable -->
@@ -2176,8 +2176,8 @@ Le tableau [12.1](#tab-course-plan) propose des fonctions pour chaque semaine d�
 
 Les résultats viennent d’un calcul numérique et comportent de petites erreurs. Comparées à des solutions exactes ou à des valeurs calculées bien plus précisément par d’autres moyens, les erreurs restent dans les limites suivantes.
 
-- **Réponse temporelle** (représentation d’état, discrétisée exactement avec l’exponentielle de matrice [15]) : environ 0.3 % de l’amplitude de la réponse ; dépassement à 0.1 point de pourcentage près, temps de montée et de réponse à 0.5 % près. Les boucles peu amorties sont calculées avec un pas de temps plus petit en proportion de ζ (des pôles dominants), et obtiennent donc la même précision ; mais pour ζ ≤ 0.35 un grand dépassement peut ressortir trop haut d’environ 0.3 point, et le temps de réponse des boucles très peu amorties (ζ < 0.1) peut être en retard d’une fraction de période.
-- **Diagrammes de Bode et de Nyquist** : calculés directement à partir de la fonction de transfert (retard pur exact). Marge de phase à 0.02° près, marge de gain à 0.001 dB près, Ms à une erreur relative de 10<sup>−6</sup> près.
+- **Réponse temporelle** (représentation d’état, discrétisée exactement avec l’exponentielle de matrice [15]) : une boucle linéaire (sans retard pur, saturation ni bruit ; consigne en échelon, rampe, parabole ou sinus) est résolue exactement, aux erreurs d’arrondi près, et son dépassement, son temps de montée et son temps de réponse sont trouvés exactement entre les points enregistrés. Autres boucles : environ 0.3 % de l’amplitude de la réponse (dépassement à 0.1 point près, temps de montée et de réponse à 0.5 % près), avec un pas de temps plus petit en proportion de ζ pour les boucles peu amorties.
+- **Diagrammes de Bode et de Nyquist** : calculés directement à partir de la fonction de transfert (retard pur exact). Les marges de phase et de gain et la bande passante sont trouvées exactement entre les points de fréquence (erreurs d’arrondi seulement), Ms à une erreur relative de 10<sup>−6</sup> près. Les résultats concordent avec python-control.
 - **Pôles et zéros** (la méthode de Durand–Kerner [16]) : à 10<sup>−9</sup> près quand ils sont distincts. Un pôle de multiplicité *k* ne peut être trouvé qu’à quelques fois 10<sup>−16/*k*</sup> près (2×10<sup>−5</sup> pour un pôle triple), une limite du problème lui-même, non de la méthode.
 - **Retard pur** : les réponses temporelle et fréquentielle utilisent le retard exact. Les pôles et le lieu des racines utilisent l’approximation de Padé d’ordre 3 [34] ; pour *L*/*T* ≤ 3, les pôles principaux sont à environ 10<sup>−3</sup> près.
 - **Analyses de la boucle** : le domaine stable de *k* (Routh–Hurwitz et lieu des racines), les erreurs statiques, les tours de Nyquist, les asymptotes et les règles de construction du lieu des racines concordent avec les valeurs exactes à 10<sup>−9</sup> près (avec un retard pur, le domaine stable de *k* utilise l’approximation de Padé). Les pics de Mt et de \|*G*<sub>yd</sub>\| sont à 10<sup>−5</sup> près et la bande passante à 2×10<sup>−4</sup> près (en relatif).

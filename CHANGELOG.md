@@ -6,6 +6,11 @@ Version numbers follow [Semantic Versioning](https://semver.org/) (the second nu
 
 > This file is generated from the change log in `src/ts/010-changelog.ts` by `npm run docs`. Do not edit it directly.
 
+## v1.148.0 (2027-01-02)
+- A linear loop is solved exactly: with no dead time, saturation or noise and a step, ramp, parabola or sine reference, the plant, the controller (PID with its set-point weights and derivative filter, or a transfer function), a generator of the reference and the disturbance form one linear system, advanced by its matrix exponential, the start of the reference and of the disturbance taken at their exact times (158-exact-loop.ts). The time response has only rounding errors (10⁻¹² of the response; before about 0.3 %), also for lightly damped loops, and the overshoot, rise time, settling time and recovery time after a disturbance are found exactly between the recorded points (before within 0.5 %). Other loops (dead time, saturation, noise, an impulse, trapezoid, pulse or square-wave reference) and the card Feedforward and cascade are simulated by steps as before.
+- The phase and gain margins and the closed-loop bandwidth are found exactly between the frequency points, from L(jω) itself (before interpolated: within 0.02°, 0.001 dB and 2×10⁻⁴).
+- Development: the comparison with python-control 0.10.2 and slycot (SLICOT) on eight loops (npm run reference writes tests/reference/values.json; tests/reference.test.ts; two tables of ACCURACY.md); the references of npm run accuracy read their metrics with interpolation; ACCURACY.md and PERFORMANCE.md measured again for this version.
+
 ## v1.147.4 (2026-12-24)
 - Development: the core for other pages and programs is also an ES module (sigmaomega-core.mjs, for a page or Node) with its types (sigmaomega-core.d.mts, and sigmaomega-core.d.ts for the global SigmaOmegaCore), attached to every release. Its public API, the names kept from one version to the next, is listed in scripts/core-api.ts; tests/core-api.test.ts checks that it is there, that the module runs in Node, and that its types check a program (REUSE.md).
 - Development: the core runs without a browser (the language is English when there is no navigator or storage).

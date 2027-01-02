@@ -13,7 +13,9 @@ test('feedback alone is the ordinary simulation; reference feedforward 1/P(0) re
   a.S.ffc.kind = 'ref';
   const base = a.simulateStructure(false),
     sim = a.simulate(a.S);
-  assert.ok(base.Y.every((y: number, i: number) => Math.abs(y - sim.Y[i]) < 1e-12));
+  // the ordinary simulation solves this linear loop exactly; the structures step the controller (its error, under
+  // 0.2 % of the response here)
+  assert.ok(sim.exact && base.Y.every((y: number, i: number) => Math.abs(y - sim.Y[i]) < 3e-3));
   assert.equal(a.ffGainAuto(), 0.5);
   const ff = a.simulateStructure(true);
   // P control alone: y = KpK/(1 + KpK) = 2/3; with K_ff = 1/P(0) the output reaches 1

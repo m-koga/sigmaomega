@@ -1,0 +1,50 @@
+[
+  {
+    "name": "1st-order lag + PI",
+    "num": [1, 1],
+    "den": [1, 1, 0],
+    "Tsim": 10
+  },
+  {
+    "name": "1st-order lag + PID",
+    "num": [22, 41, 20],
+    "den": [1, 21, 20, 0],
+    "Tsim": 20
+  },
+  {
+    "name": "2nd-order (ζ = 0.2) + P",
+    "num": [1],
+    "den": [1, 0.4, 1],
+    "Tsim": 60
+  },
+  {
+    "name": "3rd-order lag + PID",
+    "num": [44, 41, 10],
+    "den": [1, 13, 33, 31, 10, 0],
+    "Tsim": 20
+  },
+  {
+    "name": "3rd-order lag + lead",
+    "num": [2, 2],
+    "den": [0.1, 1.3, 3.3, 3.1, 1],
+    "Tsim": 30
+  },
+  {
+    "name": "Integrator + lag + P, ζ = 0.05",
+    "num": [100],
+    "den": [1, 1, 0],
+    "Tsim": 30
+  },
+  {
+    "name": "Non-minimum phase + PI",
+    "num": [-0.25, 0.35, 0.3],
+    "den": [1, 2, 1, 0],
+    "Tsim": 40
+  },
+  {
+    "name": "Type 1 + PD",
+    "num": [12, 64, 80],
+    "den": [1, 24, 83, 60, 0],
+    "Tsim": 20
+  }
+]

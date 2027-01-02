@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Frequency response ================= */
 import { cadd, cdiv, cmul, polyRoots, polyval } from './030-math.ts';
+import { rootIn } from './035-numeric.ts';
 import { CONTROLLERS, PID_MODES, PLANTS, hasTerm } from './110-kinds.ts';
 import { S, ctrlRational, isTFMode } from './130-state.ts';
 
@@ -137,24 +138,41 @@ function freqGrid(w0: number, w1: number): number[] {
   for (let i = 0; i < NW; i++) W.push(Math.pow(10, w0 + ((w1 - w0) * i) / (NW - 1)));
   return W;
 }
-// Gain and phase margins of L: the first crossings of 0 dB and of −180°, interpolated between the grid points
-function stabilityMargins(W: number[], mag: number[], ph: number[]) {
+// Gain and phase margins of L: the first crossings of 0 dB and of −180°, found between two grid points, then exactly
+// in log ω from L(jω) itself (Lw, with the dead time; the phase unwrapped near that of the grid), else interpolated
+function stabilityMargins(W: number[], mag: number[], ph: number[], Lw?: (w: number) => Complex) {
   let wgc: number | null = null,
     pm: number | null = null,
     wpc: number | null = null,
     gm: number | null = null;
   const at = (i: number, a: number) =>
-    Math.pow(10, Math.log10(W[i - 1]) + a * (Math.log10(W[i]) - Math.log10(W[i - 1])));
+      Math.pow(10, Math.log10(W[i - 1]) + a * (Math.log10(W[i]) - Math.log10(W[i - 1]))),
+    dB = (x: number) => {
+      const z = Lw!(10 ** x);
+      return 20 * Math.log10(Math.hypot(z[0], z[1]));
+    },
+    // the phase of L at 10^x (between the points i − 1 and i), unwrapped near the line between theirs
+    deg = (x: number, i: number) => {
+      const z = Lw!(10 ** x),
+        p = (Math.atan2(z[1], z[0]) * 180) / Math.PI,
+        lo = Math.log10(W[i - 1]),
+        ref = ph[i - 1] + ((x - lo) / (Math.log10(W[i]) - lo)) * (ph[i] - ph[i - 1]);
+      return p + 360 * Math.round((ref - p) / 360);
+    };
   for (let i = 1; i < W.length; i++) {
     if (wgc === null && mag[i - 1] >= 0 && mag[i] < 0) {
-      const a = mag[i - 1] / (mag[i - 1] - mag[i]);
+      const a = mag[i - 1] / (mag[i - 1] - mag[i]),
+        x = Lw ? rootIn(v => dB(v), Math.log10(W[i - 1]), Math.log10(W[i])) : NaN;
       wgc = at(i, a);
       pm = 180 + ph[i - 1] + a * (ph[i] - ph[i - 1]);
+      if (Number.isFinite(x)) [wgc, pm] = [10 ** x, 180 + deg(x, i)];
     }
     if (wpc === null && ph[i - 1] > -180 && ph[i] <= -180) {
-      const a = (ph[i - 1] + 180) / (ph[i - 1] - ph[i]);
+      const a = (ph[i - 1] + 180) / (ph[i - 1] - ph[i]),
+        x = Lw ? rootIn(v => deg(v, i) + 180, Math.log10(W[i - 1]), Math.log10(W[i])) : NaN;
       wpc = at(i, a);
       gm = -(mag[i - 1] + a * (mag[i] - mag[i - 1]));
+      if (Number.isFinite(x)) [wpc, gm] = [10 ** x, -dB(x)];
     }
   }
   return { wgc, pm, wpc, gm };
@@ -221,7 +239,7 @@ export function freqResp(st: State = S, rng?: [number, number]) {
     Gyr: Rs,
     ...dPeak,
     ...sensMetrics(W, Ss.mag, Ts.mag, Lw),
-    ...stabilityMargins(W, Ls.mag, Ls.ph),
+    ...stabilityMargins(W, Ls.mag, Ls.ph, Lw),
     w0,
     w1,
     openUnstable: !!PLANTS[st.plant].unstable?.(st) || !!CONTROLLERS[st.mode].unstable?.(st),
@@ -234,13 +252,23 @@ export function distMetrics(sim: SimResult, st: State = S): { dev: number; rec: 
   if (!st.dOn || sim.diverged || st.td >= st.Tsim) return null;
   let i0 = 0;
   while (i0 < sim.T.length - 1 && sim.T[i0] < st.td) i0++;
-  const y0 = sim.Y[i0];
+  // y at t_d itself when the loop was solved exactly (the first point after t_d has already moved), else at that point
+  const ex = sim.exact,
+    y0 = ex ? ex(st.td).y : sim.Y[i0];
   let dev = 0;
   for (let i = i0; i < sim.T.length; i++) dev = Math.max(dev, Math.abs(sim.Y[i] - y0));
   const band = Math.abs(st.R) > 1e-9 ? 0.02 * Math.abs(st.R) : 0.1 * dev;
   let lastOut = -1;
   for (let i = i0; i < sim.T.length; i++) if (Math.abs(sim.Y[i] - y0) > band) lastOut = i;
-  const rec = lastOut < 0 ? 0 : lastOut === sim.T.length - 1 ? null : sim.T[lastOut + 1] - st.td;
+  // the recovery time: exactly where |y − y0| falls to the band for the last time (solved exactly), else the next point
+  const rec =
+    lastOut < 0
+      ? 0
+      : lastOut === sim.T.length - 1
+        ? null
+        : ex
+          ? rootIn(t => Math.abs(ex(t).y - y0) - band, sim.T[lastOut], sim.T[lastOut + 1]) - st.td
+          : sim.T[lastOut + 1] - st.td;
   return { dev, rec };
 }
 // Peaks of |S| and |T| and the closed-loop bandwidth (|T| falls 3 dB below its low-frequency value)
@@ -317,6 +345,12 @@ function sensMetrics(W: number[], sm: number[], tm: number[], L?: (w: number) =>
       };
     if (msv !== null && wms !== null) [msv, wms] = refinePeak(W, W.indexOf(wms), absS);
     if (mtv !== null && wmt !== null) [mtv, wmt] = refinePeak(W, W.indexOf(wmt), absT);
+    // the bandwidth exactly between its two grid points (in log ω)
+    if (wbw !== null) {
+      const i = W.findIndex(w => w >= wbw!),
+        x = rootIn(v => 20 * Math.log10(absT(10 ** v)) - (t0 - 3), Math.log10(W[i - 1]), Math.log10(W[i]));
+      if (Number.isFinite(x)) wbw = 10 ** x;
+    }
   }
   return { ms: msv, wms, mt: mtv, wmt, wbw };
 }

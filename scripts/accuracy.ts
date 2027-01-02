@@ -4,6 +4,7 @@
 // reference computed far more accurately (see ACCURACY.md). Prints the tables of ACCURACY.md as Markdown.
 // Usage: npm run accuracy   (about one minute)
 import { type C, pMul } from './accuracy-reference.ts';
+import { REF, referenceErrors } from '../tests/reference/compare.ts';
 import {
   TIME_CASES,
   LIGHT_CASES,
@@ -51,24 +52,24 @@ if (import.meta.main) {
   const P = console.log;
   P('### Time response (no dead time)\n');
   P(
-    '| Case | m | h [s] | Max. error of y | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |',
+    '| Case | Max. error of y | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |',
   );
-  P('|---|---|---|---|---|---|---|');
+  P('|---|---|---|---|---|');
   for (const [name, set] of TIME_CASES) {
     const r = timeCase(set);
     P(
-      `| ${name} | ${r.m} | ${r.h.toPrecision(2)} | ${sci(r.err)} | ${fmt(r.got?.os, 2)} / ${fmt(r.ref.os, 2)} | ${fmt(r.got?.rise)} / ${fmt(r.ref.rise)} | ${fmt(r.got?.ts)} / ${fmt(r.ref.ts)} |`,
+      `| ${name} | ${sci(r.err)} | ${fmt(r.got?.os, 5)} / ${fmt(r.ref.os, 5)} | ${fmt(r.got?.rise, 6)} / ${fmt(r.ref.rise, 6)} | ${fmt(r.got?.ts, 6)} / ${fmt(r.ref.ts, 6)} |`,
     );
   }
   P('\n### Time response of lightly damped loops\n');
   P(
-    '| Case | ζ of the dominant poles | m | h [s] | Max. error of y (relative) | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |',
+    '| Case | ζ of the dominant poles | Max. error of y (relative) | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |',
   );
-  P('|---|---|---|---|---|---|---|---|');
+  P('|---|---|---|---|---|---|');
   for (const [name, zeta, set] of LIGHT_CASES) {
     const r = timeCase(set);
     P(
-      `| ${name} | ${zeta} | ${r.m} | ${r.h.toPrecision(2)} | ${(100 * r.rel).toFixed(2)} % | ${fmt(r.got?.os, 2)} / ${fmt(r.ref.os, 2)} | ${fmt(r.got?.rise)} / ${fmt(r.ref.rise)} | ${fmt(r.got?.ts)} / ${fmt(r.ref.ts)} |`,
+      `| ${name} | ${zeta} | ${sci(r.rel)} | ${fmt(r.got?.os, 5)} / ${fmt(r.ref.os, 5)} | ${fmt(r.got?.rise, 6)} / ${fmt(r.ref.rise, 6)} | ${fmt(r.got?.ts, 6)} / ${fmt(r.ref.ts, 6)} |`,
     );
   }
   P('\n### Time response with dead time\n');
@@ -86,7 +87,7 @@ if (import.meta.main) {
   for (const [name, set] of FREQ_CASES) {
     const { got, ref } = freqCase(set);
     P(
-      `| ${name} | ${fmt(got.pm, 3)} / ${fmt(ref.pm, 3)} | ${fmt(got.gm, 4)} / ${fmt(ref.gm, 4)} | ${fmt(got.ms, 5)} / ${fmt(ref.ms, 5)} |`,
+      `| ${name} | ${fmt(got.pm, 8)} / ${fmt(ref.pm, 8)} | ${fmt(got.gm, 8)} / ${fmt(ref.gm, 8)} | ${fmt(got.ms, 7)} / ${fmt(ref.ms, 7)} |`,
     );
   }
   P('\n### Polynomial roots\n');
@@ -227,4 +228,19 @@ if (import.meta.main) {
     const r = sineCase(Tp, Tsim);
     P(`| ${Tp} | ${(r.ratio * 100).toFixed(2)} % | ${r.phase.toFixed(2)} |`);
   }
+  // against python-control and slycot (tests/reference, npm run reference)
+  const refs = referenceErrors(),
+    d = (x: number | undefined) => (x === undefined ? '—' : sci(x)),
+    v = REF.versions;
+  P(`\n### Against python-control ${v.control} (slycot ${v.slycot}, NumPy ${v.numpy}, SciPy ${v.scipy})\n`);
+  P('| Case | Gain margin [dB] | Phase margin [°] | Crossovers | Closed-loop poles | Ms | Mt |');
+  P('|---|---|---|---|---|---|---|');
+  for (const r of refs)
+    P(`| ${r.name} | ${d(r.gm)} | ${d(r.pm)} | ${d(r.crossovers)} | ${d(r.poles)} | ${d(r.ms)} | ${d(r.mt)} |`);
+  P('\n### Against python-control: the step response (its 2 000 001 points)\n');
+  P(
+    '| Case | Overshoot [points] | Rise time | Settling time | Spacing of its points / settling time | Error at the end against 1 − T(0) |',
+  );
+  P('|---|---|---|---|---|---|');
+  for (const r of refs) P(`| ${r.name} | ${d(r.os)} | ${d(r.rise)} | ${d(r.ts)} | ${d(r.grid)} | ${d(r.sse)} |`);
 }

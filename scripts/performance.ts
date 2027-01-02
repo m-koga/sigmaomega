@@ -35,12 +35,13 @@ const cases: Case[] = [
   { name: 'Exercise 1 (third-order lag, PID)', example: 0 },
   { name: 'Exercise 2 (dead time, PI)', example: 1 },
   { name: 'Eighth-order plant 1/(s+1)^8, PID', s: { plant: 'custom', cNumStr: '1', cDenStr: '(s+1)^8' } },
-  // the derivative filter N = 100 over 200 s asks for 100 substeps between recorded points: the most there can be
-  { name: 'Most time steps (PID, N = 100, 200 s)', s: { Kd: 1, N: 100, Tsim: 200 } },
+  // the derivative filter N = 100 over 200 s asks for 100 substeps between recorded points, the most there can be,
+  // in a loop simulated by steps (saturation: a linear loop is solved exactly, one step between two points)
+  { name: 'Most time steps (PID, N = 100, 200 s, saturation)', s: { Kd: 1, N: 100, Tsim: 200, sat: true, umax: 1000 } },
   { name: 'Exercise 1 with a sweep of 8 values', example: 0, sweep: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4] },
   {
     name: 'Most time steps with a sweep of 8 values',
-    s: { Kd: 1, N: 100, Tsim: 200 },
+    s: { Kd: 1, N: 100, Tsim: 200, sat: true, umax: 1000 },
     sweep: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4],
   },
 ];

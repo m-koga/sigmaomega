@@ -41,7 +41,7 @@ const rel = (a: number | null | undefined, b: number | null | undefined) =>
     : Math.abs(a - b) / Math.abs(b);
 const pick = <T>(cases: [string, T][], names: string[]) => cases.filter(([n]) => names.includes(n));
 
-test('time response: within 0.3 % of the exact closed loop; metrics within 0.2 % (overshoot 0.1 point)', () => {
+test('time response: a linear loop solved exactly (10⁻¹¹ of the response); metrics to 10⁻⁸', () => {
   for (const [name, set] of pick(TIME_CASES, [
     '1st-order lag + PI',
     '3rd-order lag + PID, N = 100',
@@ -49,23 +49,21 @@ test('time response: within 0.3 % of the exact closed loop; metrics within 0.2 %
     '3rd-order lag + lead',
   ])) {
     const r = timeCase(set);
-    assert.ok(r.rel < 3e-3, `${name}: error ${r.rel}`);
-    assert.ok(Math.abs((r.got?.os ?? 0) - r.ref.os) < 0.1, `${name}: overshoot ${r.got?.os} / ${r.ref.os}`);
-    assert.ok(rel(r.got?.rise, r.ref.rise) < 2e-3, `${name}: rise ${r.got?.rise} / ${r.ref.rise}`);
-    assert.ok(rel(r.got?.ts, r.ref.ts) < 2e-3, `${name}: settling ${r.got?.ts} / ${r.ref.ts}`);
+    assert.ok(r.rel < 1e-10, `${name}: error ${r.rel}`);
+    assert.ok(Math.abs((r.got?.os ?? 0) - r.ref.os) < 1e-6, `${name}: overshoot ${r.got?.os} / ${r.ref.os}`);
+    assert.ok(rel(r.got?.rise, r.ref.rise) < 1e-7, `${name}: rise ${r.got?.rise} / ${r.ref.rise}`);
+    assert.ok(rel(r.got?.ts, r.ref.ts) < 1e-7, `${name}: settling ${r.got?.ts} / ${r.ref.ts}`);
   }
 });
 
-test('lightly damped loops: the time step shrinks with the damping, so they are as accurate as the others', () => {
-  // the substep is chosen from ζ (160-simulation.ts): y within 0.3 %, the overshoot within 0.35 point; the settling
-  // time of a very lightly damped loop (ζ < 0.1) can still move by part of a period, as a peak is near the edge of the
-  // ±2 % band and the envelope crosses it slowly
-  for (const [name, zeta, set] of LIGHT_CASES) {
+test('lightly damped loops: solved exactly, as accurate as the others (down to ζ = 0.05)', () => {
+  // the reference (RK4 with a step of 10⁻⁴ s, read on 100 000 points) limits the comparison of the metrics
+  for (const [name, , set] of LIGHT_CASES) {
     const r = timeCase(set);
-    assert.ok(r.rel < 3e-3, `${name}: error ${r.rel}`);
-    assert.ok(Math.abs((r.got?.os ?? 0) - r.ref.os) < 0.35, `${name}: overshoot ${r.got?.os} / ${r.ref.os}`);
-    assert.ok(rel(r.got?.rise, r.ref.rise) < 5e-3, `${name}: rise ${r.got?.rise} / ${r.ref.rise}`);
-    assert.ok(rel(r.got?.ts, r.ref.ts) < (zeta < 0.1 ? 0.05 : 5e-3), `${name}: settling ${r.got?.ts} / ${r.ref.ts}`);
+    assert.ok(r.rel < 1e-10, `${name}: error ${r.rel}`);
+    assert.ok(Math.abs((r.got?.os ?? 0) - r.ref.os) < 1e-3, `${name}: overshoot ${r.got?.os} / ${r.ref.os}`);
+    assert.ok(rel(r.got?.rise, r.ref.rise) < 1e-5, `${name}: rise ${r.got?.rise} / ${r.ref.rise}`);
+    assert.ok(rel(r.got?.ts, r.ref.ts) < 1e-5, `${name}: settling ${r.got?.ts} / ${r.ref.ts}`);
   }
 });
 
@@ -77,11 +75,11 @@ test('dead time not a whole number of substeps is not rounded; PID with dead tim
   }
 });
 
-test('frequency response: phase margin within 0.02°, gain margin within 0.001 dB, Ms within 1e-6', () => {
+test('frequency response: the margins to the rounding, Ms within 1e-6', () => {
   for (const [name, set] of FREQ_CASES) {
     const { got, ref } = freqCase(set);
-    assert.ok(Math.abs(got.pm! - ref.pm!) < 0.02, `${name}: PM ${got.pm} / ${ref.pm}`);
-    if (ref.gm !== null) assert.ok(Math.abs(got.gm! - ref.gm) < 1e-3, `${name}: GM ${got.gm} / ${ref.gm}`);
+    assert.ok(Math.abs(got.pm! - ref.pm!) < 1e-9, `${name}: PM ${got.pm} / ${ref.pm}`);
+    if (ref.gm !== null) assert.ok(Math.abs(got.gm! - ref.gm) < 1e-9, `${name}: GM ${got.gm} / ${ref.gm}`);
     assert.ok(rel(got.ms, ref.ms) < 1e-6, `${name}: Ms ${got.ms} / ${ref.ms}`);
   }
 });

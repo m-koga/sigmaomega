@@ -274,7 +274,8 @@ test('time step: smaller for a lightly damped closed loop, in proportion to ζ b
   const steps = (Kp: number) => {
     a.defaults();
     Object.assign(a.S, { plant: 'integ', K: 1, T: 1, mode: 'P', Kp, Tsim: 30 });
-    return { z: a.minDamping(a.PLANTS.integ.tf(a.S)), m: a.simulate().substeps };
+    // the substeps of a loop simulated by steps (this linear loop itself is solved exactly)
+    return { z: a.minDamping(a.PLANTS.integ.tf(a.S)), m: a.simSteps(a.PLANTS.integ.tf(a.S), a.S).m };
   };
   // 1/(s(s + 1)) with P: ζ = 1/(2√Kp)
   const z25 = steps(25),

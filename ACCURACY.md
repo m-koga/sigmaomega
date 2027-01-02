@@ -2,7 +2,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-SigmaOmega computes its results numerically, so they carry small errors. This document states how large those errors are, how this was found and where the limits lie, so that you can judge how far to trust a number on the screen. It describes version 1.99.2 and covers both the simulation and the analyses of the loop (stability tests, steady-state errors, straight-line approximations, root-locus rules); every table below is printed by `npm run accuracy` (`scripts/accuracy.ts`), and `tests/accuracy.test.ts` checks the bounds on every change.
+SigmaOmega computes its results numerically, so they carry small errors. This document states how large those errors are, how this was found and where the limits lie, so that you can judge how far to trust a number on the screen. It describes version 1.148.0 and covers both the simulation and the analyses of the loop (stability tests, steady-state errors, straight-line approximations, root-locus rules); every table below is printed by `npm run accuracy` (`scripts/accuracy.ts`, with `tests/reference/` for the comparison with python-control), and `tests/accuracy.test.ts` and `tests/reference.test.ts` check the bounds on every change.
 
 ## Summary
 
@@ -10,21 +10,23 @@ Compared with exact solutions and with independent references computed far more 
 
 | Result | Accuracy |
 | --- | --- |
-| Time response y(t) | Within about 0.3 % of the size of the response (often 0.02–0.05 %), also for lightly damped loops (down to ζ = 0.05: the time step is made smaller in proportion to ζ, see [below](#time-response-of-lightly-damped-loops)) |
-| Overshoot | Within 0.1 percentage point for well-damped loops; within about 0.3 point when the dominant poles have ζ ≤ 0.35 and the overshoot is large (the app slightly larger) |
-| Rise time, settling time | Within 0.5 % (usually within 0.2 %); the settling time of a very lightly damped loop (ζ < 0.1) can be later by part of a period (4 % for ζ = 0.05) |
-| Phase margin, gain margin | Within 0.02°, within 0.001 dB |
+| Time response y(t) | A linear loop (no dead time, saturation or noise, a step, ramp, parabola or sine reference): solved exactly, only the rounding (10⁻¹² of the response), also for lightly damped loops (since version 1.148). Otherwise within about 0.3 % (often 0.02–0.05 %; the time step made smaller in proportion to ζ) |
+| Overshoot | A linear loop: the rounding (10⁻¹⁰ point). Otherwise within 0.1 point for well-damped loops, about 0.3 point when ζ ≤ 0.35 and the overshoot is large |
+| Rise time, settling time | A linear loop: the rounding (10⁻¹⁰ relative; found exactly between the recorded points). Otherwise within 0.5 % (usually 0.2 %) |
+| Phase margin, gain margin | The rounding (10⁻¹³ degrees and dB): the crossings found exactly between the frequency points (since version 1.148) |
 | Peak sensitivity Ms | Within 10⁻⁶ (relative), sharp peaks included |
 | Bode and Nyquist plots | Computed directly from the transfer functions (the dead time exactly); only the rounding of double-precision arithmetic |
 | Poles and zeros | Within 10⁻⁹ when distinct; a pole repeated k times only to a few times 10⁻¹⁶ᐟᵏ (2×10⁻⁵ for a triple pole; a limit of the problem itself) |
 | Poles with a dead time | Third-order Padé approximation: the dominant poles within about 10⁻³ for L/T ≤ 3 |
 | Sine reference: amplitude ratio, phase difference | Within 1 %, within 0.3° |
-| Closed-loop Mt, peak disturbance gain max\|Gyd\|, bandwidth ωBW | Within 10⁻⁵, within 10⁻⁵, within 2×10⁻⁴ (relative) |
+| Closed-loop Mt, peak disturbance gain max\|Gyd\|, bandwidth ωBW | Within 10⁻⁵, within 10⁻⁵ (relative); the bandwidth found exactly between the frequency points (since version 1.148) |
 | Stable range of the gain factor k | Routh–Hurwitz within 10⁻⁹, root locus within 10⁻⁶ (relative); with a dead time, from the Padé approximation (0.04 % off for L/T = 1) |
 | System type, error constants, steady-state errors | Exact (up to rounding) |
 | Nyquist criterion Z = N + P | Agrees with the roots in all 189 cases tried |
 | Straight-line approximation of the Bode plot | Break frequencies equal the \|roots\| (a triple root within 5×10⁻⁸); the lines exact up to rounding |
 | Construction rules of the root locus | Centroid, breakaway points, imaginary-axis crossings and angles exact up to rounding (10⁻¹⁵) |
+
+Against python-control 0.10.2 and slycot (eight loops without dead time): the margins, the crossovers and the closed-loop poles agree to 10⁻¹³ (a double pole 10⁻⁹), Ms and Mt to 10⁻¹⁵ (a peak at the end of the frequency range to 5×10⁻⁵), the measures of the step response to 10⁻⁹, the limit of python-control's 2 000 001 points.
 
 What to keep in mind is in [Limits](#limits-and-what-to-keep-in-mind).
 
@@ -59,9 +61,11 @@ step by step in time.
 7. **Noise.** The measurement noise is a normal random signal made by a seeded pseudo-random generator (Mulberry32) and the Box–Muller method. The same settings give the same response every time.
 8. **Detecting divergence.** When *y* or *u* is no longer a finite number, or the magnitude of *y* exceeds a limit, the computation stops there and the response is shown as divergent.
 
+**A linear loop is solved exactly (since version 1.148).** With no dead time, no saturation and no noise, and a reference whose Laplace transform is rational and strictly proper (a step, a ramp, a parabola, a sine), the loop is one linear system between the start *t*<sub>0</sub> of the reference and the start *t*<sub>d</sub> of the disturbance (`158-exact-loop.ts`): the states of the plant, of the controller (the PID with its set-point weights and derivative filter, or the controller entered as a transfer function), of a generator of the reference (the realization of its transform) and of the disturbance obey d*X*/d*t* = *FX*, and *y* = *H*<sub>y</sub>*X* (a plant with *D* ≠ 0 included: the algebraic loop is solved). From one substep to the next, *X*(*t* + *h*) = e<sup>*Fh*</sup>*X*(*t*) with no truncation error; a substep that contains *t*<sub>0</sub> or *t*<sub>d</sub> is split there. The steps above apply to the other loops, and to the responses of the card Feedforward and cascade.
+
 ### Computing the response metrics
 
-They are found from the 4000 recorded points, with the values between the points filled in as follows.
+They are found from the 4000 recorded points, with the values between the points filled in as follows. For a linear loop solved exactly, the output at any time is known (e<sup>*F*τ</sup> from the nearest recorded point), and each time between two points is found exactly by the Illinois method (`035-numeric.ts`): the crossing of a level, the zero of the derivative at the peak, and the recovery time after a disturbance (measured from *y* at *t*<sub>d</sub> itself).
 
 - **Rise time** (10 % → 90 %) and **settling time** (the time after which the output stays within ±2 % of the reference). The time at which a threshold is crossed is interpolated linearly between the two points around it, which gives times finer than the spacing dt.
 - **Maximum overshoot.** The peak is the vertex of the parabola through the largest recorded point and its neighbours, so the height of a peak between two recorded points is not missed. The overshoot of SigmaOmega is measured from the reference *r* (with a steady-state error it differs from the overshoot measured from the final value).
@@ -74,10 +78,10 @@ The Bode and Nyquist plots, the stability margins and the other frequency-domain
 
 - **Frequency points.** The range is chosen automatically from the poles and zeros of the plant and the controller, the dead time and the simulation time (from 1/100 of the smallest characteristic frequency to 100 times the largest, at whole decades), with 150 points per decade equally spaced on a logarithmic scale (at most 2400 points).
 - **Dead time.** e<sup>−*j*ω*L*</sup> is applied as it is (no approximation). The phase is joined so that it stays continuous.
-- **Stability margins.** The gain crossover (0 dB) and the phase crossover (−180°) are interpolated linearly between the two points around them, and the phase and gain margins are taken at those frequencies.
-- **Peaks and bandwidth.** The maximum sensitivity Ms, the peak Mt of the complementary sensitivity and the peak max|*G*<sub>yd</sub>| of the gain from the disturbance to the output are found as the largest value among the points, then refined between its neighbours by a golden-section search. The bandwidth (where |*T*| is 3 dB below its low-frequency value) is interpolated linearly in dB between the points.
+- **Stability margins.** The gain crossover (0 dB) and the phase crossover (−180°) are found between the two points around them, then exactly from *L*(*j*ω) itself (with the dead time) by the Illinois method in log ω, and the phase and gain margins are taken at those frequencies.
+- **Peaks and bandwidth.** The maximum sensitivity Ms, the peak Mt of the complementary sensitivity and the peak max|*G*<sub>yd</sub>| of the gain from the disturbance to the output are found as the largest value among the points, then refined between its neighbours by a golden-section search. The bandwidth (where |*T*| is 3 dB below its low-frequency value) is found between two points, then exactly.
 
-The values at the points (the curves of the Bode and Nyquist plots) contain only rounding errors. The results that fill in between the points, such as the stability margins, are within 0.02° and 0.001 dB in the evaluation.
+The values at the points (the curves of the Bode and Nyquist plots) contain only rounding errors, and so do the stability margins and the bandwidth found between them.
 
 ### Computing the poles, zeros and root locus
 
@@ -119,7 +123,8 @@ Each result was compared with a reference that does not share the method under t
 | --- | --- |
 | Time response without dead time | The exact closed loop *T*(*s*) = *L*/(1 + *L*), integrated by the classical Runge–Kutta method (RK4) with a step of 10⁻⁴ s; its own error is below 10⁻¹¹ |
 | Time response with dead time | The continuous-time PID (with its derivative filter and set-point weights) and the plant with the exact delay, integrated by RK4 with a step of 10⁻⁴ s |
-| Overshoot, rise and settling times | The same references sampled at 100,000 points |
+| Overshoot, rise and settling times | The same references sampled at 100,000 points, the crossings interpolated linearly and the peak by a parabola (errors of the order of the square of the spacing) |
+| Against python-control 0.10.2 and slycot 0.7.1 | Eight loops without dead time (`tests/reference/`; `npm run reference` writes `tests/reference/values.json`, committed, so the tests need no Python): `stability_margins`, the closed-loop poles (`numpy.roots`), Ms and Mt (200 000 frequencies refined by `scipy.optimize`), and the step response of *T* = *L*/(1 + *L*) on 2 000 001 points |
 | Margins and Ms | *L*(*j*ω) with the exact dead time on 5000 points per decade over 10⁻⁴ … 10⁴ rad/s, crossings refined by bisection and the peak by golden-section search |
 | Discretization | The exact step response of 1/(*s*+1)ⁿ: 1 − e⁻ᵗ Σⱼ₌₀ⁿ⁻¹ tʲ/j! |
 | Roots | Polynomials with known roots; the error is the largest distance from a computed root to the nearest exact one or the other way round, so that every one of repeated roots counts |
@@ -134,34 +139,34 @@ Each result was compared with a reference that does not share the method under t
 
 ## Results
 
-The errors are absolute, for a unit step reference; "m" is the number of substeps between two recorded points and *h* the substep. The overshoot is measured against the reference, as in the app (a P control that stays below the reference has 0 %).
+The errors are absolute, for a unit step reference. The loops of the first two tables are linear and solved exactly. The overshoot is measured against the reference, as in the app (a P control that stays below the reference has 0 %).
 
 ### Time response (no dead time)
 
-| Case | m | h [s] | Max. error of y | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |
-|---|---|---|---|---|---|---|
-| 1st-order lag + P | 1 | 0.0013 | 3.1×10<sup>-4</sup> | 0.00 / 0.00 | — / — | — / — |
-| 1st-order lag + PI | 1 | 0.0025 | 4.6×10<sup>-4</sup> | 0.00 / 0.00 | 2.194 / 2.197 | 3.907 / 3.912 |
-| 1st-order lag + PID | 5 | 0.0010 | 2.2×10<sup>-3</sup> | 0.00 / 0.00 | 3.232 / 3.233 | 6.449 / 6.450 |
-| 2nd-order (ζ = 0.2) + P | 3 | 0.0025 | 5.9×10<sup>-4</sup> | 0.00 / 0.00 | — / — | — / — |
-| 3rd-order lag + PID | 11 | 0.00068 | 1.3×10<sup>-4</sup> | 0.00 / 0.00 | 1.977 / 1.978 | 12.105 / 12.106 |
-| 3rd-order lag + PID, N = 100 | 51 | 0.00015 | 2.6×10<sup>-5</sup> | 0.00 / 0.00 | 2.046 / 2.047 | 12.098 / 12.098 |
-| 3rd-order lag + PID, fast | 5 | 0.0010 | 4.9×10<sup>-4</sup> | 11.02 / 10.97 | 0.778 / 0.779 | 7.246 / 7.248 |
-| Integrator + 1st-order lag + PD | 5 | 0.0010 | 1.8×10<sup>-4</sup> | 3.35 / 3.34 | 1.914 / 1.915 | 5.190 / 5.189 |
-| 3rd-order lag + lead | 6 | 0.0013 | 2.2×10<sup>-4</sup> | 0.00 / 0.00 | — / — | — / — |
+| Case | Max. error of y | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |
+|---|---|---|---|---|
+| 1st-order lag + P | 2.3×10<sup>-14</sup> | 0.00000 / 0.00000 | — / — | — / — |
+| 1st-order lag + PI | 8.8×10<sup>-14</sup> | 0.00000 / 0.00000 | 2.197225 / 2.197225 | 3.912023 / 3.912023 |
+| 1st-order lag + PID | 4.8×10<sup>-13</sup> | 0.00000 / 0.00000 | 3.233055 / 3.233055 | 6.450233 / 6.450233 |
+| 2nd-order (ζ = 0.2) + P | 1.0×10<sup>-12</sup> | 0.00000 / 0.00000 | — / — | — / — |
+| 3rd-order lag + PID | 2.0×10<sup>-13</sup> | 0.00000 / 0.00000 | 1.977866 / 1.977866 | 12.105777 / 12.105777 |
+| 3rd-order lag + PID, N = 100 | 2.1×10<sup>-13</sup> | 0.00000 / 0.00000 | 2.046567 / 2.046567 | 12.098378 / 12.098378 |
+| 3rd-order lag + PID, fast | 3.9×10<sup>-13</sup> | 10.97194 / 10.97194 | 0.778573 / 0.778573 | 7.248354 / 7.248354 |
+| Integrator + 1st-order lag + PD | 1.2×10<sup>-13</sup> | 3.33988 / 3.33988 | 1.914704 / 1.914704 | 5.189201 / 5.189201 |
+| 3rd-order lag + lead | 2.7×10<sup>-13</sup> | 0.00000 / 0.00000 | — / — | — / — |
 
 ### Time response of lightly damped loops
 
-Lightly damped loops are where the step of the simulation matters most (see [Limits](#limits-and-what-to-keep-in-mind)), so their time step is made smaller in proportion to ζ (the column m). *K*/(*s*(*Ts* + 1)) with P control gives a pure second-order closed loop with ζ = 1/(2√(*K K*<sub>P</sub> *T*)); its exact overshoot is 100 e<sup>−πζ/√(1−ζ²)</sup> %. The error of *y* is relative to the size of the response. Before version 1.99.2, with the same step for every damping, the error of *y* grew to 1.0 % for ζ = 0.1 and 2.0 % for ζ = 0.05 (the overshoot 1.1 and 1.3 points too large).
+Lightly damped loops are where the step of a simulation matters most. *K*/(*s*(*Ts* + 1)) with P control gives a pure second-order closed loop with ζ = 1/(2√(*K K*<sub>P</sub> *T*)); its exact overshoot is 100 e<sup>−πζ/√(1−ζ²)</sup> %. The error of *y* is relative to the size of the response. Since version 1.148 these loops are solved exactly, and the 30 s and 100 s simulations of ζ = 0.16 give the same measures. Before, with the controller stepped, the error of *y* was 0.14–0.26 % and the overshoot up to 0.3 point too large (up to version 1.99.1, with the same step for every damping, 1.0 % for ζ = 0.1 and 2.0 % for ζ = 0.05).
 
-| Case | ζ of the dominant poles | m | h [s] | Max. error of y (relative) | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |
-|---|---|---|---|---|---|---|---|
-| Integrator + 1st-order lag + P, ζ = 0.35 | 0.354 | 1 | 0.0075 | 0.26 % | 30.81 / 30.50 | 0.983 / 0.986 | 7.760 / 7.742 |
-| Integrator + 1st-order lag + P, ζ = 0.16 | 0.158 | 5 | 0.0015 | 0.18 % | 60.70 / 60.47 | 0.366 / 0.367 | 7.324 / 7.317 |
-| Integrator + 1st-order lag + P, ζ = 0.16, 100 s | 0.158 | 17 | 0.0015 | 0.18 % | 60.70 / 60.47 | 0.367 / 0.366 | 7.324 / 7.318 |
-| Integrator + 1st-order lag + P, ζ = 0.10 | 0.1 | 13 | 0.00058 | 0.16 % | 73.09 / 72.92 | 0.221 / 0.221 | 7.686 / 7.677 |
-| Integrator + 1st-order lag + P, ζ = 0.05 | 0.05 | 53 | 0.00014 | 0.14 % | 85.54 / 85.45 | 0.106 / 0.106 | 7.876 / 7.601 |
-| 2nd-order (ζ = 0.2) + PI | 0.2 | 8 | 0.0019 | 0.07 % | 4.86 / 4.78 | 1.329 / 1.330 | 27.674 / 27.666 |
+| Case | ζ of the dominant poles | Max. error of y (relative) | Overshoot [%] app / exact | Rise time [s] app / exact | Settling time [s] app / exact |
+|---|---|---|---|---|---|
+| Integrator + 1st-order lag + P, ζ = 0.35 | 0.354 | 5.9×10<sup>-13</sup> | 30.50101 / 30.50101 | 0.985721 / 0.985721 | 7.742192 / 7.742192 |
+| Integrator + 1st-order lag + P, ζ = 0.16 | 0.158 | 1.0×10<sup>-12</sup> | 60.46791 / 60.46791 | 0.366778 / 0.366778 | 7.317091 / 7.317091 |
+| Integrator + 1st-order lag + P, ζ = 0.16, 100 s | 0.158 | 1.0×10<sup>-12</sup> | 60.46791 / 60.46791 | 0.366778 / 0.366778 | 7.317091 / 7.317091 |
+| Integrator + 1st-order lag + P, ζ = 0.10 | 0.1 | 1.5×10<sup>-12</sup> | 72.92476 / 72.92476 | 0.220840 / 0.220840 | 7.676656 / 7.676656 |
+| Integrator + 1st-order lag + P, ζ = 0.05 | 0.05 | 2.9×10<sup>-12</sup> | 85.44679 / 85.44679 | 0.106028 / 0.106028 | 7.600942 / 7.600942 |
+| 2nd-order (ζ = 0.2) + PI | 0.2 | 2.4×10<sup>-12</sup> | 4.77966 / 4.77966 | 1.329348 / 1.329348 | 27.665484 / 27.665484 |
 
 ### Time response with dead time
 
@@ -176,11 +181,11 @@ Lightly damped loops are where the step of the simulation matters most (see [Lim
 
 | Case | Phase margin [°] app / exact | Gain margin [dB] app / exact | Ms app / exact |
 |---|---|---|---|
-| 1st-order lag + PID | 149.641 / 149.641 | — / — | 0.99999 / 0.99999 |
-| 3rd-order lag + PID | 70.117 / 70.116 | 27.0606 / 27.0605 | 1.36560 / 1.36560 |
-| 1st-order lag + dead time (L = 1) + PI | 71.037 / 71.038 | 10.8784 / 10.8786 | 1.47156 / 1.47156 |
-| 2nd-order (ζ = 0.05) + P | 14.115 / 14.106 | — / — | 4.28068 / 4.28068 |
-| 3rd-order lag + P, near instability | 2.168 / 2.166 | 0.5610 / 0.5606 | 31.00000 / 31.00000 |
+| 1st-order lag + PID | 149.64113095 / 149.64113095 | — / — | 0.9999934 / 0.9999934 |
+| 3rd-order lag + PID | 70.11638669 / 70.11638669 | 27.06051811 / 27.06051811 | 1.3655981 / 1.3655981 |
+| 1st-order lag + dead time (L = 1) + PI | 71.03791705 / 71.03791705 | 10.87863116 / 10.87863116 | 1.4715649 / 1.4715649 |
+| 2nd-order (ζ = 0.05) + P | 14.10589934 / 14.10589934 | — / — | 4.2806833 / 4.2806833 |
+| 3rd-order lag + P, near instability | 2.16598302 / 2.16598302 | 0.56057447 / 0.56057447 | 31.0000000 / 31.0000000 |
 
 ### Polynomial roots
 
@@ -223,15 +228,15 @@ First-order lag + PID; errors against |*T*(*j*ω)| and ∠*T*(*j*ω).
 | Period [s] | Error of the amplitude ratio | Error of the phase difference [°] |
 |---|---|---|
 | 20 | 0.01 % | -0.01 |
-| 5 | 0.02 % | -0.04 |
-| 1 | 0.05 % | -0.13 |
-| 0.3 | 0.75 % | -0.30 |
+| 5 | 0.01 % | -0.02 |
+| 1 | 0.02 % | -0.04 |
+| 0.3 | 0.55 % | -0.01 |
 
 ### Closed-loop frequency response
 
 | Case | Mt app / exact | ωBW [rad/s] app / exact | max\|Gyd\| app / exact |
 |---|---|---|---|
-| 3rd-order lag + PID | 1.00000 / 1.00000 | 1.2768 / 1.2769 | 0.42862 / 0.42862 |
+| 3rd-order lag + PID | 1.00000 / 1.00000 | 1.2769 / 1.2769 | 0.42862 / 0.42862 |
 | 2nd-order (ζ = 0.05) + P | 4.08589 / 4.08589 | 1.9001 / 1.9001 | 8.17178 / 8.17178 |
 | 1st-order lag + dead time (L = 1) + PI | 1.00000 / 1.00000 | 0.8095 / 0.8095 | 1.01044 / 1.01044 |
 | Integrator + 1st-order lag + PD | 1.00000 / 1.00000 | 1.0926 / 1.0926 | 1.00000 / 1.00000 |
@@ -293,27 +298,54 @@ The values found by the app; the last column is the largest difference from the 
 | 1/(s(s²+2s+2)): departure from −1 + j | -0.66667 | — | (1.41421, 4.00000) | -45.000° | 2.2×10<sup>-16</sup> |
 | (s+3)/(s(s+1)): breakaway and break-in | — | (-0.55051, 0.10102), (-5.44949, 9.89898) | — | — | 4.3×10<sup>-16</sup> |
 
+### Against python-control 0.10.2 (slycot 0.7.1, NumPy 2.5.3, SciPy 1.18.1)
+
+| Case | Gain margin [dB] | Phase margin [°] | Crossovers | Closed-loop poles | Ms | Mt |
+|---|---|---|---|---|---|---|
+| 1st-order lag + PI | — | 0 | 1.1×10<sup>-16</sup> | 7.6×10<sup>-10</sup> | 5.0×10<sup>-5</sup> | 4.9×10<sup>-7</sup> |
+| 1st-order lag + PID | — | 2.8×10<sup>-14</sup> | 1.9×10<sup>-16</sup> | 1.1×10<sup>-15</sup> | 0 | 1.5×10<sup>-6</sup> |
+| 2nd-order (ζ = 0.2) + P | — | 0 | 0 | 0 | 2.1×10<sup>-16</sup> | 1.2×10<sup>-16</sup> |
+| 3rd-order lag + PID | 7.1×10<sup>-15</sup> | 5.7×10<sup>-14</sup> | 1.3×10<sup>-15</sup> | 3.6×10<sup>-15</sup> | 2.6×10<sup>-16</sup> | 1.8×10<sup>-16</sup> |
+| 3rd-order lag + lead | 0 | 5.7×10<sup>-14</sup> | 4.5×10<sup>-16</sup> | 1.4×10<sup>-15</sup> | 0 | 1.5×10<sup>-16</sup> |
+| Integrator + lag + P, ζ = 0.05 | — | 2.8×10<sup>-14</sup> | 7.1×10<sup>-16</sup> | 0 | 1.8×10<sup>-16</sup> | 5.3×10<sup>-16</sup> |
+| Non-minimum phase + PI | 0 | 0 | 1.3×10<sup>-16</sup> | 5.7×10<sup>-16</sup> | 1.7×10<sup>-16</sup> | 2.7×10<sup>-6</sup> |
+| Type 1 + PD | — | 0 | 2.2×10<sup>-16</sup> | 2.0×10<sup>-15</sup> | 0 | 0 |
+
+### Against python-control: the step response (its 2 000 001 points)
+
+| Case | Overshoot [points] | Rise time | Settling time | Spacing of its points / settling time | Error at the end against 1 − T(0) |
+|---|---|---|---|---|---|
+| 1st-order lag + PI | 0 | 2.8×10<sup>-11</sup> | 1.2×10<sup>-10</sup> | 1.3×10<sup>-6</sup> | 4.5×10<sup>-5</sup> |
+| 1st-order lag + PID | 0 | 9.9×10<sup>-11</sup> | 1.3×10<sup>-10</sup> | 1.6×10<sup>-6</sup> | 2.1×10<sup>-5</sup> |
+| 2nd-order (ζ = 0.2) + P | 0 | — | — | 3.0×10<sup>-5</sup> | 1.8×10<sup>-6</sup> |
+| 3rd-order lag + PID | 2.2×10<sup>-10</sup> | 6.0×10<sup>-11</sup> | 3.6×10<sup>-12</sup> | 1.4×10<sup>-6</sup> | 2.3×10<sup>-4</sup> |
+| 3rd-order lag + lead | 0 | — | — | 1.5×10<sup>-5</sup> | 2.1×10<sup>-12</sup> |
+| Integrator + lag + P, ζ = 0.05 | 3.7×10<sup>-11</sup> | 1.2×10<sup>-9</sup> | 6.3×10<sup>-11</sup> | 2.0×10<sup>-6</sup> | 1.3×10<sup>-7</sup> |
+| Non-minimum phase + PI | 0 | 1.1×10<sup>-11</sup> | 8.1×10<sup>-11</sup> | 1.8×10<sup>-6</sup> | 7.7×10<sup>-7</sup> |
+| Type 1 + PD | 2.9×10<sup>-10</sup> | 8.7×10<sup>-13</sup> | 3.3×10<sup>-13</sup> | 2.1×10<sup>-6</sup> | 3.1×10<sup>-8</sup> |
+
 ## Limits and what to keep in mind
 
-- **The time response is first-order accurate in the substep *h*.** The controller sees the output at the start of each substep and holds its output over it, so the error is proportional to *h*. The substep is chosen to keep it at about 0.3 % or less; shortening the simulation time makes *h* smaller.
-- **Lightly damped loops.** Seeing the output once per substep acts like a delay of *h*/2, which lowers the damping a little (the phase at the crossover by about ω·*h*/2). With little damping this adds up over the many periods of the response, so the time step is made smaller in proportion to ζ below 0.7 (by 14 times for ζ = 0.05): the error stays within about 0.3 %, at the price of more steps (still at most 100 per recorded point). The settling time of a very lightly damped loop stays sensitive: its envelope crosses the ±2 % band slowly, so a tiny error can move the time by part of a period (4 % for ζ = 0.05).
+- **The time response of a loop that is not linear is first-order accurate in the substep *h*.** With a dead time, saturation, noise, or a reference without a rational transform (an impulse, a trapezoid, a pulse, a square wave), the controller sees the output at the start of each substep and holds its output over it, so the error is proportional to *h*. The substep is chosen to keep it at about 0.3 % or less; shortening the simulation time makes *h* smaller. A linear loop is solved exactly (the rounding only).
+- **Lightly damped loops that are not linear.** Seeing the output once per substep acts like a delay of *h*/2, which lowers the damping a little (the phase at the crossover by about ω·*h*/2). With little damping this adds up over the many periods of the response, so the time step is made smaller in proportion to ζ. A linear loop has no such error.
 - **Very long simulation times.** At most 100 substeps are used between two recorded points. When the simulation time is more than about 8000/ω (ω: the gain crossover frequency, or *N*), *h* becomes larger than the target and the error grows. For example, with a crossover at 10 rad/s, keep the simulation time below about 800 s.
 - **Changes faster than the recorded points.** The response is recorded at 4000 points, so a change much faster than (simulation time)/4000 cannot be resolved, even with interpolation. For example, a rise time of 0.125 s simulated for 2000 s (a point every 0.5 s) is shown as about 0.41 s. Shorten the simulation time to see a fast response.
 - **The plotted *u*.** The control input is shown at the recorded points, so a very short peak, such as the derivative kick that decays in about 1/*N*, may look lower than it is.
 - **Repeated poles.** A pole repeated *k* times can only be computed to a few times 10⁻¹⁶ᐟᵏ (for example 2×10⁻⁵ for a triple pole, 3×10⁻² for an eightfold one), because a tiny rounding error in the coefficients moves such roots that much; their ζ and ωₙ are correspondingly approximate. An imaginary part below 10⁻⁴·(1 + |Re|) is shown as 0.
 - **Dead time in the pole-zero map.** The poles, the root locus and the stable range of *k* use a third-order Padé approximation: the dominant poles are close (table above), but the actual system has infinitely many poles, and fast poles of the approximation have no exact counterpart. The Bode and Nyquist plots, the margins and the time response use the exact delay.
-- **Frequency grid.** The margins are interpolated between 150 frequencies per decade (errors in the table above), and only the first crossing in the frequency range is reported.
+- **Frequency grid.** The margins are found exactly at the first crossing that the 150 frequencies per decade show; a loop with several crossings gives the first (python-control's `stability_margins` gives the smallest), and a crossing outside the frequency range is not reported.
 - **The stable range of *k* with a dead time** comes from the Padé approximation, like the pole-zero map (0.04 % off for *L*/*T* = 1, and more for longer delays); the exact limit is the gain margin, read from the Bode or Nyquist plot. The root locus is followed for 10⁻⁴ ≤ *k* ≤ 10⁴ only.
-- **The bandwidth** is interpolated linearly in dB between the grid points (within 2×10⁻⁴); a peak of |*G*<sub>yd</sub>| was taken at the grid points only before version 1.98.1, which could make it up to 1.6 % too small for a lightly damped loop (ζ = 0.05).
+- **The bandwidth** is found exactly between the grid points (since version 1.148; before, interpolated linearly in dB, within 2×10⁻⁴); a peak of |*G*<sub>yd</sub>| was taken at the grid points only before version 1.98.1, which could make it up to 1.6 % too small for a lightly damped loop (ζ = 0.05).
 - **Nyquist count** is not given when *L*(*j*ω) passes through −1 (a closed-loop pole on the imaginary axis).
 - **Repeated poles and zeros** in the straight-line approximation and the root-locus rules are grouped by distance (10⁻³), so their break frequencies are as accurate as their mean (5×10⁻⁸ for a triple root).
-- **Saturation, anti-windup and noise** are simulated with the same steps, but they have no exact solution to compare with; the accuracy above refers to linear systems.
+- **Saturation, anti-windup and noise** are simulated with the steps, and so are the responses of the card Feedforward and cascade; they have no exact solution to compare with, and the accuracy of the time response above refers to linear loops.
 
 ## Reproducing the evaluation
 
 ```
 npm ci
 npm run accuracy                  # prints the tables above (about 25 s)
+npm run reference                 # the values of python-control again (pip install control slycot)
 node --test tests/accuracy.test.ts  # checks the bounds
 ```
 

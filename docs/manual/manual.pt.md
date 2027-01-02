@@ -3,7 +3,7 @@
 Simulador de controle clássico
 
 <!-- BEGIN:version -->
-**Versão 1.147.4** (2026-12-24)
+**Versão 1.148.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -1270,14 +1270,14 @@ uma perturbação degrau *d* = 0.5 na entrada da planta em 20 s
 **Logo após Preparar a tarefa**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Avaliação:
 
 - ✓ Margem de fase ≥ 20°: 84.65°
-- ✗ Desvio máximo pela perturbação ≤ 0.15: 0.3994
+- ✗ Desvio máximo pela perturbação ≤ 0.15: 0.3987
 - ✗ Tempo de recuperação após a perturbação ≤ 2.5 s: —
 
 **O projeto de exemplo**: PID ($K_P$ = 4.3, $K_I$ = 8.2, $K_D$ = 0.4, $N$ = 10). Avaliação:
 
 - ✓ Margem de fase ≥ 20°: 29.81°
-- ✓ Desvio máximo pela perturbação ≤ 0.15: 0.09615
-- ✓ Tempo de recuperação após a perturbação ≤ 2.5 s: 1.75 s
+- ✓ Desvio máximo pela perturbação ≤ 0.15: 0.09605
+- ✓ Tempo de recuperação após a perturbação ≤ 2.5 s: 1.743 s
 <!-- END:ext_dist -->
 
 ![O projeto de exemplo para a rejeição de perturbações](img/task-dist.pt.webp)
@@ -1302,14 +1302,14 @@ uma perturbação degrau *d* = 0.5 na entrada da planta em 50 s, o PID de dois g
 **Logo após Preparar a tarefa**: PID ($K_P$ = 1, $K_I$ = 0, $K_D$ = 0). Avaliação:
 
 - ✓ Sobressinal máximo ≤ 15 %: 0 %
-- ✗ Desvio máximo pela perturbação ≤ 0.15: 0.3542
+- ✗ Desvio máximo pela perturbação ≤ 0.15: 0.3533
 - ✗ Tempo de recuperação após a perturbação ≤ 5 s: —
 
 **O projeto de exemplo**: PID ($K_P$ = 4.2, $K_I$ = 3.4, $K_D$ = 0.92, $N$ = 10, $b$ = 0, $c$ = 0). Avaliação:
 
-- ✓ Sobressinal máximo ≤ 15 %: 9.536 %
-- ✓ Desvio máximo pela perturbação ≤ 0.15: 0.1088
-- ✓ Tempo de recuperação após a perturbação ≤ 5 s: 3.7 s
+- ✓ Sobressinal máximo ≤ 15 %: 9.51 %
+- ✓ Desvio máximo pela perturbação ≤ 0.15: 0.1087
+- ✓ Tempo de recuperação após a perturbação ≤ 5 s: 3.683 s
 <!-- END:ext_tdof -->
 
 ![A resposta temporal da tarefa de dois graus de liberdade](img/task-tdof.pt.webp)
@@ -1337,13 +1337,13 @@ o PID de dois graus de liberdade ativado com *b* = *c* = 1
 
 a malha fechada é instável (tudo reprovado)
 
-- ✗ Sobressinal máximo ≤ 5 %: 21090 %
+- ✗ Sobressinal máximo ≤ 5 %: 21080 %
 - ✗ Tempo de acomodação (±2 %) ≤ 0.7 s: Não acomodado
 - ✗ Margem de fase ≥ 45°: ∞
 
 **O projeto de exemplo**: PID ($K_P$ = 280, $K_I$ = 800, $K_D$ = 28, $N$ = 93, $b$ = 0.4, $c$ = 0). Avaliação:
 
-- ✓ Sobressinal máximo ≤ 5 %: 0.4055 %
+- ✓ Sobressinal máximo ≤ 5 %: 0.4061 %
 - ✓ Tempo de acomodação (±2 %) ≤ 0.7 s: 0.537 s
 - ✓ Margem de fase ≥ 45°: 54.39°
 <!-- END:ext_unstable -->
@@ -2176,8 +2176,8 @@ A tabela [12.1](#tab-course-plan) sugere funções para cada semana de um curso 
 
 Os resultados vêm de cálculo numérico e trazem pequenos erros. Comparados com soluções exatas ou com valores calculados com muito mais precisão por outros meios, os erros ficam dentro destes limites.
 
-- **Resposta temporal** (espaço de estados, discretizado exatamente com a exponencial de matriz [15]): cerca de 0.3 % do tamanho da resposta; sobressinal dentro de 0.1 ponto percentual, tempos de subida e de acomodação dentro de 0.5 %. Malhas pouco amortecidas são calculadas com um passo de tempo menor em proporção a ζ (dos polos dominantes), e assim têm a mesma precisão; mas para ζ ≤ 0.35 um sobressinal grande pode sair cerca de 0.3 ponto alto, e o tempo de acomodação de malhas muito pouco amortecidas (ζ < 0.1) pode atrasar uma fração de período.
-- **Diagramas de Bode e de Nyquist**: calculados diretamente da função de transferência (atraso de transporte exato). Margem de fase dentro de 0.02°, margem de ganho dentro de 0.001 dB, Ms dentro de um erro relativo de 10<sup>−6</sup>.
+- **Resposta temporal** (espaço de estados, discretizado exatamente com a exponencial de matriz [15]): uma malha linear (sem atraso, saturação nem ruído; referência degrau, rampa, parábola ou senoidal) é resolvida exatamente, apenas com erros de arredondamento, e seu sobressinal, tempo de subida e tempo de acomodação são encontrados exatamente entre os pontos registrados. Outras malhas: cerca de 0.3 % do tamanho da resposta (sobressinal dentro de 0.1 ponto percentual, tempos de subida e de acomodação dentro de 0.5 %), com um passo de tempo menor em proporção a ζ para malhas pouco amortecidas.
+- **Diagramas de Bode e de Nyquist**: calculados diretamente a partir da função de transferência (atraso exato). As margens de fase e de ganho e a largura de banda são encontradas exatamente entre os pontos de frequência (apenas erros de arredondamento), Ms com erro relativo menor que 10<sup>−6</sup>. Os resultados concordam com o python-control.
 - **Polos e zeros** (o método de Durand–Kerner [16]): dentro de 10<sup>−9</sup> quando distintos. Um polo de multiplicidade *k* só pode ser encontrado com algumas vezes 10<sup>−16/*k*</sup> (2×10<sup>−5</sup> para um polo triplo), um limite do próprio problema, não do método.
 - **Atraso de transporte**: as respostas temporal e em frequência usam o atraso exato. Os polos e o lugar das raízes usam a aproximação de Padé de terceira ordem [34]; para *L*/*T* ≤ 3 os polos principais ficam dentro de cerca de 10<sup>−3</sup>.
 - **Análises da malha**: a faixa estável de *k* (Routh–Hurwitz e lugar das raízes), os erros em regime permanente, as voltas de Nyquist, as assíntotas e as regras de construção do lugar das raízes coincidem com os valores exatos dentro de 10<sup>−9</sup> (com atraso de transporte a faixa estável de *k* usa a aproximação de Padé). Os picos de Mt e de \|*G*<sub>yd</sub>\| ficam dentro de 10<sup>−5</sup> e a largura de banda dentro de 2×10<sup>−4</sup> (relativo).

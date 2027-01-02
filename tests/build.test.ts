@@ -95,7 +95,10 @@ test('the home-screen icon (src/icon-180.png) is a 180×180 PNG without rounded 
 
 test('the copyright notice and the license (package.json, change log), in three places; LICENSE is Apache-2.0', () => {
   const { html } = build();
-  const notice = 'Copyright © 2026 Masanobu Koga',
+  // the years from 2026 to that of the newest version (2026–2027 from 2027 on)
+  const years = html.match(/Copyright © 2026(–\d{4})? Masanobu Koga/);
+  assert.ok(years, 'the notice with its years');
+  const notice = years[0],
     url = 'https://www.apache.org/licenses/LICENSE-2.0';
   assert.ok(
     html.startsWith(

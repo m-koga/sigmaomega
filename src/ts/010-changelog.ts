@@ -17,6 +17,20 @@ const CHANGELOG_OLD = '@@CHANGELOG_OLD@@' as unknown as ChangeEntry[]; // the bu
 export const CHANGELOG: ChangeEntry[] = [
   // en: English, ja: Japanese (same number of items, in the same order)
   {
+    v: '1.148.0',
+    d: '2027-01-02',
+    en: [
+      'A linear loop is solved exactly: with no dead time, saturation or noise and a step, ramp, parabola or sine reference, the plant, the controller (PID with its set-point weights and derivative filter, or a transfer function), a generator of the reference and the disturbance form one linear system, advanced by its matrix exponential, the start of the reference and of the disturbance taken at their exact times (158-exact-loop.ts). The time response has only rounding errors (10⁻¹² of the response; before about 0.3 %), also for lightly damped loops, and the overshoot, rise time, settling time and recovery time after a disturbance are found exactly between the recorded points (before within 0.5 %). Other loops (dead time, saturation, noise, an impulse, trapezoid, pulse or square-wave reference) and the card Feedforward and cascade are simulated by steps as before.',
+      'The phase and gain margins and the closed-loop bandwidth are found exactly between the frequency points, from L(jω) itself (before interpolated: within 0.02°, 0.001 dB and 2×10⁻⁴).',
+      'Development: the comparison with python-control 0.10.2 and slycot (SLICOT) on eight loops (npm run reference writes tests/reference/values.json; tests/reference.test.ts; two tables of ACCURACY.md); the references of npm run accuracy read their metrics with interpolation; ACCURACY.md and PERFORMANCE.md measured again for this version.',
+    ],
+    ja: [
+      '線形のループを厳密に解く：むだ時間・飽和・ノイズがなく、目標値がステップ・ランプ・放物線・正弦波のときは、制御対象、制御器（目標値の重みと微分フィルタを含む PID、または伝達関数）、目標値の発生器、外乱を 1 つの線形系にまとめ、その行列指数関数で進める。目標値と外乱の始まりはその時刻どおりに扱う（158-exact-loop.ts）。時間応答の誤差は丸め誤差だけ（応答の 10⁻¹²。これまでは約 0.3 %）で、減衰の小さいループでも同じ。オーバーシュート、立ち上がり時間、整定時間、外乱のあとの回復時間は記録点の間で厳密に求める（これまでは 0.5 % 以内）。それ以外のループ（むだ時間、飽和、ノイズ、インパルス・台形・パルス・方形波の目標値）とカード「フィードフォワードとカスケード」は、これまでどおり刻みでシミュレーションする。',
+      '位相余裕、ゲイン余裕、閉ループの帯域幅を、周波数の点の間で L(jω) から厳密に求める（これまでは補間で、0.02°、0.001 dB、2×10⁻⁴ 以内）。',
+      '開発：8 つのループで python-control 0.10.2・slycot（SLICOT）と比べる（npm run reference が tests/reference/values.json を書く。tests/reference.test.ts、ACCURACY.md の 2 つの表）。npm run accuracy の参照解の指標を補間して読む。この版で ACCURACY.md と PERFORMANCE.md を測り直した。',
+    ],
+  },
+  {
     v: '1.147.4',
     d: '2026-12-24',
     en: [

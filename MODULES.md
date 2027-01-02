@@ -21,8 +21,8 @@ flowchart TD
   controls["controls 700–989"]
   startup["start-up 990–999"]
   model -->|6| basics
-  computing -->|32| basics
-  computing -->|42| model
+  computing -->|35| basics
+  computing -->|44| model
   pagebasics -->|5| basics
   pagebasics -->|6| model
   pagebasics -->|3| computing
@@ -49,6 +49,7 @@ flowchart TD
 | `015-languages.ts` | Languages: the languages of the page |  | 020 400 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 52 files |
 | `030-math.ts` | Complex numbers and polynomials | 020 | 56 files |
+| `035-numeric.ts` | Matrices and the roots of a function |  | 150 158 160 |
 | `040-parser.ts` | Polynomial parser | 020 030 | 130 140 700 710 920 |
 | `050-hooks.ts` | Hooks: the named moments where a file adds what it does, without the file that runs them knowing it |  | 38 files |
 | `060-rational.ts` | Rational functions of s as [numerator, denominator]: products, sums, feedback, cancelling, comparing, as text | 030 | 320 330 920 |
@@ -61,10 +62,10 @@ flowchart TD
 | File | What it holds | Imports from | Used by |
 |---|---|---|---|
 | `100-parameters.ts` | Definitions: the numeric parameters (plant, controller, reference, inputs, disturbance, 2-DOF, saturation) | 090 | 16 files |
-| `110-kinds.ts` | Definitions: the kinds of controller, reference and plant, and the design specifications | 030 090 100 | 33 files |
+| `110-kinds.ts` | Definitions: the kinds of controller, reference and plant, and the design specifications | 030 090 100 | 34 files |
 | `120-cards.ts` | Definitions: the plots and the cards of the settings panel |  | 412 420 450 790 820 |
 | `125-panels.ts` | Definitions: the panels of the plot area and the areas of tabs under them |  | 410 415 420 785 790 980 |
-| `130-state.ts` | State: the settings, what follows directly from them, and the last results | 040 100 110 | 68 files |
+| `130-state.ts` | State: the settings, what follows directly from them, and the last results | 040 100 110 | 69 files |
 | `140-settings-changes.ts` | Changes of the settings: the plant, the controller and the reference, each set as a whole | 030 040 100 110 130 | 700 710 720 730 735 740 800 880 890 912 920 |
 | `145-saved-formats.ts` | Formats of the saved data |  | 420 800 |
 
@@ -72,9 +73,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Used by |
 |---|---|---|---|
-| `150-frequency.ts` | Frequency response | 030 110 130 | 18 files |
+| `150-frequency.ts` | Frequency response | 030 035 110 130 | 19 files |
 | `155-bode-range.ts` | The frequency range of the Bode plot: automatic, or set by hand | 110 130 150 | 280 620 950 |
-| `160-simulation.ts` | Simulation | 030 110 130 150 | 14 files |
+| `158-exact-loop.ts` | The closed loop as one linear system | 035 110 130 150 | 160 |
+| `160-simulation.ts` | Simulation | 030 035 110 130 150 158 | 14 files |
 | `170-loop.ts` | Loop transfer function, closed-loop poles and root locus | 030 110 130 150 | 20 files |
 | `180-routh.ts` | Routh–Hurwitz stability test | 030 130 170 | 320 330 570 |
 | `190-bode-asymptote.ts` | Asymptotic (straight-line) approximation of the Bode gain plot | 030 130 170 | 470 580 |
